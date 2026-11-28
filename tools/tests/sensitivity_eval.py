@@ -18,6 +18,7 @@ tread unsure: spoken speed = floor(sqrt(15 * R_ft * (0.15 - 0.02))).
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import itertools
 import json
 import math
@@ -41,7 +42,11 @@ RESULTS = HERE.parent.parent / "docs" / "results" / "ws2-radius-accuracy.json"
 FULL = dict(radii=[15, 25, 40, 60, 100, 150, 250, 400, 600], sweeps=[30, 60, 90, 150], spacings=[5, 10, 20, 40],
             noises=[0.0, 0.5, 1.0, 2.0, 3.0], shapes=["arc", "clothoid"], trials=10)
 QUICK = dict(radii=[40, 100, 250], sweeps=[60, 120], spacings=[10, 40], noises=[0.0, 1.0], shapes=["arc", "clothoid"], trials=4)
-METHODS = ["rmin", "plateau", "lal"]
+TUNE = dict(radii=[20, 35, 50, 80, 120, 200, 300, 500], sweeps=[45, 75, 120], spacings=[7, 15, 30], noises=[0.0, 0.7, 1.5, 2.5],
+            shapes=["arc", "clothoid"], trials=6)
+METHODS = ["rmin", "plateau", "lal", "fit_guarded", "fit_guarded_cons"]
+CONS = dataclasses.replace(rf.GUARD, ratio_hi=1.5)
+RAW_METHODS = ["rmin", "plateau", "lal"]
 
 
 def old_rmin(xy, info):
@@ -63,6 +68,7 @@ def old_rmin(xy, info):
 
 
 def run_trial(R, sweep, spacing, noise, shape, rng):
+    """Returns per-method radii plus the line-arc-line fit's own diagnostics (used by the guard)."""
     spiral = 0.0 if shape == "arc" else min(60.0, 0.5 * R)
     xy, info = curve_polyline(R, sweep, spacing, noise, rng, spiral_m=spiral)
     out = {}
@@ -77,6 +83,10 @@ def run_trial(R, sweep, spacing, noise, shape, rng):
             continue
         f = rf.fit_stretch(xy, cum * scale, stretch[0], stretch[1], mode=mode)
         out[mode] = None if f is None else f.radius_m
+        if mode == "lal":
+            out["lal_diag"] = None if f is None else dict(
+                rms=f.rms_m, n=f.n_points, sweep=f.sweep_deg,
+                bad="fit_degenerate_used_profile_radius" in f.flags or "lal_radius_capped" in f.flags)
     return out
 
 
@@ -113,15 +123,24 @@ def p95_fix(m):
     return m
 
 
-def sweep(cfg):
+def guarded(rec, params=None):
+    """fit_guarded radius for a sweep record (None when the old detector or the fit gave nothing)."""
+    d = rec.get("lal_diag")
+    if rec["rmin"] is None or rec["lal"] is None or d is None:
+        return None
+    r, _ = rf.guard_radius(rec["lal"], rec["rmin"], d["rms"], d["n"], d["sweep"], d["bad"], params or rf.GUARD)
+    return r
+
+
+def sweep(cfg, seed_tag=""):
     recs = []
     t0 = time.time()
     cells = list(itertools.product(cfg["radii"], cfg["sweeps"], cfg["spacings"], cfg["noises"], cfg["shapes"]))
     for k, (R, sw, sp, nz, shape) in enumerate(cells):
-        rng = np.random.default_rng(seed_for(R, sw, sp, nz, shape))
+        rng = np.random.default_rng(seed_for(seed_tag, R, sw, sp, nz, shape) if seed_tag else seed_for(R, sw, sp, nz, shape))
         for _ in range(1 if nz == 0 else cfg["trials"]):
             res = run_trial(R, sw, sp, nz, shape, rng)
-            recs.append(dict(R=R, sweep=sw, spacing=sp, noise=nz, shape=shape, **{m: res[m] for m in METHODS}))
+            recs.append(dict(R=R, sweep=sw, spacing=sp, noise=nz, shape=shape, lal_diag=res.get("lal_diag"), **{m: res[m] for m in RAW_METHODS}))
         if (k + 1) % 50 == 0:
             print(f"  cell {k + 1}/{len(cells)} {time.time() - t0:.0f}s", flush=True)
     return recs
@@ -129,6 +148,9 @@ def sweep(cfg):
 
 def summarize(recs):
     detected = [r for r in recs if r["rmin"] is not None]
+    for r in detected:
+        r["fit_guarded"] = guarded(r)
+        r["fit_guarded_cons"] = guarded(r, CONS)
     out = dict(trials=len(recs), detected=len(detected), detect_rate=len(detected) / max(len(recs), 1), methods={}, slices={})
     def agg(sub):
         return {m: p95_fix(metrics([(r["R"], r[m]) for r in sub if r[m] is not None])) for m in METHODS}
@@ -143,6 +165,8 @@ def summarize(recs):
         "R < 50 m": lambda r: r["R"] < 50,
         "R 50-200 m": lambda r: 50 <= r["R"] <= 200,
         "R > 200 m": lambda r: r["R"] > 200,
+        "production domain (R <= 600 ft = 183 m)": lambda r: r["R"] <= 600 * FT,
+        "production domain, realistic (R 40-183 m, noise<=1 m, spacing<=20 m)": lambda r: 40 <= r["R"] <= 600 * FT and r["noise"] <= 1.0 and r["spacing"] <= 20,
     }
     for name, pred in slices.items():
         out["slices"][name] = agg([r for r in detected if pred(r)])

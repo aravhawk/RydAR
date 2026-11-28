@@ -139,15 +139,17 @@ def match_sign(sign: dict, con: sqlite3.Connection, max_dist_m: float = 120.0, h
 
 
 def suggested(curve: dict):
-    """(old_mph, new_mph, new_radius_ft) for a matched curve. new is None when the fit is unusable."""
+    """(old_mph, new_mph, new_radius_ft, guarded_mph) for a matched curve. new and guarded are None when the fit is unusable."""
     surface = rf.road_surface(curve["surface"])
     old = rf.advisory_speed_mph(curve["radius_ft"], surface)
     coords = np.array(json.loads(curve["coordinates"]), float)
     xy = to_local_m(coords, coords[:, 1].mean(), coords[0, 0])
     fit = rf.estimate_radius(xy, mode="lal") if len(xy) >= 4 else None
     if fit is None or "fit_degenerate_used_profile_radius" in fit.flags:
-        return old, None, None
-    return old, rf.advisory_speed_mph(fit.radius_ft, surface), fit.radius_ft
+        return old, None, None, None
+    bad = "lal_radius_capped" in fit.flags
+    g, _ = rf.guard_radius(fit.radius_m, curve["radius_ft"] * rf.FT, fit.rms_m, fit.n_points, fit.sweep_deg, bad)
+    return old, rf.advisory_speed_mph(fit.radius_ft, surface), fit.radius_ft, rf.advisory_speed_mph(g / rf.FT, surface)
 
 
 def agreement(errors):
@@ -165,12 +167,12 @@ def validate(signs_path: Path, db_path: Path, only_notes: str = "", **kw):
     if only_notes:
         signs = [s for s in signs if re.search(only_notes, s["notes"])]
     con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-    rows, err_old, err_new, err_old_for_new = [], [], [], []
+    rows, err_old, err_new, err_old_for_new, err_guarded = [], [], [], [], []
     for s in signs:
         rec = dict(row_number=s["row_number"], photo_filename=s["photo_filename"], lat=s.get("lat"), lon=s.get("lon"),
                    heading=s.get("heading"), posted_mph=s.get("advisory_mph"), notes=s["notes"], status="bad_row" if "error" in s else "",
                    curve_id="", road_name="", distance_m="", ambiguous_with="", old_radius_ft="", new_radius_ft="", rydar_old_mph="",
-                   rydar_new_mph="", error_old_mph="", error_new_mph="")
+                   rydar_new_mph="", rydar_guarded_mph="", error_old_mph="", error_new_mph="", error_guarded_mph="")
         if "error" in s:
             rec["notes"] = (rec["notes"] + " " + s["error"]).strip()
             rows.append(rec)
@@ -181,20 +183,22 @@ def validate(signs_path: Path, db_path: Path, only_notes: str = "", **kw):
             c = m["curve"]
             rec.update(curve_id=c["id"], road_name=c["road_name"] or "", distance_m=round(m["distance_m"], 1),
                        ambiguous_with=";".join(m["ambiguous_with"]), old_radius_ft=round(c["radius_ft"], 1))
-            old, new, new_r = suggested(c)
+            old, new, new_r, guarded = suggested(c)
             rec.update(rydar_old_mph=old, error_old_mph=old - s["advisory_mph"])
             if new is not None:
-                rec.update(new_radius_ft=round(new_r, 1), rydar_new_mph=new, error_new_mph=new - s["advisory_mph"])
+                rec.update(new_radius_ft=round(new_r, 1), rydar_new_mph=new, error_new_mph=new - s["advisory_mph"],
+                           rydar_guarded_mph=guarded, error_guarded_mph=guarded - s["advisory_mph"])
             if m["status"] == "matched":
                 err_old.append(old - s["advisory_mph"])
                 if new is not None:
                     err_new.append(new - s["advisory_mph"])
+                    err_guarded.append(guarded - s["advisory_mph"])
                     err_old_for_new.append(old - s["advisory_mph"])
         rows.append(rec)
     con.close()
     counts = {k: sum(1 for r in rows if r["status"] == k) for k in ("matched", "ambiguous", "no_match", "bad_row")}
     summary = dict(synthetic=synthetic, signs=len(rows), **counts,
-                   old_radius_rmin=agreement(err_old), new_radius_fit=agreement(err_new),
+                   old_radius_rmin=agreement(err_old), new_radius_fit=agreement(err_new), new_radius_fit_guarded=agreement(err_guarded),
                    old_radius_rmin_same_signs_as_fit=agreement(err_old_for_new),
                    note="Agreement uses unambiguous matches only. Error = RydAR spoken speed minus posted advisory (mph).")
     return rows, summary
@@ -227,11 +231,12 @@ def write_reports(rows, summary, out_dir: Path, signs_path: Path):
            "|---|---|---|---|---|---|---|---|",
            line("old (shipped rmin)", summary["old_radius_rmin"]),
            line("new (robust fit)", summary["new_radius_fit"]),
+           line("new, guarded (fit_guarded)", summary["new_radius_fit_guarded"]),
            line("old, same signs as new", summary["old_radius_rmin_same_signs_as_fit"]), "",
            "## Per sign", "",
-           "| # | photo | posted | RydAR old | RydAR new | status | curve | distance m | road |", "|---|---|---|---|---|---|---|---|---|"]
+           "| # | photo | posted | RydAR old | RydAR new | RydAR guarded | status | curve | distance m | road |", "|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        md.append(f"| {r['row_number']} | {r['photo_filename']} | {r['posted_mph']} | {r['rydar_old_mph']} | {r['rydar_new_mph']} | "
+        md.append(f"| {r['row_number']} | {r['photo_filename']} | {r['posted_mph']} | {r['rydar_old_mph']} | {r['rydar_new_mph']} | {r['rydar_guarded_mph']} | "
                   f"{r['status']}{' (' + r['ambiguous_with'] + ')' if r['ambiguous_with'] else ''} | {r['curve_id']} | {r['distance_m']} | {r['road_name']} |")
     (out_dir / "report.md").write_text("\n".join(md) + "\n")
 

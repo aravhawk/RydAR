@@ -231,3 +231,67 @@ def test_builder_flag_default_is_unchanged_and_fit_is_opt_in():
     assert "rmin_old_m" not in old[0]
     assert new[0]["rmin_old_m"] == pytest.approx(old[0]["rmin_m"])
     assert abs(new[0]["rmin_m"] - 100) < abs(old[0]["rmin_m"] - 100)
+
+
+# ---- guarded estimator -------------------------------------------------------------------------------------
+
+G = rf.GuardParams(ratio_lo=0.8, ratio_hi=1.5, max_rms_m=3.0, min_sweep_deg=15.0, min_points=6, min_rmin_m=25.0)
+
+
+def test_guard_passes_a_good_fit_through():
+    assert rf.guard_radius(120, 100, 1.0, 20, 60, False, G) == (120.0, "fit")
+
+
+def test_guard_clamps_to_ratio_bounds():
+    assert rf.guard_radius(500, 100, 1.0, 20, 60, False, G) == (150.0, "clamped_hi")
+    assert rf.guard_radius(10, 100, 1.0, 20, 60, False, G) == (80.0, "clamped_lo")
+
+
+@pytest.mark.parametrize("kwargs,why", [
+    (dict(rms_m=9.0), "fallback_residual"), (dict(n_points=3), "fallback_few_points"), (dict(sweep_deg=5.0), "fallback_small_sweep"),
+    (dict(degenerate=True), "fallback_degenerate"), (dict(rmin_m=20.0), "fallback_small_radius")])
+def test_guard_falls_back_to_rmin(kwargs, why):
+    a = dict(fit_radius_m=120, rmin_m=100, rms_m=1.0, n_points=20, sweep_deg=60, degenerate=False)
+    a.update(kwargs)
+    r, reason = rf.guard_radius(**a, p=G)
+    assert reason == why and r == a["rmin_m"]
+
+
+def test_guard_ceiling_is_600_ft_and_never_exceeds_it_for_a_detectable_curve():
+    p = rf.GuardParams(ratio_hi=10.0)
+    r, why = rf.guard_radius(900, 150, 1.0, 20, 60, False, p)
+    assert (r, why) == (600 * FT, "capped_max_radius")
+    assert rf.advisory_speed_mph(r / FT, "paved") <= 34
+
+
+def test_guard_no_rmin_means_no_answer():
+    assert rf.guard_radius(100, None, 1.0, 20, 60)[0] is None
+
+
+def test_guard_defaults_are_the_tuned_values_from_the_separate_split():
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "docs/results/ws2-guard-tuning.json"
+    if not path.exists():
+        pytest.skip("tuning result not present")
+    assert json.loads(path.read_text())["chosen"] == dict(rf.GUARD.__dict__)
+
+
+def test_fit_guarded_end_to_end_stays_between_rmin_and_the_ratio_cap():
+    xy, _ = curve_polyline(100, 90, 10, 0.5, np.random.default_rng(3), spiral_m=40)
+    rmin = 80.0
+    r, why, f = rf.fit_guarded(xy, rmin)
+    assert f is not None and rf.GUARD.ratio_lo * rmin <= r <= rf.GUARD.ratio_hi * rmin
+
+
+def test_builder_accepts_fit_guarded():
+    pytest.importorskip("geopandas")
+    import build_curves as bc
+
+    xy, _ = curve_polyline(100, 90, 10, 0.5, np.random.default_rng(3), spiral_m=40)
+    chains = [dict(xy=xy, key=("Benton", "County", "paved", "", ""))]
+    old = bc.detect(chains, thr_ft=[600])[600][0]
+    g = bc.detect(chains, thr_ft=[600], radius_method="fit_guarded")[600][0]
+    assert g["rmin_old_m"] == pytest.approx(old["rmin_m"]) and g["radius_guard"]
+    assert rf.GUARD.ratio_lo * old["rmin_m"] - 1e-9 <= g["rmin_m"] <= rf.GUARD.ratio_hi * old["rmin_m"] + 1e-9

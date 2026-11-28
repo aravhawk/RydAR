@@ -591,6 +591,73 @@ def estimate_radius(xy: np.ndarray, ds: float = DS, half_window_m: float = 15.0,
                      method="lal/line-arc-line", flags=flags)
 
 
+# --------------------------------------------------------------------------
+# Guarded estimator: the line-arc-line fit, but never trusted blindly
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class GuardParams:
+    """Guard thresholds. Chosen on a separate seeded synthetic split (tools/tests/guard_tuning.py ->
+    docs/results/ws2-guard-tuning.json), not on the split the results are reported on.
+
+    ratio_lo, ratio_hi: the guarded radius is clamped to [ratio_lo, ratio_hi] times the shipped rmin radius,
+                        which caps how far any one curve's speed can move.
+    max_rms_m:          fit residual (RMS distance of the vertices to the fitted path) above this means the model
+                        does not describe the line; fall back to rmin.
+    min_sweep_deg, min_points: an arc swept by fewer degrees or fewer vertices is not determined; fall back.
+    min_rmin_m:         below this rmin radius the fit was worse than rmin in the sweep (corners, ramps); fall back.
+    max_radius_m:       ceiling, the builder's own 600 ft detection limit, so a curve is never made gentler than the
+                        curves the app is built to flag (at most about 34 mph on paved road).
+    """
+
+    ratio_lo: float = 1.0
+    ratio_hi: float = 3.0
+    max_rms_m: float = 3.0
+    min_sweep_deg: float = 0.0
+    min_points: int = 4
+    min_rmin_m: float = 0.0
+    max_radius_m: float = 600 * FT
+
+
+GUARD = GuardParams()
+
+
+def guard_radius(fit_radius_m, rmin_m, rms_m, n_points, sweep_deg, degenerate=False, p: GuardParams = GUARD):
+    """Pure function of the fit's outputs. Returns (radius_m, reason); reason is "fit", "clamped_lo", "clamped_hi",
+    "capped_max_radius" or "fallback_<why>" (radius is then rmin_m)."""
+    if rmin_m is None or not np.isfinite(rmin_m) or rmin_m <= 0:
+        return None, "fallback_no_rmin"
+    if degenerate or fit_radius_m is None or not np.isfinite(fit_radius_m):
+        return rmin_m, "fallback_degenerate"
+    if rmin_m < p.min_rmin_m:
+        return rmin_m, "fallback_small_radius"
+    if not np.isfinite(rms_m) or rms_m > p.max_rms_m:
+        return rmin_m, "fallback_residual"
+    if n_points < p.min_points:
+        return rmin_m, "fallback_few_points"
+    if not np.isfinite(sweep_deg) or sweep_deg < p.min_sweep_deg:
+        return rmin_m, "fallback_small_sweep"
+    r, why = fit_radius_m, "fit"
+    if r < p.ratio_lo * rmin_m:
+        r, why = p.ratio_lo * rmin_m, "clamped_lo"
+    elif r > p.ratio_hi * rmin_m:
+        r, why = p.ratio_hi * rmin_m, "clamped_hi"
+    if r > p.max_radius_m:
+        r, why = (p.max_radius_m if rmin_m <= p.max_radius_m else rmin_m), "capped_max_radius"
+    return float(r), why
+
+
+def fit_guarded(xy: np.ndarray, rmin_m: float, p: GuardParams = GUARD, **kw):
+    """Guarded radius for a polyline whose shipped (rmin) radius is rmin_m. Returns (radius_m, reason, RadiusFit or None)."""
+    f = estimate_radius(xy, **kw)
+    if f is None:
+        return guard_radius(None, rmin_m, math.nan, 0, math.nan, True, p) + (None,)
+    bad = "fit_degenerate_used_profile_radius" in f.flags or "lal_radius_capped" in f.flags
+    r, why = guard_radius(f.radius_m, rmin_m, f.rms_m, f.n_points, f.sweep_deg, bad, p)
+    return r, why, f
+
+
 def fit_stretch(chain_xy: np.ndarray, cum: np.ndarray, s_start: float, s_end: float, margin_m: float = 60.0,
                 **kw) -> RadiusFit | None:
     """Builder hook: radius for a stretch [s_start, s_end] (metres along the chain) found by the old detector.
