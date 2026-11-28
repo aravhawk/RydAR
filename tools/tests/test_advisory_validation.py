@@ -230,3 +230,17 @@ def test_exif_cli_writes_csv_that_validate_reads(tmp_path, db):
     result, summary = av.validate(out, db)
     assert summary["signs"] == 2 and summary["bad_row"] == 1 and summary["matched"] == 1
     assert [r for r in result if r["status"] == "matched"][0]["curve_id"] == "A"
+
+
+def test_nz_validation_helpers():
+    pytest.importorskip("pandas")
+    pytest.importorskip("pyproj")
+    pytest.importorskip("shapely")
+    pytest.importorskip("geopandas")
+    import nz_cas_validation as nz
+
+    assert nz.norm("SH 25A") == "SH25A" and nz.norm("Cardona Valley Rd") == "CARDONAVALLEYRD"
+    m = nz.metrics([0, 4, -6, 12])
+    assert m["n"] == 4 and m["within_5_mph_pct"] == 50 and m["within_10_mph_pct"] == 75 and m["mean_signed_error_mph"] == pytest.approx(2.5)
+    x, y = nz.TO_NZTM.transform(174.7633, -36.8485)
+    assert 1.74e6 < x < 1.76e6 and 5.91e6 < y < 5.93e6
