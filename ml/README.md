@@ -43,3 +43,52 @@ python3 ml/convert_coreml.py ml/runs/roadsurface.pt ios/RydAR/RoadSurface.mlpack
 Commit the package only after a conversion that was actually required. The app loads it from the bundle when Dash opens. The user does not download it, and launch does not load it. Core ML uses one image scale for all channels. Training uses a per-channel standard deviation. The shipped package already uses this conversion.
 
 If conversion fails, train a material-only backup in the Create ML app from the folders made by `ml/prepare_createml_folders.py`, using Image Feature Print V2. Say that it is a Create ML model, and that it is material only.
+
+## Multi-dataset training, augmentation, and Arkansas evaluation
+
+Added after the Beijing-only model above. Nothing here replaces `ios/RydAR/RoadSurface.mlpackage`, and `ml/train_surface.py` still works as before. The numbers in `ml/sequence-test.json` are Beijing numbers. The first Arkansas number appears only after someone labels Arkansas drives and runs `ml/eval_arkansas.py` on them.
+
+| File | Job |
+|---|---|
+| `ml/datasets.py` | Registry. Adapters map each dataset to the three heads. A head a dataset does not label is masked (-1), not cant_tell. `rscd`, `rtk`, and `manifest` (the labeling tool's export). |
+| `ml/train_multi.py` | Trainer over any mix of datasets: masked loss, optional dataset-balanced sampling, group-aware validation, per-dataset validation scores, zero-shot `--eval-dataset`, `--device auto` (cuda, then mps, then cpu). |
+| `ml/augment.py`, `ml/augment_grid.py` | Rain streaks, fog, glare, low light and noise, motion blur, JPEG, white balance, windshield/dash crop, rolling exposure. Presets `none`, `light`, `strong`, or your own JSON. The grid script writes a PNG. |
+| `ml/eval_arkansas.py`, `ml/metrics.py` | Per-head accuracy, macro-F1, confusion matrices, ECE, cluster-bootstrap 95% intervals, per-condition breakdown, as .md and .json. |
+| `ml/labeling/` | Frame extraction from dashcam or iPhone video and a local keyboard labeling page. See `ml/labeling/README.md`. |
+| `ml/fetch_rscd_subset.py` | Downloads a seeded, class-balanced subset of the RSCD train set with HTTP range requests instead of the 6 GB zip. |
+| `ml/check_coreml.py` | Checks a converted package's inputs, outputs, and labels, and on a Mac compares Core ML to PyTorch. |
+
+Dataset licenses (what may go into a free App Store app) are in `docs/results/ws5-dataset-licenses.md`. Only RSCD (370k Mendeley release) and RTK are cleared. Read it before adding a dataset.
+
+### Mac setup (Apple silicon, 16 GB)
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r ml/requirements.txt            # torch uses Metal (mps) by default on macOS
+brew install ffmpeg                           # for ml/labeling only
+python3 -m unittest discover -s ml/tests -t . # 23 tests, no network, no GPU
+```
+
+### Get the allowed data
+
+```bash
+# RSCD: a balanced 200 images per class (5,400 images, about 90 MB), no 6 GB download
+python3 ml/fetch_rscd_subset.py --out ml/data/rscd --per-class 200
+# RTK (CC BY 4.0, 100 MB): download RTK.zip from https://data.mendeley.com/datasets/hssswvmjwf and unzip into ml/data/rtk
+python3 ml/datasets.py summary rscd=ml/data/rscd rtk=ml/data/rtk
+```
+
+### Train and check
+
+```bash
+python3 ml/augment_grid.py --images ml/data/rscd --out /tmp/aug-grid.png   # look at it first
+python3 ml/train_multi.py --dataset rscd=ml/data/rscd --dataset rtk=ml/data/rtk \
+    --aug strong --epochs 6 --batch 32 --device mps --sampler dataset_balanced \
+    --val-fraction 0.25 --out ml/runs/multi.pt
+python3 ml/eval_arkansas.py --labels ml/data/arkansas/frames/labels.csv --checkpoint ml/runs/multi.pt \
+    --out docs/results/arkansas-eval
+python3 ml/convert_coreml.py ml/runs/multi.pt /tmp/RoadSurface.mlpackage
+python3 ml/check_coreml.py ml/runs/multi.pt /tmp/RoadSurface.mlpackage
+```
+
+Do not copy a new package into `ios/` until the Arkansas evaluation beats the shipped model on the same labeled frames. Run `eval_arkansas.py` with the shipped checkpoint first so there is a baseline.

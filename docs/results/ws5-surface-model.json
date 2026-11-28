@@ -1,0 +1,777 @@
+{
+  "label": "SMOKE TEST. Small RSCD subset, 5 epochs, CPU. Not model quality. Not Arkansas.",
+  "data_summary": {
+    "rscd": {
+      "images": 5400,
+      "heads": {
+        "material": {
+          "labeled": 4800,
+          "masked": 600,
+          "paved": 3600,
+          "unpaved": 1200,
+          "cant_tell": 0
+        },
+        "friction": {
+          "labeled": 5400,
+          "masked": 0,
+          "dry": 1600,
+          "wet": 1600,
+          "water": 1600,
+          "snow_ice": 600,
+          "cant_tell": 0
+        },
+        "uneven": {
+          "labeled": 3600,
+          "masked": 1800,
+          "smooth": 1200,
+          "slight": 1200,
+          "severe": 1200,
+          "cant_tell": 0
+        }
+      }
+    },
+    "rtk": {
+      "images": 701,
+      "heads": {
+        "material": {
+          "labeled": 701,
+          "masked": 0,
+          "paved": 501,
+          "unpaved": 200,
+          "cant_tell": 0
+        },
+        "friction": {
+          "labeled": 0,
+          "masked": 701,
+          "dry": 0,
+          "wet": 0,
+          "water": 0,
+          "snow_ice": 0,
+          "cant_tell": 0
+        },
+        "uneven": {
+          "labeled": 0,
+          "masked": 701,
+          "smooth": 0,
+          "slight": 0,
+          "severe": 0,
+          "cant_tell": 0
+        }
+      }
+    }
+  },
+  "fetch_rscd": {
+    "classes": 27,
+    "train_members_in_zip": 370151,
+    "chosen": 5400,
+    "downloaded_now": 0,
+    "seed": 17,
+    "out": "ml/data/rscd"
+  },
+  "unit_tests": [
+    "Ran",
+    "23",
+    "tests",
+    "in",
+    "0.059s",
+    "OK"
+  ],
+  "timings": [
+    "unit_tests_done 0s",
+    "data_ready 1s",
+    "r1_rscd_noaug_done 6s",
+    "r2_rscd_strongaug_done 422s",
+    "r3_rscd_rtk_strongaug_done 870s",
+    "coreml_done 877s"
+  ],
+  "coreml_check": {
+    "input": {
+      "name": "image",
+      "width": 224,
+      "height": 224
+    },
+    "outputs": [
+      "material",
+      "friction",
+      "uneven"
+    ],
+    "metadata": {
+      "friction_labels": "dry,wet,water,snow_ice,cant_tell",
+      "com.github.apple.coremltools.version": "9.0",
+      "com.github.apple.coremltools.source_dialect": "TorchScript",
+      "com.github.apple.coremltools.conversion_date": "2026-11-28",
+      "training_datasets": "rscd=ml/data/rscd rtk=ml/data/rtk",
+      "uneven_labels": "smooth,slight,severe,cant_tell",
+      "com.github.apple.coremltools.source": "torch==2.15.0+cpu",
+      "material_labels": "paved,unpaved,cant_tell"
+    },
+    "structure": {
+      "input_ok": true,
+      "outputs_ok": true,
+      "labels_ok": true
+    },
+    "numeric_parity": "prediction not run (Core ML runtime not available on this OS)"
+  },
+  "corruptions": {
+    "label": "SYNTHETIC corruptions on held-out images. Not a road test. Not Arkansas.",
+    "images": 600,
+    "strength": 0.7,
+    "seed": 17,
+    "checkpoints": {
+      "ml/runs/smoke/r1_rscd_noaug.pt": {
+        "clean": {
+          "material": 0.8671726755218216,
+          "friction": 0.7466666666666667,
+          "uneven": 0.7048346055979644
+        },
+        "dash_crop": {
+          "material": 0.8462998102466793,
+          "friction": 0.715,
+          "uneven": 0.7048346055979644
+        },
+        "rolling_exposure": {
+          "material": 0.872865275142315,
+          "friction": 0.715,
+          "uneven": 0.7048346055979644
+        },
+        "white_balance": {
+          "material": 0.8007590132827325,
+          "friction": 0.5566666666666666,
+          "uneven": 0.5801526717557252
+        },
+        "fog": {
+          "material": 0.7666034155597723,
+          "friction": 0.6083333333333333,
+          "uneven": 0.5292620865139949
+        },
+        "rain_streaks": {
+          "material": 0.8766603415559773,
+          "friction": 0.6333333333333333,
+          "uneven": 0.6590330788804071
+        },
+        "glare": {
+          "material": 0.8481973434535104,
+          "friction": 0.5983333333333334,
+          "uneven": 0.6412213740458015
+        },
+        "low_light": {
+          "material": 0.7324478178368121,
+          "friction": 0.415,
+          "uneven": 0.4758269720101781
+        },
+        "motion_blur": {
+          "material": 0.8444022770398482,
+          "friction": 0.6383333333333333,
+          "uneven": 0.6106870229007634
+        },
+        "jpeg": {
+          "material": 0.8633776091081594,
+          "friction": 0.72,
+          "uneven": 0.6997455470737913
+        }
+      },
+      "ml/runs/smoke/r2_rscd_strongaug.pt": {
+        "clean": {
+          "material": 0.793168880455408,
+          "friction": 0.685,
+          "uneven": 0.6666666666666666
+        },
+        "dash_crop": {
+          "material": 0.7722960151802657,
+          "friction": 0.665,
+          "uneven": 0.6641221374045801
+        },
+        "rolling_exposure": {
+          "material": 0.7798861480075902,
+          "friction": 0.6583333333333333,
+          "uneven": 0.6666666666666666
+        },
+        "white_balance": {
+          "material": 0.793168880455408,
+          "friction": 0.67,
+          "uneven": 0.6615776081424937
+        },
+        "fog": {
+          "material": 0.8064516129032258,
+          "friction": 0.545,
+          "uneven": 0.5903307888040712
+        },
+        "rain_streaks": {
+          "material": 0.7722960151802657,
+          "friction": 0.6533333333333333,
+          "uneven": 0.6412213740458015
+        },
+        "glare": {
+          "material": 0.7874762808349146,
+          "friction": 0.6483333333333333,
+          "uneven": 0.6564885496183206
+        },
+        "low_light": {
+          "material": 0.7400379506641366,
+          "friction": 0.465,
+          "uneven": 0.6081424936386769
+        },
+        "motion_blur": {
+          "material": 0.7647058823529411,
+          "friction": 0.5916666666666667,
+          "uneven": 0.6335877862595419
+        },
+        "jpeg": {
+          "material": 0.777988614800759,
+          "friction": 0.6833333333333333,
+          "uneven": 0.6692111959287532
+        }
+      }
+    }
+  },
+  "runs": {
+    "r1_rscd_noaug": {
+      "title": "RSCD only, no augmentation",
+      "train_images": 4050,
+      "validation_images": 1350,
+      "epochs": 5,
+      "device": "cpu",
+      "train_seconds": 416.5,
+      "loss_per_epoch": [
+        2.7416018358866374,
+        2.3175797680277883,
+        1.9883368281376215,
+        1.6374625558028986,
+        1.254008677388415
+      ],
+      "last_epoch_validation_by_dataset": {
+        "rscd": {
+          "material": {
+            "n": 1200,
+            "accuracy": 0.8683333333333333,
+            "macro_f1": 0.8292697861550042,
+            "ece": 0.019452539285024002
+          },
+          "friction": {
+            "n": 1350,
+            "accuracy": 0.7392592592592593,
+            "macro_f1": 0.7502526974347297,
+            "ece": 0.05881315970862353
+          },
+          "uneven": {
+            "n": 900,
+            "accuracy": 0.6811111111111111,
+            "macro_f1": 0.6790744196432579,
+            "ece": 0.07616175211138196
+          }
+        }
+      },
+      "last_epoch_zero_shot_or_eval_only_rtk": {
+        "material": {
+          "n": 701,
+          "accuracy": 0.6947218259629101,
+          "macro_f1": 0.462084050487665,
+          "ece": 0.17742711620221974
+        },
+        "friction": {
+          "n": 0
+        },
+        "uneven": {
+          "n": 0
+        }
+      },
+      "rtk_heldout_checkpoint_eval": {
+        "frames": 151,
+        "groups": 4,
+        "overall": {
+          "material": {
+            "n": 151,
+            "accuracy": 0.6688741721854304,
+            "macro_f1": 0.4192307692307693,
+            "ece": 0.2700410015535671,
+            "mean_confidence": 0.9389151334762573,
+            "classes": [
+              "paved",
+              "unpaved",
+              "cant_tell"
+            ],
+            "support": [
+              101,
+              50,
+              0
+            ],
+            "per_class_f1": [
+              0.8000000000000002,
+              0.038461538461538464,
+              0.0
+            ],
+            "confusion_rows_truth_cols_pred": [
+              [
+                100,
+                1,
+                0
+              ],
+              [
+                49,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            "ci95": {
+              "accuracy": [
+                0.11764705882352941,
+                1.0
+              ],
+              "macro_f1": [
+                0.10526315789473684,
+                1.0
+              ],
+              "ece": [
+                0.009371881391487868,
+                0.7730044313505584
+              ],
+              "resamples": 1000,
+              "clusters": 4
+            }
+          },
+          "friction": {
+            "n": 0
+          },
+          "uneven": {
+            "n": 0
+          }
+        },
+        "by_condition": {},
+        "min_n_for_condition_claims": 30,
+        "meta": {
+          "labels": "ml/runs/smoke/rtk_heldout.csv",
+          "checkpoint": "ml/runs/smoke/r1_rscd_noaug.pt",
+          "crop": "phone lower-center crop (x 25-75%, y 55-100%) unless the row says crop=none",
+          "resamples": 1000,
+          "seed": 17
+        }
+      },
+      "rtk_all_zero_shot_checkpoint_eval": {
+        "frames": 701,
+        "groups": 15,
+        "overall": {
+          "material": {
+            "n": 701,
+            "accuracy": 0.6947218259629101,
+            "macro_f1": 0.462084050487665,
+            "ece": 0.17742711620221974,
+            "mean_confidence": 0.864287793636322,
+            "classes": [
+              "paved",
+              "unpaved",
+              "cant_tell"
+            ],
+            "support": [
+              501,
+              200,
+              0
+            ],
+            "per_class_f1": [
+              0.8158347676419966,
+              0.10833333333333334,
+              0.0
+            ],
+            "confusion_rows_truth_cols_pred": [
+              [
+                474,
+                27,
+                0
+              ],
+              [
+                187,
+                13,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            "ci95": {
+              "accuracy": [
+                0.5320615775142358,
+                0.8493333333333334
+              ],
+              "macro_f1": [
+                0.3791078868955453,
+                0.53431015910448
+              ],
+              "ece": [
+                0.05360598811987624,
+                0.33383169464187235
+              ],
+              "resamples": 1000,
+              "clusters": 15
+            }
+          },
+          "friction": {
+            "n": 0
+          },
+          "uneven": {
+            "n": 0
+          }
+        },
+        "by_condition": {},
+        "min_n_for_condition_claims": 30,
+        "meta": {
+          "labels": "ml/runs/smoke/rtk_all.csv",
+          "checkpoint": "ml/runs/smoke/r1_rscd_noaug.pt",
+          "crop": "phone lower-center crop (x 25-75%, y 55-100%) unless the row says crop=none",
+          "resamples": 1000,
+          "seed": 17
+        }
+      }
+    },
+    "r2_rscd_strongaug": {
+      "title": "RSCD only, strong augmentation",
+      "train_images": 4050,
+      "validation_images": 1350,
+      "epochs": 5,
+      "device": "cpu",
+      "train_seconds": 409.1,
+      "loss_per_epoch": [
+        3.0339731011567292,
+        2.7660435419906806,
+        2.628579557677846,
+        2.391366808385025,
+        2.1745176271744717
+      ],
+      "last_epoch_validation_by_dataset": {
+        "rscd": {
+          "material": {
+            "n": 1200,
+            "accuracy": 0.7966666666666666,
+            "macro_f1": 0.7575508662919526,
+            "ece": 0.03032595937450728
+          },
+          "friction": {
+            "n": 1350,
+            "accuracy": 0.677037037037037,
+            "macro_f1": 0.6838235806505231,
+            "ece": 0.028468156125810416
+          },
+          "uneven": {
+            "n": 900,
+            "accuracy": 0.6577777777777778,
+            "macro_f1": 0.6601457719572613,
+            "ece": 0.026898783677154117
+          }
+        }
+      },
+      "last_epoch_zero_shot_or_eval_only_rtk": {
+        "material": {
+          "n": 701,
+          "accuracy": 0.7061340941512125,
+          "macro_f1": 0.5248427176287873,
+          "ece": 0.05225592154408999
+        },
+        "friction": {
+          "n": 0
+        },
+        "uneven": {
+          "n": 0
+        }
+      },
+      "rtk_heldout_checkpoint_eval": {
+        "frames": 151,
+        "groups": 4,
+        "overall": {
+          "material": {
+            "n": 151,
+            "accuracy": 0.7483443708609272,
+            "macro_f1": 0.6393916540975364,
+            "ece": 0.11480495077095287,
+            "mean_confidence": 0.7634927034378052,
+            "classes": [
+              "paved",
+              "unpaved",
+              "cant_tell"
+            ],
+            "support": [
+              101,
+              50,
+              0
+            ],
+            "per_class_f1": [
+              0.8376068376068375,
+              0.4411764705882353,
+              0.0
+            ],
+            "confusion_rows_truth_cols_pred": [
+              [
+                98,
+                3,
+                0
+              ],
+              [
+                35,
+                15,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            "ci95": {
+              "accuracy": [
+                0.4117647058823529,
+                0.9607843137254902
+              ],
+              "macro_f1": [
+                0.39285714285714285,
+                0.98
+              ],
+              "ece": [
+                0.10782201021909715,
+                0.40107880386651734
+              ],
+              "resamples": 1000,
+              "clusters": 4
+            }
+          },
+          "friction": {
+            "n": 0
+          },
+          "uneven": {
+            "n": 0
+          }
+        },
+        "by_condition": {},
+        "min_n_for_condition_claims": 30,
+        "meta": {
+          "labels": "ml/runs/smoke/rtk_heldout.csv",
+          "checkpoint": "ml/runs/smoke/r2_rscd_strongaug.pt",
+          "crop": "phone lower-center crop (x 25-75%, y 55-100%) unless the row says crop=none",
+          "resamples": 1000,
+          "seed": 17
+        }
+      },
+      "rtk_all_zero_shot_checkpoint_eval": {
+        "frames": 701,
+        "groups": 15,
+        "overall": {
+          "material": {
+            "n": 701,
+            "accuracy": 0.7061340941512125,
+            "macro_f1": 0.5248427176287873,
+            "ece": 0.05225592154408999,
+            "mean_confidence": 0.74589604139328,
+            "classes": [
+              "paved",
+              "unpaved",
+              "cant_tell"
+            ],
+            "support": [
+              501,
+              200,
+              0
+            ],
+            "per_class_f1": [
+              0.8183421516754851,
+              0.23134328358208958,
+              0.0
+            ],
+            "confusion_rows_truth_cols_pred": [
+              [
+                464,
+                37,
+                0
+              ],
+              [
+                169,
+                31,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            "ci95": {
+              "accuracy": [
+                0.56632423662953,
+                0.8453840228245364
+              ],
+              "macro_f1": [
+                0.451192409421617,
+                0.5902234725527227
+              ],
+              "ece": [
+                0.03907289094328878,
+                0.17212348746774425
+              ],
+              "resamples": 1000,
+              "clusters": 15
+            }
+          },
+          "friction": {
+            "n": 0
+          },
+          "uneven": {
+            "n": 0
+          }
+        },
+        "by_condition": {},
+        "min_n_for_condition_claims": 30,
+        "meta": {
+          "labels": "ml/runs/smoke/rtk_all.csv",
+          "checkpoint": "ml/runs/smoke/r2_rscd_strongaug.pt",
+          "crop": "phone lower-center crop (x 25-75%, y 55-100%) unless the row says crop=none",
+          "resamples": 1000,
+          "seed": 17
+        }
+      }
+    },
+    "r3_rscd_rtk_strongaug": {
+      "title": "RSCD + RTK (balanced sampling), strong augmentation",
+      "train_images": 4600,
+      "validation_images": 1501,
+      "epochs": 5,
+      "device": "cpu",
+      "train_seconds": 440.6,
+      "loss_per_epoch": [
+        3.155400796143905,
+        2.917999400677888,
+        2.7274902036915654,
+        2.5163944692197053,
+        2.3898592360123345
+      ],
+      "last_epoch_validation_by_dataset": {
+        "rscd": {
+          "material": {
+            "n": 1200,
+            "accuracy": 0.7258333333333333,
+            "macro_f1": 0.6788465809118707,
+            "ece": 0.03030995200077692
+          },
+          "friction": {
+            "n": 1350,
+            "accuracy": 0.5822222222222222,
+            "macro_f1": 0.5707047439858774,
+            "ece": 0.04330481202514083
+          },
+          "uneven": {
+            "n": 900,
+            "accuracy": 0.6055555555555555,
+            "macro_f1": 0.6037343053365906,
+            "ece": 0.02836027055978775
+          }
+        },
+        "rtk": {
+          "material": {
+            "n": 151,
+            "accuracy": 0.9602649006622517,
+            "macro_f1": 0.9536620294599019,
+            "ece": 0.04920860236843691
+          },
+          "friction": {
+            "n": 0
+          },
+          "uneven": {
+            "n": 0
+          }
+        }
+      },
+      "last_epoch_zero_shot_or_eval_only_rtk": {
+        "material": {
+          "n": 701,
+          "accuracy": 0.9743223965763196,
+          "macro_f1": 0.9686119402985074,
+          "ece": 0.035935284322746786
+        },
+        "friction": {
+          "n": 0
+        },
+        "uneven": {
+          "n": 0
+        }
+      },
+      "rtk_heldout_checkpoint_eval": {
+        "frames": 151,
+        "groups": 4,
+        "overall": {
+          "material": {
+            "n": 151,
+            "accuracy": 0.9602649006622517,
+            "macro_f1": 0.9536620294599019,
+            "ece": 0.04920860236843691,
+            "mean_confidence": 0.9188191890716553,
+            "classes": [
+              "paved",
+              "unpaved",
+              "cant_tell"
+            ],
+            "support": [
+              101,
+              50,
+              0
+            ],
+            "per_class_f1": [
+              0.9711538461538461,
+              0.9361702127659575,
+              0.0
+            ],
+            "confusion_rows_truth_cols_pred": [
+              [
+                101,
+                0,
+                0
+              ],
+              [
+                6,
+                44,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            "ci95": {
+              "accuracy": [
+                0.9215686274509803,
+                1.0
+              ],
+              "macro_f1": [
+                0.8517441860465116,
+                1.0
+              ],
+              "ece": [
+                0.02697626037417717,
+                0.12522028941734165
+              ],
+              "resamples": 1000,
+              "clusters": 4
+            }
+          },
+          "friction": {
+            "n": 0
+          },
+          "uneven": {
+            "n": 0
+          }
+        },
+        "by_condition": {},
+        "min_n_for_condition_claims": 30,
+        "meta": {
+          "labels": "ml/runs/smoke/rtk_heldout.csv",
+          "checkpoint": "ml/runs/smoke/r3_rscd_rtk_strongaug.pt",
+          "crop": "phone lower-center crop (x 25-75%, y 55-100%) unless the row says crop=none",
+          "resamples": 1000,
+          "seed": 17
+        }
+      },
+      "rtk_all_zero_shot_checkpoint_eval": null
+    }
+  }
+}
