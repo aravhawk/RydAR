@@ -1,0 +1,516 @@
+import Foundation
+
+// Replay and benchmark harness. It links the app's own TripEngine, Screening, PassLog,
+// SQLiteCurveStore and CompactCurveStore sources (symlinked from ios/RydAR) and drives them
+// with GPX fixtures or seeded synthetic drives, once per road file, then compares the results.
+
+struct SplitMix64 {
+    var state: UInt64
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
+    }
+    mutating func unit() -> Double { Double(next() >> 11) / Double(1 << 53) }
+    mutating func gauss() -> Double {
+        let u = max(unit(), 1e-12)
+        return (-2 * log(u)).squareRoot() * cos(2 * .pi * unit())
+    }
+    mutating func below(_ n: Int) -> Int { Int(next() % UInt64(n)) }
+}
+
+final class RecordingSpeech: PromptPlaying {
+    func speakWarning(_ line: String) throws {}
+}
+
+struct DriveFix {
+    var latitude: Double
+    var longitude: Double
+    var speed: Double
+    var course: Double
+}
+
+struct Drive {
+    var name: String
+    var speed: Double
+    var fixes: [DriveFix]
+}
+
+struct FixRecord {
+    var matched: String?
+    var distance: Double?
+    var notice: String?
+    var spoke: String?
+    var lookAhead: Double?
+}
+
+struct RunResult {
+    var fixes: [FixRecord]
+    var passes: [String]
+}
+
+// MARK: geometry helpers
+
+let mPerDegLat = Geo.metersPerDegreeLatitude
+
+func bearing(from a: (Double, Double), to b: (Double, Double)) -> Double {
+    let east = (b.1 - a.1) * Geo.metersPerDegreeLongitude(a.0)
+    let north = (b.0 - a.0) * mPerDegLat
+    var degrees = atan2(east, north) * 180 / .pi
+    if degrees < 0 { degrees += 360 }
+    return degrees
+}
+
+func offset(_ p: (Double, Double), meters: Double, bearingDegrees: Double) -> (Double, Double) {
+    let r = bearingDegrees * .pi / 180
+    return (p.0 + meters * cos(r) / mPerDegLat, p.1 + meters * sin(r) / Geo.metersPerDegreeLongitude(p.0))
+}
+
+/// One fix per second along the waypoints at a constant speed, like simctl location start.
+func resample(_ waypoints: [(Double, Double)], speed: Double, name: String) -> Drive {
+    var cumulative = [0.0]
+    for index in 1..<waypoints.count {
+        let a = waypoints[index - 1]
+        let b = waypoints[index]
+        cumulative.append(cumulative[index - 1] + Geo.distanceMeters(fromLat: a.0, fromLon: a.1, toLat: b.0, toLon: b.1))
+    }
+    let total = cumulative.last ?? 0
+    var fixes: [DriveFix] = []
+    var segment = 0
+    var s = 0.0
+    while s <= total {
+        while segment < waypoints.count - 2, cumulative[segment + 1] < s { segment += 1 }
+        let a = waypoints[segment]
+        let b = waypoints[segment + 1]
+        let span = cumulative[segment + 1] - cumulative[segment]
+        let t = span > 1e-9 ? (s - cumulative[segment]) / span : 0
+        fixes.append(DriveFix(
+            latitude: a.0 + (b.0 - a.0) * t,
+            longitude: a.1 + (b.1 - a.1) * t,
+            speed: speed,
+            course: bearing(from: a, to: b)
+        ))
+        s += speed
+    }
+    return Drive(name: name, speed: speed, fixes: fixes)
+}
+
+func parseGPX(_ path: String) throws -> [(Double, Double)] {
+    let text = try String(contentsOfFile: path, encoding: .utf8)
+    let regex = try NSRegularExpression(pattern: "<wpt lat=\"([-0-9.]+)\" lon=\"([-0-9.]+)\"")
+    let range = NSRange(text.startIndex..., in: text)
+    return regex.matches(in: text, range: range).compactMap { match in
+        guard let lat = Range(match.range(at: 1), in: text), let lon = Range(match.range(at: 2), in: text),
+              let la = Double(text[lat]), let lo = Double(text[lon]) else { return nil }
+        return (la, lo)
+    }
+}
+
+// MARK: running the app's engine
+
+var runCounter = 0
+
+func run(store: any CurveStore, drive: Drive, scratch: String, jitter: Double, seed: UInt64) throws -> RunResult {
+    runCounter += 1
+    let url = URL(fileURLWithPath: "\(scratch)/run-\(runCounter).sqlite")
+    defer { for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: url.path + suffix) } }
+    let log = try PassLog(databaseURL: url)
+    let engine = TripEngine(store: store, passLog: log, speech: RecordingSpeech())
+    let start = Date(timeIntervalSince1970: 1_800_000_000)
+    try engine.beginTrip(driverMode: .adult, at: start, startSensors: false)
+    var noise = SplitMix64(state: seed)
+    var records: [FixRecord] = []
+    var passes: [String] = []
+    for (index, fix) in drive.fixes.enumerated() {
+        var lat = fix.latitude
+        var lon = fix.longitude
+        if jitter > 0 {
+            lat += noise.gauss() * jitter / mPerDegLat
+            lon += noise.gauss() * jitter / Geo.metersPerDegreeLongitude(lat)
+        }
+        let moment = start.addingTimeInterval(Double(index))
+        let update = engine.handle(
+            fix: LocationFix(
+                latitude: lat, longitude: lon, speedMps: fix.speed, speedAccuracyMps: 1.0,
+                courseDegrees: fix.course, horizontalAccuracyMeters: 5, timestamp: moment
+            ),
+            braking: false,
+            now: moment
+        )
+        records.append(FixRecord(
+            matched: update.matchedCurveID,
+            distance: update.distanceMeters,
+            notice: update.advisoryNotice,
+            spoke: update.prompt == .speak ? update.spokenLine : nil,
+            lookAhead: update.lookAheadMeters
+        ))
+        passes.append(contentsOf: update.completed.map(\.curveID))
+    }
+    engine.endTrip()
+    return RunResult(fixes: records, passes: passes)
+}
+
+// MARK: comparison
+
+struct Totals {
+    var drives = 0
+    var identicalWarnings = 0
+    var timingShiftOnly = 0
+    var differentWarnings = 0
+    var fixes = 0
+    var fixSameFocus = 0
+    var fixSameNotice = 0
+    var identicalPasses = 0
+    var warningsOld = 0
+    var warningsNew = 0
+    var warningsMatchedExactly = 0
+    var spokenStringMismatch = 0
+    var distanceDeltas: [Double] = []
+    var fixShifts: [Int] = []
+    var differences: [[String: Any]] = []
+}
+
+func compare(name: String, speed: Double, old: RunResult, new: RunResult, totals: inout Totals) {
+    totals.drives += 1
+    var oldSpokes: [(Int, String, String)] = []
+    var newSpokes: [(Int, String, String)] = []
+    for index in old.fixes.indices {
+        let a = old.fixes[index]
+        let b = new.fixes[index]
+        totals.fixes += 1
+        if a.matched == b.matched { totals.fixSameFocus += 1 }
+        if a.notice == b.notice { totals.fixSameNotice += 1 }
+        if let da = a.distance, let db = b.distance, a.matched == b.matched { totals.distanceDeltas.append(abs(da - db)) }
+        if let line = a.spoke { oldSpokes.append((index, line, a.matched ?? "")) }
+        if let line = b.spoke { newSpokes.append((index, line, b.matched ?? "")) }
+    }
+    totals.warningsOld += oldSpokes.count
+    totals.warningsNew += newSpokes.count
+    if old.passes == new.passes { totals.identicalPasses += 1 }
+    let same = oldSpokes.count == newSpokes.count && zip(oldSpokes, newSpokes).allSatisfy { $0 == $1 }
+    if same {
+        totals.identicalWarnings += 1
+        totals.warningsMatchedExactly += oldSpokes.count
+        return
+    }
+    let sameButShifted = oldSpokes.count == newSpokes.count && zip(oldSpokes, newSpokes).allSatisfy {
+        $0.1 == $1.1 && $0.2 == $1.2 && abs($0.0 - $1.0) <= 1
+    }
+    var entry: [String: Any] = [
+        "drive": name, "speed_mps": speed,
+        "old": oldSpokes.map { ["fix": $0.0, "line": $0.1, "curve": $0.2] },
+        "new": newSpokes.map { ["fix": $0.0, "line": $0.1, "curve": $0.2] },
+    ]
+    if sameButShifted {
+        totals.timingShiftOnly += 1
+        totals.warningsMatchedExactly += oldSpokes.count
+        for (a, b) in zip(oldSpokes, newSpokes) { totals.fixShifts.append(b.0 - a.0) }
+        entry["kind"] = "same warnings, speaks one fix earlier or later"
+        let shifted = zip(oldSpokes, newSpokes).first { $0.0.0 != $0.1.0 }
+        if let (a, b) = shifted {
+            entry["old_distance_at_speak_m"] = old.fixes[a.0].distance as Any
+            entry["new_distance_at_speak_m"] = new.fixes[b.0].distance as Any
+            entry["old_lookahead_m"] = old.fixes[a.0].lookAhead as Any
+            entry["new_lookahead_m"] = new.fixes[b.0].lookAhead as Any
+        }
+    } else {
+        totals.differentWarnings += 1
+        let oldKeys = Set(oldSpokes.map { $0.2 + "|" + $0.1 })
+        let newKeys = Set(newSpokes.map { $0.2 + "|" + $0.1 })
+        totals.spokenStringMismatch += Set(oldSpokes.map(\.2)) == Set(newSpokes.map(\.2)) && oldKeys != newKeys ? 1 : 0
+        entry["kind"] = "different warnings"
+    }
+    totals.differences.append(entry)
+}
+
+func percentile(_ values: [Double], _ p: Double) -> Double {
+    guard !values.isEmpty else { return 0 }
+    let sorted = values.sorted()
+    return sorted[min(sorted.count - 1, Int(Double(sorted.count - 1) * p))]
+}
+
+func totalsJSON(_ t: Totals) -> [String: Any] {
+    let drives = Double(max(1, t.drives))
+    return [
+        "drives": t.drives,
+        "identical_warning_sequence": t.identicalWarnings,
+        "identical_warning_sequence_pct": 100 * Double(t.identicalWarnings) / drives,
+        "same_warnings_one_fix_timing_shift": t.timingShiftOnly,
+        "different_warnings": t.differentWarnings,
+        "warnings_old": t.warningsOld,
+        "warnings_new": t.warningsNew,
+        "warnings_matching_exactly_incl_fix_index": t.warningsMatchedExactly,
+        "same_curves_warned_pct": 100 * Double(t.identicalWarnings + t.timingShiftOnly) / drives,
+        "fixes_compared": t.fixes,
+        "fix_same_focus_curve_pct": 100 * Double(t.fixSameFocus) / Double(max(1, t.fixes)),
+        "fix_same_advisory_notice_pct": 100 * Double(t.fixSameNotice) / Double(max(1, t.fixes)),
+        "drives_with_identical_completed_passes_pct": 100 * Double(t.identicalPasses) / drives,
+        "focus_distance_delta_m": [
+            "samples": t.distanceDeltas.count,
+            "mean": t.distanceDeltas.isEmpty ? 0 : t.distanceDeltas.reduce(0, +) / Double(t.distanceDeltas.count),
+            "p95": percentile(t.distanceDeltas, 0.95),
+            "max": t.distanceDeltas.max() ?? 0,
+        ],
+        "differences": Array(t.differences.prefix(300)),
+        "differences_total": t.differences.count,
+    ]
+}
+
+// MARK: commands
+
+func arguments() -> (command: String, options: [String: String], positional: [String]) {
+    var args = Array(CommandLine.arguments.dropFirst())
+    let command = args.isEmpty ? "" : args.removeFirst()
+    var options: [String: String] = [:]
+    var positional: [String] = []
+    var index = 0
+    while index < args.count {
+        if args[index].hasPrefix("--"), index + 1 < args.count {
+            options[String(args[index].dropFirst(2))] = args[index + 1]
+            index += 2
+        } else {
+            positional.append(args[index])
+            index += 1
+        }
+    }
+    return (command, options, positional)
+}
+
+func writeJSON(_ object: [String: Any], to path: String?) throws {
+    let data = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
+    if let path { try data.write(to: URL(fileURLWithPath: path)) } else { print(String(decoding: data, as: UTF8.self)) }
+}
+
+func residentKB() -> Int {
+    guard let status = try? String(contentsOfFile: "/proc/self/status", encoding: .utf8) else { return 0 }
+    for line in status.split(separator: "\n") where line.hasPrefix("VmRSS:") {
+        return Int(line.split(separator: " ").dropFirst().first ?? "0") ?? 0
+    }
+    return 0
+}
+
+func now() -> Double {
+    var ts = timespec()
+    clock_gettime(CLOCK_MONOTONIC, &ts)
+    return Double(ts.tv_sec) * 1000 + Double(ts.tv_nsec) / 1e6
+}
+
+func loadSamples(_ path: String) throws -> [(id: String, lat: Double, lon: Double)] {
+    try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n").compactMap { line in
+        let f = line.split(separator: "\t")
+        guard f.count == 3, let lat = Double(f[1]), let lon = Double(f[2]) else { return nil }
+        return (String(f[0]), lat, lon)
+    }
+}
+
+func timed(_ times: inout [Double], _ body: () -> Void) {
+    let start = now()
+    body()
+    times.append((now() - start) * 1000)
+}
+
+func summary(_ times: [Double]) -> [String: Any] {
+    ["n": times.count, "p50_us": percentile(times, 0.5), "p95_us": percentile(times, 0.95),
+     "max_us": times.max() ?? 0, "mean_us": times.isEmpty ? 0 : times.reduce(0, +) / Double(times.count)]
+}
+
+func openStores(_ options: [String: String]) throws -> (old: SQLiteCurveStore, new: CompactCurveStore) {
+    guard let oldPath = options["old"], let newPath = options["compact"] else { fatalError("--old and --compact required") }
+    return (try SQLiteCurveStore(databaseURL: URL(fileURLWithPath: oldPath)), try CompactCurveStore(fileURL: URL(fileURLWithPath: newPath)))
+}
+
+let cli = arguments()
+let scratch = options(cli.options["scratch"]) 
+func options(_ v: String?) -> String {
+    let dir = v ?? NSTemporaryDirectory() + "rydar-replay"
+    try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+    return dir
+}
+
+switch cli.command {
+case "sample":
+    // Seeded list of warnable curves from the old file: id, marker lat, marker lon.
+    guard let oldPath = cli.options["old"], let out = cli.options["out"] else { fatalError("--old --out") }
+    let seed = UInt64(cli.options["seed"] ?? "1") ?? 1
+    let count = Int(cli.options["count"] ?? "1000") ?? 1000
+    let connection = try SQLiteConnection(url: URL(fileURLWithPath: oldPath), readonly: true)
+    var rows: [(String, Double, Double)] = []
+    try connection.query("SELECT id, lat, lon FROM curves WHERE quality_flags = '' AND closed_loop = 0 AND radius_ft >= 50 AND (rd_class IS NULL OR (lower(rd_class) NOT LIKE '%private%' AND lower(rd_class) NOT LIKE '%ramp%')) ORDER BY id") { statement in
+        rows.append((connection.text(statement, 0), connection.double(statement, 1), connection.double(statement, 2)))
+    }
+    var rng = SplitMix64(state: seed)
+    for index in stride(from: rows.count - 1, to: 0, by: -1) { rows.swapAt(index, rng.below(index + 1)) }
+    let text = rows.prefix(count).map { "\($0.0)\t\($0.1)\t\($0.2)" }.joined(separator: "\n") + "\n"
+    try text.write(toFile: out, atomically: true, encoding: .utf8)
+    print("wrote \(min(count, rows.count)) of \(rows.count) warnable-by-SQL curves to \(out)")
+
+case "gpx":
+    let stores = try openStores(cli.options)
+    let speeds = (cli.options["speeds"] ?? "6,10,15,20,25").split(separator: ",").compactMap { Double($0) }
+    var totals = Totals()
+    var checks: [[String: Any]] = []
+    for path in cli.positional {
+        let waypoints = try parseGPX(path)
+        let name = (path as NSString).lastPathComponent
+        for speed in speeds {
+            let drive = resample(waypoints, speed: speed, name: "\(name)@\(speed)")
+            let old = try run(store: stores.old, drive: drive, scratch: scratch, jitter: 0, seed: 0)
+            let new = try run(store: stores.new, drive: drive, scratch: scratch, jitter: 0, seed: 0)
+            compare(name: drive.name, speed: speed, old: old, new: new, totals: &totals)
+            checks.append([
+                "drive": drive.name, "fixes": drive.fixes.count,
+                "old_spoken": old.fixes.compactMap(\.spoke), "new_spoken": new.fixes.compactMap(\.spoke),
+                "old_passes": old.passes, "new_passes": new.passes,
+            ])
+        }
+    }
+    var result = totalsJSON(totals)
+    result["drives_detail"] = checks
+    try writeJSON(result, to: cli.options["out"])
+
+case "synth":
+    let stores = try openStores(cli.options)
+    guard let samplePath = cli.options["samples"] else { fatalError("--samples") }
+    let samples = try loadSamples(samplePath)
+    let speeds = (cli.options["speeds"] ?? "8,13,18,24").split(separator: ",").compactMap { Double($0) }
+    let jitter = Double(cli.options["jitter"] ?? "0") ?? 0
+    let seed = UInt64(cli.options["seed"] ?? "1") ?? 1
+    let count = min(Int(cli.options["count"] ?? "1000") ?? 1000, samples.count)
+    var rng = SplitMix64(state: seed &+ 77)
+    var totals = Totals()
+    var perSpeed: [Double: Totals] = [:]
+    var skipped = 0
+    let started = now()
+    for sample in samples.prefix(count) {
+        guard let curve = stores.old.curve(id: sample.id), curve.coordinates.count >= 2 else { skipped += 1; continue }
+        var path = curve.coordinates.map { ($0.latitude, $0.longitude) }
+        if rng.below(2) == 1 { path.reverse() }
+        let head = bearing(from: path[0], to: path[1])
+        let tail = bearing(from: path[path.count - 2], to: path[path.count - 1])
+        var waypoints: [(Double, Double)] = []
+        for back in stride(from: 450.0, to: 0.0, by: -10.0) {
+            waypoints.append(offset(path[0], meters: -back, bearingDegrees: head))
+        }
+        waypoints.append(contentsOf: path)
+        for ahead in stride(from: 10.0, through: 150.0, by: 10.0) {
+            waypoints.append(offset(path[path.count - 1], meters: ahead, bearingDegrees: tail))
+        }
+        for speed in speeds {
+            let drive = resample(waypoints, speed: speed, name: "\(sample.id)@\(speed)")
+            let noiseSeed = seed &* 1_000_003 &+ sample.id.utf8.reduce(UInt64(1469598103934665603)) { ($0 ^ UInt64($1)) &* 1099511628211 }
+            let old = try run(store: stores.old, drive: drive, scratch: scratch, jitter: jitter, seed: noiseSeed)
+            let new = try run(store: stores.new, drive: drive, scratch: scratch, jitter: jitter, seed: noiseSeed)
+            compare(name: drive.name, speed: speed, old: old, new: new, totals: &totals)
+            var bucket = perSpeed[speed] ?? Totals()
+            compare(name: drive.name, speed: speed, old: old, new: new, totals: &bucket)
+            perSpeed[speed] = bucket
+        }
+    }
+    var result = totalsJSON(totals)
+    result["curves_sampled"] = count - skipped
+    result["curves_skipped"] = skipped
+    result["seed"] = seed
+    result["speeds_mps"] = speeds
+    result["gps_jitter_sigma_m"] = jitter
+    result["by_speed"] = Dictionary(uniqueKeysWithValues: perSpeed.map { (String($0.key), totalsJSON($0.value).filter { $0.key != "differences" }) })
+    result["wall_seconds"] = (now() - started) / 1000
+    try writeJSON(result, to: cli.options["out"])
+
+case "bench":
+    guard let which = cli.options["store"], let path = cli.options["path"], let samplePath = cli.options["samples"] else {
+        fatalError("--store old|compact --path --samples")
+    }
+    let samples = try loadSamples(samplePath)
+    let rssBefore = residentKB()
+    var openTimes: [Double] = []
+    var store: (any CurveStore)!
+    timed(&openTimes) {
+        store = which == "old"
+            ? try! SQLiteCurveStore(databaseURL: URL(fileURLWithPath: path))
+            : try! CompactCurveStore(fileURL: URL(fileURLWithPath: path))
+    }
+    let rssOpen = residentKB()
+    var result: [String: Any] = ["store": which, "open_ms": openTimes[0] / 1000 * 1000]
+    var nearCold: [Double] = []
+    var nearWarm: [Double] = []
+    var counts = 0
+    for sample in samples.prefix(2000) {
+        timed(&nearCold) { _ = store.curves(nearLatitude: sample.lat, longitude: sample.lon, radiusMeters: 550) }
+    }
+    for sample in samples.prefix(2000) {
+        var found: [Curve] = []
+        timed(&nearWarm) { found = store.curves(nearLatitude: sample.lat, longitude: sample.lon, radiusMeters: 550) }
+        counts += found.count
+    }
+    func us(_ t: [Double]) -> [Double] { t.map { $0 * 1000 } }
+    result["near_550m_first_pass"] = summary(us(nearCold))
+    result["near_550m_second_pass"] = summary(us(nearWarm))
+    result["near_550m_mean_curves_returned"] = Double(counts) / Double(min(2000, samples.count))
+    var viewport: [Double] = []
+    var viewportCounts = 0
+    for sample in samples.prefix(500) {
+        let half = 0.025
+        timed(&viewport) {
+            viewportCounts += store.curves(minLatitude: sample.lat - half, maxLatitude: sample.lat + half,
+                                           minLongitude: sample.lon - half, maxLongitude: sample.lon + half,
+                                           limit: 400, includeCoordinates: true).count
+        }
+    }
+    result["viewport_0.05deg_limit400_with_coordinates"] = summary(us(viewport))
+    result["viewport_mean_curves_returned"] = Double(viewportCounts) / Double(max(1, min(500, samples.count)))
+    var wide: [Double] = []
+    for sample in samples.prefix(100) {
+        let half = 0.15
+        timed(&wide) {
+            _ = store.curves(minLatitude: sample.lat - half, maxLatitude: sample.lat + half,
+                             minLongitude: sample.lon - half, maxLongitude: sample.lon + half,
+                             limit: 800, includeCoordinates: false)
+        }
+    }
+    result["viewport_0.3deg_limit800_points_only"] = summary(us(wide))
+    var byID: [Double] = []
+    for sample in samples.prefix(100) {
+        timed(&byID) { _ = store.curve(id: sample.id) }
+    }
+    result["curve_by_id"] = summary(us(byID))
+    var warm: [Double] = []
+    timed(&warm) { store.warmSearchIndex() }
+    result["search_index_build_ms"] = warm[0]
+    var search: [Double] = []
+    for query in ["old wire", "haden", "hwy 94", "county road", "main st", "pine", "n 1"] {
+        for _ in 0..<20 { timed(&search) { _ = store.searchRoads(query, limit: 8) } }
+    }
+    result["search_roads_limit8"] = summary(us(search))
+    var counties: [Double] = []
+    timed(&counties) { _ = store.counties() }
+    result["counties_ms"] = counties[0]
+    result["rss_kb_before_open"] = rssBefore
+    result["rss_kb_after_open"] = rssOpen
+    result["rss_kb_after_queries"] = residentKB()
+    result["rss_kb_peak_hwm"] = {
+        guard let status = try? String(contentsOfFile: "/proc/self/status", encoding: .utf8) else { return 0 }
+        for line in status.split(separator: "\n") where line.hasPrefix("VmHWM:") {
+            return Int(line.split(separator: " ").dropFirst().first ?? "0") ?? 0
+        }
+        return 0
+    }()
+    try writeJSON(result, to: cli.options["out"])
+
+case "dump":
+    // Decoded curves as JSON lines, for cross-checking the Swift reader against tools/compact/rydc.py.
+    guard let path = cli.options["compact"] else { fatalError("--compact") }
+    let store = try CompactCurveStore(fileURL: URL(fileURLWithPath: path))
+    let ids = try String(contentsOfFile: cli.options["ids"] ?? "", encoding: .utf8).split(separator: "\n").map(String.init)
+    var lines: [String] = []
+    for id in ids {
+        guard let c = store.curve(id: id) else { lines.append("{\"id\":\"\(id)\",\"missing\":true}"); continue }
+        let coords = c.coordinates.map { "[\($0.longitude),\($0.latitude)]" }.joined(separator: ",")
+        lines.append("{\"id\":\"\(c.id)\",\"county\":\"\(c.county)\",\"road\":\"\(c.roadName)\",\"paved\":\(c.surface == .paved),\"radius\":\(c.radiusFeet),\"deflection\":\(c.deflectionDegrees),\"lat\":\(c.latitude),\"lon\":\(c.longitude),\"coordinates\":[\(coords)]}")
+    }
+    try lines.joined(separator: "\n").write(toFile: cli.options["out"] ?? "/dev/stdout", atomically: false, encoding: .utf8)
+
+default:
+    print("usage: replay sample|gpx|synth|bench|dump (see tools/replay/README.md)")
+}
