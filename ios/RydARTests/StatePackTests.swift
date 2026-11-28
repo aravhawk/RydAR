@@ -210,7 +210,7 @@ final class StatePackTests: XCTestCase {
     }
 
     func testCommittedManifestDecodes() throws {
-        let manifest = URL(fileURLWithPath: #filePath)
+        let manifest = URL(fileURLWithPath: #filePath).resolvingSymlinksInPath()
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("data/state-manifest.json")
         try XCTSkipUnless(FileManager.default.fileExists(atPath: manifest.path), "data/state-manifest.json is not next to the sources")

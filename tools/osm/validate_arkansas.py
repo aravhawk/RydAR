@@ -67,7 +67,9 @@ def acf_surface(label: str) -> str:
 
 
 def acf_class(label: str) -> str:
-    return {"CO": "County", "MU": "Municipal"}.get(label or "", label or "(blank)")
+    if not isinstance(label, str) or not label:
+        return "(blank)"
+    return {"CO": "County", "MU": "Municipal"}.get(label, label)
 
 
 def match(source: pd.DataFrame, other: pd.DataFrame, buffer_m: float = BUFFER_M, min_overlap: float = MIN_OVERLAP) -> pd.DataFrame:
