@@ -42,9 +42,11 @@ protocol CurveStore {
     func counties() -> [CurveCounty]
     func searchRoads(_ query: String, limit: Int) -> [Curve]
     func curve(id: String) -> Curve?
+    func warmSearchIndex()
 }
 
 extension CurveStore {
+    func warmSearchIndex() {}
     func curves(minLatitude: Double, maxLatitude: Double, minLongitude: Double, maxLongitude: Double, limit: Int, includeCoordinates: Bool) -> [Curve] { [] }
     func counties() -> [CurveCounty] { [] }
     func searchRoads(_ query: String, limit: Int) -> [Curve] { [] }

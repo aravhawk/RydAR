@@ -924,7 +924,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     /// Opens the bundled curve file. Does not query every row, load Core ML, or start sensors.
     static func bundled() throws -> TripEngine {
         TripEngine(
-            store: try SQLiteCurveStore.openBundled(),
+            store: try BundledCurveStore.open(),
             passLog: try PassLog(databaseURL: BundledCurves.prepareUserData()),
             speech: SpeechPrompt()
         )
@@ -1142,7 +1142,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     }
 
     /// Reads this trip's rows before the caller clears the trip id.
-    func debrief(curves: SQLiteCurveStore) throws -> TripScreenDebrief {
+    func debrief(curves: any CurveStore) throws -> TripScreenDebrief {
         guard let tripID else { return TripScreenDebrief() }
         return try LiveTripDebrief.make(tripID: tripID, log: passLog, curves: curves)
     }
