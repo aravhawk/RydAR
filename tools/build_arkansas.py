@@ -8,6 +8,8 @@ belt of Missouri, Oklahoma, Texas, Louisiana, Mississippi, or Tennessee roads.
 Those inventories are separate. This script does not download them and does
 not mix in OpenStreetMap.
 
+Pass --radius-method fit to store the robust arc radius from tools/radius_fit.py instead of the minimum
+Menger radius (default rmin, which is what ships).
 Writes /tmp/rydar_ar/curves.sqlite and /tmp/rydar_ar/curves-arkansas.geojson
 (county-class roads only, for the public map). Does not replace the app file.
 """

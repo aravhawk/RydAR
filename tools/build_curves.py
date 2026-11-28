@@ -29,6 +29,20 @@ TIMES = {}
 REFETCH = "--refetch" in sys.argv
 FETCH_ONLY = "--fetch-only" in sys.argv
 
+
+def _cli_value(name, default):
+    for i, a in enumerate(sys.argv):
+        if a == name and i + 1 < len(sys.argv):
+            return sys.argv[i + 1]
+        if a.startswith(name + "="):
+            return a.split("=", 1)[1]
+    return default
+
+
+RADIUS_METHOD = _cli_value("--radius-method", "rmin")   # rmin = shipped minimum Menger radius; fit = tools/radius_fit.py
+if RADIUS_METHOD not in ("rmin", "fit"):
+    raise SystemExit("--radius-method must be rmin or fit")
+
 LAYER = "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18"
 TIGER = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/11"
 PBF_URL = "https://download.geofabrik.de/north-america/us/arkansas-latest.osm.pbf"
@@ -306,8 +320,14 @@ def build_chains(g, merge=True, decimate=False):
     return chains
 
 
-def detect(chains, win=WIN, thr_ft=ALL_THR_FT, keep_geom_thr=None, to_ll=None):
-    """returns dict thr_ft -> list of row dicts (one per detected curve stretch)"""
+def detect(chains, win=WIN, thr_ft=ALL_THR_FT, keep_geom_thr=None, to_ll=None, radius_method=None):
+    """returns dict thr_ft -> list of row dicts (one per detected curve stretch)
+
+    radius_method "fit" replaces rmin_m with the robust arc radius from radius_fit.py (rmin_old_m keeps the
+    shipped value). Default comes from --radius-method and is "rmin", so shipped data does not change."""
+    radius_method = radius_method or RADIUS_METHOD
+    if radius_method == "fit":
+        import radius_fit
     out = {t: [] for t in thr_ft}
     for ci, c in enumerate(chains):
         xy = c["xy"]
@@ -322,6 +342,11 @@ def detect(chains, win=WIN, thr_ft=ALL_THR_FT, keep_geom_thr=None, to_ll=None):
                 row = dict(chain=ci, i=i, j=j, rmin_m=st["rmin"], rmed_m=st["rmed"], defl=st["defl"], length=st["length"],
                            county=c["key"][0], rd_class=c["key"][1], surface=c["key"][2], rd_design=c["key"][3], name=c["key"][4],
                            closed=bool(ck["closed"]), side="L" if ck["kap"][i] > 0 else "R")
+                if radius_method == "fit":
+                    fitted = radius_fit.fit_stretch(xy, ck["cum"], float(ck["s"][i]), float(ck["s"][j]))
+                    row["rmin_old_m"] = row["rmin_m"]
+                    if fitted is not None and "fit_degenerate_used_profile_radius" not in fitted.flags:
+                        row["rmin_m"] = fitted.radius_m
                 if keep_geom_thr is not None and t == keep_geom_thr:
                     s_lo, s_hi = ck["s"][i] - win / 2, ck["s"][j] + win / 2
                     nv = int(((ck["cum"] >= s_lo) & (ck["cum"] <= s_hi)).sum())
