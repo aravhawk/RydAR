@@ -14,7 +14,7 @@ One timm MobileNetV4-Conv-Small trunk (`mobilenetv4_conv_small.e2400_r224_in1k`)
 
 `cant_tell` is on each head. It was not trained, because the set has no non-road crops. The phone does not treat a reading as "not a road."
 
-Images: RSCD on Mendeley, DOI `10.17632/w86hvkrzc5`, CC BY 4.0. The 27 folder names already carry the three properties. RSCD has no speed label, so this dataset is not a speed predictor. The million-image RSXD release (CC BY-NC) and StreetSurfaceVis (CC BY-SA) are not used.
+Images: RSCD (Tsinghua), Mendeley DOI `10.17632/w86hvkrzc5`. The Mendeley and figshare deposits say CC BY 4.0, but the authors' official site (thu-rsxd.com) says RSCD is CC BY-NC, academic research only. This repo follows the authors' site: RSCD is research-only, and a model trained on it needs the authors' written permission before it ships in the app (see `docs/results/ws5-dataset-licenses.md`). The 27 folder names already carry the three properties. RSCD has no speed label, so this dataset is not a speed predictor. The million-image RSXD release (CC BY-NC) and StreetSurfaceVis (CC BY-SA) are not used.
 
 ## Split
 
@@ -58,7 +58,7 @@ Added after the Beijing-only model above. Nothing here replaces `ios/RydAR/RoadS
 | `ml/fetch_rscd_subset.py` | Downloads a seeded, class-balanced subset of the RSCD train set with HTTP range requests instead of the 6 GB zip. |
 | `ml/check_coreml.py` | Checks a converted package's inputs, outputs, and labels, and on a Mac compares Core ML to PyTorch. |
 
-Dataset licenses (what may go into a free App Store app) are in `docs/results/ws5-dataset-licenses.md`. Only RSCD (370k Mendeley release) and RTK are cleared. Read it before adding a dataset.
+Dataset licenses (what may go into a free App Store app) are in `docs/results/ws5-dataset-licenses.md`. Only RTK is cleared; RSCD is research-only per its authors. Read it before adding a dataset.
 
 ### Mac setup (Apple silicon, 16 GB)
 
@@ -74,7 +74,7 @@ python3 -m unittest discover -s ml/tests -t . # 23 tests, no network, no GPU
 ```bash
 # RSCD: a balanced 200 images per class (5,400 images, about 90 MB), no 6 GB download
 python3 ml/fetch_rscd_subset.py --out ml/data/rscd --per-class 200
-# RTK (CC BY 4.0, 100 MB): download RTK.zip from https://data.mendeley.com/datasets/hssswvmjwf and unzip into ml/data/rtk
+# RTK (CC BY 4.0, 100 MB; the only dataset here cleared for the app): download RTK.zip from https://data.mendeley.com/datasets/hssswvmjwf and unzip into ml/data/rtk
 python3 ml/datasets.py summary rscd=ml/data/rscd rtk=ml/data/rtk
 ```
 

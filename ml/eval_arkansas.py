@@ -102,7 +102,7 @@ def read_predictions(path: Path, samples) -> np.ndarray:
     return np.array([[float(rows[s.path][c]) for c in columns] for s in samples])
 
 
-def evaluate(samples, flat: np.ndarray, resamples: int, cond_resamples: int, min_n: int, seed: int) -> dict:
+def evaluate(samples, flat: np.ndarray, resamples: int, cond_resamples: int, min_n: int, seed: int, conditions=CONDITIONS) -> dict:
     probs = split_heads(flat)
     truth = np.array([s.target for s in samples])
     groups = [s.group for s in samples]
@@ -115,7 +115,7 @@ def evaluate(samples, flat: np.ndarray, resamples: int, cond_resamples: int, min
         "by_condition": {},
         "min_n_for_condition_claims": min_n,
     }
-    for column in CONDITIONS:
+    for column in conditions:
         values = sorted({s.meta.get(column) for s in samples if s.meta.get(column)})
         if not values:
             continue
@@ -191,6 +191,7 @@ def main() -> int:
     parser.add_argument("--resamples", type=int, default=1000)
     parser.add_argument("--cond-resamples", type=int, default=200)
     parser.add_argument("--min-condition-n", type=int, default=30)
+    parser.add_argument("--conditions", default=",".join(CONDITIONS), help="comma-separated manifest columns for the per-condition breakdown")
     parser.add_argument("--device", default="auto")
     parser.add_argument("--batch", type=int, default=32)
     parser.add_argument("--img-size", type=int, default=224)
@@ -209,7 +210,7 @@ def main() -> int:
         write_predictions(sibling(args.out, ".predictions.csv"), samples, flat)
     else:
         flat = read_predictions(args.predictions, samples)
-    report = evaluate(samples, flat, args.resamples, args.cond_resamples, args.min_condition_n, args.seed)
+    report = evaluate(samples, flat, args.resamples, args.cond_resamples, args.min_condition_n, args.seed, tuple(c for c in args.conditions.split(",") if c))
     meta = {
         "labels": str(args.labels),
         "checkpoint": str(args.checkpoint or args.predictions),

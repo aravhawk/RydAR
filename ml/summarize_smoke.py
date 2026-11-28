@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Collect the smoke-test outputs into docs/results/ws5-surface-model.{md,json}.
+"""Collect the smoke-test outputs into docs/results/ws5-smoke-test.{md,json}.
 
-    python3 ml/summarize_smoke.py --runs ml/runs/smoke --out docs/results/ws5-surface-model
+    python3 ml/summarize_smoke.py --runs ml/runs/smoke --out docs/results/ws5-smoke-test
 
 Reads only files ml/smoke_test.sh wrote. It adds no number of its own: every
 value in the tables is copied from a run's metrics or evaluation JSON.
@@ -36,7 +36,7 @@ def ci(entry, key):
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=Path, default=Path("ml/runs/smoke"))
-    parser.add_argument("--out", type=Path, default=Path("docs/results/ws5-surface-model"))
+    parser.add_argument("--out", type=Path, default=Path("docs/results/ws5-smoke-test"))
     args = parser.parse_args()
     runs_dir = args.runs
 
@@ -71,7 +71,7 @@ def main() -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.with_suffix(".json").write_text(json.dumps(result, indent=2) + "\n")
 
-    lines = ["# WS5 surface-model generalization: smoke-test results", "",
+    lines = ["# WS5 pipeline check: smoke-test results (not model quality)", "",
              "> **These are smoke-test numbers.** The point is to show that the pipeline (dataset registry, masked "
              "loss, augmentation, training, Arkansas-format evaluation, Core ML conversion) runs end to end. "
              "Each run trains a tiny subset for 5 epochs on a CPU. None of it is Arkansas accuracy, and none of it "
@@ -127,7 +127,7 @@ def main() -> int:
               "```bash",
               "python3 -m venv .venv && source .venv/bin/activate && pip install -r ml/requirements.txt",
               "DEVICE=cpu EPOCHS=5 bash ml/smoke_test.sh            # fetches data, trains r1-r3, evaluates, converts",
-              "python3 ml/summarize_smoke.py                        # rewrites this file and the .json",
+              "python3 ml/summarize_smoke.py                        # rewrites docs/results/ws5-smoke-test.md and .json",
               "python3 ml/augment_grid.py --images ml/data/rscd --out docs/results/ws5-augmentation-grid.png --rows 3",
               "```", "",
               "Per-run commands are in `ml/smoke_test.sh`. Per-dataset licenses are in `docs/results/ws5-dataset-licenses.md`.", ""]

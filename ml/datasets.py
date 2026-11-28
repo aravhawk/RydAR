@@ -7,7 +7,9 @@ are in docs/results/ws5-dataset-licenses.md. Only datasets marked usable there
 may be added to a training run for the shipped model.
 
 Adapters
-  rscd      RSCD class folders (CC BY 4.0). Same mapping as labels.parse_folder.
+  rscd      RSCD class folders. RESEARCH-ONLY per the authors' site (CC BY-NC); a model
+            trained on it must not ship without their permission. Same mapping as
+            labels.parse_folder.
   rtk       RTK, Santa Catarina Brazil (CC BY 4.0). Segmentation masks become a
             material label for the lower-center road crop. Friction and
             unevenness are masked.
@@ -116,7 +118,7 @@ def index_rtk(root: Path) -> list[Sample]:
     return samples
 
 
-MANIFEST_META = ("lighting", "weather", "camera", "road", "video", "t_sec", "lat", "lon", "note")
+MANIFEST_CORE = ("image", "material", "friction", "uneven", "group", "crop", "source")
 
 
 def index_manifest(root: Path) -> list[Sample]:
@@ -124,9 +126,11 @@ def index_manifest(root: Path) -> list[Sample]:
     relative to the CSV's folder unless absolute.
 
     Columns: image, material, friction, uneven (class word or unknown), plus
-    optional group, crop (dash or none; dash is the default because the labeling
-    tool extracts full frames), lighting, weather, camera, road, video, t_sec,
-    lat, lon.
+    optional source (the dataset name used for per-dataset reports and balanced
+    sampling; default "manifest"), group, crop (dash or none; dash is the default because the labeling
+    tool extracts full frames), and any other columns (lighting, weather, camera,
+    road, video, t_sec, lat, lon, or your own), which become per-condition
+    columns for ml/eval_arkansas.py --conditions.
     """
     csv_path = root / "labels.csv" if root.is_dir() else root
     base = csv_path.parent
@@ -140,9 +144,9 @@ def index_manifest(root: Path) -> list[Sample]:
             if all(value == MASK for value in target):
                 continue
             crop = None if (row.get("crop") or "dash").strip().lower() == "none" else DASH_CROP
-            meta = {key: row[key] for key in MANIFEST_META if row.get(key) not in (None, "")}
+            meta = {key: value for key, value in row.items() if key not in MANIFEST_CORE and value not in (None, "")}
             group = (row.get("group") or row.get("video") or "").strip()
-            samples.append(Sample(str(image), target, "manifest", group=group, crop=crop, meta=meta))
+            samples.append(Sample(str(image), target, (row.get("source") or "").strip() or "manifest", group=group, crop=crop, meta=meta))
     return samples
 
 

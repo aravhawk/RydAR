@@ -57,7 +57,7 @@ def main() -> int:
         ],
     )
     mlmodel.short_description = (
-        "Experimental road-state model trained on RSCD (CC BY 4.0). "
+        "Experimental road-state model trained on RSCD (Tsinghua; research-only license per the authors). "
         "Not validated on Arkansas roads. Material can only lower the screening "
         "assumption. Friction appearance and unevenness can only move a warning earlier."
     )

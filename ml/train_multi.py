@@ -95,12 +95,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dataset", action="append", default=[], help="name=path, repeatable (rscd, rtk, manifest)")
     parser.add_argument("--eval-dataset", action="append", default=[], help="name=path, never trained on")
+    parser.add_argument("--val-dataset", action="append", default=[], help="name=path validation sets for checkpoint selection; when given, --dataset is used whole and nothing is split")
     parser.add_argument("--limit-per-dataset", type=int, default=None, help="random subset size per dataset")
     parser.add_argument("--val-fraction", type=float, default=0.1)
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--batch", type=int, default=32)
     parser.add_argument("--img-size", type=int, default=224)
     parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--amp", action="store_true", help="fp16 autocast (CUDA only)")
+    parser.add_argument("--select", choices=("best", "last"), default="best", help="keep the best validation epoch or the last epoch")
     parser.add_argument("--aug", default="light", help="none, light, strong, or a JSON file (see ml/augment.py)")
     parser.add_argument("--sampler", choices=("natural", "dataset_balanced"), default="natural")
     parser.add_argument("--device", default="auto", help="auto, cpu, mps, cuda")
@@ -125,7 +128,10 @@ def main() -> int:
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     rows = datasets.load_datasets(args.dataset, args.limit_per_dataset, args.seed)
-    train_rows, val_rows = datasets.split_samples(rows, args.val_fraction, args.seed)
+    if args.val_dataset:
+        train_rows, val_rows = rows, datasets.load_datasets(args.val_dataset, args.limit_per_dataset, args.seed)
+    else:
+        train_rows, val_rows = datasets.split_samples(rows, args.val_fraction, args.seed)
     eval_rows = datasets.load_datasets(args.eval_dataset, args.limit_per_dataset, args.seed) if args.eval_dataset else []
     names = sorted({s.dataset for s in rows})
     summary = {
@@ -147,7 +153,7 @@ def main() -> int:
     if args.sampler == "dataset_balanced":
         per = {n: sum(1 for s in train_rows if s.dataset == n) for n in names}
         sampler = WeightedRandomSampler([1.0 / per[s.dataset] for s in train_rows], num_samples=len(train_rows), replacement=True)
-    loader_args = dict(batch_size=args.batch, num_workers=args.workers)
+    loader_args = dict(batch_size=args.batch, num_workers=args.workers, pin_memory=device.type == "cuda", persistent_workers=args.workers > 0)
     train_loader = DataLoader(Roads(train_rows, args.img_size, aug_config), shuffle=sampler is None, sampler=sampler, **loader_args)
     val_loader = DataLoader(Roads(val_rows, args.img_size, None), **loader_args) if val_rows else None
     eval_loader = DataLoader(Roads(eval_rows, args.img_size, None), **loader_args) if eval_rows else None
@@ -155,6 +161,8 @@ def main() -> int:
     model = RoadNet(pretrained=not args.no_pretrained).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, args.epochs))
+    use_amp = args.amp and device.type == "cuda"
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
     losses = [
         nn.CrossEntropyLoss(weight=class_weights(train_rows, i, len(HEAD_CLASSES[i])).to(device), ignore_index=MASK)
         for i in range(3)
@@ -170,8 +178,9 @@ def main() -> int:
         order = []
         with torch.no_grad():
             for images, target, index in loader:
-                heads = model(images.to(device))
-                for i, logits in enumerate(heads):
+                with torch.autocast("cuda", dtype=torch.float16, enabled=use_amp):
+                    heads = model(images.to(device))
+                for i, logits in enumerate(h.float() for h in heads):
                     probs[i].append(logits.softmax(dim=1).cpu().numpy())
                 targets.append(target.numpy())
                 order.append(index.numpy())
@@ -211,10 +220,12 @@ def main() -> int:
         for images, target, _ in train_loader:
             images, target = images.to(device), target.to(device)
             optimizer.zero_grad()
-            heads = model(images)
-            loss = sum(masked_loss(heads[i], target[:, i], losses[i]) for i in range(3))
-            loss.backward()
-            optimizer.step()
+            with torch.autocast("cuda", dtype=torch.float16, enabled=use_amp):
+                heads = model(images)
+            loss = sum(masked_loss(heads[i].float(), target[:, i], losses[i]) for i in range(3))
+            scaler.scale(loss).backward()
+            scaler.step(optimizer)
+            scaler.update()
             total += float(loss.detach()) * images.size(0)
             seen += images.size(0)
         scheduler.step()
@@ -229,7 +240,7 @@ def main() -> int:
         history.append(row)
         print(json.dumps(row), flush=True)
 
-    if best_state is not None:
+    if best_state is not None and args.select == "best":
         model.load_state_dict(best_state)
     torch.save(
         {

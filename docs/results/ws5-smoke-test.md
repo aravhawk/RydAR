@@ -1,4 +1,4 @@
-# WS5 surface-model generalization: smoke-test results
+# WS5 pipeline check: smoke-test results (not model quality)
 
 > **These are smoke-test numbers.** The point is to show that the pipeline (dataset registry, masked loss, augmentation, training, Arkansas-format evaluation, Core ML conversion) runs end to end. Each run trains a tiny subset for 5 epochs on a CPU. None of it is Arkansas accuracy, and none of it predicts what a full run on a Mac would reach. RTK is Brazilian daytime imagery, not Arkansas.
 
@@ -80,7 +80,7 @@ torch 2.15.0+cpu on Linux-6.1.158+-x86_64-with-glibc2.39.
 ```bash
 python3 -m venv .venv && source .venv/bin/activate && pip install -r ml/requirements.txt
 DEVICE=cpu EPOCHS=5 bash ml/smoke_test.sh            # fetches data, trains r1-r3, evaluates, converts
-python3 ml/summarize_smoke.py                        # rewrites this file and the .json
+python3 ml/summarize_smoke.py                        # rewrites docs/results/ws5-smoke-test.md and .json
 python3 ml/augment_grid.py --images ml/data/rscd --out docs/results/ws5-augmentation-grid.png --rows 3
 ```
 

@@ -32,7 +32,7 @@ from labels import HEAD_NAMES
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dataset", action="append", required=True, help="name=path")
-    parser.add_argument("--split", default="val:0.25", help="val:FRACTION, the held-out cut")
+    parser.add_argument("--split", default="val:0.25", help="val:FRACTION (the held-out cut train_multi makes) or all (use every row of the dataset, for a manifest that is already a test set)")
     parser.add_argument("--limit", type=int, default=600)
     parser.add_argument("--checkpoint", action="append", type=Path, required=True)
     parser.add_argument("--strength", type=float, default=0.7)
@@ -42,7 +42,7 @@ def main() -> int:
     args = parser.parse_args()
 
     rows = datasets.load_datasets(args.dataset)
-    _, val = datasets.split_samples(rows, float(args.split.partition(":")[2] or 0.1), args.seed)
+    val = rows if args.split == "all" else datasets.split_samples(rows, float(args.split.partition(":")[2] or 0.1), args.seed)[1]
     if len(val) > args.limit:
         val = random.Random(args.seed).sample(val, args.limit)
     truth = np.array([s.target for s in val])
