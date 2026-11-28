@@ -308,7 +308,7 @@ final class CompactCurveStore: CurveStore {
         lock.unlock()
         let built: SearchIndex? = data.withUnsafeBytes { raw in
             guard let base = raw.baseAddress?.assumingMemoryBound(to: UInt8.self) else { return nil }
-            var entries: [(key: String, group: Int, a: Int, b: Int, ref: UInt32)] = []
+            var entries: [(name: Int32, group: Int32, a: Int32, b: Int32, ref: UInt32)] = []
             var idEntries: [(key: UInt64, ref: UInt32)] = []
             entries.reserveCapacity(curveCount)
             idEntries.reserveCapacity(curveCount)
@@ -321,20 +321,18 @@ final class CompactCurveStore: CurveStore {
                     if record.a >= 0, record.b >= 0, record.a < Self.idLimit, record.b < Self.idLimit {
                         idEntries.append((Self.idKey(group: record.group, a: record.a, b: record.b), ref))
                     }
-                    let key: String
-                    if let cached = nameKeys[record.nameIndex] {
-                        key = cached
-                    } else {
-                        key = self.name(record.nameIndex, base: base).lowercased()
-                        nameKeys[record.nameIndex] = key
+                    if nameKeys[record.nameIndex] == nil {
+                        nameKeys[record.nameIndex] = self.name(record.nameIndex, base: base).lowercased()
                     }
-                    guard !key.isEmpty else { return }
-                    entries.append((key, record.group, record.a, record.b, ref))
+                    guard nameKeys[record.nameIndex] != "" else { return }
+                    entries.append((Int32(record.nameIndex), Int32(record.group), Int32(record.a), Int32(record.b), ref))
                 }
             }
             entries.sort {
-                if $0.key != $1.key { return $0.key < $1.key }
-                if $0.group != $1.group { return groups[$0.group].prefix < groups[$1.group].prefix }
+                let left = nameKeys[Int($0.name)] ?? ""
+                let right = nameKeys[Int($1.name)] ?? ""
+                if left != right { return left < right }
+                if $0.group != $1.group { return groups[Int($0.group)].prefix < groups[Int($1.group)].prefix }
                 if $0.a != $1.a { return $0.a < $1.a }
                 return $0.b < $1.b
             }
@@ -343,8 +341,9 @@ final class CompactCurveStore: CurveStore {
             index.ids = idEntries.map(\.key)
             index.idRefs = idEntries.map(\.ref)
             for entry in entries {
-                if index.keys.last != entry.key {
-                    index.keys.append(entry.key)
+                let key = nameKeys[Int(entry.name)] ?? ""
+                if index.keys.last != key {
+                    index.keys.append(key)
                     index.start.append(index.refs.count)
                     index.count.append(0)
                 }
@@ -502,6 +501,10 @@ final class CompactCurveStore: CurveStore {
         record.lats = [startLat]
         record.lons = [startLon]
         for piece in pieces {
+            if piece.length == 0 {
+                theta += piece.turn
+                continue
+            }
             let steps = max(1, Int((piece.length / Self.stepMeters + 0.5).rounded(.down)))
             let originX = x
             let originY = y
