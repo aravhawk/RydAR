@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Turn per-state record files into distributable packs.
 
-  python3 tools/osm/make_packs.py                 # every state with a records file
+  python3 tools/osm/make_packs.py                 # every state with a records file, RYDC format
   python3 tools/osm/make_packs.py AR TX --force
+  python3 tools/osm/make_packs.py --format sqlite # app-schema sqlite fallback (same rows the app queries)
 
-Pack format: PROVISIONAL "sqlite" format, the same schema as ios/RydAR/curves.sqlite restricted to
-the rows the app actually warns from (quality_flags = '' AND closed_loop = 0 AND radius_ft >= 50;
-the same predicate as SQLiteCurveStore). Workstream 1's compact on-device format
-(tools/compact/) replaces this writer once its README marks the format settled: add a
-`compact` branch in write_pack() and rerun this one command; the manifest step reads whatever
-this step wrote. Output goes to WORK/packs/<ST>.pack plus <ST>.pack.json (curve count, sha256).
+Default format is RYDC v1 (tools/compact/rydc.py, settled by workstream 1): `rydc.build_pack` drops
+curves the app cannot warn from (its port of `canWarn`), fits arcs to the polyline within 0.5 m, and
+writes one mmap-able file. Curve ids become `<county FIPS>-<UTM zone>-<index>`, the
+`<group>-<int>-<int>` shape RYDC requires, unique within a state. Output goes to WORK/packs/<ST>.rydc plus
+<ST>.pack.json (curve count, bytes, sha256, build stats).
 """
 
 from __future__ import annotations
@@ -51,6 +51,21 @@ def write_pack(records: Path, dest: Path) -> int:
     return count
 
 
+def rydc_records(records: Path):
+    """Records in the RYDC schema (tools/compact/README.md), one per curve, joined with curve_extra for the county FIPS."""
+    connection = sqlite3.connect(f"file:{records}?mode=ro", uri=True)
+    query = (
+        "SELECT c.id, c.county, c.road_name, c.surface, c.radius_ft, c.deflection_deg, c.rd_class, c.rd_design, "
+        "c.closed_loop, c.quality_flags, c.lat, c.lon, c.coordinates_json, e.county_fips "
+        "FROM curves c JOIN curve_extra e ON e.id = c.id ORDER BY c.rowid"
+    )
+    for cid, county, road, surface, radius, defl, cls, design, closed, flags, lat, lon, coords, fips in connection.execute(query):
+        _, zone, _, index = cid.split("-")
+        yield {"id": f"{fips}-{zone}-{index}", "county": county, "road_name": road or "", "surface": surface or "",
+               "radius_ft": radius, "deflection_deg": defl, "rd_class": cls, "rd_design": design, "closed_loop": closed,
+               "quality_flags": flags, "lat": lat, "lon": lon, "coordinates": json.loads(coords)}
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -59,31 +74,59 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def pack_one(code: str, fmt: str, workers: int, force: bool, deadline: float | None) -> str | None:
+    records = WORK / "records" / f"{code}.sqlite"
+    stats_path = WORK / "records" / f"{code}.stats.json"
+    if not records.exists() or not stats_path.exists():
+        return None
+    out = WORK / "packs" / fmt
+    out.mkdir(parents=True, exist_ok=True)
+    dest = out / f"{code}.{fmt}"
+    meta = out / f"{code}.pack.json"
+    stats = json.loads(stats_path.read_text())
+    if meta.exists() and not force and json.loads(meta.read_text()).get("extract_sha256") == stats.get("extract_sha256"):
+        return None
+    if deadline is not None and time.time() > deadline:
+        return f"{code} skipped (time budget)"
+    started = time.time()
+    build = None
+    if fmt == "sqlite":
+        count = write_pack(records, dest)
+    else:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "compact"))
+        import rydc
+
+        build = rydc.build_pack(rydc_records(records), str(dest), tol_m=0.5, workers=workers)
+        count = build["records_kept"]
+    meta.write_text(json.dumps({
+        "code": code, "format": fmt, "curves": count, "build_stats": build,
+        "bytes": dest.stat().st_size, "sha256": sha256_file(dest),
+        "extract_sha256": stats.get("extract_sha256"), "extract_last_modified": stats.get("extract_last_modified"),
+        "records_curves": stats.get("curves"), "pack_seconds": round(time.time() - started, 1),
+    }, indent=1))
+    return f"{code} {count} {dest.stat().st_size}"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("states", nargs="*")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--format", choices=("rydc", "sqlite"), default="rydc")
+    parser.add_argument("--jobs", type=int, default=4, help="states packed in parallel, one process each")
+    parser.add_argument("--max-minutes", type=float, help="start no new state after this many minutes (rerun to continue)")
     args = parser.parse_args()
     codes = [c.upper() for c in args.states] or list(states.STATES)
-    out = WORK / "packs"
-    out.mkdir(parents=True, exist_ok=True)
-    for code in codes:
-        records = WORK / "records" / f"{code}.sqlite"
-        if not records.exists():
-            continue
-        dest = out / f"{code}.pack"
-        meta = out / f"{code}.pack.json"
-        stats = json.loads((WORK / "records" / f"{code}.stats.json").read_text())
-        if meta.exists() and not args.force and json.loads(meta.read_text()).get("extract_sha256") == stats.get("extract_sha256"):
-            continue
-        started = time.time()
-        count = write_pack(records, dest)
-        meta.write_text(json.dumps({
-            "code": code, "format": "sqlite", "curves": count, "bytes": dest.stat().st_size, "sha256": sha256_file(dest),
-            "extract_sha256": stats.get("extract_sha256"), "extract_last_modified": stats.get("extract_last_modified"),
-            "records_curves": stats.get("curves"), "pack_seconds": round(time.time() - started, 1),
-        }, indent=1))
-        print(code, count, dest.stat().st_size, flush=True)
+    done = {c: json.loads((WORK / "records" / f"{c}.stats.json").read_text())["curves_clean"] for c in codes if (WORK / "records" / f"{c}.stats.json").exists()}
+    codes = sorted(done, key=done.get)
+    deadline = time.time() + args.max_minutes * 60 if args.max_minutes else None
+    from concurrent.futures import ProcessPoolExecutor
+
+    with ProcessPoolExecutor(args.jobs) as pool:
+        futures = [pool.submit(pack_one, c, args.format, 1, args.force, deadline) for c in codes]
+        for future in futures:
+            message = future.result()
+            if message:
+                print(message, flush=True)
 
 
 if __name__ == "__main__":

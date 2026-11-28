@@ -62,8 +62,11 @@ def main() -> None:
         if not stats_path.exists():
             continue
         stats = json.loads(stats_path.read_text())
-        pack_path = WORK / "packs" / f"{code}.pack.json"
-        pack = json.loads(pack_path.read_text()) if pack_path.exists() else {}
+        packs = {}
+        for fmt in ("rydc", "sqlite"):
+            pack_path = WORK / "packs" / fmt / f"{code}.pack.json"
+            packs[fmt] = json.loads(pack_path.read_text()) if pack_path.exists() else {}
+        pack = packs["rydc"]
         run = runs.get(code, {})
         rows.append({
             "code": code, "name": states.STATES[code][0], "extract_bytes": stats["extract_bytes"],
@@ -71,7 +74,9 @@ def main() -> None:
             "ways": stats["ways"], "way_km": round(stats["way_km"], 1),
             "curves_detected": stats["curves_detected"], "curves_in_state": stats["curves"],
             "curves_app_eligible": stats["curves_clean"], "records_bytes": stats["records_bytes"],
-            "pack_curves": pack.get("curves"), "pack_bytes": pack.get("bytes"), "pack_sha256": pack.get("sha256"),
+            "rydc_curves": pack.get("curves"), "rydc_bytes": pack.get("bytes"), "rydc_sha256": pack.get("sha256"),
+            "rydc_fit_err_over_tol": (pack.get("build_stats") or {}).get("fit_err_over_tol"),
+            "sqlite_pack_bytes": packs["sqlite"].get("bytes"),
             "build_wall_s": run.get("wall_s", stats["t_total_s"]), "peak_rss_mb": stats.get("peak_rss_mb", run.get("peak_rss_mb")),
             "app_eligible_per_100km": round(100 * stats["curves_clean"] / stats["way_km"], 2) if stats["way_km"] else None,
         })
@@ -80,21 +85,23 @@ def main() -> None:
         "states_built": len(rows), "states_missing": [c for c in states.STATES if c not in {r["code"] for r in rows}],
         "extract_bytes": total("extract_bytes"), "ways": total("ways"), "way_km": round(total("way_km"), 1),
         "curves_detected": total("curves_detected"), "curves_in_state": total("curves_in_state"),
-        "curves_app_eligible": total("curves_app_eligible"), "pack_curves": total("pack_curves"),
-        "pack_bytes": total("pack_bytes"), "records_bytes": total("records_bytes"),
+        "curves_app_eligible": total("curves_app_eligible"), "rydc_packed_states": sum(1 for r in rows if r["rydc_bytes"]), "rydc_curves_packed": total("rydc_curves"),
+        "rydc_bytes_packed": total("rydc_bytes"), "sqlite_pack_bytes": total("sqlite_pack_bytes"), "records_bytes": total("records_bytes"),
         "build_wall_s": round(total("build_wall_s"), 1), "max_peak_rss_mb": max((r["peak_rss_mb"] or 0 for r in rows), default=0),
     }
-    pack_sizes = sorted((r["pack_bytes"], r["code"]) for r in rows if r["pack_bytes"])
+    packed = [r for r in rows if r["rydc_bytes"]]
+    per_curve = [r["rydc_bytes"] / r["rydc_curves"] for r in packed if r["rydc_curves"]]
     decision = {}
-    if pack_sizes:
+    if packed:
         ar = next((r for r in rows if r["code"] == "AR"), None)
         decision = {
-            "national_single_file_bytes": totals["pack_bytes"],
-            "largest_state_pack": {"code": pack_sizes[-1][1], "bytes": pack_sizes[-1][0]},
-            "median_state_pack_bytes": pack_sizes[len(pack_sizes) // 2][0],
-            "arkansas_pack_bytes": ar and ar["pack_bytes"],
+            "rydc_states_packed": len(packed),
+            "rydc_bytes_per_curve_measured": {"min": round(min(per_curve), 2), "max": round(max(per_curve), 2), "overall": round(totals["rydc_bytes_packed"] / totals["rydc_curves_packed"], 2)},
+            "rydc_national_bytes_if_all_states_packed_EXTRAPOLATION": round(totals["curves_app_eligible"] * totals["rydc_bytes_packed"] / totals["rydc_curves_packed"]),
+            "rydc_arkansas_bytes": ar and ar["rydc_bytes"],
+            "rydc_largest_packed_state": max(((r["rydc_bytes"], r["code"]) for r in packed)),
+            "sqlite_national_bytes_measured": totals["sqlite_pack_bytes"] or None,
             "bundled_arkansas_gis_sqlite_bytes": (REPO / "ios" / "RydAR" / "curves.sqlite").stat().st_size,
-            "note": "sizes are the provisional sqlite pack format, not the WS1 compact format",
         }
     data = {
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -142,9 +149,9 @@ def main() -> None:
                "Matched pairs, GIS surface (rows) vs OSM surface (columns):", "", "```", json.dumps(m["surface_confusion_acf_rows_osm_cols_matched_pairs"], indent=1), "```", "",
                "### Examples (seeded; ids resolve in the two sqlite files)", "", "```json", json.dumps(m.get("examples", {}), indent=1), "```", ""]
     md += ["## 2. Per-state build", "", f"Reproduce: `{REPRODUCE['build_all']}` then `{REPRODUCE['packs']}` then `{REPRODUCE['manifest']}`.", "",
-           table(["state", "extract", "ways", "curves detected", "in state", "app-eligible", "pack bytes", "build s", "peak RSS MB"],
+           table(["state", "extract", "ways", "curves detected", "in state", "app-eligible", "RYDC bytes", "SQLite pack bytes", "build s", "peak RSS MB"],
                  [(r["code"], mb(r["extract_bytes"]), f"{r['ways']:,}", f"{r['curves_detected']:,}", f"{r['curves_in_state']:,}", f"{r['curves_app_eligible']:,}",
-                   mb(r["pack_bytes"]) if r["pack_bytes"] else "", r["build_wall_s"], r["peak_rss_mb"]) for r in rows]), "",
+                   mb(r["rydc_bytes"]) if r["rydc_bytes"] else "not packed", mb(r["sqlite_pack_bytes"]) if r["sqlite_pack_bytes"] else "", r["build_wall_s"], r["peak_rss_mb"]) for r in rows]), "",
            f"Totals: {totals['states_built']} states built, {totals['ways']:,} ways, {totals['way_km']:,} km of road, {totals['curves_in_state']:,} curves detected in-state, "
            f"{totals['curves_app_eligible']:,} app-eligible, total build time {totals['build_wall_s']:,} s, max peak RSS {totals['max_peak_rss_mb']:,} MB."]
     if totals["states_missing"]:

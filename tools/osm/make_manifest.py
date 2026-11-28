@@ -56,17 +56,18 @@ def iso_date(http_date: str | None) -> str | None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=REPO / "data" / "state-manifest.json")
+    parser.add_argument("--format", default="rydc")
     args = parser.parse_args()
     shapes = outlines()
     packs = []
     for code in states.STATES:
-        meta_path = download.WORK / "packs" / f"{code}.pack.json"
+        meta_path = download.WORK / "packs" / args.format / f"{code}.pack.json"
         if not meta_path.exists():
             continue
         meta = json.loads(meta_path.read_text())
         packs.append({
             "code": code, "name": states.STATES[code][0], "curves": meta["curves"], "bytes": meta["bytes"],
-            "sha256": meta["sha256"], "url": f"packs/{code}.pack", "format": meta["format"],
+            "sha256": meta["sha256"], "url": f"packs/{code}.{meta['format']}", "format": meta["format"],
             "source_extract_date": iso_date(meta.get("extract_last_modified")),
             "source": "OpenStreetMap via Geofabrik",
             "outline": shapes[code],
