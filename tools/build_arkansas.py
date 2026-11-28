@@ -9,7 +9,7 @@ Those inventories are separate. This script does not download them and does
 not mix in OpenStreetMap.
 
 Writes /tmp/rydar_ar/curves.sqlite and /tmp/rydar_ar/curves-arkansas.geojson
-(county-class roads only, for the public map). Does not replace the app file.
+(curves the app can warn for, for the public map; see tools/stats/curve_rules.py). Does not replace the app file.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from pyproj import Transformer
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_curves as bc  # noqa: E402
+from stats.curve_rules import can_warn, road_surface  # noqa: E402
 
 OUT = Path("/tmp/rydar_ar")
 OUT.mkdir(parents=True, exist_ok=True)
@@ -206,7 +207,7 @@ def main() -> None:
                 json.dumps(coords, separators=(",", ":")),
             ),
         )
-        if item.rd_class == "County":
+        if can_warn(item.quality_flags, 1 if item.closed else 0, float(item.radius_ft), item.rd_class, item.rd_design):
             web.append({
                 "type": "Feature",
                 "id": index,
@@ -214,7 +215,7 @@ def main() -> None:
                     "id": curve_id,
                     "county": item.county,
                     "road": item["name"] or "unnamed road",
-                    "surface": "paved" if surface == "paved" else "unpaved",
+                    "surface": road_surface(surface),
                     "radius_ft": round(float(item.radius_ft)),
                     "deflection_deg": round(float(item.defl)),
                     "flags": item.quality_flags,
@@ -228,7 +229,7 @@ def main() -> None:
     connection.close()
     geojson = {"type": "FeatureCollection", "features": web}
     (OUT / "curves-arkansas.geojson").write_text(json.dumps(geojson, separators=(",", ":")))
-    log(f"sqlite curves {index + 1} county-class web {len(web)} sqlite bytes {sqlite_path.stat().st_size}")
+    log(f"sqlite curves {index + 1} warnable web {len(web)} sqlite bytes {sqlite_path.stat().st_size}")
 
 
 if __name__ == "__main__":
