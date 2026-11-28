@@ -54,7 +54,7 @@ def main(argv=None):
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, "w", newline="") as f:
         f.write("# Source: OpenStreetMap contributors (ODbL 1.0), Overpass API. Volunteer-mapped advisory-speed nodes, not field-verified.\n")
-        w = csv.DictWriter(f, fieldnames=["lat", "lon", "advisory_mph", "photo_filename", "heading", "notes"])
+        w = csv.DictWriter(f, fieldnames=["lat", "lon", "advisory_mph", "photo_filename", "heading", "notes"], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     print(f"{len(rows)} nodes written, {skipped} skipped (advisory value not a plain number)", file=sys.stderr)

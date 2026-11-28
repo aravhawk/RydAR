@@ -20,6 +20,24 @@ def test_speed_formula_matches_swift_by_hand():
     assert low == pytest.approx(math.sqrt(15 * 500 * 0.13)) and high == pytest.approx(math.sqrt(15 * 500 * 0.17))
 
 
+def test_python_constants_match_swift_source():
+    import re
+    from pathlib import Path
+
+    src = (Path(__file__).resolve().parents[2] / "ios/RydAR/Screening.swift").read_text()
+    if "func screeningMPH" not in src:
+        pytest.skip("Screening.swift not in this checkout")
+    assert "15 * radiusFeet * (superelevation + friction)" in src
+    assert "superelevation: -0.02" in src and "superelevation: 0.02" in src
+    assert "range.low.rounded(.down)" in src
+    table = {(a, b): float(v) for a, b, v in re.findall(r"case \(\.(paved|unpaved), \.(low|bars)\): return ([0-9.]+)", src)}
+    assert table == {("paved", "low"): 0.12, ("paved", "bars"): 0.10, ("unpaved", "low"): 0.08, ("unpaved", "bars"): 0.07}
+    for (surface, tread), v in table.items():
+        assert rf.screening_friction(surface, tread) == v
+    assert re.search(r"case \(\.paved, _\): return 0\.15", src) and re.search(r"case \(\.unpaved, _\): return 0\.10", src)
+    assert rf.screening_friction("paved") == 0.15 and rf.screening_friction("unpaved") == 0.10
+
+
 def test_speed_formula_edges_and_tread():
     assert rf.screening_mph(100, 0.0, 0.0) == 0.0
     assert rf.advisory_speed_mph(0, "paved") == 0
