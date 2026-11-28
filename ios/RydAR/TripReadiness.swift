@@ -50,7 +50,7 @@ enum TripReadiness: Equatable {
         case .locating:
             return "Finding your location…"
         case .outsideArkansas:
-            return "RydAR covers Arkansas roads. More states are coming soon."
+            return CoverageCopy.homeExplanation()
         case .ready:
             return ""
         }
@@ -103,7 +103,7 @@ final class TripReadinessMonitor: NSObject, ObservableObject, CLLocationManagerD
             accuracy: manager.accuracyAuthorization,
             latitude: fix?.coordinate.latitude,
             longitude: fix?.coordinate.longitude,
-            coverage: ArkansasCoverage.bundled
+            coverage: AppCoverage.current()
         )
     }
 

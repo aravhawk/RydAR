@@ -366,7 +366,7 @@ final class LiveTripSession {
     /// Past the state line by more than the outline's margin. Unknown position is not "outside".
     private static func isOutsideArkansas(_ update: TripUpdate) -> Bool {
         guard update.gpsGood, let latitude = update.latitude, let longitude = update.longitude,
-              let coverage = ArkansasCoverage.bundled else { return false }
+              let coverage = AppCoverage.current() else { return false }
         return !coverage.covers(latitude: latitude, longitude: longitude,
                                 marginMeters: ArkansasCoverage.outsideMarginMeters)
     }

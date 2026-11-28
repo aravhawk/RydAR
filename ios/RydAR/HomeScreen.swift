@@ -141,7 +141,7 @@ struct HomeScreen: View {
             }
             .rydarProminentAction()
             .disabled(true)
-            .accessibilityHint("RydAR covers Arkansas roads. More states are coming soon.")
+            .accessibilityHint(CoverageCopy.homeExplanation())
             .accessibilityIdentifier("startTrip")
         }
     }

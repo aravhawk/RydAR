@@ -121,7 +121,7 @@ enum DriveLiveActivity {
         }
         if drive.outsideArkansas && drive.gpsStatus != "Standing still" {
             return DriveActivityAttributes.ContentState(
-                headline: "Outside Arkansas",
+                headline: CoverageCopy.outsideHeadline(),
                 detail: "No curve data",
                 compact: drive.measuredSpeedMPH.map { speedText(mph: Double(bucketSpeed($0))) } ?? "On",
                 alerting: false
