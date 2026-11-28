@@ -1,0 +1,5 @@
+.build/
+Sources/RydAR/*.swift
+!Sources/RydAR/Shims.swift
+Tests/RydARTests/*.swift
+!Tests/RydARTests/TraceTests.swift

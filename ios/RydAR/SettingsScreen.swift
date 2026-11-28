@@ -117,6 +117,8 @@ struct SettingsScreen: View {
                 Text("Mount the phone with the camera facing the road, or turn this off. It spots gravel on roads listed as paved.")
             }
 
+            StudySettingsSection()
+
             Section {
                 Button("Reset all settings", role: .destructive) { ask(.resetSettings) }
                     .accessibilityIdentifier("resetSettings")
