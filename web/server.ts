@@ -1,9 +1,18 @@
-import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
-import { Hono } from "hono";
+import { createHmac } from "node:crypto";
+import { neon } from "@neondatabase/serverless";
+import { Hono, type Context } from "hono";
 import { AttestationError, sha256, verifyAssertion, verifyAttestation } from "./appattest.js";
 import { checkChallenge, issueChallenge } from "./challenge.js";
-
-type Sql = NeonQueryFunction<false, false>;
+import { CURVE_IDS_BY_COUNTY } from "./curve-ids.js";
+import {
+  LIMITS,
+  RATE_LIMIT_SCHEMA,
+  bucketName,
+  clientAddress,
+  deleteStaleBuckets,
+  postgresStore,
+  type LimitRule,
+} from "./ratelimit.js";
 
 const app = new Hono();
 
@@ -28,6 +37,7 @@ const COUNTY_FIPS: Record<string, string> = {
 const DIRECTIONS = new Set(["N", "NE", "E", "SE", "S", "SW", "W", "NW"]);
 
 const CURVE_ID = /^(\d{3})-\d{1,7}-\d{1,7}$/;
+const APP_VERSION = /^[0-9A-Za-z.+-]{1,32}$/;
 
 export interface PassBody {
   curve_id: string;
@@ -65,20 +75,30 @@ function isPass(value: unknown): value is PassBody {
     (row.hour_bucket as number) >= 0 &&
     (row.hour_bucket as number) <= 23 &&
     typeof row.app_version === "string" &&
-    row.app_version.length >= 1 &&
-    row.app_version.length <= 32
+    APP_VERSION.test(row.app_version)
   );
 }
 
-function database(): Sql | null {
+type Db = { query(text: string, params?: unknown[]): Promise<unknown> };
+
+let testDatabase: Db | null | undefined;
+
+function database(): Db | null {
+  if (testDatabase !== undefined) return testDatabase;
   const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
   if (!url) return null;
   return neon(url);
 }
 
+/** Tests swap in an in-process Postgres. Pass undefined to go back to DATABASE_URL. */
+export function useDatabaseForTests(db: Db | null | undefined): void {
+  testDatabase = db;
+  schemaReady = null;
+}
+
 let schemaReady: Promise<void> | null = null;
 
-function ensureSchema(sql: Sql): Promise<void> {
+function ensureSchema(sql: Db): Promise<void> {
   schemaReady ??= (async () => {
     try {
       await sql.query(`
@@ -94,7 +114,7 @@ function ensureSchema(sql: Sql): Promise<void> {
       `);
       await sql.query(`CREATE INDEX IF NOT EXISTS passes_curve ON passes (curve_id)`);
       // One row per registered App Attest key (one per app install). Holds a hash of the key id,
-      // its public key, the last assertion counter, and the last day it was used. Passes never
+      // its public key, the last assertion counter, and the week it was last used. Passes never
       // reference it. Rows unused for KEY_IDLE_DAYS are deleted; that phone then registers again.
       await sql.query(`
         CREATE TABLE IF NOT EXISTS app_keys (
@@ -104,9 +124,24 @@ function ensureSchema(sql: Sql): Promise<void> {
           seen_on DATE NOT NULL DEFAULT current_date
         )
       `);
-      await sql.query(
-        `ALTER TABLE passes ALTER COLUMN speed_band_mph TYPE DOUBLE PRECISION USING speed_band_mph::double precision`,
-      );
+      // Keyed fingerprints of batches already stored, so a retry after a lost reply is not counted twice.
+      await sql.query(`
+        CREATE TABLE IF NOT EXISTS batch_seen (
+          tag TEXT PRIMARY KEY,
+          seen_on DATE NOT NULL DEFAULT current_date
+        )
+      `);
+      for (const statement of RATE_LIMIT_SCHEMA) await sql.query(statement);
+      // Only rewrites the table on a database that still has the old column type.
+      await sql.query(`
+        DO $$ BEGIN
+          IF (SELECT data_type FROM information_schema.columns
+              WHERE table_name = 'passes' AND column_name = 'speed_band_mph' AND table_schema = current_schema())
+             <> 'double precision' THEN
+            ALTER TABLE passes ALTER COLUMN speed_band_mph TYPE DOUBLE PRECISION USING speed_band_mph::double precision;
+          END IF;
+        END $$
+      `);
     } catch (error) {
       schemaReady = null;
       throw error;
@@ -120,7 +155,12 @@ app.get("/api/health", (c) => c.json({ ok: true }));
 /** Real trips stay far below these. They only stop abuse. */
 export const MAX_BODY_BYTES = 512 * 1024;
 export const MAX_PASSES_PER_BATCH = 2_000;
+/** A trip passes one curve in one direction a handful of times. More than this is skew, so the extras are dropped. */
+export const MAX_PASSES_PER_CURVE_PER_BATCH = 25;
+/** Idle keys are deleted after this many days; last use is kept to the week. */
 export const KEY_IDLE_DAYS = 180;
+/** The phone retries a batch for 14 days at most. */
+export const BATCH_SEEN_DAYS = 15;
 const PASS_PREFIX = "rydar-pass-v1\n";
 const ATTEST_PREFIX = "rydar-attest-v1\n";
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
@@ -190,6 +230,30 @@ export function parsePayload(bytes: Buffer): PassBody[] | null {
   return passes.every(isPass) ? (passes as PassBody[]) : null;
 }
 
+let curveIndex: Map<string, Set<string>> | null = null;
+
+/** True when the phone ships this curve (the ids in curve-ids.ts come from curves.sqlite). */
+export function curveExists(id: string): boolean {
+  if (!curveIndex) {
+    curveIndex = new Map(
+      Object.entries(CURVE_IDS_BY_COUNTY).map(([county, ids]) => [county, new Set(ids.split(","))]),
+    );
+  }
+  return curveIndex.get(id.slice(0, 3))?.has(id.slice(4)) ?? false;
+}
+
+/** Drops passes for curves that do not exist, then keeps at most MAX_PASSES_PER_CURVE_PER_BATCH per curve and direction. */
+export function screenPasses(passes: PassBody[]): PassBody[] {
+  const seen = new Map<string, number>();
+  return passes.filter((pass) => {
+    if (!curveExists(pass.curve_id)) return false;
+    const slot = `${pass.curve_id}|${pass.direction}`;
+    const count = (seen.get(slot) ?? 0) + 1;
+    seen.set(slot, count);
+    return count <= MAX_PASSES_PER_CURVE_PER_BATCH;
+  });
+}
+
 /** What the app signs for a trip: SHA-256 of the prefix, the challenge, a newline, then the payload bytes. */
 export function clientDataHash(challenge: string, payload: Buffer): Buffer {
   return sha256(Buffer.concat([Buffer.from(`${PASS_PREFIX}${challenge}\n`, "utf8"), payload]));
@@ -204,27 +268,91 @@ function keyHash(keyId: string): string {
   return sha256(Buffer.from(keyId, "base64")).toString("hex");
 }
 
+/** HMAC of key hash and payload: lets the server notice a resend without keeping the payload or a readable link. */
+function batchTag(secret: string, hash: string, payload: Buffer): string {
+  return createHmac("sha256", secret)
+    .update(`rydar-batch-v1:${hash}:`)
+    .update(payload)
+    .digest("base64url");
+}
+
 const noStore = { "cache-control": "no-store" };
 
-/** Reads a JSON body no larger than MAX_BODY_BYTES. */
+app.use("/api/*", async (c, next) => {
+  await next();
+  c.header("x-content-type-options", "nosniff");
+  c.header("referrer-policy", "no-referrer");
+  c.header("content-security-policy", "default-src 'none'; frame-ancestors 'none'");
+  c.header("cross-origin-resource-policy", "same-origin");
+  if (!c.res.headers.has("cache-control")) c.header("cache-control", "no-store");
+});
+
+// Nothing from an exception (a query, a parameter, a stack) reaches the client or the log.
+app.onError((error, c) => {
+  console.error("api error:", error instanceof Error ? error.name : "unknown");
+  return c.json({ error: "server error" }, 500, noStore);
+});
+
+/** Reads a JSON body no larger than MAX_BODY_BYTES, counting bytes as they arrive. */
 async function readJson(request: Request, declaredLength: string | undefined): Promise<
-  { ok: true; value: unknown } | { ok: false; status: 400 | 413 }
+  { ok: true; value: unknown } | { ok: false; status: 400 | 413 | 415 }
 > {
+  if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) {
+    return { ok: false, status: 415 };
+  }
   const declared = Number(declaredLength ?? "0");
   if (!Number.isFinite(declared) || declared > MAX_BODY_BYTES) return { ok: false, status: 413 };
-  const raw = Buffer.from(await request.arrayBuffer());
-  if (raw.length > MAX_BODY_BYTES) return { ok: false, status: 413 };
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = request.body?.getReader();
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return { ok: false, status: 413 };
+    }
+    chunks.push(value);
+  }
   try {
-    return { ok: true, value: JSON.parse(raw.toString("utf8")) };
+    return { ok: true, value: JSON.parse(Buffer.concat(chunks).toString("utf8")) };
   } catch {
     return { ok: false, status: 400 };
   }
 }
 
-async function pruneIdleKeys(sql: Sql): Promise<void> {
-  await sql
-    .query(`DELETE FROM app_keys WHERE seen_on < current_date - $1::int`, [KEY_IDLE_DAYS])
-    .catch(() => undefined);
+/** Housekeeping on the way through: idle keys, old batch tags, old rate buckets. Errors never fail a request. */
+export async function pruneStale(sql: Db): Promise<void> {
+  await Promise.all([
+    sql.query(`DELETE FROM app_keys WHERE seen_on < current_date - $1::int`, [KEY_IDLE_DAYS]),
+    sql.query(`DELETE FROM batch_seen WHERE seen_on < current_date - $1::int`, [BATCH_SEEN_DAYS]),
+    deleteStaleBuckets(sql.query.bind(sql)),
+  ]).catch(() => undefined);
+}
+
+function maybePrune(sql: Db): Promise<void> {
+  return Math.random() < 0.1 ? pruneStale(sql) : Promise.resolve();
+}
+
+const tooMany = (c: Context, rule: LimitRule) =>
+  c.json({ error: "too many requests" }, 429, {
+    ...noStore,
+    "retry-after": String(Math.min(3600, Math.ceil(1 / rule.refillPerSecond))),
+  });
+
+/**
+ * Spends from a bucket. A failure of the counter itself lets the request through: the database
+ * is needed to store anything, so an outage there stops uploads anyway, and a limiter fault
+ * must not turn into a second way to take the service down.
+ */
+async function allowed(sql: Db, secret: string, kind: string, value: string, cost: number, rule: LimitRule): Promise<boolean> {
+  try {
+    await ensureSchema(sql);
+    return await postgresStore(sql.query.bind(sql)).take(bucketName(secret, kind, value), cost, rule);
+  } catch {
+    return true;
+  }
 }
 
 app.get("/api/challenge", (c) => {
@@ -246,6 +374,9 @@ app.post("/api/attest", async (c) => {
   if (!checkChallenge(secret, registration.challenge)) {
     return c.json({ error: "challenge expired" }, 401, noStore);
   }
+  if (!(await allowed(client, secret, "ip-attest", clientAddress(c.req.raw.headers), 1, LIMITS.ipRegistrations))) {
+    return tooMany(c, LIMITS.ipRegistrations);
+  }
   let publicKeyPem: string;
   try {
     publicKeyPem = verifyAttestation({
@@ -262,11 +393,11 @@ app.post("/api/attest", async (c) => {
   await ensureSchema(client);
   // A key is registered once. Registering it again keeps the stored counter.
   await client.query(
-    `INSERT INTO app_keys (key_hash, public_key) VALUES ($1, $2)
-     ON CONFLICT (key_hash) DO UPDATE SET seen_on = current_date`,
+    `INSERT INTO app_keys (key_hash, public_key, seen_on) VALUES ($1, $2, date_trunc('week', current_date)::date)
+     ON CONFLICT (key_hash) DO UPDATE SET seen_on = date_trunc('week', current_date)::date`,
     [keyHash(registration.key_id), publicKeyPem],
   );
-  await pruneIdleKeys(client);
+  await maybePrune(client);
   return c.json({ registered: true }, 200, noStore);
 });
 
@@ -282,10 +413,15 @@ app.post("/api/pass", async (c) => {
   if (!isSignedBatch(body.value)) return c.json({ error: "signed batch required" }, 400, noStore);
   const batch = body.value;
   const payload = Buffer.from(batch.payload, "base64");
-  const passes = parsePayload(payload);
-  if (!passes) return c.json({ error: "invalid passes" }, 400, noStore);
+  const parsed = parsePayload(payload);
+  if (!parsed) return c.json({ error: "invalid passes" }, 400, noStore);
+  const passes = screenPasses(parsed);
+  if (passes.length === 0) return c.json({ error: "invalid passes" }, 400, noStore);
   if (!checkChallenge(secret, batch.challenge)) return c.json({ error: "challenge expired" }, 401, noStore);
 
+  if (!(await allowed(client, secret, "ip-pass", clientAddress(c.req.raw.headers), 1, LIMITS.ipRequests))) {
+    return tooMany(c, LIMITS.ipRequests);
+  }
   await ensureSchema(client);
   const hash = keyHash(batch.key_id);
   const rows = (await client.query(`SELECT public_key, counter FROM app_keys WHERE key_hash = $1`, [hash])) as Array<{
@@ -308,21 +444,32 @@ app.post("/api/pass", async (c) => {
     if (error instanceof AttestationError) return c.json({ error: "assertion rejected" }, 401, noStore);
     throw error;
   }
+  // Spent only for a signature that verified, so nobody can drain a key's budget without holding the key.
+  if (!(await allowed(client, secret, "key-passes", hash, passes.length, LIMITS.keyPasses))) {
+    return tooMany(c, LIMITS.keyPasses);
+  }
 
-  // One statement: the counter moves forward and the passes are stored together, or neither
-  // happens (a replayed or out-of-order assertion stores nothing).
-  const stored = (await client.query(
+  // One statement: the counter moves forward, the batch tag is recorded, and the passes are
+  // stored together, or none of it happens. A replayed or out-of-order assertion stores nothing
+  // (bumped = 0). A batch sent twice under two assertions is stored once.
+  const result = (await client.query(
     `WITH bump AS (
-       UPDATE app_keys SET counter = $6, seen_on = current_date
+       UPDATE app_keys SET counter = $6, seen_on = date_trunc('week', current_date)::date
        WHERE key_hash = $7 AND counter < $6
        RETURNING 1
+     ), fresh AS (
+       INSERT INTO batch_seen (tag) SELECT $8 WHERE EXISTS (SELECT 1 FROM bump)
+       ON CONFLICT (tag) DO NOTHING
+       RETURNING 1
+     ), stored AS (
+       INSERT INTO passes (curve_id, direction, speed_band_mph, hour_bucket, app_version, created_at)
+       SELECT t.curve_id, t.direction, t.speed, t.hour, t.version, date_trunc('day', now())
+       FROM unnest($1::text[], $2::text[], $3::float8[], $4::int[], $5::text[])
+         AS t(curve_id, direction, speed, hour, version)
+       WHERE EXISTS (SELECT 1 FROM fresh)
+       RETURNING 1
      )
-     INSERT INTO passes (curve_id, direction, speed_band_mph, hour_bucket, app_version, created_at)
-     SELECT t.curve_id, t.direction, t.speed, t.hour, t.version, date_trunc('day', now())
-     FROM unnest($1::text[], $2::text[], $3::float8[], $4::int[], $5::text[])
-       AS t(curve_id, direction, speed, hour, version)
-     WHERE EXISTS (SELECT 1 FROM bump)
-     RETURNING 1`,
+     SELECT (SELECT count(*) FROM bump)::int AS bumped, (SELECT count(*) FROM stored)::int AS stored`,
     [
       passes.map((pass) => pass.curve_id),
       passes.map((pass) => pass.direction),
@@ -331,11 +478,12 @@ app.post("/api/pass", async (c) => {
       passes.map((pass) => pass.app_version),
       counter,
       hash,
+      batchTag(secret, hash, payload),
     ],
-  )) as unknown[];
-  if (stored.length === 0) return c.json({ error: "assertion already used" }, 409, noStore);
-  await pruneIdleKeys(client);
-  return c.json({ stored: stored.length }, 200, noStore);
+  )) as Array<{ bumped: number; stored: number }>;
+  if (!result[0] || result[0].bumped === 0) return c.json({ error: "assertion already used" }, 409, noStore);
+  await maybePrune(client);
+  return c.json({ stored: result[0].stored }, 200, noStore);
 });
 
 app.get("/api/export/:file", async (c) => {
@@ -348,12 +496,16 @@ app.get("/api/export/:file", async (c) => {
   const prefix = countyPrefix(county);
   if (prefix === null) return c.json({ error: "unknown county" }, 404);
   const client = database();
-  if (!client) {
-    return c.text("curve_id,n,hour_buckets\n", 200, {
-      "content-type": "text/csv; charset=utf-8",
-    });
-  }
+  const headers = {
+    "content-type": "text/csv; charset=utf-8",
+    "cache-control": "public, s-maxage=300, stale-while-revalidate=600",
+  };
+  if (!client) return c.text("curve_id,n,hour_buckets\n", 200, headers);
   await ensureSchema(client);
+  const secret = challengeSecret();
+  if (secret && !(await allowed(client, secret, "ip-export", clientAddress(c.req.raw.headers), 1, LIMITS.ipExports))) {
+    return tooMany(c, LIMITS.ipExports);
+  }
   const rows = await client.query(
     `SELECT curve_id,
             COUNT(*)::int AS n,
@@ -363,14 +515,12 @@ app.get("/api/export/:file", async (c) => {
      GROUP BY curve_id
      ORDER BY curve_id`,
     [`${prefix}%`],
-  );
+  ) as Array<{ curve_id: string; n: number; hours: number }>;
   const lines = ["curve_id,n,hour_buckets"];
   for (const row of rows) {
     lines.push(`${row.curve_id},${row.n},${row.hours}`);
   }
-  return c.text(lines.join("\n") + "\n", 200, {
-    "content-type": "text/csv; charset=utf-8",
-  });
+  return c.text(lines.join("\n") + "\n", 200, headers);
 });
 
 export default app;

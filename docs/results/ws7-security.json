@@ -1,0 +1,201 @@
+{
+  "tests": {
+    "command": "cd web && npm test",
+    "total": 68,
+    "pass": 68,
+    "fail": 0
+  },
+  "npm_audit": {
+    "command": "cd web && npm audit --json",
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 4,
+      "dev": 17,
+      "optional": 12,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 20
+    }
+  },
+  "attestation_bit_flips": {
+    "command": "cd web && npm run measure:security",
+    "attestation_bytes": 5274,
+    "receipt_bytes_not_read_by_server": 3714,
+    "flips": 42192,
+    "accepted": 29682,
+    "accepted_outside_unread_receipt": 0,
+    "non_AttestationError_exceptions": 0,
+    "rejected_outside_receipt": 12480
+  },
+  "verify_cost_on_this_machine": {
+    "command": "cd web && npm run measure:security",
+    "note": "Node v24.22.3, the machine that ran this script; not a Vercel measurement.",
+    "attestation": {
+      "median_ms": 1.47,
+      "p95_ms": 1.517,
+      "runs": 200
+    }
+  },
+  "limits": {
+    "command": "cd web && npm run measure:security",
+    "ip_requests_burst": 30,
+    "ip_requests_admitted_in_24h_when_hammered_once_per_second": 8670,
+    "ip_registrations_admitted_in_24h": 500,
+    "one_key_passes_admitted_first_24h": 10000,
+    "one_key_passes_admitted_second_24h": 5000,
+    "per_batch_cap_per_curve_and_direction": 25,
+    "max_passes_one_key_can_put_on_one_curve_first_24h": 10000,
+    "before_this_workstream": "no limiter: one request could carry 2000 passes for one curve and requests were unlimited"
+  },
+  "curve_index": {
+    "command": "cd web && npm run check:curve-index",
+    "curves": 168357,
+    "counties": 75,
+    "bytes": 2166437
+  },
+  "before": {
+    "command": "git worktree add /tmp/base origin/main && cd /tmp/base/web && npm ci && npm test",
+    "tests": {
+      "total": 29,
+      "pass": 29,
+      "fail": 0
+    },
+    "npm_audit_total_vulnerabilities": 0
+  },
+  "findings": [
+    {
+      "id": "F-01",
+      "severity": "high",
+      "description": "No rate limiting on /api/attest, /api/pass, /api/export; serverless instances share no memory",
+      "fix": "Postgres token buckets (ratelimit.ts) per network address and per key, one atomic statement, keyed daily-HMAC bucket names",
+      "test": "security.test.ts 'rate limits' (5 tests); ratelimit.test.ts (6 tests)"
+    },
+    {
+      "id": "F-02",
+      "severity": "medium",
+      "description": "A malformed certificate in an attestation raised a plain Error from node:crypto (observed: 'error:0480006C:PEM routines::no start line'), so /api/attest answered 500 instead of 401",
+      "fix": "verifyAttestation/verifyAssertion convert any exception to AttestationError",
+      "test": "attestation-hardening.test.ts 'certificates that are not certificates'; two fuzz tests"
+    },
+    {
+      "id": "F-03",
+      "severity": "medium",
+      "description": "One key could add unlimited passes, 2,000 identical per batch, for any well-formed curve id (only format was checked; 15,029 phone curves are not on the web map, so the web map's ids cannot serve as the list)",
+      "fix": "Curve must exist in curve-ids.ts (168,357 ids from curves.sqlite); 25 per curve and direction per batch; 5,000 passes per key per day",
+      "test": "security.test.ts 'what a pass may contain', 'a key can add 5,000 passes a day'"
+    },
+    {
+      "id": "F-04",
+      "severity": "medium",
+      "description": "A batch stored but whose reply was lost was stored again on retry under a fresh assertion",
+      "fix": "batch_seen HMAC tag, 15 days, same statement as the counter bump",
+      "test": "security.test.ts 'the same batch under a fresh assertion is stored once'"
+    },
+    {
+      "id": "F-05",
+      "severity": "medium",
+      "description": "ensureSchema ran ALTER TABLE ... TYPE on every cold start (ACCESS EXCLUSIVE lock; whether Postgres rewrites was not measured)",
+      "fix": "Alter only when information_schema says the column is not double precision",
+      "test": "security.test.ts 'schema can be applied again', 'an old database ... migrated once'"
+    },
+    {
+      "id": "F-06",
+      "severity": "low",
+      "description": "Hono's default handler logs the whole exception; DB errors can carry connection details into logs",
+      "fix": "onError logs only the exception class name and returns a fixed body",
+      "test": "security.test.ts 'a database failure answers with a bare 500 and leaks nothing'"
+    },
+    {
+      "id": "F-07",
+      "severity": "low",
+      "description": "API responses had no nosniff, referrer, CSP or CORP headers",
+      "fix": "Middleware on /api/*",
+      "test": "security.test.ts 'API responses carry security headers and no CORS grant'"
+    },
+    {
+      "id": "F-08",
+      "severity": "low",
+      "description": "Content type not checked; body read fully into memory before the size check when Content-Length was absent",
+      "fix": "415 unless application/json; body counted while streaming and cancelled at 512 KB",
+      "test": "security.test.ts 'posts must be JSON', 'a body over the limit is cut off while streaming'"
+    },
+    {
+      "id": "F-09",
+      "severity": "low",
+      "description": "app_version accepted any text up to 32 chars: a free-text channel from an attested device into the table",
+      "fix": "Allowed characters 0-9 A-Z a-z . + -",
+      "test": "security.test.ts 'values outside the contract are refused'"
+    },
+    {
+      "id": "F-10",
+      "severity": "low",
+      "description": "Public export was uncacheable and hit the database on every request",
+      "fix": "s-maxage=300 and per-address bucket",
+      "test": "security.test.ts 'export counts per curve, is cacheable, and is rate limited per address'"
+    },
+    {
+      "id": "F-11",
+      "severity": "medium (privacy)",
+      "description": "app_keys.seen_on was the exact day of last use, so a quiet day could tie a key to that day's only batch",
+      "fix": "Stored as the week start",
+      "test": "security.test.ts 'key last-use is kept to the week, not the day'"
+    },
+    {
+      "id": "F-12",
+      "severity": "medium (privacy)",
+      "description": "OPEN. Rows of a batch are inserted together, so a database reader can group passes into probable trips by id and disk adjacency",
+      "fix": "Not fixed; needs aggregate storage or a shuffle job and a wording change (see SECURITY.md)",
+      "test": "none: documented as a limit"
+    },
+    {
+      "id": "F-13",
+      "severity": "info",
+      "description": "key_hash does not hide the key id from a database reader because the public key is stored",
+      "fix": "Documented",
+      "test": "n/a"
+    },
+    {
+      "id": "F-14",
+      "severity": "info",
+      "description": "Authenticator data did not check the attested-credential-data flag",
+      "fix": "Checked (defence in depth: authData is already bound by the nonce)",
+      "test": "real-iPhone fixture still verifies; no negative test, since a forged authData already fails the nonce check"
+    },
+    {
+      "id": "F-15",
+      "severity": "info",
+      "description": "Challenges are stateless and reusable for 10 minutes",
+      "fix": "Accepted by design: assertions carry a counter and re-attestation is idempotent",
+      "test": "security.test.ts replay tests"
+    },
+    {
+      "id": "F-16",
+      "severity": "info",
+      "description": "Retention deletion only runs on traffic",
+      "fix": "Now on about 1 in 10 writes; cron recommended",
+      "test": "security.test.ts 'idle keys, old batch tags ...'"
+    },
+    {
+      "id": "F-17",
+      "severity": "info",
+      "description": "Only key records expire after 180 days; passes are kept indefinitely",
+      "fix": "Documented in SECURITY.md",
+      "test": "n/a"
+    },
+    {
+      "id": "F-18",
+      "severity": "info",
+      "description": "PASS_CHALLENGE_SECRET is checked for length only",
+      "fix": "Recommend openssl rand -base64 48; documented",
+      "test": "security.test.ts short-secret test"
+    }
+  ],
+  "tests_by_file_after": "see `cd web && npm test`"
+}
