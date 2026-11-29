@@ -258,7 +258,7 @@ func driveGate(mode: DriverMode?, speedMps: Double, dashEnabled: Bool, uploadOpt
         return DriveGate(
             allowsSound: true,
             allowsCamera: false,
-            allowsUpload: uploadOptIn
+            allowsUpload: UploadConsent.mayUpload(mode: .under18, optIn: uploadOptIn)
         )
     case .adult:
         return DriveGate(

@@ -22,7 +22,7 @@ const copy = {
     'HOW IT WORKS\nA warning like "Slow to 25 mph for the curve ahead" plays about 12 seconds before the bend, or not at all when there is too little road left. The speed comes from the bend’s radius, banking, and road surface, using the same formula engineers use to design curves.',
     'DRIVER MODE\nCurve information on screen, plus an optional camera check of the road surface. Frames are read on your phone and never saved or uploaded.',
     'TEEN DRIVER MODE\nThe same spoken warnings, with two buzzes before each one. No screen to look at and no camera.',
-    'PRIVATE BY DESIGN\nNo account and no ads. Sharing anonymous curve data after a trip is your choice, and you can turn it off in Settings.',
+    'PRIVATE BY DESIGN\nNo account and no ads. Sharing anonymous curve data after a trip is off until you turn it on, and trips in Teen driver mode are never shared.',
     'A GUIDE, NOT A POSTED LIMIT\nSuggested speeds are computed from the shape of the road. They are not speed limits or advisory signs. Gravel, weather, tires, or GPS error can call for slower. Set up while parked.',
   ].join('\n\n'),
 };

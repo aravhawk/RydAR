@@ -18,7 +18,7 @@ Hear a suggested speed before tight curves. Arkansas curve data is built in and 
 
 curve,bend,speed,driving,road,warning,teen driver,navigation,advisory speed,turn
 
-## Description (1257/4000)
+## Description (1281/4000)
 
 RydAR speaks a suggested speed before a tight curve, so the bend is not a surprise.
 
@@ -36,7 +36,7 @@ TEEN DRIVER MODE
 The same spoken warnings, with two buzzes before each one. No screen to look at and no camera.
 
 PRIVATE BY DESIGN
-No account and no ads. Sharing anonymous curve data after a trip is your choice, and you can turn it off in Settings.
+No account and no ads. Sharing anonymous curve data after a trip is off until you turn it on, and trips in Teen driver mode are never shared.
 
 A GUIDE, NOT A POSTED LIMIT
 Suggested speeds are computed from the shape of the road. They are not speed limits or advisory signs. Gravel, weather, tires, or GPS error can call for slower. Set up while parked.

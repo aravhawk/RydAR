@@ -3,7 +3,7 @@ import SwiftUI
 struct SettingsScreen: View {
     @ObservedObject var trip: TripScreenBridge
     @AppStorage("rydar.appearance") private var appearance = AppearancePreference.system.rawValue
-    @AppStorage("rydar.uploadOptIn") private var uploadOptIn = true
+    @AppStorage(UploadConsent.optInKey) private var uploadOptIn = false
     @AppStorage(UnitSystem.key) private var units = UnitSystem.imperial.rawValue
     @AppStorage("rydar.dashEnabled") private var dashEnabled = true
     @AppStorage("rydar.onboardingComplete") private var onboarded = false
@@ -102,7 +102,7 @@ struct SettingsScreen: View {
                 Text("Privacy")
                     .textCase(nil)
             } footer: {
-                Text("After a trip, sends the curve, direction, speed, and hour. Never your name or route.")
+                Text("Off unless you turn it on. After a trip, sends the curve, direction, speed, and hour. Never your name or route. Trips in teen driver mode are never shared.")
             }
 
             Section {

@@ -149,12 +149,12 @@ export const pages = [
     blocks: [
       { type: 'tiles', items: [
         ['camera', 'Camera stays on the phone', 'Frames are checked on the phone. Never saved or uploaded.'],
-        ['share', 'Anonymous curve data, your choice', 'After a trip: curve, direction, speed, and hour. You choose in setup and can turn it off in Settings.'],
+        ['share', 'Anonymous curve data, your choice', 'Off until you turn it on. After a trip: curve, direction, speed, and hour. Never from Teen driver mode. Change it anytime in Settings.'],
         ['pin', 'Map location is optional', 'Your browser may offer to center the map on you. It stays in your browser.'],
       ] },
       { type: 'policy', updated: 'November 29, 2026', sections: [
         ['What the app sends', [
-          'Only if <strong>Share anonymous curve data</strong> is on. You choose during setup, and you can change it anytime in Settings.',
+          'Only if <strong>Share anonymous curve data</strong> is on. It starts off. You choose during setup, and you can change it anytime in Settings. Trips in Teen driver mode are never sent, whatever this switch says.',
           'After each trip, for each curve you passed, the app sends:',
           { list: [
             'the curve’s ID in the Arkansas road data',
@@ -210,7 +210,7 @@ export const pages = [
           'Passes that were already sent can’t be linked to you, so they can’t be found or deleted one by one. Turning sharing off stops all further collection.',
         ]],
         ['Children and teens', [
-          'Teen driver mode is meant for learners and new drivers. RydAR has no accounts and doesn’t knowingly collect personal information from anyone, including children under 13. Teen trips follow the same sharing switch.',
+          'Teen driver mode is meant for learners and new drivers. RydAR has no accounts and doesn’t knowingly collect personal information from anyone, including children under 13. Trips in Teen driver mode are never uploaded: their data stays on the phone, and the sharing switch does not apply to them.',
         ]],
         ['This website', [
           'The site uses no cookies, analytics, or ads. If you allow it, your browser centers the map on you, and that location stays in your browser.',

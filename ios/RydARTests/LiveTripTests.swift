@@ -23,15 +23,15 @@ final class LiveTripTests: XCTestCase {
         XCTAssertEqual(harness.engine.snapshot.tripID, kept)
     }
 
-    func testUnder18StartSkipsTheCameraAndKeepsSharing() throws {
+    func testUnder18StartSkipsTheCameraAndNeverShares() throws {
         let harness = try makeHarness()
         harness.bridge.start(mode: .under18, uploadOptIn: true)
-        XCTAssertTrue(harness.engine.uploadOptIn)
+        XCTAssertFalse(harness.engine.uploadOptIn)
         XCTAssertFalse(harness.engine.dashEnabled)
         let gate = driveGate(mode: .under18, speedMps: 15, dashEnabled: harness.engine.dashEnabled, uploadOptIn: harness.engine.uploadOptIn)
         XCTAssertFalse(gate.allowsCamera)
         XCTAssertTrue(gate.allowsSound)
-        XCTAssertTrue(gate.allowsUpload)
+        XCTAssertFalse(gate.allowsUpload)
         let start = date(hour: 14)
         for index in 0..<3 {
             let when = start.addingTimeInterval(Double(index))
@@ -220,7 +220,7 @@ final class LiveTripTests: XCTestCase {
         XCTAssertEqual(spy.sent.count, 1)
     }
 
-    func testUnder18CompletesAPassAndSharesItWhenSharingIsOn() throws {
+    func testUnder18CompletesAPassAndNeverSharesItEvenWhenSharingIsOn() throws {
         let spy = SpyUpload()
         let harness = try makeHarness(uploader: spy)
         harness.bridge.start(mode: .under18, uploadOptIn: true)
@@ -242,8 +242,9 @@ final class LiveTripTests: XCTestCase {
         XCTAssertEqual(completed, 1)
         XCTAssertTrue(spy.sent.isEmpty, "passes wait for the end of the trip")
         harness.bridge.finish()
-        XCTAssertEqual(spy.sent.count, 1)
-        XCTAssertEqual(spy.sent[0].curve_id, "007-2-3")
+        XCTAssertTrue(spy.sent.isEmpty, "a teen trip is never uploaded, even with sharing on")
+        harness.bridge.onUploadPreference?(true)
+        XCTAssertFalse(harness.engine.uploadOptIn, "turning sharing on mid-trip cannot make a teen trip uploadable")
         XCTAssertNil(harness.bridge.drive.nextCurve)
     }
 

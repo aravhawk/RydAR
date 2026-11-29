@@ -274,7 +274,7 @@ final class TripEngineTests: XCTestCase {
         XCTAssertEqual(update.prompt, .speak)
         XCTAssertTrue(update.gate.allowsSound)
         XCTAssertFalse(update.gate.allowsCamera)
-        XCTAssertTrue(update.gate.allowsUpload)
+        XCTAssertFalse(update.gate.allowsUpload, "teen trips never upload")
         XCTAssertEqual(harness.speech.spoken, [advisoryLine()])
         XCTAssertEqual(harness.speech.taps, 1)
         XCTAssertEqual(harness.speech.holds, 0)
@@ -283,7 +283,7 @@ final class TripEngineTests: XCTestCase {
         XCTAssertTrue(parked.gate.allowsSound)
         XCTAssertNil(parked.prompt)
         XCTAssertFalse(parked.gate.allowsCamera)
-        XCTAssertTrue(parked.gate.allowsUpload)
+        XCTAssertFalse(parked.gate.allowsUpload)
     }
 
     func testBothDriverModesHoldAudioAndReleaseItOnPauseAndEnd() throws {
