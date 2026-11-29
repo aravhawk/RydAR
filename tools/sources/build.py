@@ -151,6 +151,7 @@ def build(code: str, force: bool = False, tag: str | None = None) -> dict:
         stats["fallbacks"]["assumed_surface"] = {"value": cfg["assume_surface"], "ways": int(unknown.sum())}
     stats["surface_pct_km_final"] = surface_share(ways)
     stats["sources"] = describe_sources(cfg, stats)
+    stats["withheld_sources"] = cfg.get("withheld", [])
     stats["redistribution"] = redistribution(stats["sources"])
     stats["extract_last_modified"] = email.utils.formatdate(usegmt=True)
     stats["extract_sha256"] = hashlib.sha256(json.dumps([stats["sources"], stats["primary_features"], stats["primary_km"], stats["extract_last_modified"]]).encode()).hexdigest()

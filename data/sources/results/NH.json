@@ -31,7 +31,33 @@
   "t_total_s": 51.6,
   "t_detect_and_write_s": 19.9
  },
- "pack": null,
+ "pack": {
+  "code": "NH",
+  "format": "rydc",
+  "curves": 34507,
+  "build_stats": {
+   "records_in": 75664,
+   "records_kept": 34507,
+   "dropped_unwarnable": 41157,
+   "tiles": 4540,
+   "names": 10478,
+   "groups": 10,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 1297942,
+   "bytes_header": 64,
+   "bytes_groups": 351,
+   "bytes_names": 143320,
+   "bytes_dir": 28551,
+   "bytes_tiles": 1125656,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 1297942,
+  "sha256": "3ce6fc6d2696f74df088fa537c09c1998c256d4e5b6dd16266c5f5e29105e19e",
+  "extract_sha256": null,
+  "extract_last_modified": null,
+  "records_curves": 75664,
+  "pack_seconds": 694.5
+ },
  "validation": {
   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
   "a": "authoritative",

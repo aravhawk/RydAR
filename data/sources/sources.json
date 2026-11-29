@@ -1016,5 +1016,205 @@
   ],
   "class_surface": true,
   "gap_geometry": "auto"
+ },
+ "NC": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   {
+    "type": "arcgis",
+    "name": "ncdot_road_characteristics",
+    "url": "https://gis11.services.ncdot.gov/arcgis/rest/services/NCDOT_RoadCharacteristicsQtr/MapServer/0",
+    "fields": {
+     "surface": "SrfcType"
+    },
+    "license": "Liability disclaimer only, no license grant",
+    "license_class": "unstated",
+    "out_fields": "OBJECTID,SrfcType",
+    "surface_map": {
+     "paved": [
+      "bitum",
+      "^ac_",
+      "jpcp",
+      "crcp",
+      "ujc",
+      "bpcc",
+      "^other"
+     ],
+     "unpaved": [
+      "unpaved"
+     ]
+    }
+   },
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": "auto"
+ },
+ "ND": {
+  "primary": {
+   "type": "arcgis",
+   "name": "ndgishub_county_roads",
+   "url": "https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_County_Roads/FeatureServer/0",
+   "fields": {
+    "name": "COUNTY_HIGHWAY",
+    "class": "FUNCTIONAL_CLASS",
+    "surface": "SURFACE_TYPE"
+   },
+   "license": "Compiled by the State of North Dakota, no warranty, no license grant",
+   "license_class": "unstated",
+   "out_fields": "OBJECTID,COUNTY_HIGHWAY,FUNCTIONAL_CLASS,SURFACE_TYPE",
+   "where": "SURFACE_TYPE <> 'Seldom Used Trails'",
+   "class_map": "fhwa",
+   "surface_map": {
+    "paved": [
+     "^paved"
+    ],
+    "unpaved": [
+     "gravel",
+     "unimproved",
+     "graded",
+     "trail"
+    ]
+   }
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": [
+   "hpms"
+  ]
+ },
+ "OH": {
+  "primary": {
+   "type": "arcgis",
+   "name": "odot_road_inventory",
+   "url": "https://tims.dot.state.oh.us/ags/rest/services/Roadway_Information/Road_Inventory/MapServer/0",
+   "fields": {
+    "name": "STREET_NAME",
+    "class": "FUNCTION_CLASS_CD",
+    "surface": "SURFACE_TYPE_RIGHT_CD"
+   },
+   "license": "TIMS available at no cost; no license text",
+   "license_class": "unstated",
+   "out_fields": "OBJECTID,STREET_NAME,FUNCTION_CLASS_CD,SURFACE_TYPE_RIGHT_CD",
+   "where": "SURFACE_TYPE_RIGHT_CD IS NULL OR SURFACE_TYPE_RIGHT_CD <> 'X'",
+   "class_map": "fhwa",
+   "surface_codes": {
+    "paved": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "G",
+     "I",
+     "K",
+     "L"
+    ],
+    "unpaved": [
+     "M",
+     "U"
+    ]
+   }
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": null
+ },
+ "MS": {
+  "primary": {
+   "type": "file",
+   "name": "mdot_centerlines_lrm",
+   "url": "https://maris.mississippi.edu/MARISdata/Transportation/MS_MDOTCenterlines_Nov2025.zip",
+   "fields": {
+    "name": "ROAD_NAME",
+    "class": "ROUTE_CLAS"
+   },
+   "license": "No access or use limitations; public domain, commercial use permitted",
+   "license_class": "pd",
+   "attribution": "Mississippi Department of Transportation via MARIS"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "IL": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": "auto",
+  "withheld": [
+   {
+    "name": "IDOT Highway System File HWY2025",
+    "url": "https://apps1.dot.illinois.gov/gist2/gisdata/all2025.zip",
+    "license_class": "restricted",
+    "reason": "metadata forbids reproduction or redistribution of the data or derived products without IDOT permission"
+   }
+  ]
+ },
+ "TX": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": "auto",
+  "withheld": [
+   {
+    "name": "TxDOT Roadway Inventory",
+    "url": "https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/TxDOT_Roadway_Inventory/FeatureServer/0",
+    "license_class": "restricted",
+    "reason": "TxDOT: no commercial use, no distribution to third parties without permission"
+   }
+  ]
+ },
+ "OK": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": "auto",
+  "withheld": [
+   {
+    "name": "ODOT Local Roadways + Roadways",
+    "url": "https://services6.arcgis.com/RBtoEUQ2lmN0K3GY/arcgis/rest/services/Local_Roadways/FeatureServer/0",
+    "license_class": "restricted",
+    "reason": "for authorized reference purposes only, official use needs an Open Records Request"
+   }
+  ]
+ },
+ "SC": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": "auto",
+  "withheld": [
+   {
+    "name": "SCDOT EGIS OTHER_ROADS",
+    "url": "https://gis.scdot.org/hosting/rest/services/EGIS_No_Imagery/MapServer/17",
+    "license_class": "restricted",
+    "reason": "SCDOT terms bar derivative works and publication without written permission"
+   }
+  ]
  }
 }

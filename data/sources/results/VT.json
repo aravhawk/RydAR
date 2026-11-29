@@ -1,0 +1,141 @@
+{
+ "state": "VT",
+ "build": {
+  "state": "VT",
+  "primary": "vtrans_all_roads",
+  "license": "No license grant (VTrans disclaimer): clarify reuse",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 1347,
+    "filled": 229
+   }
+  },
+  "primary_features": 62352,
+  "primary_km": 27051.6,
+  "surface_pct_km_primary": {
+   "paved": 45.53,
+   "unpaved": 51.98,
+   "unknown": 2.49
+  },
+  "osm_km": 34228.9,
+  "surface_pct_km_final": {
+   "paved": 45.56,
+   "unpaved": 52.46,
+   "unknown": 1.98
+  },
+  "sources": [
+   {
+    "name": "vtrans_all_roads",
+    "url": "https://maps.vtrans.vermont.gov/arcgis/rest/services/Master/General/FeatureServer/39",
+    "license": "No license grant (VTrans disclaimer): clarify reuse",
+    "license_class": "unstated",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "redistribution": "unclear",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:23:45 GMT",
+  "extract_sha256": "09ffe25afc32dd5f71b661627a56eb2af9e439d01e93b34e7828f0d5cf2de742",
+  "download_s": 25.7,
+  "ways": 62352,
+  "way_km": 27051.62548868969,
+  "vertices": 1160248,
+  "vertices_per_km": 42.89,
+  "t_read_s": 26.0,
+  "curves_detected": 42150,
+  "curves_dropped_other_state_or_offshore": 3,
+  "curves": 42147,
+  "curves_clean": 33383,
+  "records_bytes": 27148288,
+  "t_total_s": 39.2,
+  "t_detect_and_write_s": 13.2
+ },
+ "pack": null,
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "authoritative",
+  "b": "osm",
+  "surface_known_share_a_pct": 96.55,
+  "surface_known_share_b_pct": 87.16,
+  "app_eligible_both": {
+   "authoritative_curves": 33383,
+   "osm_curves": 45100,
+   "authoritative_recalled_by_osm_pct": 55.27,
+   "osm_confirmed_by_authoritative_pct": 40.71,
+   "radius_agreement": {
+    "pairs": 18451,
+    "median_abs_diff_ft": 20.7,
+    "median_abs_diff_pct": 11.04,
+    "within_10pct": 46.43,
+    "within_20pct": 73.82,
+    "median_ratio_b_over_a": 1.0369
+   },
+   "surface_agreement_known_both": {
+    "pairs": 16726,
+    "agree_pct": 96.94
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "authoritative_curves": 33383,
+   "osm_curves": 69725,
+   "authoritative_recalled_by_osm_pct": 74.8,
+   "osm_confirmed_by_authoritative_pct": 35.81,
+   "radius_agreement": {
+    "pairs": 24970,
+    "median_abs_diff_ft": 23.15,
+    "median_abs_diff_pct": 11.77,
+    "within_10pct": 44.09,
+    "within_20pct": 71.4,
+    "median_ratio_b_over_a": 1.0358
+   },
+   "surface_agreement_known_both": {
+    "pairs": 22623,
+    "agree_pct": 97.05
+   }
+  },
+  "seconds": 12.5,
+  "state": "VT",
+  "osm_curves_total": 69725
+ },
+ "osm_baseline": {
+  "state": "VT",
+  "source": "osm",
+  "extract": "vermont-latest.osm.pbf",
+  "extract_bytes": 46312860,
+  "extract_sha256": "482b9fdd6624dc006335cecf0b4c2a8a4758ca393bb082bfa803897231a15c60",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:04:02 GMT",
+  "ways": 54122,
+  "way_km": 34228.90956677197,
+  "vertices": 1267366,
+  "vertices_per_km": 37.03,
+  "t_read_s": 32.7,
+  "curves_detected": 71130,
+  "curves_dropped_other_state_or_offshore": 1405,
+  "curves": 69725,
+  "curves_clean": 45100,
+  "records_bytes": 45576192,
+  "t_total_s": 53.6,
+  "t_detect_and_write_s": 20.9
+ },
+ "stages": {
+  "osm": {
+   "seconds": 54.2,
+   "finished": "2026-11-29T09:23:19Z"
+  },
+  "build": {
+   "seconds": 39.8,
+   "finished": "2026-11-29T09:23:58Z"
+  },
+  "validate": {
+   "seconds": 12.6,
+   "finished": "2026-11-29T09:24:11Z"
+  }
+ }
+}
