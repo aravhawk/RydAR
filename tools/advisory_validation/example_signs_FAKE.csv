@@ -1,0 +1,11 @@
+# FAKE-EXAMPLE-DATA: positions sit on real curves in curves.sqlite so the matcher has something to find,
+# but every advisory_mph value and photo name below is invented. Never report results from this file as field data.
+lat,lon,advisory_mph,photo_filename,heading,notes
+35.847435,-94.455221,35,FAKE_0001.jpg,271,invented advisory; sign placed 40 m before 143-15147-16638
+35.770748,-94.431796,30,FAKE_0002.jpg,130,invented advisory; sign placed 40 m before 143-16398-17864
+35.980727,-94.201054,40,FAKE_0003.jpg,237,invented advisory; sign placed 40 m before 143-15208-16808
+35.813285,-94.485356,35,FAKE_0004.jpg,260,invented advisory; sign placed 40 m before 143-15146-16634
+36.052762,-94.082603,20,FAKE_0005.jpg,76,invented advisory; sign placed 40 m before 143-15744-17331
+35.827909,-94.062962,15,FAKE_0006.jpg,32,invented advisory; sign placed 40 m before 143-16433-17973
+36.122832,-94.013006,30,FAKE_0007.jpg,317,invented advisory; sign placed 40 m before 143-14094-14229
+35.798933,-94.083603,25,FAKE_0008.jpg,218,invented advisory; sign placed 40 m before 143-14053-14150

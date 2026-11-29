@@ -1,0 +1,9 @@
+numpy
+pytest
+pillow
+pandas
+pyproj
+shapely
+geopandas
+requests
+pyogrio
