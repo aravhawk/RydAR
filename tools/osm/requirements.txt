@@ -1,0 +1,8 @@
+# Python dependencies of tools/osm (the OSM pipeline). Python 3.12.
+geopandas
+shapely>=2
+pyproj
+pyogrio
+numpy
+pandas
+requests

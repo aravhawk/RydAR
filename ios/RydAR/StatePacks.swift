@@ -78,6 +78,7 @@ final class StatePackStore {
     let directory: URL
     private let lock = NSLock()
     private var cachedCoverage: CoverageRegion??
+    private var cachedStores: [CompactCurveStore]?
 
     init(directory: URL) {
         self.directory = directory
@@ -124,13 +125,21 @@ final class StatePackStore {
         try writeIndex(index)
         if let previous, packURL(previous) != destination { try? manager.removeItem(at: packURL(previous)) }
         cachedCoverage = nil
+        cachedStores = nil
     }
 
     /// Every installed RYDC pack, opened. A pack that cannot be opened is skipped, never fatal.
+    /// Cached until the next install or removal.
     func openStores() -> [CompactCurveStore] {
-        installed().filter { $0.format == "rydc" }.compactMap { entry in
+        let entries = installed()
+        lock.lock()
+        defer { lock.unlock() }
+        if let cachedStores { return cachedStores }
+        let opened = entries.filter { $0.format == "rydc" }.compactMap { entry in
             try? CompactCurveStore(fileURL: packURL(entry))
         }
+        cachedStores = opened
+        return opened
     }
 
     /// Re-hashes the installed file. False when it is missing or changed since install.
@@ -148,6 +157,7 @@ final class StatePackStore {
         index.removeAll { $0.code == code }
         try writeIndex(index)
         cachedCoverage = nil
+        cachedStores = nil
     }
 
     /// The installed states' outlines as one region. Nil when no installed pack carries an outline.
@@ -207,8 +217,12 @@ struct StatePackManager {
     var transport: StatePackTransport = DefaultStatePackTransport()
     var manifestURL: URL?
 
+    /// The shipped default. Nil until a pack host exists; set it to the manifest's https URL then
+    /// (docs/NATIONWIDE.md). A value stored under `manifestURLKey` overrides it.
+    static let defaultManifestURL: String? = nil
+
     static func configuredManifestURL(_ defaults: UserDefaults = .standard) -> URL? {
-        defaults.string(forKey: manifestURLKey).flatMap { URL(string: $0) }
+        (defaults.string(forKey: manifestURLKey) ?? defaultManifestURL).flatMap { URL(string: $0) }
     }
 
     func fetchManifest() async throws -> StatePackManifest {

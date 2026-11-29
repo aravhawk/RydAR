@@ -7,6 +7,16 @@ final class ArkansasCoverageTests: XCTestCase {
 
     override func setUpWithError() throws {
         coverage = try XCTUnwrap(ArkansasCoverage.bundled, "ArkansasCounties.json ships in the app")
+        // These tests pin the Arkansas-only wording, which is what the multi-state flag turns off.
+        let previous = UserDefaults.standard.object(forKey: MultiStateFlag.defaultsKey)
+        UserDefaults.standard.set(false, forKey: MultiStateFlag.defaultsKey)
+        addTeardownBlock {
+            if let previous {
+                UserDefaults.standard.set(previous, forKey: MultiStateFlag.defaultsKey)
+            } else {
+                UserDefaults.standard.removeObject(forKey: MultiStateFlag.defaultsKey)
+            }
+        }
     }
 
     func testBundledOutlineHasEveryCounty() {

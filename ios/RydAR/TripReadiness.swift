@@ -62,6 +62,13 @@ enum TripReadiness: Equatable {
 @MainActor
 final class TripReadinessMonitor: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published private(set) var readiness: TripReadiness = .locating
+    /// The coarse fix behind `readiness`, for offering road data for where the rider is.
+    @Published private(set) var coordinate: Coordinate?
+
+    struct Coordinate: Equatable {
+        var latitude: Double
+        var longitude: Double
+    }
     private let manager = CLLocationManager()
     private var fix: CLLocation?
     /// A fix older than this may be from before a drive out of state.
@@ -98,6 +105,7 @@ final class TripReadinessMonitor: NSObject, ObservableObject, CLLocationManagerD
 
     private func evaluate() {
         if let fix, !Self.usable(fix) { self.fix = nil }
+        coordinate = fix.map { Coordinate(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude) }
         readiness = TripReadiness.evaluate(
             authorization: manager.authorizationStatus,
             accuracy: manager.accuracyAuthorization,
