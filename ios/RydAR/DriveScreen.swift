@@ -90,7 +90,7 @@ struct DriveScreen: View {
             header
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    DriveNotices(trip: trip, onEndTrip: onFinish)
+                    TripStatusNotices(trip: trip, onEndTrip: onFinish)
                     glanceMap
                     mainBlock
                     if largeType && showsCamera { cameraCard }
@@ -110,7 +110,7 @@ struct DriveScreen: View {
                 header
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        DriveNotices(trip: trip, onEndTrip: onFinish)
+                        TripStatusNotices(trip: trip, onEndTrip: onFinish)
                         mainBlock
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -156,8 +156,14 @@ struct DriveScreen: View {
                     .accessibilityHidden(true)
                 Text("Put the phone away.")
                     .font(.largeTitle.bold())
-                Text(LocalizedStringKey(trip.drive.isPaused ? "Warnings paused." : "Warnings are on."))
+                Text(localizedText(warningStatusLine(paused: trip.drive.isPaused, availability: trip.drive.warningAvailability)))
                     .font(.title2.weight(.semibold))
+                    .accessibilityIdentifier("warningStatus")
+                if let line = trip.drive.noticeLine {
+                    Text(localizedText(line))
+                        .font(.title3)
+                        .accessibilityIdentifier("driveNotice")
+                }
             }
             .accessibilityElement(children: .combine)
         } else if trip.drive.isPaused {
@@ -191,6 +197,13 @@ struct DriveScreen: View {
 
     private var liveReadout: some View {
         VStack(alignment: .leading, spacing: 24) {
+            if let line = trip.drive.noticeLine {
+                Text(localizedText(line))
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(warningColor)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("driveNotice")
+            }
             curveReadout
             HStack(alignment: .firstTextBaseline) {
                 if let mph = readout.speedMPH {
@@ -216,6 +229,7 @@ struct DriveScreen: View {
                         .accessibilityIdentifier("riderLocation")
                 }
             }
+            WetRoadToggle()
             if let measured = trip.drive.measuredSpeedMPH,
                let prompt = trip.drive.promptSpeedMPH,
                measured - prompt > 3 {

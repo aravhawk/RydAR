@@ -182,6 +182,9 @@ struct SettingsScreen: View {
                 Text("Learns on this iPhone how early you tend to brake, and warns earlier if you brake late. It can only make warnings earlier or more cautious, never later. Nothing leaves your iPhone. Changes apply from the next trip.")
             }
 
+            VehicleProfileSection()
+            WarningTuningSection()
+
             if RoadDataVisibility.showsPackManagement(installedCount: StatePackStore.shared?.installed().count ?? 0) {
                 StatePacksSettingsSection()
             }

@@ -1,12 +1,14 @@
+public enum UIApplicationState { case active, inactive, background }
+
 public class UIApplication {
     public static let shared = UIApplication()
     public var isIdleTimerDisabled = false
-    public enum State { case active, inactive, background }
-    public var applicationState = State.active
+    public var applicationState: UIApplicationState = .active
 }
+
+public enum UIUserInterfaceIdiom { case unspecified, phone, pad }
 
 public class UIDevice {
     public static let current = UIDevice()
-    public enum Idiom { case phone, pad, unspecified }
-    public var userInterfaceIdiom = Idiom.phone
+    public var userInterfaceIdiom: UIUserInterfaceIdiom = .phone
 }

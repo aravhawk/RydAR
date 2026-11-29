@@ -325,6 +325,17 @@
         }
       }
     },
+    "Alert level": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivel de alerta"
+          }
+        }
+      }
+    },
     "All coverage": {
       "extractionState": "manual",
       "localizations": {
@@ -531,6 +542,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "Car": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automóvil"
           }
         }
       }
@@ -865,6 +887,17 @@
         }
       }
     },
+    "Early": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temprano"
+          }
+        }
+      }
+    },
     "Email my reports to RydAR": {
       "extractionState": "manual",
       "localizations": {
@@ -916,6 +949,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escribe el código parental. Esto desbloquea Conductor solo para este viaje."
+          }
+        }
+      }
+    },
+    "Extra": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra"
           }
         }
       }
@@ -986,6 +1030,50 @@
         }
       }
     },
+    "GPS restored. Curve warnings are on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS restablecido. Las advertencias de curvas están activadas."
+          }
+        }
+      }
+    },
+    "GPS signal lost. Curve warnings are paused.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Señal GPS perdida. Las advertencias de curvas están en pausa."
+          }
+        }
+      }
+    },
+    "GPS signal lost. Curve warnings paused.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Señal GPS perdida. Advertencias de curvas en pausa."
+          }
+        }
+      }
+    },
+    "GPS signal lost. Warnings paused.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Señal GPS perdida. Advertencias en pausa."
+          }
+        }
+      }
+    },
     "GPS speed is shaky. Using %@.": {
       "extractionState": "manual",
       "localizations": {
@@ -993,6 +1081,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "La velocidad GPS es inestable. Usando %@."
+          }
+        }
+      }
+    },
+    "Grouped": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agrupado"
           }
         }
       }
@@ -1107,6 +1206,17 @@
         }
       }
     },
+    "Leaving road data coverage. Curve warnings are paused.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saliendo de la cobertura de datos de carreteras. Las advertencias de curvas están en pausa."
+          }
+        }
+      }
+    },
     "Light": {
       "extractionState": "manual",
       "localizations": {
@@ -1206,6 +1316,28 @@
         }
       }
     },
+    "Lower speeds, earlier warnings": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidades más bajas, advertencias más tempranas"
+          }
+        }
+      }
+    },
+    "Makes the suggested speed lower and warnings earlier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baja la velocidad sugerida y adelanta las advertencias."
+          }
+        }
+      }
+    },
     "Map": {
       "extractionState": "manual",
       "localizations": {
@@ -1246,6 +1378,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Millas por hora y metros."
+          }
+        }
+      }
+    },
+    "Motorcycle": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motocicleta"
           }
         }
       }
@@ -1404,6 +1547,17 @@
         }
       }
     },
+    "No level turns a warning off. Sharp-turn caution says \"Sharp turn ahead\" for hairpins too tight for a speed number. Changes apply from the next trip.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún nivel desactiva una advertencia. La precaución en curvas cerradas dice \"Curva cerrada adelante\" para horquillas demasiado cerradas para dar un número de velocidad. Los cambios se aplican desde el próximo viaje."
+          }
+        }
+      }
+    },
     "No spoken warnings on this trip.": {
       "extractionState": "manual",
       "localizations": {
@@ -1515,6 +1669,17 @@
         }
       }
     },
+    "One cue for back-to-back curves. Every curve is still covered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un solo aviso para curvas seguidas. Todas las curvas siguen cubiertas."
+          }
+        }
+      }
+    },
     "Only if you turn on Share anonymous curve data, and never from a Teen driver trip: after an adult trip, the curve ID, the direction, your speed, the hour of day, and the app version, signed by a key that Apple vouches for. No name, no route, no GPS points, no start or end time.": {
       "extractionState": "manual",
       "localizations": {
@@ -1544,6 +1709,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fuera de la cobertura"
+          }
+        }
+      }
+    },
+    "Outside road data coverage. Curve warnings paused.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuera de la cobertura de datos de carreteras. Advertencias de curvas en pausa."
+          }
+        }
+      }
+    },
+    "Outside road data coverage. Warnings paused.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuera de la cobertura de datos de carreteras. Advertencias en pausa."
           }
         }
       }
@@ -2054,6 +2241,17 @@
         }
       }
     },
+    "Road data available. Curve warnings are on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos de carreteras disponibles. Las advertencias de curvas están activadas."
+          }
+        }
+      }
+    },
     "Road data for %@ is available.": {
       "extractionState": "manual",
       "localizations": {
@@ -2061,6 +2259,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hay datos de carreteras disponibles para %@."
+          }
+        }
+      }
+    },
+    "Road data is available again. Curve warnings are on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los datos de carreteras están disponibles de nuevo. Las advertencias de curvas están activadas."
           }
         }
       }
@@ -2407,6 +2616,28 @@
         }
       }
     },
+    "Sharp turn ahead. Slow down.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curva cerrada adelante. Reduce la velocidad."
+          }
+        }
+      }
+    },
+    "Sharp-turn caution": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precaución en curvas cerradas"
+          }
+        }
+      }
+    },
     "Shown as a dashed line with diamond markers.": {
       "extractionState": "manual",
       "localizations": {
@@ -2484,6 +2715,28 @@
         }
       }
     },
+    "Speeds are about 10% lower and warnings come about 25% sooner. Use Bluetooth audio in a helmet. These are cautious estimates, not tested on your bike.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las velocidades son aproximadamente un 10 % más bajas y las advertencias llegan aproximadamente un 25 % antes. Usa audio Bluetooth con el casco. Son estimaciones prudentes, no probadas en tu moto."
+          }
+        }
+      }
+    },
+    "Speeds are about 16% lower and warnings come about 30% sooner. These are cautious estimates, not tested on your vehicle.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las velocidades son aproximadamente un 16 % más bajas y las advertencias llegan aproximadamente un 30 % antes. Son estimaciones prudentes, no probadas en tu vehículo."
+          }
+        }
+      }
+    },
     "Spoken warnings": {
       "extractionState": "manual",
       "localizations": {
@@ -2502,6 +2755,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Solo advertencias habladas. Sin pantalla ni cámara."
+          }
+        }
+      }
+    },
+    "Standard": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estándar"
+          }
+        }
+      }
+    },
+    "Standard advice": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consejo estándar"
+          }
+        }
+      }
+    },
+    "Standard advice.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consejo estándar."
           }
         }
       }
@@ -2976,6 +3262,17 @@
         }
       }
     },
+    "Truck, RV, or towing": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camión, casa rodante o remolque"
+          }
+        }
+      }
+    },
     "Turn it on only with the phone mounted and the camera facing the road.": {
       "extractionState": "manual",
       "localizations": {
@@ -3207,6 +3504,17 @@
         }
       }
     },
+    "Vehicle": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vehículo"
+          }
+        }
+      }
+    },
     "Version": {
       "extractionState": "manual",
       "localizations": {
@@ -3391,6 +3699,39 @@
         }
       }
     },
+    "Warns about 3 seconds sooner.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advierte unos 3 segundos antes."
+          }
+        }
+      }
+    },
+    "Warns about 6 seconds sooner, a little below the suggested speed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advierte unos 6 segundos antes, un poco por debajo de la velocidad sugerida."
+          }
+        }
+      }
+    },
+    "Warns when you are over the suggested speed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advierte cuando superas la velocidad sugerida."
+          }
+        }
+      }
+    },
     "Watching for curves.": {
       "extractionState": "manual",
       "localizations": {
@@ -3398,6 +3739,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atento a las curvas."
+          }
+        }
+      }
+    },
+    "Wet road": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carretera mojada"
           }
         }
       }

@@ -95,6 +95,6 @@ final class MountCheckTests: XCTestCase {
         XCTAssertEqual(DriverMode.passenger.screenTitle, PassengerCopy.title)
         XCTAssertEqual(DriverMode.passenger.screenDetail, PassengerCopy.detail)
         XCTAssertNotEqual(DriverMode.passenger.screenTitle, DriverMode.adult.screenTitle)
-        XCTAssertEqual(DriveNoticeText.parkedAction, "End trip")
+        XCTAssertEqual(TripStatusText.parkedAction, "End trip")
     }
 }

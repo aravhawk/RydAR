@@ -306,7 +306,11 @@ enum CurveAlerts {
     static let groupGapMeters = 400.0
     static let sharperByMPH = 8
 
-    static func stretch(focus: CurveApproach, ahead: [CurveApproach]) -> [CurveApproach] {
+    static func stretch(
+        focus: CurveApproach,
+        ahead: [CurveApproach],
+        grouping: CurveGrouping = .standard
+    ) -> [CurveApproach] {
         let ordered = ahead
             .filter { $0.distanceMeters + 1 >= focus.distanceMeters }
             .sorted { $0.distanceMeters < $1.distanceMeters }
@@ -314,23 +318,24 @@ enum CurveAlerts {
         var chain = [ordered[start]]
         for item in ordered.dropFirst(start + 1) {
             let gap = item.distanceMeters - chain[chain.count - 1].distanceMeters
-            if gap > groupGapMeters { break }
-            if item.advisoryMPH + sharperByMPH <= focus.advisoryMPH { break }
+            if gap > grouping.gapMeters { break }
+            if item.advisoryMPH + grouping.sharperByMPH <= focus.advisoryMPH { break }
             chain.append(item)
         }
         return chain
     }
 
-    static func spokenLine(stretch: [CurveApproach]) -> String {
+    static func spokenLine(stretch: [CurveApproach], counted: Bool = false) -> String {
         let limit = stretch.map(\.advisoryMPH).min() ?? 0
         guard stretch.count >= 2, let end = stretch.last else {
             return spokenCurveWarning(advisoryMPH: limit)
         }
-        return SpokenCopy.current.groupedWarning(limitMPH: limit, endMeters: end.distanceMeters)
+        return SpokenCopy.current.groupedWarning(
+            limitMPH: limit, endMeters: end.distanceMeters, count: counted ? stretch.count : nil)
     }
 
-    static func displayNotice(stretch: [CurveApproach], overAdvisory: Bool) -> String {
-        if overAdvisory { return spokenLine(stretch: stretch) }
+    static func displayNotice(stretch: [CurveApproach], overAdvisory: Bool, counted: Bool = false) -> String {
+        if overAdvisory { return spokenLine(stretch: stretch, counted: counted) }
         let limit = stretch.map(\.advisoryMPH).min() ?? 0
         if stretch.count >= 2 { return SpokenCopy.current.groupedNotice(limitMPH: limit) }
         return SpokenCopy.current.suggestedNotice(limitMPH: limit)

@@ -67,12 +67,16 @@ struct SpokenCopy {
         }
     }
 
-    func groupedWarning(limitMPH: Int, endMeters: Double) -> String {
+    func groupedWarning(limitMPH: Int, endMeters: Double, count: Int? = nil) -> String {
         let limit = speed(mph: Double(limitMPH), down: true, spoken: true)
         let distance = distancePhrase(meters: endMeters)
         switch language {
-        case .english: return "Curves ahead for the next \(distance), keep it under \(limit)."
-        case .spanish: return "Curvas adelante durante \(distance). Mantenga menos de \(limit)."
+        case .english:
+            if let count { return "\(count) curves ahead over the next \(distance), keep it under \(limit)." }
+            return "Curves ahead for the next \(distance), keep it under \(limit)."
+        case .spanish:
+            if let count { return "\(count) curvas adelante durante \(distance). Mantenga menos de \(limit)." }
+            return "Curvas adelante durante \(distance). Mantenga menos de \(limit)."
         }
     }
 

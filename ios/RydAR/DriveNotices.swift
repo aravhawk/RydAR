@@ -1,41 +1,140 @@
-import SwiftUI
+import Foundation
 
-/// What the drive screen says when something other than the road needs the rider's attention:
-/// a spoken alert that could not be heard, a paused camera check, a trip left parked.
-enum DriveNoticeText {
-    static let parkedTitle = String(localized: "This trip has been parked for 30 minutes. Warnings are still on.")
-    static let parkedAction = String(localized: "End trip")
+/// Something the driver is told when the engine can no longer, or can again, give curve warnings.
+enum DriveNotice: Equatable {
+    case gpsLost
+    case gpsRestored
+    case leftCoverage
+    case enteredCoverage
+
+    /// Spoken with the two warning taps. A restored GPS is haptic and on screen only, so a driver
+    /// who just got protection back is not talked at.
+    var spokenLine: String? {
+        switch self {
+        case .gpsLost: return localizedText("GPS signal lost. Curve warnings are paused.")
+        case .gpsRestored: return nil
+        case .leftCoverage: return localizedText("Leaving road data coverage. Curve warnings are paused.")
+        case .enteredCoverage: return localizedText("Road data is available again. Curve warnings are on.")
+        }
+    }
+
+    var screenLine: String {
+        switch self {
+        case .gpsLost: return "GPS signal lost. Curve warnings paused."
+        case .gpsRestored: return "GPS restored. Curve warnings are on."
+        case .leftCoverage: return "Outside road data coverage. Curve warnings paused."
+        case .enteredCoverage: return "Road data available. Curve warnings are on."
+        }
+    }
 }
 
-struct DriveNotices: View {
-    @ObservedObject var trip: TripScreenBridge
-    var onEndTrip: () -> Void
+/// What is true about warnings right now, for the drive screen. A teen trip has no map, so this is
+/// the whole story it shows.
+enum WarningAvailability: Equatable {
+    case on
+    case gpsLost
+    case outsideCoverage
+}
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let banner = trip.alertBanner {
-                Label(banner, systemImage: "speaker.slash.fill")
-                    .font(.headline)
-                    .foregroundStyle(RydarTheme.warningText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("audioBanner")
-            }
-            if let notice = trip.powerNotice {
-                Text(notice)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("powerNotice")
-            }
-            if trip.askEndTrip {
-                Text(DriveNoticeText.parkedTitle)
-                    .font(.subheadline.weight(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(DriveNoticeText.parkedAction, action: onEndTrip)
-                    .rydarGlassAction()
-                    .accessibilityIdentifier("endParkedTrip")
-            }
+/// Decides when to tell the driver the signal or the road data went away or came back.
+/// It is pure: callers feed it fixes and the clock, and it returns the notices to deliver.
+/// It never touches a warning. It only adds a notice, once per outage, after a debounce.
+struct DriveNoticeMachine {
+    /// Without a good fix for this long, the driver is told.
+    static let lostAfterSeconds: TimeInterval = 6
+    /// A restored signal must hold this long before the driver is told it is back.
+    static let restoredAfterSeconds: TimeInterval = 3
+    /// A coverage change must hold this long before the driver is told.
+    static let coverageConfirmSeconds: TimeInterval = 6
+    /// Good fixes further apart than this do not count as one steady signal.
+    static let goodFixGapSeconds: TimeInterval = 2.5
+    /// The "restored" line stays on screen this long.
+    static let restoredShownSeconds: TimeInterval = 8
+
+    private var hadGoodFix = false
+    private var lastGoodAt: Date?
+    private var lostAnnounced = false
+    private var goodSince: Date?
+    private var insideCoverage = true
+    private var coverageFlipSince: Date?
+    private var restoredAt: Date?
+
+    mutating func reset() {
+        self = DriveNoticeMachine()
+    }
+
+    /// One position report. A good fix is one the engine can match on, or a parked phone.
+    mutating func noteFix(good: Bool, at moment: Date) -> [DriveNotice] {
+        guard good else {
+            goodSince = nil
+            return evaluateSilence(at: moment)
         }
-        .accessibilityElement(children: .contain)
+        let continuous = lastGoodAt.map { moment.timeIntervalSince($0) <= Self.goodFixGapSeconds } ?? false
+        hadGoodFix = true
+        lastGoodAt = moment
+        guard lostAnnounced else { return [] }
+        let since = continuous ? (goodSince ?? moment) : moment
+        goodSince = since
+        guard moment.timeIntervalSince(since) >= Self.restoredAfterSeconds else { return [] }
+        lostAnnounced = false
+        goodSince = nil
+        restoredAt = moment
+        return [.gpsRestored]
+    }
+
+    /// A clock tick with no new fix. Silence counts as a lost signal.
+    mutating func tick(at moment: Date) -> [DriveNotice] {
+        evaluateSilence(at: moment)
+    }
+
+    /// Whether the last good position is inside road data coverage. Nil means unknown, which
+    /// changes nothing.
+    mutating func noteCoverage(inside: Bool?, at moment: Date) -> [DriveNotice] {
+        guard let inside else { return [] }
+        guard inside != insideCoverage else {
+            coverageFlipSince = nil
+            return []
+        }
+        let since = coverageFlipSince ?? moment
+        coverageFlipSince = since
+        guard moment.timeIntervalSince(since) >= Self.coverageConfirmSeconds else { return [] }
+        insideCoverage = inside
+        coverageFlipSince = nil
+        return [inside ? .enteredCoverage : .leftCoverage]
+    }
+
+    func availability() -> WarningAvailability {
+        if lostAnnounced { return .gpsLost }
+        return insideCoverage ? .on : .outsideCoverage
+    }
+
+    /// The line the screen shows, or nil when nothing needs saying.
+    func screenLine(at moment: Date) -> String? {
+        switch availability() {
+        case .gpsLost: return DriveNotice.gpsLost.screenLine
+        case .outsideCoverage: return DriveNotice.leftCoverage.screenLine
+        case .on:
+            guard let restoredAt, moment.timeIntervalSince(restoredAt) <= Self.restoredShownSeconds else { return nil }
+            return DriveNotice.gpsRestored.screenLine
+        }
+    }
+
+    private mutating func evaluateSilence(at moment: Date) -> [DriveNotice] {
+        guard hadGoodFix, !lostAnnounced, let lastGoodAt,
+              moment.timeIntervalSince(lastGoodAt) >= Self.lostAfterSeconds else { return [] }
+        lostAnnounced = true
+        goodSince = nil
+        restoredAt = nil
+        return [.gpsLost]
+    }
+}
+
+/// The sentence a trip that has no map shows, and the one the adult screen adds under the speed.
+func warningStatusLine(paused: Bool, availability: WarningAvailability) -> String {
+    if paused { return "Warnings paused." }
+    switch availability {
+    case .on: return "Warnings are on."
+    case .gpsLost: return "GPS signal lost. Warnings paused."
+    case .outsideCoverage: return "Outside road data coverage. Warnings paused."
     }
 }
