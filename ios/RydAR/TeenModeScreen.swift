@@ -151,7 +151,7 @@ struct TeenModeScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             guard let url = try? BundledCurves.passLogURL() else { return }
-            week = (try? PassLog(databaseURL: url))?.teenWeek()
+            week = try? PassLog(databaseURL: url).teenWeek()
         }
         .sheet(item: $sheet) { which in
             switch which {
