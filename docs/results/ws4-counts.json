@@ -176,6 +176,312 @@
       "description": "Rows compared: the Python copy of canWarn and roadSurface gives the same curve and paved totals as the SQL",
       "value": 168357,
       "command": "python3 tools/stats/generate_stats.py --check"
+    },
+    {
+      "id": "AL.curves",
+      "description": "Alabama curves from data/state-manifest.json",
+      "value": 163482,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='AL'][0])\""
+    },
+    {
+      "id": "AK.curves",
+      "description": "Alaska curves from data/state-manifest.json",
+      "value": 19651,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='AK'][0])\""
+    },
+    {
+      "id": "AZ.curves",
+      "description": "Arizona curves from data/state-manifest.json",
+      "value": 145376,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='AZ'][0])\""
+    },
+    {
+      "id": "CA.curves",
+      "description": "California curves from docs/results/ws3-nationwide.json",
+      "value": 853576,
+      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='CA'][0])\""
+    },
+    {
+      "id": "CO.curves",
+      "description": "Colorado curves from data/state-manifest.json",
+      "value": 169566,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='CO'][0])\""
+    },
+    {
+      "id": "CT.curves",
+      "description": "Connecticut curves from data/state-manifest.json",
+      "value": 46323,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='CT'][0])\""
+    },
+    {
+      "id": "DE.curves",
+      "description": "Delaware curves from data/state-manifest.json",
+      "value": 13334,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='DE'][0])\""
+    },
+    {
+      "id": "DC.curves",
+      "description": "District of Columbia curves from data/state-manifest.json",
+      "value": 1360,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='DC'][0])\""
+    },
+    {
+      "id": "FL.curves",
+      "description": "Florida curves from data/state-manifest.json",
+      "value": 177989,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='FL'][0])\""
+    },
+    {
+      "id": "GA.curves",
+      "description": "Georgia curves from data/state-manifest.json",
+      "value": 175638,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='GA'][0])\""
+    },
+    {
+      "id": "HI.curves",
+      "description": "Hawaii curves from data/state-manifest.json",
+      "value": 16546,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='HI'][0])\""
+    },
+    {
+      "id": "ID.curves",
+      "description": "Idaho curves from docs/results/ws3-nationwide.json",
+      "value": 312104,
+      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='ID'][0])\""
+    },
+    {
+      "id": "IL.curves",
+      "description": "Illinois curves from data/state-manifest.json",
+      "value": 100109,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='IL'][0])\""
+    },
+    {
+      "id": "IN.curves",
+      "description": "Indiana curves from data/state-manifest.json",
+      "value": 81242,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='IN'][0])\""
+    },
+    {
+      "id": "IA.curves",
+      "description": "Iowa curves from data/state-manifest.json",
+      "value": 39154,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='IA'][0])\""
+    },
+    {
+      "id": "KS.curves",
+      "description": "Kansas curves from data/state-manifest.json",
+      "value": 49740,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='KS'][0])\""
+    },
+    {
+      "id": "KY.curves",
+      "description": "Kentucky curves from docs/results/ws3-nationwide.json",
+      "value": 220933,
+      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='KY'][0])\""
+    },
+    {
+      "id": "LA.curves",
+      "description": "Louisiana curves from data/state-manifest.json",
+      "value": 51943,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='LA'][0])\""
+    },
+    {
+      "id": "ME.curves",
+      "description": "Maine curves from data/state-manifest.json",
+      "value": 48759,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='ME'][0])\""
+    },
+    {
+      "id": "MD.curves",
+      "description": "Maryland curves from data/state-manifest.json",
+      "value": 85269,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MD'][0])\""
+    },
+    {
+      "id": "MA.curves",
+      "description": "Massachusetts curves from data/state-manifest.json",
+      "value": 99955,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MA'][0])\""
+    },
+    {
+      "id": "MI.curves",
+      "description": "Michigan curves from data/state-manifest.json",
+      "value": 120396,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MI'][0])\""
+    },
+    {
+      "id": "MN.curves",
+      "description": "Minnesota curves from data/state-manifest.json",
+      "value": 71760,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MN'][0])\""
+    },
+    {
+      "id": "MS.curves",
+      "description": "Mississippi curves from data/state-manifest.json",
+      "value": 49669,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MS'][0])\""
+    },
+    {
+      "id": "MO.curves",
+      "description": "Missouri curves from data/state-manifest.json",
+      "value": 150073,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MO'][0])\""
+    },
+    {
+      "id": "MT.curves",
+      "description": "Montana curves from data/state-manifest.json",
+      "value": 85261,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MT'][0])\""
+    },
+    {
+      "id": "NE.curves",
+      "description": "Nebraska curves from data/state-manifest.json",
+      "value": 32240,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NE'][0])\""
+    },
+    {
+      "id": "NV.curves",
+      "description": "Nevada curves from data/state-manifest.json",
+      "value": 127960,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NV'][0])\""
+    },
+    {
+      "id": "NH.curves",
+      "description": "New Hampshire curves from data/state-manifest.json",
+      "value": 54190,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NH'][0])\""
+    },
+    {
+      "id": "NJ.curves",
+      "description": "New Jersey curves from data/state-manifest.json",
+      "value": 68116,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NJ'][0])\""
+    },
+    {
+      "id": "NM.curves",
+      "description": "New Mexico curves from data/state-manifest.json",
+      "value": 90229,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NM'][0])\""
+    },
+    {
+      "id": "NY.curves",
+      "description": "New York curves from data/state-manifest.json",
+      "value": 139953,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NY'][0])\""
+    },
+    {
+      "id": "NC.curves",
+      "description": "North Carolina curves from docs/results/ws3-nationwide.json",
+      "value": 293839,
+      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='NC'][0])\""
+    },
+    {
+      "id": "ND.curves",
+      "description": "North Dakota curves from data/state-manifest.json",
+      "value": 76151,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='ND'][0])\""
+    },
+    {
+      "id": "OH.curves",
+      "description": "Ohio curves from data/state-manifest.json",
+      "value": 149639,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='OH'][0])\""
+    },
+    {
+      "id": "OK.curves",
+      "description": "Oklahoma curves from data/state-manifest.json",
+      "value": 73795,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='OK'][0])\""
+    },
+    {
+      "id": "OR.curves",
+      "description": "Oregon curves from docs/results/ws3-nationwide.json",
+      "value": 280154,
+      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='OR'][0])\""
+    },
+    {
+      "id": "PA.curves",
+      "description": "Pennsylvania curves from data/state-manifest.json",
+      "value": 216440,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='PA'][0])\""
+    },
+    {
+      "id": "RI.curves",
+      "description": "Rhode Island curves from data/state-manifest.json",
+      "value": 12088,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='RI'][0])\""
+    },
+    {
+      "id": "SC.curves",
+      "description": "South Carolina curves from data/state-manifest.json",
+      "value": 104721,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='SC'][0])\""
+    },
+    {
+      "id": "SD.curves",
+      "description": "South Dakota curves from data/state-manifest.json",
+      "value": 25825,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='SD'][0])\""
+    },
+    {
+      "id": "TN.curves",
+      "description": "Tennessee curves from data/state-manifest.json",
+      "value": 100989,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='TN'][0])\""
+    },
+    {
+      "id": "TX.curves",
+      "description": "Texas curves from docs/results/ws3-nationwide.json",
+      "value": 295472,
+      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='TX'][0])\""
+    },
+    {
+      "id": "UT.curves",
+      "description": "Utah curves from data/state-manifest.json",
+      "value": 105808,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='UT'][0])\""
+    },
+    {
+      "id": "VT.curves",
+      "description": "Vermont curves from data/state-manifest.json",
+      "value": 45099,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='VT'][0])\""
+    },
+    {
+      "id": "VA.curves",
+      "description": "Virginia curves from docs/results/ws3-nationwide.json",
+      "value": 535382,
+      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='VA'][0])\""
+    },
+    {
+      "id": "WA.curves",
+      "description": "Washington curves from docs/results/ws3-nationwide.json",
+      "value": 231143,
+      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='WA'][0])\""
+    },
+    {
+      "id": "WV.curves",
+      "description": "West Virginia curves from data/state-manifest.json",
+      "value": 74363,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='WV'][0])\""
+    },
+    {
+      "id": "WI.curves",
+      "description": "Wisconsin curves from data/state-manifest.json",
+      "value": 91187,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='WI'][0])\""
+    },
+    {
+      "id": "WY.curves",
+      "description": "Wyoming curves from data/state-manifest.json",
+      "value": 82979,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='WY'][0])\""
+    },
+    {
+      "id": "national.curves",
+      "description": "Sum of every state's curves",
+      "value": 6810279,
+      "command": "python3 -c \"import json;print(json.load(open('web/content/stats.json'))['total']['curves'])\""
     }
   ],
   "states": {
@@ -881,11 +1187,17 @@
     }
   },
   "total": {
-    "database_rows": 168357,
-    "curves": 153309,
-    "paved": 48723,
-    "unpaved": 104586,
-    "states": 1,
-    "counties": 75
+    "curves": 6810279,
+    "states_with_counts": 51,
+    "states_total": 51,
+    "states_in_app_pack": 43,
+    "surface_known": {
+      "states": 1,
+      "curves": 153309,
+      "paved": 48723,
+      "unpaved": 104586
+    },
+    "counties_with_counts": 75,
+    "database_rows": 168357
   }
 }
