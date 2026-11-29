@@ -77,7 +77,33 @@
   "t_total_s": 103.9,
   "t_detect_and_write_s": 18.2
  },
- "pack": null,
+ "pack": {
+  "code": "CT",
+  "format": "rydc",
+  "curves": 50381,
+  "build_stats": {
+   "records_in": 61111,
+   "records_kept": 50381,
+   "dropped_unwarnable": 10730,
+   "tiles": 3443,
+   "names": 16233,
+   "groups": 9,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 1825406,
+   "bytes_header": 64,
+   "bytes_groups": 421,
+   "bytes_names": 213895,
+   "bytes_dir": 24382,
+   "bytes_tiles": 1586644,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 1825406,
+  "sha256": "2aab351f0ec5fd77be5ef90f4335735b49038950d896d9d4556c23a84ce0a9bc",
+  "extract_sha256": "ee9d899e3204bbeb64f91ed0288b7f6dfa04baa3d123f78d1b88eecdb3a54f51",
+  "extract_last_modified": "Sun, 29 Nov 2026 11:37:55 GMT",
+  "records_curves": 61111,
+  "pack_seconds": 681.1
+ },
  "validation": {
   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
   "a": "hpms",

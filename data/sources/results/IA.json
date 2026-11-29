@@ -1,0 +1,147 @@
+{
+ "state": "IA",
+ "build": {
+  "state": "IA",
+  "primary": "iowadot_road_network",
+  "license": "CC BY 4.0",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 2866,
+    "filled": 822
+   },
+   "surface_by_class": {
+    "paved_by_class": 81
+   }
+  },
+  "primary_features": 359324,
+  "primary_duplicates_dropped": 4,
+  "primary_km": 192066.6,
+  "surface_pct_km_primary": {
+   "paved": 39.26,
+   "unpaved": 60.18,
+   "unknown": 0.56
+  },
+  "osm_km": 201858.0,
+  "surface_pct_km_final": {
+   "paved": 39.33,
+   "unpaved": 60.18,
+   "unknown": 0.49
+  },
+  "sources": [
+   {
+    "name": "iowadot_road_network",
+    "url": "https://services.arcgis.com/8lRhdTsQyJpO52F1/arcgis/rest/services/Road_Network_View/FeatureServer/0",
+    "license": "CC BY 4.0",
+    "license_class": "cc-by",
+    "attribution": "Iowa Department of Transportation",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 12:58:35 GMT",
+  "extract_sha256": "0ecb73ffd605171ea7f79f713b8e13535abebe86f17f1ec72b8b1a75d7fad63d",
+  "download_s": 114.1,
+  "ways": 359324,
+  "way_km": 192066.59998721394,
+  "vertices": 2861978,
+  "vertices_per_km": 14.9,
+  "t_read_s": 115.1,
+  "curves_detected": 60047,
+  "curves_dropped_other_state_or_offshore": 114,
+  "curves": 59933,
+  "curves_clean": 43003,
+  "records_bytes": 43618304,
+  "t_total_s": 162.2,
+  "t_detect_and_write_s": 47.1
+ },
+ "pack": null,
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "authoritative",
+  "b": "osm",
+  "surface_known_share_a_pct": 99.78,
+  "surface_known_share_b_pct": 37.73,
+  "app_eligible_both": {
+   "authoritative_curves": 43003,
+   "osm_curves": 39154,
+   "authoritative_recalled_by_osm_pct": 43.31,
+   "osm_confirmed_by_authoritative_pct": 47.45,
+   "radius_agreement": {
+    "pairs": 18626,
+    "median_abs_diff_ft": 15.56,
+    "median_abs_diff_pct": 9.14,
+    "within_10pct": 53.57,
+    "within_20pct": 81.41,
+    "median_ratio_b_over_a": 1.0079
+   },
+   "surface_agreement_known_both": {
+    "pairs": 7065,
+    "agree_pct": 98.3
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "authoritative_curves": 43003,
+   "osm_curves": 78214,
+   "authoritative_recalled_by_osm_pct": 74.3,
+   "osm_confirmed_by_authoritative_pct": 41.37,
+   "radius_agreement": {
+    "pairs": 31952,
+    "median_abs_diff_ft": 18.09,
+    "median_abs_diff_pct": 10.4,
+    "within_10pct": 48.51,
+    "within_20pct": 75.86,
+    "median_ratio_b_over_a": 0.9876
+   },
+   "surface_agreement_known_both": {
+    "pairs": 12157,
+    "agree_pct": 98.33
+   }
+  },
+  "seconds": 17.0,
+  "state": "IA",
+  "osm_curves_total": 78214
+ },
+ "osm_baseline": {
+  "state": "IA",
+  "source": "osm",
+  "extract": "iowa-latest.osm.pbf",
+  "extract_bytes": 134698235,
+  "extract_sha256": "100170926c95cc83deec2a8d99201ebf6f7f3c89eb0592ae012561a85363c1c5",
+  "extract_last_modified": "Sun, 29 Nov 2026 08:57:47 GMT",
+  "ways": 200635,
+  "way_km": 201858.04540081968,
+  "vertices": 2350802,
+  "vertices_per_km": 11.65,
+  "t_read_s": 79.0,
+  "curves_detected": 79072,
+  "curves_dropped_other_state_or_offshore": 858,
+  "curves": 78214,
+  "curves_clean": 39154,
+  "records_bytes": 52944896,
+  "t_total_s": 123.1,
+  "t_detect_and_write_s": 44.1
+ },
+ "stages": {
+  "osm": {
+   "seconds": 123.7,
+   "finished": "2026-11-29T12:56:40Z"
+  },
+  "build": {
+   "seconds": 163.2,
+   "finished": "2026-11-29T12:59:24Z"
+  },
+  "validate": {
+   "seconds": 17.1,
+   "finished": "2026-11-29T12:59:41Z"
+  }
+ }
+}

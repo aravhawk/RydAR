@@ -28,7 +28,12 @@ RESULTS = HERE.parents[1] / "data" / "sources" / "results"
 
 
 def pending(codes) -> list[str]:
-    todo = [c for c in codes if (W10 / "records" / f"{c}.stats.json").exists() and not (W10 / "packs" / "rydc" / f"{c}.pack.json").exists()]
+    def stale(c):
+        meta = W10 / "packs" / "rydc" / f"{c}.pack.json"
+        stats = json.loads((W10 / "records" / f"{c}.stats.json").read_text())
+        return not meta.exists() or json.loads(meta.read_text()).get("extract_sha256") != stats.get("extract_sha256")
+
+    todo = [c for c in codes if (W10 / "records" / f"{c}.stats.json").exists() and stale(c)]
     return sorted(todo, key=lambda c: json.loads((W10 / "records" / f"{c}.stats.json").read_text())["curves_clean"])
 
 

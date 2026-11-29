@@ -1163,7 +1163,9 @@
    },
    "license": "No access or use limitations; public domain, commercial use permitted",
    "license_class": "pd",
-   "attribution": "Mississippi Department of Transportation via MARIS"
+   "attribution": "Mississippi Department of Transportation via MARIS",
+   "member": "MS_MDOTCenterlines_Nov2025/MS_MDOTLRM_Nov25.shp",
+   "out_fields": "ROAD_NAME,ROUTE_CLAS"
   },
   "surface_donors": [
    "osm"
@@ -1242,5 +1244,204 @@
     "reason": "SCDOT terms bar derivative works and publication without written permission"
    }
   ]
+ },
+ "SD@osm": {
+  "primary": {
+   "type": "osm"
+  },
+  "surface_donors": [
+   {
+    "type": "arcgis",
+    "name": "sddot_local_roads",
+    "url": "https://sdgis.sd.gov/dot/rest/services/TIM/DOT_Local_Roads_viewer/FeatureServer/0",
+    "fields": {
+     "name": "ROADNAME",
+     "class": "FUNC_CLASS",
+     "surface": "SURFACE_TYPE"
+    },
+    "license": "SDDOT: redistribution for commercial use permitted with citation",
+    "license_class": "cc-by-like",
+    "attribution": "South Dakota Department of Transportation",
+    "out_fields": "OBJECTID,ROADNAME,FUNC_CLASS,SURFACE_TYPE",
+    "surface_codes": {
+     "paved": [
+      4,
+      8,
+      9
+     ],
+     "unpaved": [
+      1,
+      2,
+      3,
+      5
+     ]
+    }
+   },
+   {
+    "type": "hpms",
+    "name": "hpms_surface",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd"
+   }
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "ME@osm": {
+  "primary": {
+   "type": "osm"
+  },
+  "surface_donors": [
+   {
+    "type": "arcgis",
+    "name": "mdot_public_roads",
+    "url": "https://gis.maine.gov/mapservices/rest/services/dot/MaineDOT_OpenData/MapServer/52",
+    "fields": {
+     "name": "strtname",
+     "class": "fedfunccls",
+     "surface": "surfc_type"
+    },
+    "license": "No license grant (MaineDOT disclaimer)",
+    "license_class": "unstated",
+    "out_fields": "OBJECTID,strtname,fedfunccls,surfc_type,speed_lim",
+    "surface_map": {
+     "paved": [
+      "flexible",
+      "rigid",
+      "port cement"
+     ],
+     "unpaved": [
+      "unimproved",
+      "gravel"
+     ]
+    },
+    "exclude": {
+     "class": [
+      "^$"
+     ]
+    }
+   },
+   {
+    "type": "hpms",
+    "name": "hpms_surface",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd"
+   }
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "IN@osm": {
+  "primary": {
+   "type": "osm"
+  },
+  "surface_donors": [
+   {
+    "type": "arcgis",
+    "name": "indot_surface_type",
+    "url": "https://gis.indot.in.gov/ro/rest/services/RAH_GIO_Collaboration/LRSE_Surface_Type/FeatureServer/10",
+    "fields": {
+     "surface": "SURFACE_TYPE"
+    },
+    "license": "No license (disclaimer only)",
+    "license_class": "unstated",
+    "out_fields": "OBJECTID,SURFACE_TYPE",
+    "surface_map": {
+     "paved": [
+      "^[acfjmortpxb]$"
+     ],
+     "unpaved": [
+      "^[sdg]$"
+     ]
+    }
+   },
+   {
+    "type": "hpms",
+    "name": "hpms_surface",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd"
+   }
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "NM@osm": {
+  "primary": {
+   "type": "osm"
+  },
+  "surface_donors": [
+   {
+    "type": "hpms",
+    "name": "hpms_surface",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd"
+   }
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "WI@osm": {
+  "primary": {
+   "type": "osm"
+  },
+  "surface_donors": [
+   {
+    "type": "arcgis",
+    "name": "wisdot_wislr",
+    "url": "https://services5.arcgis.com/0pgGLzT0Nh7FVjon/arcgis/rest/services/WI_Local_Roads_Flood_Damage_Assessment_Snapshot/FeatureServer/1",
+    "fields": {
+     "name": "ST_LABL_NM",
+     "class": "FNCT_CLS_TYCD",
+     "surface": "SURF_TYCD"
+    },
+    "license": "No license grant (WisDOT disclaimer)",
+    "license_class": "unstated",
+    "out_fields": "OBJECTID,ST_LABL_NM,FNCT_CLS_TYCD,SURF_TYCD",
+    "surface_codes": {
+     "paved": [
+      "40",
+      "45",
+      "50",
+      "52",
+      "55",
+      "57",
+      "60",
+      "65",
+      "70",
+      "75",
+      "80"
+     ],
+     "unpaved": [
+      "20",
+      "25",
+      "30",
+      "35"
+     ]
+    }
+   },
+   {
+    "type": "hpms",
+    "name": "hpms_surface",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd"
+   }
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "NE@osm": {
+  "primary": {
+   "type": "osm"
+  },
+  "surface_donors": [
+   {
+    "type": "hpms",
+    "name": "hpms_surface",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd"
+   }
+  ],
+  "class_surface": false,
+  "gap_geometry": null
  }
 }

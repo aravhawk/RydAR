@@ -1,0 +1,148 @@
+{
+ "state": "WA",
+ "build": {
+  "state": "WA",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 186120,
+    "filled": 58262
+   },
+   "surface_by_class": {
+    "paved_by_class": 5991
+   },
+   "gap_geometry_decision": "auto: hpms local share 0.598 >= 0.25"
+  },
+  "primary_features": 262876,
+  "primary_duplicates_dropped": 1,
+  "primary_km": 117694.7,
+  "surface_pct_km_primary": {
+   "paved": 8.06,
+   "unpaved": 0.01,
+   "unknown": 91.93
+  },
+  "osm_km": 240844.8,
+  "hpms_local_share": 0.598,
+  "surface_pct_km_final": {
+   "paved": 39.38,
+   "unpaved": 13.22,
+   "unknown": 47.4
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 12:45:45 GMT",
+  "extract_sha256": "553ce9ad41be8775f0e3430ebda699a8408cf040056994ab8485e97c0913bfd5",
+  "download_s": 301.9,
+  "ways": 262876,
+  "way_km": 117694.693639708,
+  "vertices": 2652401,
+  "vertices_per_km": 22.54,
+  "t_read_s": 302.8,
+  "curves_detected": 159022,
+  "curves_dropped_other_state_or_offshore": 12,
+  "curves": 159010,
+  "curves_clean": 78386,
+  "records_bytes": 107573248,
+  "t_total_s": 364.4,
+  "t_detect_and_write_s": 61.6
+ },
+ "pack": null,
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "hpms",
+  "b": "osm",
+  "surface_known_share_a_pct": 37.6,
+  "surface_known_share_b_pct": 75.63,
+  "app_eligible_both": {
+   "hpms_curves": 78386,
+   "osm_curves": 231146,
+   "hpms_recalled_by_osm_pct": 37.45,
+   "osm_confirmed_by_hpms_pct": 12.74,
+   "radius_agreement": {
+    "pairs": 29359,
+    "median_abs_diff_ft": 13.41,
+    "median_abs_diff_pct": 9.48,
+    "within_10pct": 52.15,
+    "within_20pct": 79.01,
+    "median_ratio_b_over_a": 0.9993
+   },
+   "surface_agreement_known_both": {
+    "pairs": 12868,
+    "agree_pct": 99.06
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "hpms_curves": 78386,
+   "osm_curves": 572554,
+   "hpms_recalled_by_osm_pct": 63.54,
+   "osm_confirmed_by_hpms_pct": 8.88,
+   "radius_agreement": {
+    "pairs": 49810,
+    "median_abs_diff_ft": 16.15,
+    "median_abs_diff_pct": 11.18,
+    "within_10pct": 45.99,
+    "within_20pct": 72.74,
+    "median_ratio_b_over_a": 0.9856
+   },
+   "surface_agreement_known_both": {
+    "pairs": 20207,
+    "agree_pct": 99.08
+   }
+  },
+  "seconds": 40.0,
+  "state": "WA",
+  "osm_curves_total": 572554
+ },
+ "osm_baseline": {
+  "state": "WA",
+  "source": "osm",
+  "extract": "washington-latest.osm.pbf",
+  "extract_bytes": 366579724,
+  "extract_sha256": "203b024b35ed54586f206487ce4e82d998b9f3b9a7edc007eb956bbedd14811a",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:03:29 GMT",
+  "ways": 415564,
+  "way_km": 240844.8387424814,
+  "vertices": 6977881,
+  "vertices_per_km": 28.97,
+  "t_read_s": 116.0,
+  "curves_detected": 574992,
+  "curves_dropped_other_state_or_offshore": 2438,
+  "curves": 572554,
+  "curves_clean": 231146,
+  "records_bytes": 385257472,
+  "t_total_s": 268.1,
+  "t_detect_and_write_s": 152.1
+ },
+ "stages": {
+  "osm": {
+   "seconds": 269.4,
+   "finished": "2026-11-29T12:40:43Z"
+  },
+  "build": {
+   "seconds": 365.8,
+   "finished": "2026-11-29T12:46:48Z"
+  },
+  "validate": {
+   "seconds": 40.4,
+   "finished": "2026-11-29T12:47:29Z"
+  }
+ }
+}

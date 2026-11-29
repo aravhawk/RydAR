@@ -143,9 +143,9 @@ def read_file(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
                 for chunk in response.iter_content(1 << 20):
                     handle.write(chunk)
         target.with_suffix(target.suffix + ".part").rename(target)
-    path = f"zip://{target}" if target.suffix == ".zip" else str(target)
+    path = (f"zip://{target}!{cfg['member']}" if cfg.get("member") else f"zip://{target}") if target.suffix == ".zip" else str(target)
     import pyogrio
-    frame = pyogrio.read_dataframe(path, layer=cfg.get("layer"), where=cfg.get("where"))
+    frame = pyogrio.read_dataframe(path, layer=cfg.get("layer"), where=cfg.get("where"), columns=cfg["out_fields"].split(",") if cfg.get("out_fields") else None)
     frame = frame[frame.geometry.notna()].to_crs(4326)
     frame = frame.explode(index_parts=False)
     frame = frame[frame.geometry.geom_type == "LineString"]
@@ -182,7 +182,7 @@ def read_source(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
         return read_union(code, cfg, log)
     if kind == "hpms":
         hpms.download_state(code)
-        return hpms.read_state(code)
+        return dedupe(hpms.read_state(code))
     if kind == "arcgis":
         return dedupe(read_arcgis(code, cfg, log))
     if kind == "file":

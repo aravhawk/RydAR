@@ -64,7 +64,33 @@
   "t_total_s": 47.7,
   "t_detect_and_write_s": 30.2
  },
- "pack": null,
+ "pack": {
+  "code": "NV",
+  "format": "rydc",
+  "curves": 64820,
+  "build_stats": {
+   "records_in": 89966,
+   "records_kept": 64820,
+   "dropped_unwarnable": 25146,
+   "tiles": 11125,
+   "names": 14546,
+   "groups": 17,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 2126628,
+   "bytes_header": 64,
+   "bytes_groups": 575,
+   "bytes_names": 210354,
+   "bytes_dir": 67782,
+   "bytes_tiles": 1847853,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 2126628,
+  "sha256": "8f60410bb301568e144370c3c59da5c5f22ba0c67ada9c13da7ad70b7366a5f0",
+  "extract_sha256": "edbd329e1ceebd00ce93129e9949ca8c1c4d153b240004ee138663b2afdb2cc4",
+  "extract_last_modified": "Sun, 29 Nov 2026 11:51:09 GMT",
+  "records_curves": 89966,
+  "pack_seconds": 812.7
+ },
  "validation": {
   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
   "a": "hpms",

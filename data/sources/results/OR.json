@@ -1,0 +1,160 @@
+{
+ "state": "OR",
+ "build": {
+  "state": "OR",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 6027,
+    "filled": 3609
+   },
+   "surface_by_class": {
+    "paved_by_class": 1767
+   },
+   "gap_geometry_decision": "auto: hpms local share 0.005 < 0.25",
+   "gap_geometry_osm": {
+    "ways_added": 276097,
+    "km_added": 261976.3
+   }
+  },
+  "primary_features": 116416,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 45658.2,
+  "surface_pct_km_primary": {
+   "paved": 81.42,
+   "unpaved": 13.17,
+   "unknown": 5.41
+  },
+  "osm_km": 305628.0,
+  "hpms_local_share": 0.005,
+  "surface_pct_km_final": {
+   "paved": 16.96,
+   "unpaved": 69.83,
+   "unknown": 13.21
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 12:29:15 GMT",
+  "extract_sha256": "54cf3f0036e3aeb20fe06c828ec1b2bc33dc85ad3e6560c4b645c54df916f9ad",
+  "download_s": 876.7,
+  "ways": 392513,
+  "way_km": 307634.4530139099,
+  "vertices": 8278383,
+  "vertices_per_km": 26.91,
+  "t_read_s": 878.5,
+  "curves_detected": 830010,
+  "curves_dropped_other_state_or_offshore": 8770,
+  "curves": 821240,
+  "curves_clean": 299316,
+  "records_bytes": 548192256,
+  "t_total_s": 1081.7,
+  "t_detect_and_write_s": 203.2
+ },
+ "pack": null,
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "hpms",
+  "b": "osm",
+  "surface_known_share_a_pct": 89.29,
+  "surface_known_share_b_pct": 87.93,
+  "app_eligible_both": {
+   "hpms_curves": 299316,
+   "osm_curves": 280158,
+   "hpms_recalled_by_osm_pct": 91.97,
+   "osm_confirmed_by_hpms_pct": 97.94,
+   "radius_agreement": {
+    "pairs": 275283,
+    "median_abs_diff_ft": 0.0,
+    "median_abs_diff_pct": 0.0,
+    "within_10pct": 97.24,
+    "within_20pct": 98.68,
+    "median_ratio_b_over_a": 1.0
+   },
+   "surface_agreement_known_both": {
+    "pairs": 236695,
+    "agree_pct": 99.43
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "hpms_curves": 299316,
+   "osm_curves": 808665,
+   "hpms_recalled_by_osm_pct": 96.43,
+   "osm_confirmed_by_hpms_pct": 35.71,
+   "radius_agreement": {
+    "pairs": 288621,
+    "median_abs_diff_ft": 0.0,
+    "median_abs_diff_pct": 0.0,
+    "within_10pct": 94.32,
+    "within_20pct": 96.95,
+    "median_ratio_b_over_a": 1.0
+   },
+   "surface_agreement_known_both": {
+    "pairs": 246929,
+    "agree_pct": 98.49
+   }
+  },
+  "seconds": 211.3,
+  "state": "OR",
+  "osm_curves_total": 808665
+ },
+ "osm_baseline": {
+  "state": "OR",
+  "source": "osm",
+  "extract": "oregon-latest.osm.pbf",
+  "extract_bytes": 255991471,
+  "extract_sha256": "4287fc9d5b76a97b8d3b4f39198ee6483ea8fded1c9b8de5e2d48224e0aebd42",
+  "extract_last_modified": "Sun, 29 Nov 2026 08:59:54 GMT",
+  "ways": 340680,
+  "way_km": 305627.9970843403,
+  "vertices": 7775354,
+  "vertices_per_km": 25.44,
+  "t_read_s": 239.2,
+  "curves_detected": 817435,
+  "curves_dropped_other_state_or_offshore": 8770,
+  "curves": 808665,
+  "curves_clean": 280158,
+  "records_bytes": 539721728,
+  "t_total_s": 415.2,
+  "t_detect_and_write_s": 176.0
+ },
+ "stages": {
+  "osm": {
+   "seconds": 416.1,
+   "finished": "2026-11-29T12:14:37Z"
+  },
+  "build": {
+   "seconds": 1083.6,
+   "finished": "2026-11-29T12:32:41Z"
+  },
+  "validate": {
+   "seconds": 212.3,
+   "finished": "2026-11-29T12:36:13Z"
+  }
+ }
+}
