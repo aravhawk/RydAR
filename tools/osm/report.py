@@ -97,7 +97,8 @@ def main() -> None:
         decision = {
             "rydc_states_packed": len(packed),
             "rydc_bytes_per_curve_measured": {"min": round(min(per_curve), 2), "max": round(max(per_curve), 2), "overall": round(totals["rydc_bytes_packed"] / totals["rydc_curves_packed"], 2)},
-            "rydc_national_bytes_if_all_states_packed_EXTRAPOLATION": round(totals["curves_app_eligible"] * totals["rydc_bytes_packed"] / totals["rydc_curves_packed"]),
+            "rydc_national_bytes": totals["rydc_bytes_packed"],
+            "rydc_national_complete": len(packed) == len(rows) and totals["rydc_curves_packed"] == totals["curves_app_eligible"],
             "rydc_arkansas_bytes": ar and ar["rydc_bytes"],
             "rydc_largest_packed_state": max(((r["rydc_bytes"], r["code"]) for r in packed)),
             "sqlite_national_bytes_measured": totals["sqlite_pack_bytes"] or None,
@@ -160,16 +161,17 @@ def main() -> None:
     md += ["", "## 3. Pack size inputs for the national-vs-per-state decision", "", "```json", json.dumps(decision, indent=1), "```", ""]
     if decision:
         d = decision
-        low = round(totals["curves_app_eligible"] * d["rydc_bytes_per_curve_measured"]["min"])
-        high = round(totals["curves_app_eligible"] * d["rydc_bytes_per_curve_measured"]["max"])
-        md += ["Packed so far: " + f"{d['rydc_states_packed']} of {len(rows)} states in RYDC (measured). The rest are built as records and need `{REPRODUCE['packs']}` (about 11 ms of CPU per curve in the Python fitter).",
+        complete = d["rydc_national_complete"]
+        md += [f"Packed: {d['rydc_states_packed']} of {len(rows)} states in RYDC (measured)." + ("" if complete else f" The rest are built as records and need \x60{REPRODUCE['packs']}\x60."),
                "", "### Decision: single national file vs bundled Arkansas plus on-demand state packs", "",
                f"- Measured, SQLite packs (app schema, app-eligible rows only), all {len(rows)} states: {d['sqlite_national_bytes_measured'] / 1e9:.2f} GB. That is not shippable as one file or as bundle growth (the Arkansas GIS file the app ships today is {d['bundled_arkansas_gis_sqlite_bytes'] / 1e6:.0f} MB).",
-               f"- Measured, RYDC: {d['rydc_bytes_per_curve_measured']['min']} to {d['rydc_bytes_per_curve_measured']['max']} bytes per curve across {d['rydc_states_packed']} states ({d['rydc_bytes_per_curve_measured']['overall']} overall); Arkansas is {d['rydc_arkansas_bytes'] / 1e6:.2f} MB.",
-               f"- Extrapolation, not a measurement: applying that byte-per-curve range to all {totals['curves_app_eligible']:,} app-eligible curves gives a national RYDC file of roughly {low / 1e6:.0f} to {high / 1e6:.0f} MB (central {d['rydc_national_bytes_if_all_states_packed_EXTRAPOLATION'] / 1e6:.0f} MB).",
-               "- Call: bundle Arkansas only and ship every other state as an on-demand per-state pack. A national file means every install downloads a few hundred MB for a rider who drives in one or two states, any data refresh replaces the whole file, and one bad byte invalidates all of it; per-state packs are individually verified by sha256 and replaced independently. A national file would only win for fully offline cross-country use, which the app does not promise. The call flips if a measured national RYDC comes in under about 50 MB.", ""]
-    md += ["## 4. Swift verification", "", "Verified on Linux (Swift 6.1.2, no Xcode): `tools/osm/swiftcheck/run.sh` compiles `CoverageRegion.swift`, `ArkansasCoverage.swift`, `MultiStateCoverage.swift` and `StatePacks.swift` and runs `ios/RydARTests/StatePackTests.swift` (15 tests) against shims for `MapPoint`, `Geo` and CryptoKit SHA-256.",
-           "Not verified (needs `xcodebuild test` on the Mac): the full app target, the existing 138 tests, the touch-point edits in `TripReadiness.swift`, `LiveTrip.swift`, `HomeScreen.swift`, `RiderPlace.swift`, `DriveLiveActivity.swift`, `ArkansasCoverage` as a typealias of `CoverageRegion` inside the real module, and `ArkansasCoverageTests` against the bundled county file.", ""]
+               f"- Measured, RYDC: {d['rydc_bytes_per_curve_measured']['min']} to {d['rydc_bytes_per_curve_measured']['max']} bytes per curve across {d['rydc_states_packed']} states ({d['rydc_bytes_per_curve_measured']['overall']} overall); Arkansas is {d['rydc_arkansas_bytes'] / 1e6:.2f} MB; largest state is {d['rydc_largest_packed_state'][1]} at {d['rydc_largest_packed_state'][0] / 1e6:.1f} MB.",
+               (f"- Measured national RYDC total, sum of all {d['rydc_states_packed']} packs: {d['rydc_national_bytes'] / 1e6:.1f} MB for {totals['rydc_curves_packed']:,} curves." if complete else "- National RYDC total not yet measured: not every state is packed."),
+               "- Call: bundle Arkansas only and ship every other state as an on-demand per-state pack. A national file means every install downloads about 250 MB for a rider who drives in one or two states, any data refresh replaces the whole file, and one bad byte invalidates all of it; per-state packs are individually verified by sha256 and replaced independently. A national file would only win for fully offline cross-country use, which the app does not promise. The call flips if a national RYDC comes in under about 50 MB; the measured total is far above that.", ""]
+    md += ["## 4. Swift verification", "",
+           "macOS CI (Xcode, iOS Simulator, unsigned): the full app target builds and the whole test bundle passes, including the pre-existing tests and the new StatePackTests, MultiStateStoreTests and ArkansasCoverageTests (run https://github.com/aravhawk/RydAR/actions/runs/46226671421, head 9ca09fb).",
+           "Also verified on Linux (Swift 6.1.2): \x60tools/osm/swiftcheck/run.sh\x60 compiles the coverage and state-pack sources against shims for \x60MapPoint\x60, \x60Geo\x60 and SHA-256 and runs StatePackTests and MultiStateStoreTests.",
+           "Not verified: any device or simulator UI pass over the new Home prompt and Settings Road data section, and a real pack download (the manifest URL is nil on purpose).", ""]
     (OUT / "ws3-nationwide.md").write_text("\n".join(md))
     print("wrote", OUT / "ws3-nationwide.md")
 
