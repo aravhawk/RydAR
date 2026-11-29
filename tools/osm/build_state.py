@@ -217,12 +217,13 @@ def build_state(code: str, pbf: Path | None = None, out_dir: Path | None = None)
     return build_records(code, ways, out_dir or WORK / "records", stats, "osm", t0)
 
 
-def build_records(code: str, ways: gpd.GeoDataFrame, out_dir: Path, stats: dict, source: str, t0: float) -> dict:
+def build_records(code: str, ways: gpd.GeoDataFrame, out_dir: Path, stats: dict, source: str, t0: float, name: str | None = None) -> dict:
     """Detect curves in a standard road frame and write the state's records file.
 
     ways: EPSG:4326 lines with highway (class label), surface_class, surface_source, design, label (road name),
     source_id (int, the source's own feature id) and maxspeed (text or None). Every source adapter returns this shape.
     """
+    name = name or code
     out_dir.mkdir(parents=True, exist_ok=True)
     stats["ways"] = len(ways)
     stats["way_km"] = float(shapely.length(ways.to_crs(5070).geometry.values).sum() / 1000)
@@ -232,7 +233,7 @@ def build_records(code: str, ways: gpd.GeoDataFrame, out_dir: Path, stats: dict,
     log(f"{code}: {len(ways)} ways read in {stats['t_read_s']}s")
     first = shapely.get_point(ways.geometry.values, 0)
     zones = pd.Series([utm_epsg(x, y) for x, y in zip(shapely.get_x(first), shapely.get_y(first))])
-    db = out_dir / f"{code}.sqlite"
+    db = out_dir / f"{name}.sqlite"
     if db.exists():
         db.unlink()
     connection = sqlite3.connect(db)
@@ -268,7 +269,7 @@ def build_records(code: str, ways: gpd.GeoDataFrame, out_dir: Path, stats: dict,
     connection.close()
     stats.update(records_bytes=db.stat().st_size, t_total_s=round(time.time() - t0, 1))
     stats["t_detect_and_write_s"] = round(stats["t_total_s"] - stats["t_read_s"], 1)
-    (out_dir / f"{code}.stats.json").write_text(json.dumps(stats, indent=1))
+    (out_dir / f"{name}.stats.json").write_text(json.dumps(stats, indent=1))
     log(f"{code}: wrote {stats['curves']} curves to {db} in {stats['t_total_s']}s")
     return stats
 

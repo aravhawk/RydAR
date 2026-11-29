@@ -48,7 +48,7 @@ def round_geometry(geometry: dict | None) -> dict | None:
     return geometry
 
 
-def download(layer: str, out_dir: Path, where: str = "1=1", fields: str = "*", oid_field: str = "OBJECTID",
+def download(layer: str, out_dir: Path, where: str = "1=1", fields: str = "*", oid_field: str | None = None,
              page_size: int | None = None, log=print, out_sr: int = 4326) -> dict:
     """Download every feature matching where. Returns {"features": n, "pages": n, "seconds": s, "resumed": bool}."""
     out_dir = Path(out_dir)
@@ -60,6 +60,9 @@ def download(layer: str, out_dir: Path, where: str = "1=1", fields: str = "*", o
     started = time.time()
     info = get_json(layer, {"f": "json"})
     limit = page_size or int(info.get("maxRecordCount") or 1000)
+    oid_field = oid_field or next(f["name"] for f in info["fields"] if f["type"] == "esriFieldTypeOID")
+    if fields != "*" and oid_field.lower() not in [f.strip().lower() for f in fields.split(",")]:
+        fields = f"{oid_field},{fields}"
     last = -1
     count = 0
     index = 0

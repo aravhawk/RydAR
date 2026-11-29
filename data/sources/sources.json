@@ -1,0 +1,667 @@
+{
+ "AR": {
+  "primary": {
+   "type": "arcgis",
+   "name": "arkansas_acf",
+   "url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18",
+   "oid": "objectid",
+   "page_size": 200,
+   "out_fields": "objectid,cn_r_fips,cn_l_fips,meta_id,rd_class,rd_design,rd_surftyp,pstr_fulnam,state_l,state_r",
+   "fields": {
+    "id": "objectid",
+    "name": "pstr_fulnam",
+    "class": "rd_class",
+    "surface": "rd_surftyp",
+    "design": "rd_design"
+   },
+   "design_passthrough": true,
+   "private_class": [
+    "^private$"
+   ],
+   "license": "No license stated by the Arkansas GIS Office (metadata only says see access and use constraints)",
+   "attribution": "Arkansas GIS Office, ROADS_ACF"
+  },
+  "surface_donors": [],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "AR@hpms": {},
+ "CO": {
+  "primary": {
+   "type": "union",
+   "name": "cdot_roads",
+   "license": "CC BY-SA 4.0 (CDOT open data item)",
+   "license_class": "cc-by-sa",
+   "attribution": "Colorado Department of Transportation (CDOT)",
+   "parts": [
+    {
+     "type": "arcgis",
+     "name": "cdot_local",
+     "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/14",
+     "fields": {
+      "name": "ROUTENAME",
+      "class": "ADMINCLASS",
+      "surface": "SURF_TYPE"
+     },
+     "license": "CC BY-SA 4.0",
+     "license_class": "cc-by-sa",
+     "out_fields": "OBJECTID,ROUTENAME,ADMINCLASS,SURF_TYPE",
+     "surface_map": {
+      "paved": [
+       "^paved"
+      ],
+      "unpaved": [
+       "gravel",
+       "bladed"
+      ]
+     },
+     "where": "ADMINCLASS NOT LIKE '4%'"
+    },
+    {
+     "type": "arcgis",
+     "name": "cdot_major",
+     "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/17",
+     "fields": {
+      "name": "ROUTENAME",
+      "class": "ADMINCLASS",
+      "surface": "SURF_TYPE"
+     },
+     "license": "CC BY-SA 4.0",
+     "license_class": "cc-by-sa",
+     "out_fields": "OBJECTID,ROUTENAME,ADMINCLASS,SURF_TYPE",
+     "surface_map": {
+      "paved": [
+       "^paved"
+      ],
+      "unpaved": [
+       "gravel",
+       "bladed"
+      ]
+     },
+     "where": "ADMINCLASS NOT LIKE '4%'"
+    },
+    {
+     "type": "arcgis",
+     "name": "cdot_highways",
+     "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/7",
+     "fields": {
+      "name": "ROUTE",
+      "class": "ROUTESIGN",
+      "surface": "PRISURF"
+     },
+     "license": "CC BY-SA 4.0",
+     "license_class": "cc-by-sa",
+     "out_fields": "OBJECTID,ROUTE,ROUTESIGN,PRISURF",
+     "surface_map": {
+      "paved": [
+       "asphalt",
+       "concrete"
+      ],
+      "unpaved": [
+       "unpaved",
+       "soil|gravel"
+      ]
+     }
+    }
+   ]
+  },
+  "surface_donors": [],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "KY": {
+  "primary": {
+   "type": "arcgis",
+   "name": "kytc_all_roads",
+   "url": "https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/KYTC_All_Roads/FeatureServer/0",
+   "fields": {
+    "name": "RD_NAME",
+    "class": "ROUTE_TYPE",
+    "surface": "SURFTYPE"
+   },
+   "license": "CC0 (KYTC statement: public domain)",
+   "license_class": "pd",
+   "out_fields": "OBJECTID,RD_NAME,ROUTE_TYPE,SURFTYPE",
+   "surface_codes": {
+    "paved": [
+     "52",
+     "70",
+     "80"
+    ],
+    "unpaved": [
+     "40"
+    ]
+   },
+   "private_class": [
+    "^PRIV"
+   ],
+   "exclude": {
+    "class": [
+     "^PEND"
+    ]
+   }
+  },
+  "surface_donors": [],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "MA": {
+  "primary": {
+   "type": "arcgis",
+   "name": "massdot_road_inventory",
+   "url": "https://gis.massdot.state.ma.us/arcgis/rest/services/Roads/RoadInventory/MapServer/0",
+   "fields": {
+    "name": "St_Name",
+    "class": "Jurisdictn",
+    "surface": "Surface_Tp"
+   },
+   "license": "MassDOT: public domain, usable by anyone for any purpose",
+   "license_class": "pd",
+   "out_fields": "OBJECTID,St_Name,Jurisdictn,Surface_Tp",
+   "class_map": {
+    "0": "Unaccepted",
+    "1": "MassDOT",
+    "2": "City or Town",
+    "3": "DCR",
+    "5": "Massport",
+    "6": "State Park",
+    "7": "State Institutional",
+    "8": "Federal Park",
+    "9": "County Institutional",
+    "H": "Private"
+   },
+   "surface_codes": {
+    "paved": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "unpaved": [
+     1,
+     2,
+     10
+    ]
+   }
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": null
+ },
+ "MI": {
+  "primary": {
+   "type": "arcgis",
+   "name": "mdot_mire_fde",
+   "url": "https://services2.arcgis.com/67lKNkQ2TO1I3lhR/arcgis/rest/services/MIRE_FDE_Data/FeatureServer/2",
+   "fields": {
+    "name": "FENAME",
+    "class": "NFC",
+    "surface": "MIRESurfaceType"
+   },
+   "license": "No license stated (MDOT website disclaimer only)",
+   "license_class": "unstated",
+   "out_fields": "OBJECTID,FENAME,NFC,MIRESurfaceType",
+   "class_map": "fhwa",
+   "surface_codes": {
+    "paved": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "unpaved": [
+     1
+    ]
+   }
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "MT": {
+  "primary": {
+   "type": "arcgis",
+   "name": "mdt_statewide_routes",
+   "url": "https://gis.mtmdt.us/server/rest/services/MDTGIS/MT_Statewide_Routes/MapServer/0",
+   "fields": {
+    "name": "ROUTE_NAME",
+    "class": "FUNC_CLASS",
+    "surface": "SURF_TYPE"
+   },
+   "license": "Provided as-is, no license grant (MDT disclaimer)",
+   "license_class": "unstated",
+   "out_fields": "OBJECTID,ROUTE_NAME,FUNC_CLASS,SURF_TYPE",
+   "surface_map": {
+    "paved": [
+     "asphalt",
+     "concrete"
+    ],
+    "unpaved": [
+     "unpaved"
+    ]
+   }
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "NH": {
+  "primary": {
+   "type": "arcgis",
+   "name": "nhdot_roads",
+   "url": "https://nhgeodata.unh.edu/hosting/rest/services/Hosted/GV_BaseLayers/FeatureServer/18",
+   "fields": {
+    "name": "street",
+    "class": "legis_class",
+    "surface": "surf_type"
+   },
+   "license": "NH GRANIT: available for public use (Access_Constraints)",
+   "license_class": "unstated",
+   "out_fields": "objectid,street,legis_class,surf_type",
+   "class_map": {
+    "0": "Private"
+   },
+   "surface_map": {
+    "paved": [
+     "^paved"
+    ],
+    "unpaved": [
+     "^unpaved"
+    ]
+   }
+  },
+  "surface_donors": [],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "NJ": {
+  "primary": {
+   "type": "arcgis",
+   "name": "njogis_roads",
+   "url": "https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Tran_road/FeatureServer/0",
+   "fields": {
+    "name": "PRIMENAME",
+    "class": "JURISDICTN",
+    "surface": "SURFACETYP"
+   },
+   "license": "NJOGIS: acknowledge NJ Office of Information Technology, Office of GIS",
+   "license_class": "open-attribution",
+   "attribution": "NJ Office of Information Technology, Office of GIS (NJOGIS)",
+   "out_fields": "OBJECTID,PRIMENAME,JURISDICTN,SURFACETYP",
+   "class_map": {
+    "C": "County",
+    "F": "Federal",
+    "HA": "Highway Authority",
+    "M": "Municipal",
+    "O": "Other",
+    "P": "Private",
+    "S": "State"
+   },
+   "surface_codes": {
+    "paved": [
+     "I"
+    ],
+    "unpaved": [
+     "U"
+    ]
+   },
+   "where": "ROADCLASS NOT IN ('S1710','S1730','S1780','S1820','99999')"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "UT": {
+  "primary": {
+   "type": "arcgis",
+   "name": "ugrc_utah_roads",
+   "url": "https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahRoads/FeatureServer/0",
+   "fields": {
+    "name": "FULLNAME",
+    "class": "DOT_FCLASS",
+    "surface": "DOT_SRFTYP"
+   },
+   "license": "CC BY 4.0",
+   "license_class": "cc-by",
+   "attribution": "Utah Geospatial Resource Center (UGRC)",
+   "out_fields": "OBJECTID,FULLNAME,DOT_FCLASS,DOT_SRFTYP,CARTOCODE,STATUS",
+   "where": "CARTOCODE NOT IN ('13','14','15') AND (STATUS IS NULL OR STATUS NOT LIKE '%lanned%')",
+   "surface_map": {
+    "paved": [
+     "^p",
+     "asphalt",
+     "^i$",
+     "^115$",
+     "^1\\d\\d$"
+    ],
+    "unpaved": [
+     "^d$",
+     "^n$",
+     "^g$",
+     "^u$"
+    ]
+   }
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "VT": {
+  "primary": {
+   "type": "arcgis",
+   "name": "vtrans_all_roads",
+   "url": "https://maps.vtrans.vermont.gov/arcgis/rest/services/Master/General/FeatureServer/39",
+   "fields": {
+    "name": "PRIMARYNAME",
+    "class": "AOTCLASS",
+    "surface": "SURFACETYPE"
+   },
+   "license": "No license grant (VTrans disclaimer): clarify reuse",
+   "license_class": "unstated",
+   "out_fields": "OBJECTID,PRIMARYNAME,AOTCLASS,SURFACETYPE",
+   "where": "AOTCLASS NOT IN (8,10,7)",
+   "surface_codes": {
+    "paved": [
+     1
+    ],
+    "unpaved": [
+     2,
+     3,
+     5,
+     6
+    ]
+   }
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "WI": {
+  "primary": {
+   "type": "arcgis",
+   "name": "wisdot_wislr",
+   "url": "https://services5.arcgis.com/0pgGLzT0Nh7FVjon/arcgis/rest/services/WI_Local_Roads_Flood_Damage_Assessment_Snapshot/FeatureServer/1",
+   "fields": {
+    "name": "ST_LABL_NM",
+    "class": "FNCT_CLS_TYCD",
+    "surface": "SURF_TYCD"
+   },
+   "license": "No license grant (WisDOT disclaimer)",
+   "license_class": "unstated",
+   "out_fields": "OBJECTID,ST_LABL_NM,FNCT_CLS_TYCD,SURF_TYCD",
+   "surface_codes": {
+    "paved": [
+     "40",
+     "45",
+     "50",
+     "52",
+     "55",
+     "57",
+     "60",
+     "65",
+     "70",
+     "75",
+     "80"
+    ],
+    "unpaved": [
+     "20",
+     "25",
+     "30",
+     "35"
+    ]
+   }
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "ME": {
+  "primary": {
+   "type": "arcgis",
+   "name": "mdot_public_roads",
+   "url": "https://gis.maine.gov/mapservices/rest/services/dot/MaineDOT_OpenData/MapServer/52",
+   "fields": {
+    "name": "strtname",
+    "class": "fedfunccls",
+    "surface": "surfc_type"
+   },
+   "license": "No license grant (MaineDOT disclaimer)",
+   "license_class": "unstated",
+   "out_fields": "OBJECTID,strtname,fedfunccls,surfc_type,speed_lim",
+   "surface_map": {
+    "paved": [
+     "flexible",
+     "rigid",
+     "port cement"
+    ],
+    "unpaved": [
+     "unimproved",
+     "gravel"
+    ]
+   },
+   "exclude": {
+    "class": [
+     "^$"
+    ]
+   }
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "SD": {
+  "primary": {
+   "type": "arcgis",
+   "name": "sddot_local_roads",
+   "url": "https://sdgis.sd.gov/dot/rest/services/TIM/DOT_Local_Roads_viewer/FeatureServer/0",
+   "fields": {
+    "name": "ROADNAME",
+    "class": "FUNC_CLASS",
+    "surface": "SURFACE_TYPE"
+   },
+   "license": "SDDOT: redistribution for commercial use permitted with citation",
+   "license_class": "cc-by-like",
+   "attribution": "South Dakota Department of Transportation",
+   "out_fields": "OBJECTID,ROADNAME,FUNC_CLASS,SURFACE_TYPE",
+   "surface_codes": {
+    "paved": [
+     4,
+     8,
+     9
+    ],
+    "unpaved": [
+     1,
+     2,
+     3,
+     5
+    ]
+   }
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": false,
+  "gap_geometry": [
+   "hpms"
+  ]
+ },
+ "AK": {
+  "primary": {
+   "type": "arcgis",
+   "name": "akdot_road_surface",
+   "url": "https://services.arcgis.com/r4A0V7UzH9fcLVvv/arcgis/rest/services/Road_Surface/FeatureServer/0",
+   "fields": {
+    "name": "Route_Name",
+    "surface": "Road_Surface"
+   },
+   "license": "DOT&PF permits access, download, copy, modify and redistribute for lawful purposes",
+   "license_class": "open-attribution",
+   "attribution": "Alaska DOT&PF",
+   "out_fields": "OBJECTID,Route_Name,Road_Surface",
+   "surface_codes": {
+    "paved": [
+     1
+    ],
+    "unpaved": [
+     2
+    ]
+   }
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": false,
+  "gap_geometry": [
+   "osm"
+  ]
+ },
+ "KS": {
+  "primary": {
+   "type": "arcgis",
+   "name": "ksdot_road_surface",
+   "url": "https://kanplan.ksdot.gov/arcgis_web_adaptor/rest/services/Transportation/Road_Surface/FeatureServer/0",
+   "fields": {
+    "surface": "HPMSSurfaceType"
+   },
+   "license": "No license (KDOT copyright text only)",
+   "license_class": "unstated",
+   "out_fields": "OBJECTID,HPMSSurfaceType",
+   "surface_map": {
+    "paved": [
+     "^bit$",
+     "^ac",
+     "^jpc",
+     "^jrc",
+     "^crc",
+     "^bpc",
+     "^ucp",
+     "^ujc"
+    ],
+    "unpaved": [
+     "^unp",
+     "^upg",
+     "^upe"
+    ]
+   }
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "IN": {
+  "primary": {
+   "type": "arcgis",
+   "name": "indot_surface_type",
+   "url": "https://gis.indot.in.gov/ro/rest/services/RAH_GIO_Collaboration/LRSE_Surface_Type/FeatureServer/10",
+   "fields": {
+    "surface": "SURFACE_TYPE"
+   },
+   "license": "No license (disclaimer only)",
+   "license_class": "unstated",
+   "out_fields": "OBJECTID,SURFACE_TYPE",
+   "surface_map": {
+    "paved": [
+     "^[acfjmortpxb]$"
+    ],
+    "unpaved": [
+     "^[sdg]$"
+    ]
+   }
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "LA": {
+  "primary": {
+   "type": "arcgis",
+   "name": "ladotd_surface_type",
+   "url": "https://gis.dotd.la.gov/road/rest/services/Roads_and_Highways_OpenData/FeatureServer/41",
+   "fields": {
+    "surface": "SurfaceType"
+   },
+   "license": "No license (LaDOTD: use limitations none)",
+   "license_class": "unstated",
+   "out_fields": "OBJECTID,SurfaceType",
+   "surface_codes": {
+    "paved": [
+     "2",
+     "3",
+     "5",
+     "7",
+     "35"
+    ],
+    "unpaved": [
+     "1",
+     "40"
+    ]
+   }
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": false,
+  "gap_geometry": null
+ },
+ "ID": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   {
+    "type": "arcgis",
+    "name": "itd_lri_surface",
+    "url": "https://gisp.itd.idaho.gov/server/rest/services/GDWarehouse/LocalRoadInventory/FeatureServer/0",
+    "fields": {
+     "surface": "SurfaceType"
+    },
+    "license": "Disclaimer plus attribution, no explicit reuse grant",
+    "license_class": "unstated",
+    "out_fields": "OBJECTID,SurfaceType",
+    "surface_codes": {
+     "paved": [
+      6
+     ],
+     "unpaved": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    }
+   },
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": "auto"
+ }
+}

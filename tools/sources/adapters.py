@@ -39,6 +39,8 @@ import hpms  # noqa: E402
 WORK = hpms.WORK
 DEFAULT_SURFACE = {"paved": [r"^p", r"asphalt", r"concrete", r"bitumin", r"chip ?seal", r"blacktop", r"hard"],
                    "unpaved": [r"^u", r"gravel", r"dirt", r"earth", r"sand", r"natural", r"graded", r"unimproved", r"soil", r"stone"]}
+FHWA_CLASS = {"1": "Interstate", "2": "Principal Arterial - Freeway/Expressway", "3": "Principal Arterial", "4": "Minor Arterial",
+              "5": "Major Collector", "6": "Minor Collector", "7": "Local"}
 RAMP = re.compile(r"ramp|interchange|connector", re.I)
 
 
@@ -71,21 +73,33 @@ def to_frame(attrs: pd.DataFrame, geometries, cfg: dict, source_name: str) -> gp
 
     label = column("name").fillna("").astype(str).str.strip()
     cls = column("class").fillna("").astype(str).str.strip()
+    if cfg.get("class_map"):
+        mapping = FHWA_CLASS if cfg["class_map"] == "fhwa" else cfg["class_map"]
+        cls = cls.map(lambda v: mapping.get(v.split(".")[0] if cfg["class_map"] == "fhwa" else v, v))
     private = np.zeros(len(attrs), bool)
     for pattern in cfg.get("private_class", ["private"]):
         private |= cls.str.contains(pattern, case=False, regex=True).values
     design_raw = column("design").fillna("").astype(str)
-    design = np.where(design_raw.str.contains(RAMP) | cls.str.contains(RAMP).values, "Ramp", "Single Carriageway")
+    if cfg.get("design_passthrough"):
+        design = design_raw.str.strip().values
+    else:
+        design = np.where(design_raw.str.contains(RAMP) | cls.str.contains(RAMP).values, "Ramp", "Single Carriageway")
     speed = column("speed")
     exclude = cfg.get("exclude", {}).get("class", [])
     keep = np.ones(len(attrs), bool)
     for pattern in exclude:
         keep &= ~cls.str.contains(pattern, case=False, regex=True).values
     surface = column("surface")
+    surface_class = [classify_surface(v, cfg) for v in surface]
+    surface_source = np.full(len(attrs), source_name, dtype=object)
+    if cfg.get("unknown_surface"):
+        assumed = np.array([c == "unknown" for c in surface_class])
+        surface_class = [cfg["unknown_surface"] if a else c for c, a in zip(surface_class, assumed)]
+        surface_source[assumed] = "assumed"
     frame = gpd.GeoDataFrame({
         "highway": np.where(private, "Private", np.where(cls == "", "Road", cls)),
-        "surface_class": [classify_surface(v, cfg) for v in surface],
-        "surface_source": source_name,
+        "surface_class": surface_class,
+        "surface_source": surface_source,
         "design": design,
         "label": label.values,
         "source_id": np.arange(len(attrs), dtype="int64") if not fields.get("id") else attrs[fields["id"]].astype("int64").values,
@@ -104,7 +118,7 @@ def esri_lines(geometry):
 def read_arcgis(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
     folder = WORK / "sources" / "arcgis" / code
     arcgis.download(cfg["url"], folder, where=cfg.get("where", "1=1"), fields=cfg.get("out_fields", "*"),
-                    oid_field=cfg.get("oid", "OBJECTID"), page_size=cfg.get("page_size"), log=log)
+                    oid_field=cfg.get("oid"), page_size=cfg.get("page_size"), log=log)
     rows, geoms = [], []
     for attrs, geometry in arcgis.read_pages(folder):
         line = esri_lines(geometry)
@@ -134,8 +148,20 @@ def read_file(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
     return to_frame(pd.DataFrame(frame.drop(columns="geometry")), frame.geometry.values, cfg, cfg.get("name", "file"))
 
 
+def read_union(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
+    """Several layers of one publisher stacked into one frame; source_id is made unique per part."""
+    frames = []
+    for index, part in enumerate(cfg["parts"]):
+        frame = read_source(f"{code}-p{index}", {"name": cfg.get("name"), **part}, log)
+        frame["source_id"] = frame["source_id"] + index * 10**10
+        frames.append(frame)
+    return gpd.GeoDataFrame(pd.concat(frames, ignore_index=True), geometry="geometry", crs=4326)
+
+
 def read_source(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
     kind = cfg["type"]
+    if kind == "union":
+        return read_union(code, cfg, log)
     if kind == "hpms":
         hpms.download_state(code)
         return hpms.read_state(code)

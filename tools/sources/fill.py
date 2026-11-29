@@ -23,7 +23,7 @@ PAVED_CLASSES = {"Interstate", "Principal Arterial - Freeway/Expressway", "Princ
 def fill_surface(primary: gpd.GeoDataFrame, donor: gpd.GeoDataFrame, donor_name: str = "osm") -> dict:
     """In place. Returns counts."""
     unknown = np.flatnonzero((primary["surface_class"] == "unknown").values)
-    tagged = donor[(donor["surface_class"] != "unknown") & (donor["surface_source"] == "tag")]
+    tagged = donor[(donor["surface_class"] != "unknown") & (donor["surface_source"] != "class")]
     if not len(unknown) or not len(tagged):
         return {"unknown_before": int(len(unknown)), "filled": 0}
     mids = shapely.line_interpolate_point(primary.geometry.iloc[unknown].to_crs(METRIC).values, 0.5, normalized=True)

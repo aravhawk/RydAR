@@ -28,7 +28,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "osm"))
 import hpms  # noqa: E402  (sets the work directory)
 
-os.environ.setdefault("RYDAR_OSM_WORK", str(hpms.WORK))
+os.environ.setdefault("RYDAR_OSM_WORK", str(Path.home() / ".capy" / "work" / "ws3"))
 import adapters  # noqa: E402
 import build_state  # noqa: E402
 import download  # noqa: E402
@@ -51,18 +51,19 @@ def surface_share(frame) -> dict:
     return {kind: round(100 * float(lengths[(frame["surface_class"] == kind).values].sum()) / total, 2) for kind in ("paved", "unpaved", "unknown")}
 
 
-def source_config(code: str) -> dict:
+def source_config(code: str, tag: str | None = None) -> dict:
     table = json.loads(CONFIG.read_text()) if CONFIG.exists() else {}
-    return {**DEFAULT, **table.get(code, {})}
+    return {**DEFAULT, **table.get(code, {})} if not tag else {**DEFAULT, **table.get(f"{code}@{tag}", {})}
 
 
-def build(code: str, force: bool = False) -> dict:
+def build(code: str, force: bool = False, tag: str | None = None) -> dict:
     out_dir = hpms.WORK / "records"
-    stats_file = out_dir / f"{code}.stats.json"
+    name = f"{code}-{tag}" if tag else code
+    stats_file = out_dir / f"{name}.stats.json"
     if stats_file.exists() and not force:
         return json.loads(stats_file.read_text())
     t0 = time.time()
-    cfg = source_config(code)
+    cfg = source_config(code, tag)
     primary_cfg = cfg["primary"]
     stats = {"state": code, "primary": primary_cfg["type"] if primary_cfg["type"] in ("hpms", "osm") else primary_cfg.get("name", primary_cfg["type"]),
              "license": primary_cfg.get("license") or (hpms.LICENSE if primary_cfg["type"] == "hpms" else None), "fallbacks": {}}
@@ -75,7 +76,8 @@ def build(code: str, force: bool = False) -> dict:
     stats["primary_features"] = len(ways)
     stats["primary_km"] = round(km(ways), 1)
     stats["surface_pct_km_primary"] = surface_share(ways)
-    needs_osm = bool(cfg.get("surface_donors")) or cfg.get("gap_geometry") not in (None, False) or cfg.get("class_surface")
+    gap_cfg = cfg.get("gap_geometry")
+    needs_osm = "osm" in cfg.get("surface_donors", []) or gap_cfg in ("auto", "osm") or (isinstance(gap_cfg, list) and "osm" in gap_cfg)
     osm = None
     if needs_osm and primary_cfg["type"] != "osm":
         osm = build_state.read_highways(download.download_state(code))
@@ -83,29 +85,37 @@ def build(code: str, force: bool = False) -> dict:
     if primary_cfg["type"] == "hpms":
         lengths = shapely.length(ways.to_crs(fill.METRIC).geometry.values)
         stats["hpms_local_share"] = round(float(lengths[(ways["f_system"] == 7).values].sum() / max(lengths.sum(), 1.0)), 3)
-    if osm is not None and "osm" in cfg.get("surface_donors", []):
-        stats["fallbacks"]["surface_from_osm_tags"] = fill.fill_surface(ways, osm, "osm")
+    for index, donor in enumerate(cfg.get("surface_donors", [])):
+        if donor == "osm":
+            stats["fallbacks"]["surface_from_osm_tags"] = fill.fill_surface(ways, osm, "osm")
+            continue
+        frame = adapters.read_source(f"{code}-d{index}", donor)
+        stats["fallbacks"][f"surface_from_{donor['name']}"] = {**fill.fill_surface(ways, frame, donor["name"]), "donor_features": len(frame), "donor_license": donor.get("license")}
+        del frame
     if cfg.get("class_surface"):
         stats["fallbacks"]["surface_by_class"] = fill.class_surface(ways)
     gap = cfg.get("gap_geometry")
     if gap == "auto":
         gap = "osm" if stats.get("hpms_local_share", 1.0) < LOCAL_SHARE_MIN else None
         stats["fallbacks"]["gap_geometry_decision"] = f"auto: hpms local share {stats.get('hpms_local_share')} {'<' if gap else '>='} {LOCAL_SHARE_MIN}"
-    if osm is not None and gap == "osm":
-        merged = fill.gap_geometry(ways, osm, "osm")
-        stats["fallbacks"]["gap_geometry_osm"] = {"osm_ways_added": int((merged["src"] == "osm").sum()), "osm_km_added": round(km(merged[merged["src"] == "osm"]), 1)}
+    for donor in ([gap] if isinstance(gap, str) else gap or []):
+        frame = osm if donor == "osm" else adapters.read_source(code, {"type": "hpms"})
+        merged = fill.gap_geometry(ways, frame, donor)
+        added = merged[merged["src"] == donor]
+        stats["fallbacks"][f"gap_geometry_{donor}"] = {"ways_added": int(len(added)), "km_added": round(km(added), 1) if len(added) else 0.0}
         ways = merged
     stats["surface_pct_km_final"] = surface_share(ways)
     stats["download_s"] = round(time.time() - t0, 1)
-    return build_state.build_records(code, ways, out_dir, stats, stats["primary"], t0)
+    return build_state.build_records(code, ways, out_dir, stats, stats["primary"], t0, name)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("states", nargs="+")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--tag", help="build the config <ST>@<tag> (default config when absent) into records/<ST>-<tag>")
     args = parser.parse_args()
     codes = list(states.STATES) if args.states == ["ALL"] else [s.upper() for s in args.states]
     for code in codes:
-        summary = build(code, args.force)
+        summary = build(code, args.force, args.tag)
         print(json.dumps({k: summary[k] for k in ("state", "primary", "primary_km", "curves", "curves_clean", "t_total_s", "surface_pct_km_final") if k in summary}), flush=True)
