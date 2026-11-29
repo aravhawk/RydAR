@@ -90,6 +90,10 @@ def to_frame(attrs: pd.DataFrame, geometries, cfg: dict, source_name: str) -> gp
     for pattern in exclude:
         keep &= ~cls.str.contains(pattern, case=False, regex=True).values
     surface = column("surface")
+    if cfg.get("surface_miles"):
+        miles = {kind: sum(pd.to_numeric(attrs[c], errors="coerce").fillna(0) for c in cols if c in attrs.columns) for kind, cols in cfg["surface_miles"].items()}
+        surface = pd.Series(np.where(miles["unpaved"] > miles["paved"], "unpaved", np.where(miles["paved"] > 0, "paved", "")), index=attrs.index)
+        cfg = {**cfg, "surface_map": {"paved": ["^paved$"], "unpaved": ["^unpaved$"]}}
     surface_class = [classify_surface(v, cfg) for v in surface]
     surface_source = np.full(len(attrs), source_name, dtype=object)
     if cfg.get("unknown_surface"):

@@ -14,6 +14,8 @@ Every fallback is counted in <ST>.stats.json. Records go to $RYDAR_WS10_WORK/rec
 from __future__ import annotations
 
 import argparse
+import email.utils
+import hashlib
 import json
 import os
 import sys
@@ -54,6 +56,44 @@ def surface_share(frame) -> dict:
 def source_config(code: str, tag: str | None = None) -> dict:
     table = json.loads(CONFIG.read_text()) if CONFIG.exists() else {}
     return {**DEFAULT, **table.get(code, {})} if not tag else {**DEFAULT, **table.get(f"{code}@{tag}", {})}
+
+
+HPMS_SOURCE = {"name": "FHWA HPMS 2024 (ARNOLD geometry)", "url": hpms.LAYER, "license": hpms.LICENSE, "license_class": "pd", "role": "geometry"}
+OSM_SOURCE = {"name": "OpenStreetMap via Geofabrik", "url": "https://download.geofabrik.de/north-america/us/", "license": "ODbL 1.0, attribution required",
+              "license_class": "odbl", "attribution": "(c) OpenStreetMap contributors", "role": "surface_tags"}
+
+
+def describe_sources(cfg: dict, stats: dict) -> list:
+    """Every dataset that contributed to a state's records, with its license class (pd, cc-by, cc-by-sa, odbl, open-attribution, unstated, restricted)."""
+    def entry(part, role):
+        keys = ("name", "url", "license", "license_class", "attribution")
+        return {**{k: part.get(k) for k in keys if part.get(k) is not None}, "role": role}
+
+    primary = cfg["primary"]
+    out = [HPMS_SOURCE if primary["type"] == "hpms" else OSM_SOURCE | {"role": "geometry"} if primary["type"] == "osm" else None]
+    if primary["type"] == "union":
+        out = [entry(part, "geometry") for part in primary["parts"]]
+    elif primary["type"] not in ("hpms", "osm"):
+        out = [entry(primary, "geometry")]
+    for donor in cfg.get("surface_donors", []):
+        out.append(OSM_SOURCE if donor == "osm" else entry(donor, "surface"))
+    gaps = cfg.get("gap_geometry")
+    gaps = [gaps] if isinstance(gaps, str) else gaps or []
+    gaps = ["osm" if g == "auto" else g for g in gaps if g != "auto" or stats["fallbacks"].get("gap_geometry_osm")]
+    for gap in gaps:
+        out.append((OSM_SOURCE if gap == "osm" else HPMS_SOURCE) | {"role": "gap_geometry"})
+    unique = {}
+    for item in out:
+        unique.setdefault((item["name"], item["role"]), item)
+    return list(unique.values())
+
+
+def redistribution(sources: list) -> str:
+    """allowed when every contributing dataset has an explicit open license, restricted when any forbids redistribution, else unclear."""
+    classes = {s.get("license_class") for s in sources}
+    if "restricted" in classes:
+        return "restricted"
+    return "unclear" if classes & {"unstated", None} else "allowed"
 
 
 def build(code: str, force: bool = False, tag: str | None = None) -> dict:
@@ -104,7 +144,16 @@ def build(code: str, force: bool = False, tag: str | None = None) -> dict:
         added = merged[merged["src"] == donor]
         stats["fallbacks"][f"gap_geometry_{donor}"] = {"ways_added": int(len(added)), "km_added": round(km(added), 1) if len(added) else 0.0}
         ways = merged
+    if cfg.get("assume_surface"):
+        unknown = (ways["surface_class"] == "unknown").values
+        ways.loc[unknown, "surface_class"] = cfg["assume_surface"]
+        ways.loc[unknown, "surface_source"] = "assumed"
+        stats["fallbacks"]["assumed_surface"] = {"value": cfg["assume_surface"], "ways": int(unknown.sum())}
     stats["surface_pct_km_final"] = surface_share(ways)
+    stats["sources"] = describe_sources(cfg, stats)
+    stats["redistribution"] = redistribution(stats["sources"])
+    stats["extract_last_modified"] = email.utils.formatdate(usegmt=True)
+    stats["extract_sha256"] = hashlib.sha256(json.dumps([stats["sources"], stats["primary_features"], stats["primary_km"], stats["extract_last_modified"]]).encode()).hexdigest()
     stats["download_s"] = round(time.time() - t0, 1)
     return build_state.build_records(code, ways, out_dir, stats, stats["primary"], t0, name)
 

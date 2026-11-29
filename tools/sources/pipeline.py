@@ -55,7 +55,7 @@ def mark(code: str, stage: str, seconds: float) -> None:
     path.write_text(json.dumps(data, indent=1))
 
 
-def pipeline(code: str, do_validate: bool, force: bool, keep_raw: bool) -> dict:
+def pipeline(code: str, do_validate: bool, force: bool, keep_raw: bool, do_pack: bool = True) -> dict:
     log = W10 / "logs" / f"{code}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     osm_env = {"RYDAR_OSM_WORK": str(W3)}
@@ -77,9 +77,9 @@ def pipeline(code: str, do_validate: bool, force: bool, keep_raw: bool) -> dict:
         result_path.write_text(json.dumps(result, indent=1))
         mark(code, "validate", round(time.time() - started, 1))
     pack_meta = W10 / "packs" / "rydc" / f"{code}.pack.json"
-    if force or not pack_meta.exists():
+    if do_pack and (force or not pack_meta.exists()):
         mark(code, "pack", run([PY, str(HERE.parent / "osm" / "make_packs.py"), code, "--jobs", "1", "--force"], {"RYDAR_PACK_WORK": str(W10)}, log))
-    summary = {"state": code, "build": stats, "pack": json.loads(pack_meta.read_text()),
+    summary = {"state": code, "build": stats, "pack": json.loads(pack_meta.read_text()) if pack_meta.exists() else None,
                "validation": json.loads(result_path.read_text()) if result_path.exists() else None,
                "osm_baseline": json.loads((W3 / "records" / f"{code}.stats.json").read_text()) if (W3 / "records" / f"{code}.stats.json").exists() else None,
                "stages": json.loads((W10 / "state" / f"{code}.json").read_text())}
@@ -100,12 +100,13 @@ if __name__ == "__main__":
     parser.add_argument("--skip-validate", action="store_true")
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--keep-raw", action="store_true")
+    parser.add_argument("--skip-pack", action="store_true", help="records and validation only; tools/sources/pack_all.py packs later")
     args = parser.parse_args()
     codes = list(states.STATES) if args.states == ["ALL"] else [s.upper() for s in args.states]
     for code in codes:
         started = time.time()
         try:
-            summary = pipeline(code, not args.skip_validate, args.force, args.keep_raw)
-            print(f"{code} ok curves={summary['build']['curves']} pack={summary['pack']['curves']} in {round(time.time() - started)}s", flush=True)
+            summary = pipeline(code, not args.skip_validate, args.force, args.keep_raw, not args.skip_pack)
+            print(f"{code} ok curves={summary['build']['curves']} pack={(summary['pack'] or {}).get('curves')} in {round(time.time() - started)}s", flush=True)
         except Exception as error:  # noqa: BLE001
             print(f"{code} FAILED: {error}", flush=True)

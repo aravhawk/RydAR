@@ -19,7 +19,8 @@
     "^private$"
    ],
    "license": "No license stated by the Arkansas GIS Office (metadata only says see access and use constraints)",
-   "attribution": "Arkansas GIS Office, ROADS_ACF"
+   "attribution": "Arkansas GIS Office, ROADS_ACF",
+   "license_class": "unstated"
   },
   "surface_donors": [],
   "class_surface": false,
@@ -656,6 +657,358 @@
       3,
       4,
       5
+     ]
+    }
+   },
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": "auto"
+ },
+ "DC": {
+  "primary": {
+   "type": "arcgis",
+   "name": "ddot_roadway_block",
+   "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_WebMercator/MapServer/163",
+   "fields": {
+    "name": "ROUTENAME",
+    "class": "FHWAFUNCTIONALCLASS",
+    "surface": "SURFACE_TYPE"
+   },
+   "license": "CC BY 4.0",
+   "license_class": "cc-by",
+   "attribution": "District Department of Transportation (DDOT), Open Data DC",
+   "out_fields": "OBJECTID,ROUTENAME,FHWAFUNCTIONALCLASS,SURFACE_TYPE,OWNERSHIP",
+   "class_map": "fhwa",
+   "surface_codes": {
+    "paved": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "unpaved": [
+     1
+    ]
+   }
+  },
+  "surface_donors": [],
+  "class_surface": true,
+  "gap_geometry": null,
+  "assume_surface": "paved"
+ },
+ "IA": {
+  "primary": {
+   "type": "arcgis",
+   "name": "iowadot_road_network",
+   "url": "https://services.arcgis.com/8lRhdTsQyJpO52F1/arcgis/rest/services/Road_Network_View/FeatureServer/0",
+   "fields": {
+    "name": "COMMON_NAME_1",
+    "class": "FED_FUNCTIONAL_CLASS",
+    "surface": "SURFACE_TYPE"
+   },
+   "license": "CC BY 4.0",
+   "license_class": "cc-by",
+   "attribution": "Iowa Department of Transportation",
+   "out_fields": "OBJECTID,COMMON_NAME_1,FED_FUNCTIONAL_CLASS,SURFACE_TYPE",
+   "class_map": "fhwa",
+   "surface_codes": {
+    "paved": [
+     30,
+     31,
+     60,
+     61,
+     65,
+     69,
+     70,
+     71,
+     74,
+     76,
+     77,
+     79,
+     81,
+     92
+    ],
+    "unpaved": [
+     3,
+     20
+    ]
+   }
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": null
+ },
+ "CT": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   {
+    "type": "arcgis",
+    "name": "ctdot_lanes",
+    "url": "https://services1.arcgis.com/FCaUeJ5SOVtImake/arcgis/rest/services/CTDOT_Roadway_Classification_and_Characteristic_Data/FeatureServer/21",
+    "fields": {
+     "surface": "LANE_SURFACE_TYPE"
+    },
+    "license": "Disclaimer only, no license grant",
+    "license_class": "unstated",
+    "out_fields": "OBJECTID,LANE_SURFACE_TYPE",
+    "surface_codes": {
+     "paved": [
+      "2",
+      "3",
+      "12"
+     ],
+     "unpaved": [
+      "1",
+      "1A",
+      "1B"
+     ]
+    }
+   },
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": "auto"
+ },
+ "DE": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   {
+    "type": "arcgis",
+    "name": "deldot_lane_surface",
+    "url": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/Transportation/DE_Roadways_Main/FeatureServer/20",
+    "fields": {
+     "surface": "SURFACE_TYPE"
+    },
+    "license": "Disclaimer only, no license grant",
+    "license_class": "unstated",
+    "out_fields": "OBJECTID,SURFACE_TYPE",
+    "surface_map": {
+     "paved": [
+      "asphalt",
+      "composite",
+      "concrete",
+      "crcp",
+      "surface treated",
+      "brick"
+     ],
+     "unpaved": [
+      "gravel",
+      "dirt",
+      "earth"
+     ]
+    }
+   },
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": "auto"
+ },
+ "WV": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   {
+    "type": "arcgis",
+    "name": "wvdot_surface_type",
+    "url": "https://services2.arcgis.com/xLpB90lOmCXYDAWo/arcgis/rest/services/SURFACE_TYPE/FeatureServer/0",
+    "fields": {
+     "surface": "SURFACE_TYPE"
+    },
+    "license": "No license grant (WVDOT: reference use, not warranted)",
+    "license_class": "unstated",
+    "out_fields": "OBJECTID,SURFACE_TYPE",
+    "surface_codes": {
+     "paved": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+     ],
+     "unpaved": [
+      1,
+      2,
+      4,
+      5
+     ]
+    }
+   },
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": "auto"
+ },
+ "VA": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   {
+    "type": "arcgis",
+    "name": "vdot_surface_pavement",
+    "url": "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/services/VDOT_Surface_Pavement_Type/FeatureServer/0",
+    "fields": {
+     "surface": "RIM_PVMNT_SURFACE_TYPE_DSC"
+    },
+    "license": "VDOT: use at own risk, no license grant",
+    "license_class": "unstated",
+    "out_fields": "OBJECTID,RIM_PVMNT_SURFACE_TYPE_DSC",
+    "surface_map": {
+     "paved": [
+      "bituminous",
+      "non plant mix",
+      "jrcp",
+      "crcp",
+      "stone/block",
+      "concrete"
+     ],
+     "unpaved": [
+      "^unpaved"
+     ]
+    }
+   },
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": "auto"
+ },
+ "AZ": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   {
+    "type": "arcgis",
+    "name": "adot_travel_surface",
+    "url": "https://services6.arcgis.com/clPWQMwZfdWn4MQZ/arcgis/rest/services/ADOT_2025_Highway_Performance_Monitoring_System_(HPMS)_Roadway_Data/FeatureServer/54",
+    "fields": {
+     "surface": "SurfaceType_Value"
+    },
+    "license": "Disclaimer only, no grant of rights",
+    "license_class": "unstated",
+    "out_fields": "OBJECTID,SurfaceType_Value",
+    "surface_map": {
+     "paved": [
+      "^ac",
+      "paved",
+      "^bst",
+      "arsam",
+      "^pcc",
+      "^mb[lh]",
+      "millings",
+      "bonded",
+      "other - paved",
+      "^ppc",
+      "^ab "
+     ],
+     "unpaved": [
+      "unpaved"
+     ]
+    }
+   },
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": "auto"
+ },
+ "FL": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   {
+    "type": "arcgis",
+    "name": "fdot_ulrs_gensurface",
+    "url": "https://services1.arcgis.com/O1JpcwDW8sjYuddV/arcgis/rest/services/Unified_LRS/FeatureServer/0",
+    "fields": {
+     "surface": "GENSURFACE"
+    },
+    "license": "Disclaimer only, no license grant",
+    "license_class": "unstated",
+    "out_fields": "OBJECTID,GENSURFACE",
+    "where": "GENSURFACE IS NOT NULL",
+    "surface_map": {
+     "paved": [
+      "^paved"
+     ],
+     "unpaved": [
+      "^unpaved"
+     ]
+    }
+   },
+   "osm"
+  ],
+  "class_surface": true,
+  "gap_geometry": "auto"
+ },
+ "PA": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   {
+    "type": "arcgis",
+    "name": "penndot_rmsseg",
+    "url": "https://gis.penndot.pa.gov/gis/rest/services/opendata/roadwaysegments/MapServer/0",
+    "fields": {
+     "surface": "SURF_TYPE"
+    },
+    "license": "Disclaimer only, no license grant",
+    "license_class": "unstated",
+    "out_fields": "OBJECTID,SURF_TYPE",
+    "surface_map": {
+     "paved": [
+      "bitumin",
+      "concrete",
+      "seal",
+      "paved",
+      "brick",
+      "^[2-9]"
+     ],
+     "unpaved": [
+      "gravel",
+      "unimprov",
+      "dirt",
+      "^1$"
+     ]
+    }
+   },
+   {
+    "type": "arcgis",
+    "name": "penndot_local_roads",
+    "url": "https://gis.penndot.pa.gov/gis/rest/services/opendata/pennsylvanialocalroads/MapServer/0",
+    "fields": {
+     "surface": "SEGMENT_LENGTH_MILES"
+    },
+    "license": "Disclaimer only, no license grant",
+    "license_class": "unstated",
+    "out_fields": "OBJECTID,UNIMPROVED_MILES,GRAVEL_MILES,SEAL_COATED_MILES,BITUMINOUS_MILES,BRICK_MILES,CONCRETE_MILES",
+    "surface_miles": {
+     "unpaved": [
+      "UNIMPROVED_MILES",
+      "GRAVEL_MILES"
+     ],
+     "paved": [
+      "SEAL_COATED_MILES",
+      "BITUMINOUS_MILES",
+      "BRICK_MILES",
+      "CONCRETE_MILES"
      ]
     }
    },

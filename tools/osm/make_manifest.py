@@ -67,11 +67,16 @@ def main() -> None:
         if not meta_path.exists():
             continue
         meta = json.loads(meta_path.read_text())
+        stats_path = PACK_WORK / "records" / f"{code}.stats.json"
+        stats = json.loads(stats_path.read_text()) if stats_path.exists() else {}
+        sources = stats.get("sources") or [{"name": "OpenStreetMap via Geofabrik", "license": "ODbL 1.0, attribution required", "license_class": "odbl", "role": "geometry"}]
         packs.append({
             "code": code, "name": states.STATES[code][0], "curves": meta["curves"], "bytes": meta["bytes"],
             "sha256": meta["sha256"], "url": f"packs/{code}-{meta['sha256'][:12]}.{meta['format']}", "format": meta["format"],
             "source_extract_date": iso_date(meta.get("extract_last_modified")),
-            "source": "OpenStreetMap via Geofabrik",
+            "source": " + ".join(dict.fromkeys(s["name"] for s in sources)),
+            "sources": sources,
+            "redistribution": stats.get("redistribution", "allowed"),
             "outline": shapes[code],
         })
     manifest = {
