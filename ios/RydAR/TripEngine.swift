@@ -998,7 +998,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
             store: try BundledCurveStore.open(),
             passLog: try PassLog(databaseURL: BundledCurves.prepareUserData()),
             speech: SpeechPrompt(),
-            studyStore: StudyStore.shared
+            studyStore: StudyBuild.isAvailable ? StudyStore.shared : nil
         )
     }
 

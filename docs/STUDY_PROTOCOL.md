@@ -1,5 +1,7 @@
 # RydAR pilot study protocol: curve warnings on versus muted
 
+Build gate: study mode is compiled out of every normal build (`StudyBuild.isAvailable` is false unless the Swift flag `STUDY_ENABLED` is passed). Settings has no Research section, no study session can start, and nothing can mute a warning in Debug, Release, TestFlight, or the App Store build. A study build is made on purpose, after ethics approval, with `xcodebuild ... OTHER_SWIFT_FLAGS='-DSTUDY_ENABLED'`. `node tools/check-launch-state.mjs` fails CI if a project setting turns the flag on.
+
 Status: draft for review by a school or institutional ethics reviewer (IRB or equivalent). No participant should be enrolled until it is approved. Nothing in this document is a finding. The numbers in the power section come from simulation under stated assumptions, not from data.
 
 ## 1. Question

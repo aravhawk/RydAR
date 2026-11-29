@@ -49,11 +49,26 @@ export async function checkLaunchState(rootDir = root) {
   return errors;
 }
 
+// Study mode must stay out of every shipped configuration: no project setting, scheme, or plist may
+// turn on STUDY_ENABLED, and the only way in is the explicit compile flag a study build passes.
+export async function checkStudyGate(rootDir = root) {
+  const rd = (p) => readFileSync(rootDir + p, 'utf8');
+  const errors = [];
+  const gate = rd('ios/RydAR/StudyBuild.swift');
+  if (!/#if STUDY_ENABLED\s+return true\s+#else\s+return false\s+#endif/.test(gate)) errors.push('StudyBuild.isAvailable must be true only under #if STUDY_ENABLED');
+  for (const f of ['ios/RydAR.xcodeproj/project.pbxproj', 'ios/RydAR.xcodeproj/xcshareddata/xcschemes/RydAR.xcscheme', 'ios/RydAR/Info.plist']) {
+    if (/STUDY_ENABLED/.test(rd(f))) errors.push(`${f} enables STUDY_ENABLED: a normal build would ship study mode`);
+  }
+  if (!/if StudyBuild\.isAvailable \{\s+StudySettingsSection\(\)/.test(rd('ios/RydAR/SettingsScreen.swift'))) errors.push('Settings must show StudySettingsSection only under StudyBuild.isAvailable');
+  if (!/var isActive: Bool \{ available && /.test(rd('ios/RydAR/StudyModel.swift'))) errors.push('StudySettings.isActive must require available');
+  return errors;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const errors = await checkLaunchState();
+  const errors = [...(await checkLaunchState()), ...(await checkStudyGate())];
   if (errors.length) {
     console.error('Launch state is inconsistent:\n- ' + errors.join('\n- '));
     process.exit(1);
   }
-  console.log('Launch state consistent.');
+  console.log('Launch state and study gate consistent.');
 }

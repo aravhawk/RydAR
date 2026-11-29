@@ -142,7 +142,9 @@ struct SettingsScreen: View {
             if RoadDataVisibility.showsPackManagement(installedCount: StatePackStore.shared?.installed().count ?? 0) {
                 StatePacksSettingsSection()
             }
-            StudySettingsSection()
+            if StudyBuild.isAvailable {
+                StudySettingsSection()
+            }
 
             Section {
                 Button("Reset all settings", role: .destructive) { ask(.resetSettings) }

@@ -116,6 +116,8 @@ struct StudySettings {
     static let modeKey = "rydar.study.assignmentMode"
 
     var defaults: UserDefaults = .standard
+    /// False in every build that is not a study build. Nothing below can be active without it.
+    var available: Bool = StudyBuild.isAvailable
 
     var enabled: Bool {
         get { defaults.bool(forKey: Self.enabledKey) }
@@ -124,7 +126,7 @@ struct StudySettings {
 
     var hasConsented: Bool { defaults.integer(forKey: Self.consentKey) == StudyRules.consentVersion }
 
-    var isActive: Bool { enabled && hasConsented }
+    var isActive: Bool { available && enabled && hasConsented }
 
     var assignmentMode: StudyAssignmentMode {
         get { defaults.string(forKey: Self.modeKey).flatMap(StudyAssignmentMode.init(rawValue:)) ?? .randomized }

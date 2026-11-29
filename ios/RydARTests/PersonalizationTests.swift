@@ -532,7 +532,7 @@ final class PersonalizationTests: XCTestCase {
         let name = "personalization-study-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         addTeardownBlock { defaults.removePersistentDomain(forName: name) }
-        let settings = StudySettings(defaults: defaults)
+        let settings = StudySettings(defaults: defaults, available: true)
         settings.agree()
         settings.assignmentMode = mode
         let tmp = FileManager.default.temporaryDirectory
