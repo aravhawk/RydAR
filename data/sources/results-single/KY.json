@@ -133,5 +133,36 @@
    "seconds": 91.4,
    "finished": "2026-11-29T15:25:38Z"
   }
+ },
+ "curve_inventory": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "ours",
+  "b": "inventory",
+  "surface_known_share_a_pct": 100.0,
+  "surface_known_share_b_pct": 0.0,
+  "app_eligible_both": {
+   "ours_curves": 214541,
+   "inventory_curves": 48569,
+   "ours_recalled_by_inventory_pct": 16.11,
+   "inventory_confirmed_by_ours_pct": 69.53,
+   "radius_agreement": {
+    "pairs": 34564,
+    "median_abs_diff_ft": 62.16,
+    "median_abs_diff_pct": 23.36,
+    "within_10pct": 18.3,
+    "within_20pct": 42.23,
+    "median_ratio_b_over_a": 1.2284
+   },
+   "surface_agreement_known_both": {
+    "pairs": 0,
+    "agree_pct": null
+   }
+  },
+  "seconds": 14.5,
+  "state": "KY",
+  "inventory": "KYTC HIS Horizontal Curves (degree of curve, state-maintained system)",
+  "inventory_url": "https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/Horizontal_Curves_Public/FeatureServer/85",
+  "inventory_curves_under_600ft": 48928,
+  "seconds_total": 64.2
  }
 }

@@ -53,6 +53,7 @@ def build_inventory(code: str, spec: dict) -> Path:
     connection = sqlite3.connect(path)
     connection.execute(SCHEMA)
     rows = []
+    total = 0
     for attrs, geometry in arcgis.read_pages(folder):
         line = adapters.esri_lines(geometry)
         if line is None or line.geom_type != "LineString":
@@ -61,8 +62,9 @@ def build_inventory(code: str, spec: dict) -> Path:
         if not radius or radius != radius:
             continue
         coords = [[round(x, 6), round(y, 6)] for x, y in line.coords]
-        rows.append((f"{code}-inv-{len(rows)}", attrs.get(spec["road"]) if spec["road"] else None, "unknown", float(radius), "", "", 0, json.dumps(coords, separators=(",", ":"))))
-        if len(rows) % 100000 == 0:
+        rows.append((f"{code}-inv-{total}", attrs.get(spec["road"]) if spec["road"] else None, "unknown", float(radius), "", "", 0, json.dumps(coords, separators=(",", ":"))))
+        total += 1
+        if total % 100000 == 0:
             connection.executemany("INSERT INTO curves VALUES (?,?,?,?,?,?,?,?)", rows)
             rows = []
     connection.executemany("INSERT INTO curves VALUES (?,?,?,?,?,?,?,?)", rows)

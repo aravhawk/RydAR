@@ -159,5 +159,36 @@
    "seconds": 92.7,
    "finished": "2026-11-29T17:39:50Z"
   }
+ },
+ "curve_inventory": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "ours",
+  "b": "inventory",
+  "surface_known_share_a_pct": 25.93,
+  "surface_known_share_b_pct": 0.0,
+  "app_eligible_both": {
+   "ours_curves": 256254,
+   "inventory_curves": 72799,
+   "ours_recalled_by_inventory_pct": 1.33,
+   "inventory_confirmed_by_ours_pct": 2.75,
+   "radius_agreement": {
+    "pairs": 3406,
+    "median_abs_diff_ft": 159.76,
+    "median_abs_diff_pct": 63.64,
+    "within_10pct": 4.43,
+    "within_20pct": 9.01,
+    "median_ratio_b_over_a": 0.4136
+   },
+   "surface_agreement_known_both": {
+    "pairs": 0,
+    "agree_pct": null
+   }
+  },
+  "seconds": 11.7,
+  "state": "TX",
+  "inventory": "TxDOT Curves_Experimental (estimated degree of curve, on-system only; statistics only, data not kept)",
+  "inventory_url": "https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/Curves_Experimental/FeatureServer/0",
+  "inventory_curves_under_600ft": 74006,
+  "seconds_total": 31.8
  }
 }

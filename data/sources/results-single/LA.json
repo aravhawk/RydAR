@@ -67,7 +67,33 @@
   "ramp_like": 0,
   "private_class": 0
  },
- "pack": null,
+ "pack": {
+  "code": "LA",
+  "format": "rydc",
+  "curves": 148392,
+  "build_stats": {
+   "records_in": 162920,
+   "records_kept": 148392,
+   "dropped_unwarnable": 14528,
+   "tiles": 15437,
+   "names": 1,
+   "groups": 64,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 4371960,
+   "bytes_header": 64,
+   "bytes_groups": 2315,
+   "bytes_names": 1,
+   "bytes_dir": 94656,
+   "bytes_tiles": 4274924,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 4371960,
+  "sha256": "7f7eab6646f92f733c36de625d4a422f73a42367f23f0e4301d1d0b245022272",
+  "extract_sha256": "e098961a85233076909226774f5a79f1bd6e037d62008661d18a854ac3a081e4",
+  "extract_last_modified": "Sun, 29 Nov 2026 14:34:54 GMT",
+  "records_curves": 162920,
+  "pack_seconds": 1101.4
+ },
  "validation": {
   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
   "a": "authoritative",

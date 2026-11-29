@@ -169,5 +169,36 @@
    "seconds": 17.1,
    "finished": "2026-11-29T12:59:41Z"
   }
+ },
+ "curve_inventory": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "ours",
+  "b": "inventory",
+  "surface_known_share_a_pct": 99.78,
+  "surface_known_share_b_pct": 0.0,
+  "app_eligible_both": {
+   "ours_curves": 43003,
+   "inventory_curves": 106035,
+   "ours_recalled_by_inventory_pct": 38.39,
+   "inventory_confirmed_by_ours_pct": 19.48,
+   "radius_agreement": {
+    "pairs": 16508,
+    "median_abs_diff_ft": 42.44,
+    "median_abs_diff_pct": 25.87,
+    "within_10pct": 16.12,
+    "within_20pct": 36.94,
+    "median_ratio_b_over_a": 1.2431
+   },
+   "surface_agreement_known_both": {
+    "pairs": 0,
+    "agree_pct": null
+   }
+  },
+  "seconds": 7.2,
+  "state": "IA",
+  "inventory": "Iowa DOT RAMS Pathway 2018-2019 Horizontal Curvature (van-measured)",
+  "inventory_url": "https://gis.iowadot.gov/agshost/rest/services/RAMS/Pathway_2018_2019_Asset_Collection/MapServer/0",
+  "inventory_curves_under_600ft": 108521,
+  "seconds_total": 10.3
  }
 }

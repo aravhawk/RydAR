@@ -170,5 +170,36 @@
    "seconds": 14.5,
    "finished": "2026-11-29T14:27:27Z"
   }
+ },
+ "curve_inventory": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "ours",
+  "b": "inventory",
+  "surface_known_share_a_pct": 28.48,
+  "surface_known_share_b_pct": 0.0,
+  "app_eligible_both": {
+   "ours_curves": 5459,
+   "inventory_curves": 328071,
+   "ours_recalled_by_inventory_pct": 85.58,
+   "inventory_confirmed_by_ours_pct": 2.58,
+   "radius_agreement": {
+    "pairs": 4672,
+    "median_abs_diff_ft": 74.61,
+    "median_abs_diff_pct": 62.48,
+    "within_10pct": 11.09,
+    "within_20pct": 20.59,
+    "median_ratio_b_over_a": 1.6245
+   },
+   "surface_agreement_known_both": {
+    "pairs": 0,
+    "agree_pct": null
+   }
+  },
+  "seconds": 13.0,
+  "state": "MO",
+  "inventory": "MoDOT automated horizontal curve inventory (radius assumed feet)",
+  "inventory_url": "https://mapping.modot.org/arcgis/rest/services/BusinessInt/SDZCrashToolV2/MapServer/8",
+  "inventory_curves_under_600ft": 332328,
+  "seconds_total": 129.2
  }
 }

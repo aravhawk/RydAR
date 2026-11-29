@@ -72,7 +72,33 @@
   "ramp_like": 1023,
   "private_class": 36
  },
- "pack": null,
+ "pack": {
+  "code": "GA",
+  "format": "rydc",
+  "curves": 152666,
+  "build_stats": {
+   "records_in": 254300,
+   "records_kept": 152666,
+   "dropped_unwarnable": 101634,
+   "tiles": 17949,
+   "names": 51910,
+   "groups": 159,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 6006643,
+   "bytes_header": 64,
+   "bytes_groups": 5330,
+   "bytes_names": 767353,
+   "bytes_dir": 125557,
+   "bytes_tiles": 5108339,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 6006643,
+  "sha256": "dbabdf0bc8d7e801e83c02ecbe0f12bd70888b7a726808affcc88de5ef452df3",
+  "extract_sha256": "ed50cee3ba2169473b1b621e38f6a2308b8e628e6cd8f883eac7a5ee10d0f52e",
+  "extract_last_modified": "Sun, 29 Nov 2026 16:22:49 GMT",
+  "records_curves": 254300,
+  "pack_seconds": 1805.5
+ },
  "validation": {
   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
   "a": "hpms",

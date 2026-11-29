@@ -157,5 +157,36 @@
    "seconds": 88.1,
    "finished": "2026-11-29T14:22:20Z"
   }
+ },
+ "curve_inventory": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "ours",
+  "b": "inventory",
+  "surface_known_share_a_pct": 91.56,
+  "surface_known_share_b_pct": 0.0,
+  "app_eligible_both": {
+   "ours_curves": 206854,
+   "inventory_curves": 570143,
+   "ours_recalled_by_inventory_pct": 94.34,
+   "inventory_confirmed_by_ours_pct": 31.47,
+   "radius_agreement": {
+    "pairs": 195148,
+    "median_abs_diff_ft": 11.39,
+    "median_abs_diff_pct": 5.35,
+    "within_10pct": 72.34,
+    "within_20pct": 85.52,
+    "median_ratio_b_over_a": 0.9516
+   },
+   "surface_agreement_known_both": {
+    "pairs": 0,
+    "agree_pct": null
+   }
+  },
+  "seconds": 59.2,
+  "state": "VA",
+  "inventory": "Horizontal Curve Dataset (ODU for VDOT, radius assumed feet)",
+  "inventory_url": "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/services/Horizontal_Curve_Dataset_ODU/FeatureServer/0",
+  "inventory_curves_under_600ft": 596946,
+  "seconds_total": 330.4
  }
 }

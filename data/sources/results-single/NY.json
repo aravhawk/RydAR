@@ -72,7 +72,33 @@
   "ramp_like": 0,
   "private_class": 2342
  },
- "pack": null,
+ "pack": {
+  "code": "NY",
+  "format": "rydc",
+  "curves": 97276,
+  "build_stats": {
+   "records_in": 206308,
+   "records_kept": 97276,
+   "dropped_unwarnable": 109032,
+   "tiles": 19598,
+   "names": 3113,
+   "groups": 62,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 3416288,
+   "bytes_header": 64,
+   "bytes_groups": 2128,
+   "bytes_names": 39499,
+   "bytes_dir": 114108,
+   "bytes_tiles": 3260489,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 3416288,
+  "sha256": "77b768a45fa344dc3cd61bd173433e876ece321dd617741006b6e952b002f459",
+  "extract_sha256": "70073aa21b820ec9a3fb3a835df9616e32bb30cf25794735637c4cc06f64aa2c",
+  "extract_last_modified": "Sun, 29 Nov 2026 16:16:59 GMT",
+  "records_curves": 206308,
+  "pack_seconds": 1359.1
+ },
  "validation": {
   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
   "a": "hpms",

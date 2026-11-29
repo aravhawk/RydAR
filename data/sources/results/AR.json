@@ -4,104 +4,286 @@
   "state": "AR",
   "primary": "arkansas_acf",
   "license": "No license stated by the Arkansas GIS Office (metadata only says see access and use constraints)",
-  "fallbacks": {},
-  "primary_features": 458050,
-  "primary_km": 172809.9,
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 144292,
+    "filled": 15096
+   }
+  },
+  "primary_features": 457573,
+  "primary_duplicates_dropped": 477,
+  "primary_km": 172708.4,
   "surface_pct_km_primary": {
    "paved": 40.85,
-   "unpaved": 44.08,
-   "unknown": 15.07
+   "unpaved": 44.07,
+   "unknown": 15.08
   },
+  "osm_features": 237757,
+  "conflation": [
+   {
+    "layer": "official",
+    "km_in": 172708.4,
+    "km_dense": 54845.6,
+    "km_kept": 172708.37,
+    "km_covered": 0.0,
+    "km_slivers_dropped": 0.0,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "osm",
+    "km_in": 190080.8,
+    "km_dense": 14183.4,
+    "km_kept": 43446.17,
+    "km_covered": 145484.25,
+    "km_slivers_dropped": 1032.88,
+    "union_covers_pct": 99.39
+   }
+  ],
   "surface_pct_km_final": {
-   "paved": 40.85,
-   "unpaved": 44.08,
-   "unknown": 15.07
+   "paved": 34.5,
+   "unpaved": 46.04,
+   "unknown": 19.46
   },
-  "download_s": 276.0,
-  "ways": 458050,
-  "way_km": 172809.86579923859,
-  "vertices": 6439866,
-  "vertices_per_km": 37.27,
-  "t_read_s": 277.3,
-  "curves_detected": 288781,
-  "curves_dropped_other_state_or_offshore": 97,
-  "curves": 288684,
-  "curves_clean": 205223,
-  "records_bytes": 190525440,
-  "t_total_s": 345.4,
-  "t_detect_and_write_s": 68.1
+  "sources": [
+   {
+    "name": "arkansas_acf",
+    "url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18",
+    "license": "No license stated by the Arkansas GIS Office (metadata only says see access and use constraints)",
+    "license_class": "unstated",
+    "attribution": "Arkansas GIS Office, ROADS_ACF",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "unclear",
+  "extract_last_modified": "Sun, 29 Nov 2026 20:41:36 GMT",
+  "extract_sha256": "3ec35d2a06690be5eaec6dbd6d83468986ac9c78e0ba6d12090a9a52f0ab1605",
+  "download_s": 73.7,
+  "ways": 538649,
+  "way_km": 216154.54833605827,
+  "vertices": 7241483,
+  "vertices_per_km": 33.5,
+  "t_read_s": 75.0,
+  "curves_detected": 361847,
+  "curves_dropped_other_state_or_offshore": 3454,
+  "curves": 358393,
+  "curves_clean": 221590,
+  "records_bytes": 234139648,
+  "t_total_s": 167.4,
+  "t_detect_and_write_s": 92.4,
+  "curves_by_source": {
+   "official": {
+    "curves": 288376,
+    "app_eligible": 205110
+   },
+   "osm": {
+    "curves": 70017,
+    "app_eligible": 16480
+   }
+  }
+ },
+ "flags": {
+  "curves": 358393,
+  "closed_loop": 6857,
+  "sparse_vertices": 123386,
+  "lt50ft": 11046,
+  "ramp_like": 4806,
+  "private_class": 75814
  },
  "pack": null,
  "validation": {
-  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
-  "a": "authoritative",
-  "b": "osm",
-  "surface_known_share_a_pct": 81.55,
-  "surface_known_share_b_pct": 38.04,
-  "app_eligible_both": {
-   "authoritative_curves": 205223,
-   "osm_curves": 77144,
-   "authoritative_recalled_by_osm_pct": 22.72,
-   "osm_confirmed_by_authoritative_pct": 59.98,
-   "radius_agreement": {
-    "pairs": 46620,
-    "median_abs_diff_ft": 8.02,
-    "median_abs_diff_pct": 5.7,
-    "within_10pct": 65.72,
-    "within_20pct": 85.69,
-    "median_ratio_b_over_a": 0.9995
-   },
-   "surface_agreement_known_both": {
-    "pairs": 11417,
-    "agree_pct": 94.4
-   }
-  },
-  "a_eligible_vs_b_all": {
-   "authoritative_curves": 205223,
-   "osm_curves": 244655,
-   "authoritative_recalled_by_osm_pct": 52.92,
-   "osm_confirmed_by_authoritative_pct": 45.04,
-   "radius_agreement": {
-    "pairs": 108612,
-    "median_abs_diff_ft": 13.84,
-    "median_abs_diff_pct": 9.62,
-    "within_10pct": 51.23,
-    "within_20pct": 74.92,
-    "median_ratio_b_over_a": 0.9851
-   },
-   "surface_agreement_known_both": {
-    "pairs": 26579,
-    "agree_pct": 94.66
-   }
-  },
-  "seconds": 40.7,
   "state": "AR",
-  "osm_curves_total": 244655
+  "union_vs_single_source": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "single",
+   "b": "union",
+   "surface_known_share_a_pct": 81.55,
+   "surface_known_share_b_pct": 79.08,
+   "app_eligible_both": {
+    "single_curves": 205223,
+    "union_curves": 221590,
+    "single_recalled_by_union_pct": 99.82,
+    "union_confirmed_by_single_pct": 92.43,
+    "radius_agreement": {
+     "pairs": 204844,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 99.89,
+     "within_20pct": 99.95,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 166427,
+     "agree_pct": 99.98
+    }
+   },
+   "seconds": 51.5
+  },
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 38.07,
+   "surface_known_share_b_pct": 79.08,
+   "app_eligible_both": {
+    "osm_curves": 77157,
+    "union_curves": 221590,
+    "osm_recalled_by_union_pct": 80.33,
+    "union_confirmed_by_osm_pct": 28.13,
+    "radius_agreement": {
+     "pairs": 61978,
+     "median_abs_diff_ft": 3.69,
+     "median_abs_diff_pct": 2.61,
+     "within_10pct": 74.41,
+     "within_20pct": 89.36,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 23685,
+     "agree_pct": 97.29
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 77157,
+    "union_curves": 358393,
+    "osm_recalled_by_union_pct": 90.09,
+    "union_confirmed_by_osm_pct": 19.57,
+    "radius_agreement": {
+     "pairs": 69509,
+     "median_abs_diff_ft": 4.59,
+     "median_abs_diff_pct": 3.3,
+     "within_10pct": 71.44,
+     "within_20pct": 87.41,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 26287,
+     "agree_pct": 97.13
+    }
+   },
+   "seconds": 38.8
+  },
+  "osm_curves_total": 244713
  },
- "osm_baseline": {
+ "single_source": {
   "state": "AR",
-  "source": "osm",
-  "extract": "arkansas-latest.osm.pbf",
-  "extract_bytes": 100962965,
-  "extract_sha256": "fa534a7b8f51d267ab0377b06a95640c6078f7cb3fb307e16b7c586ca158100c",
-  "extract_last_modified": "Sat, 28 Nov 2026 01:08:24 GMT",
-  "ways": 237737,
-  "way_km": 190058.45301989658,
-  "vertices": 3488685,
-  "vertices_per_km": 18.36,
-  "t_read_s": 59.4,
-  "curves_detected": 248125,
-  "curves_dropped_other_state_or_offshore": 3470,
-  "curves": 244655,
-  "curves_clean": 77144,
-  "records_bytes": 161742848,
-  "t_total_s": 116.0,
-  "t_detect_and_write_s": 56.6
+  "build": {
+   "state": "AR",
+   "primary": "arkansas_acf",
+   "license": "No license stated by the Arkansas GIS Office (metadata only says see access and use constraints)",
+   "fallbacks": {},
+   "primary_features": 458050,
+   "primary_km": 172809.9,
+   "surface_pct_km_primary": {
+    "paved": 40.85,
+    "unpaved": 44.08,
+    "unknown": 15.07
+   },
+   "surface_pct_km_final": {
+    "paved": 40.85,
+    "unpaved": 44.08,
+    "unknown": 15.07
+   },
+   "download_s": 276.0,
+   "ways": 458050,
+   "way_km": 172809.86579923859,
+   "vertices": 6439866,
+   "vertices_per_km": 37.27,
+   "t_read_s": 277.3,
+   "curves_detected": 288781,
+   "curves_dropped_other_state_or_offshore": 97,
+   "curves": 288684,
+   "curves_clean": 205223,
+   "records_bytes": 190525440,
+   "t_total_s": 345.4,
+   "t_detect_and_write_s": 68.1
+  },
+  "pack": null,
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "authoritative",
+   "b": "osm",
+   "surface_known_share_a_pct": 81.55,
+   "surface_known_share_b_pct": 38.04,
+   "app_eligible_both": {
+    "authoritative_curves": 205223,
+    "osm_curves": 77144,
+    "authoritative_recalled_by_osm_pct": 22.72,
+    "osm_confirmed_by_authoritative_pct": 59.98,
+    "radius_agreement": {
+     "pairs": 46620,
+     "median_abs_diff_ft": 8.02,
+     "median_abs_diff_pct": 5.7,
+     "within_10pct": 65.72,
+     "within_20pct": 85.69,
+     "median_ratio_b_over_a": 0.9995
+    },
+    "surface_agreement_known_both": {
+     "pairs": 11417,
+     "agree_pct": 94.4
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "authoritative_curves": 205223,
+    "osm_curves": 244655,
+    "authoritative_recalled_by_osm_pct": 52.92,
+    "osm_confirmed_by_authoritative_pct": 45.04,
+    "radius_agreement": {
+     "pairs": 108612,
+     "median_abs_diff_ft": 13.84,
+     "median_abs_diff_pct": 9.62,
+     "within_10pct": 51.23,
+     "within_20pct": 74.92,
+     "median_ratio_b_over_a": 0.9851
+    },
+    "surface_agreement_known_both": {
+     "pairs": 26579,
+     "agree_pct": 94.66
+    }
+   },
+   "seconds": 40.7,
+   "state": "AR",
+   "osm_curves_total": 244655
+  },
+  "osm_baseline": {
+   "state": "AR",
+   "source": "osm",
+   "extract": "arkansas-latest.osm.pbf",
+   "extract_bytes": 100962965,
+   "extract_sha256": "fa534a7b8f51d267ab0377b06a95640c6078f7cb3fb307e16b7c586ca158100c",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:08:24 GMT",
+   "ways": 237737,
+   "way_km": 190058.45301989658,
+   "vertices": 3488685,
+   "vertices_per_km": 18.36,
+   "t_read_s": 59.4,
+   "curves_detected": 248125,
+   "curves_dropped_other_state_or_offshore": 3470,
+   "curves": 244655,
+   "curves_clean": 77144,
+   "records_bytes": 161742848,
+   "t_total_s": 116.0,
+   "t_detect_and_write_s": 56.6
+  },
+  "stages": {
+   "validate": {
+    "seconds": 40.9,
+    "finished": "2026-11-29T08:58:03Z"
+   }
+  }
  },
  "stages": {
   "validate": {
-   "seconds": 40.9,
-   "finished": "2026-11-29T08:58:03Z"
+   "seconds": 165.6,
+   "finished": "2026-11-29T20:49:18Z"
   }
  }
 }

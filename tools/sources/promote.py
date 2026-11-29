@@ -29,11 +29,12 @@ HYBRID_RATIO = 0.75
 
 def flags_of(sqlite_path: Path) -> dict:
     connection = sqlite3.connect(f"file:{sqlite_path}?mode=ro", uri=True)
-    total, closed, sparse, small, ramp, private = connection.execute(
+    total, closed, sparse, small, ramp, private, known = connection.execute(
         "SELECT COUNT(*), SUM(closed_loop), SUM(quality_flags LIKE '%sparse%'), SUM(quality_flags LIKE '%lt50%'), SUM(quality_flags LIKE '%ramp%'), "
-        "SUM(LOWER(COALESCE(rd_class, '')) LIKE '%private%') FROM curves").fetchone()
+        "SUM(LOWER(COALESCE(rd_class, '')) LIKE '%private%'), SUM(LOWER(COALESCE(surface, 'unknown')) NOT IN ('unknown', '')) FROM curves").fetchone()
     connection.close()
-    return {"curves": total, "closed_loop": closed, "sparse_vertices": sparse, "lt50ft": small, "ramp_like": ramp, "private_class": private}
+    return {"curves": total, "closed_loop": closed, "sparse_vertices": sparse, "lt50ft": small, "ramp_like": ramp, "private_class": private,
+            "surface_known_share_pct": round(100 * known / max(total, 1), 2)}
 
 
 def brief(stats: dict, flags: dict) -> dict:

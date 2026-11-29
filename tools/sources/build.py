@@ -18,6 +18,7 @@ import email.utils
 import hashlib
 import json
 import os
+import sqlite3
 import sys
 import time
 from pathlib import Path
@@ -36,11 +37,11 @@ import build_state  # noqa: E402
 import download  # noqa: E402
 import fill  # noqa: E402
 import states  # noqa: E402
+import validate  # noqa: E402
 
 REPO = HERE.parents[1]
 CONFIG = REPO / "data" / "sources" / "sources.json"
-LOCAL_SHARE_MIN = 0.25
-DEFAULT = {"primary": {"type": "hpms"}, "surface_donors": ["osm"], "class_surface": True, "gap_geometry": "auto"}
+DEFAULT = {"primary": {"type": "hpms"}, "surface_donors": ["osm"], "class_surface": True}
 
 
 def km(frame) -> float:
@@ -76,11 +77,8 @@ def describe_sources(cfg: dict, stats: dict) -> list:
     elif primary["type"] not in ("hpms", "osm"):
         out = [entry(primary, "geometry")]
     for donor in cfg.get("surface_donors", []):
-        out.append(OSM_SOURCE if donor == "osm" else entry(donor, "surface"))
-    gaps = cfg.get("gap_geometry")
-    gaps = [gaps] if isinstance(gaps, (str, dict)) else gaps or []
-    gaps = ["osm" if g == "auto" else g for g in gaps if g != "auto" or stats["fallbacks"].get("gap_geometry_osm")]
-    for gap in gaps:
+        out.append(OSM_SOURCE | {"role": "surface_tags"} if donor == "osm" else entry(donor, "surface"))
+    for gap in cfg.get("conflate", []):
         out.append(entry(gap, "gap_geometry") if isinstance(gap, dict) else (OSM_SOURCE if gap == "osm" else HPMS_SOURCE) | {"role": "gap_geometry"})
     unique = {}
     for item in out:
@@ -105,48 +103,55 @@ def build(code: str, force: bool = False, tag: str | None = None) -> dict:
     t0 = time.time()
     cfg = source_config(code, tag)
     primary_cfg = cfg["primary"]
-    stats = {"state": code, "primary": primary_cfg["type"] if primary_cfg["type"] in ("hpms", "osm") else primary_cfg.get("name", primary_cfg["type"]),
-             "license": primary_cfg.get("license") or (hpms.LICENSE if primary_cfg["type"] == "hpms" else None), "fallbacks": {}}
+    kind = {"hpms": "hpms", "osm": "osm"}.get(primary_cfg["type"], "official")
+    layer_cfgs = cfg.get("conflate", [] if tag or primary_cfg["type"] == "osm" else ["osm"])
+    cfg = {**cfg, "conflate": layer_cfgs}
+    stats = {"state": code, "primary": primary_cfg["type"] if primary_cfg["type"] in (
+        "hpms", "osm") else primary_cfg.get("name", primary_cfg["type"]), "license": primary_cfg.get("license") or (hpms.LICENSE if primary_cfg["type"] == "hpms" else None), "fallbacks": {}}
     if primary_cfg["type"] == "osm":
         ways = build_state.read_highways(download.download_state(code))
-        ways["src"] = "osm"
     else:
         ways = adapters.read_source(code, primary_cfg)
-        ways["src"] = stats["primary"]
+    ways["src"] = kind
     stats["primary_features"] = len(ways)
     stats["primary_duplicates_dropped"] = ways.attrs.get("duplicates_dropped", 0)
     stats["primary_km"] = round(km(ways), 1)
     stats["surface_pct_km_primary"] = surface_share(ways)
-    gap_cfg = cfg.get("gap_geometry")
-    needs_osm = "osm" in cfg.get("surface_donors", []) or gap_cfg in ("auto", "osm") or (isinstance(gap_cfg, list) and "osm" in gap_cfg)
-    osm = None
-    if needs_osm and primary_cfg["type"] != "osm":
-        osm = build_state.read_highways(download.download_state(code))
-        stats["osm_km"] = round(km(osm), 1)
     if primary_cfg["type"] == "hpms":
         lengths = shapely.length(ways.to_crs(fill.METRIC).geometry.values)
         stats["hpms_local_share"] = round(float(lengths[(ways["f_system"] == 7).values].sum() / max(lengths.sum(), 1.0)), 3)
-    for index, donor in enumerate(cfg.get("surface_donors", [])):
+    layers = []
+    for index, layer in enumerate(layer_cfgs):
+        if layer == "osm":
+            frame, label = build_state.read_highways(download.download_state(code)), "osm"
+        elif layer == "hpms":
+            frame, label = adapters.read_source(code, {"type": "hpms"}), "hpms"
+        else:
+            frame, label = adapters.read_source(f"{code}-g{index}", layer), layer.get("kind", "county")
+        frame["src"] = label
+        stats[f"{label}_features"] = len(frame)
+        layers.append((label, frame))
+    stats["conflation"] = None
+    stats["layer_order"] = None
+    if kind == "hpms":
+        density = {label: round(float(shapely.get_num_coordinates(frame.geometry.values).sum()) / max(km(frame), 1.0), 2) for label, frame in layers + [("hpms", ways)] if label in ("hpms", "osm")}
+        osm_layer, hpms_layer = [lay for lay in layers if lay[0] == "osm"], [("hpms", ways)]
+        stats["layer_order"] = {"vertices_per_km": density, "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"}
+        layers = [lay for lay in layers if lay[0] != "osm"] + (osm_layer + hpms_layer if density.get("osm", 0) >= density["hpms"] else hpms_layer + osm_layer)
+    if layers:
+        stack = layers if kind == "hpms" else [(kind, ways)] + layers
+        ways, stats["conflation"] = fill.conflate(stack, validate.CRS_BY_STATE.get(code, fill.METRIC), log=print)
+    for donor in cfg.get("surface_donors", []):
         if donor == "osm":
-            stats["fallbacks"]["surface_from_osm_tags"] = fill.fill_surface(ways, osm, "osm")
             continue
-        frame = adapters.read_source(f"{code}-d{index}", donor)
+        frame = adapters.read_source(f"{code}-d{len(stats['fallbacks'])}", donor)
         stats["fallbacks"][f"surface_from_{donor['name']}"] = {**fill.fill_surface(ways, frame, donor["name"]), "donor_features": len(frame), "donor_license": donor.get("license")}
         del frame
+    for label, frame in layers:
+        stats["fallbacks"][f"surface_from_{label}_tags"] = fill.fill_surface(ways, frame, label, ("osm",) if label == "hpms" else ())
+    del layers
     if cfg.get("class_surface"):
         stats["fallbacks"]["surface_by_class"] = fill.class_surface(ways)
-    gap = cfg.get("gap_geometry")
-    if gap == "auto":
-        gap = "osm" if stats.get("hpms_local_share", 1.0) < LOCAL_SHARE_MIN else None
-        stats["fallbacks"]["gap_geometry_decision"] = f"auto: hpms local share {stats.get('hpms_local_share')} {'<' if gap else '>='} {LOCAL_SHARE_MIN}"
-    for donor in ([gap] if isinstance(gap, (str, dict)) else gap or []):
-        label = donor if isinstance(donor, str) else donor["name"]
-        frame = osm if donor == "osm" else adapters.read_source(code if donor == "hpms" else f"{code}-g", {"type": "hpms"} if donor == "hpms" else donor)
-        donor = label
-        merged = fill.gap_geometry(ways, frame, donor)
-        added = merged[merged["src"] == donor]
-        stats["fallbacks"][f"gap_geometry_{donor}"] = {"ways_added": int(len(added)), "km_added": round(km(added), 1) if len(added) else 0.0}
-        ways = merged
     if cfg.get("assume_surface"):
         unknown = (ways["surface_class"] == "unknown").values
         ways.loc[unknown, "surface_class"] = cfg["assume_surface"]
@@ -157,9 +162,15 @@ def build(code: str, force: bool = False, tag: str | None = None) -> dict:
     stats["withheld_sources"] = cfg.get("withheld", [])
     stats["redistribution"] = redistribution(stats["sources"])
     stats["extract_last_modified"] = email.utils.formatdate(usegmt=True)
-    stats["extract_sha256"] = hashlib.sha256(json.dumps([stats["sources"], stats["primary_features"], stats["primary_km"], stats["extract_last_modified"]]).encode()).hexdigest()
+    stats["extract_sha256"] = hashlib.sha256(json.dumps([stats["sources"], stats["primary_features"], stats["primary_km"], stats["conflation"], stats["extract_last_modified"]]).encode()).hexdigest()
     stats["download_s"] = round(time.time() - t0, 1)
-    return build_state.build_records(code, ways, out_dir, stats, stats["primary"], t0, name)
+    stats = build_state.build_records(code, ways, out_dir, stats, kind, t0, name)
+    connection = sqlite3.connect(f"file:{out_dir / (name + '.sqlite')}?mode=ro", uri=True)
+    stats["curves_by_source"] = {src: {"curves": total, "app_eligible": int(clean or 0)} for src, total, clean in connection.execute(
+        "SELECT e.source, COUNT(*), SUM(c.quality_flags = '' AND c.closed_loop = 0 AND c.radius_ft >= 50) FROM curves c JOIN curve_extra e ON e.id = c.id GROUP BY e.source")}
+    connection.close()
+    stats_file.write_text(json.dumps(stats, indent=1))
+    return stats
 
 
 if __name__ == "__main__":

@@ -54,7 +54,9 @@ def row_for(code: str, summary: dict, research: dict) -> dict:
         "radius_pairs": radius.get("pairs"), "radius_median_abs_diff_pct": radius.get("median_abs_diff_pct"),
         "radius_median_abs_diff_ft": radius.get("median_abs_diff_ft"),
         "radius_within_10pct": radius.get("within_10pct"), "radius_within_20pct": radius.get("within_20pct"),
-        "surface_known_share_pct": validation.get("surface_known_share_a_pct"),
+        "variant": summary.get("variant", "authoritative-only"),
+        "surface_known_share_pct": summary["flags"]["surface_known_share_pct"] if summary.get("variant") else validation.get("surface_known_share_a_pct"),
+        "authoritative_only_eligible": (summary.get("authoritative_only") or {}).get("build", {}).get("curves_clean"),
         "osm_surface_known_share_pct": validation.get("surface_known_share_b_pct"),
         "surface_km_pct_final": final, "surface_km_pct_primary": build.get("surface_pct_km_primary"),
         "surface_agreement_with_osm_pct": both.get("surface_agreement_known_both", {}).get("agree_pct"),
@@ -96,10 +98,10 @@ def main() -> None:
              f"Totals: {f(totals['curves'])} curves detected, {f(totals['curves_app_eligible'])} app-eligible, {f(totals['pack_curves'])} in RYDC packs ({f(totals['pack_bytes'] / 1e6 if totals['pack_bytes'] else 0)} MB).", "",
              "## Per-state table", "",
              "Match rule: at least 50% of a curve's length within 15 m of the other source's curves, both directions. Columns \"auth recall\" and \"OSM confirm\" use the app-eligible set on both sides (no ramp/closed-loop/under-50-ft curves); \"recall vs all OSM\" compares eligible authoritative curves with every OSM curve (the WS3 Arkansas comparison). Radius agreement is on matched pairs relative to the authoritative radius.", "",
-             "| state | tier | primary source | redistribution | build s | curves | eligible | pack | OSM eligible | auth recall % | OSM confirm % | recall vs all OSM % | vert/km | radius med % | within 10% | within 20% | surface known % |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+             "| state | tier | primary source | variant | redistribution | build s | curves | eligible | pack | OSM eligible | auth recall % | OSM confirm % | recall vs all OSM % | vert/km | radius med % | within 10% | within 20% | surface known % |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        lines.append(f"| {r['state']} | {r['research_tier']} | {r['primary_source']} | {r['redistribution']} | {f(r['build_seconds'], 0)} | {f(r['curves'])} | {f(r['curves_app_eligible'])} | {f(r['pack_curves'])} | {f(r['osm_curves_app_eligible'])} | {f(r['auth_recalled_by_osm_pct'])} | {f(r['osm_confirmed_by_auth_pct'])} | {f(r['auth_recalled_by_osm_all_pct'])} | {f(r['vertices_per_km'])} | {f(r['radius_median_abs_diff_pct'])} | {f(r['radius_within_10pct'])} | {f(r['radius_within_20pct'])} | {f(r['surface_known_share_pct'])} |")
+        lines.append(f"| {r['state']} | {r['research_tier']} | {r['primary_source']} | {r['variant']} | {r['redistribution']} | {f(r['build_seconds'], 0)} | {f(r['curves'])} | {f(r['curves_app_eligible'])} | {f(r['pack_curves'])} | {f(r['osm_curves_app_eligible'])} | {f(r['auth_recalled_by_osm_pct'])} | {f(r['osm_confirmed_by_auth_pct'])} | {f(r['auth_recalled_by_osm_all_pct'])} | {f(r['vertices_per_km'])} | {f(r['radius_median_abs_diff_pct'])} | {f(r['radius_within_10pct'])} | {f(r['radius_within_20pct'])} | {f(r['surface_known_share_pct'])} |")
     lines += ["", "## States at Arkansas level, and states that are not", "",
               f"Arkansas level here means surface known on at least {AR_LEVEL['surface_known_share_pct']:.0f}% of curves (Arkansas ACF measures {next((r['surface_known_share_pct'] for r in rows if r['state'] == 'AR'), '-')}%), the primary source covering at least {round(100 * AR_LEVEL['coverage_vs_hpms'])}% of the HPMS public-road length, at least {AR_LEVEL['vertices_per_km']:.0f} vertices per km, and a redistributable license.", ""]
     ok = [r["state"] for r in rows if r["arkansas_level"]]
