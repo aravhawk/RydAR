@@ -235,6 +235,21 @@ def main() -> None:
             section["radius_agreement_pairs_csv_rows"] = int(len(pair_frame))
         out[label] = section
         print(label, "done", time.time() - t0, flush=True)
+    fixture = acf_all[acf_all["id"] == "007-2-3"].reset_index(drop=True)
+    if len(fixture):
+        near = osm_all[(osm_all["max_lat"] > fixture["lat"][0] - 0.001) & (osm_all["min_lat"] < fixture["lat"][0] + 0.001)
+                       & (osm_all["max_lon"] > fixture["lon"][0] - 0.001) & (osm_all["min_lon"] < fixture["lon"][0] + 0.001)].reset_index(drop=True)
+        found = match(fixture, near) if len(near) else None
+        if found is not None and bool(found["matched"][0]):
+            partner = near.iloc[int(found["partner"][0])]
+            out["fixture_curve_007_2_3"] = {
+                "road": fixture["road_name"][0], "gis_radius_ft": round(float(fixture["radius_ft"][0]), 1),
+                "osm_radius_ft": round(float(partner["radius_ft"]), 1), "overlap_fraction": round(float(found["overlap"][0]), 3),
+                "osm_quality_flags": partner["quality_flags"],
+                "radius_ratio_osm_over_gis": round(float(partner["radius_ft"] / fixture["radius_ft"][0]), 3),
+            }
+        else:
+            out["fixture_curve_007_2_3"] = {"matched": False}
     out["runtime_s"] = round(time.time() - t0, 1)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, indent=1))

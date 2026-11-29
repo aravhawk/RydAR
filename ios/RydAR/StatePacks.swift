@@ -126,6 +126,13 @@ final class StatePackStore {
         cachedCoverage = nil
     }
 
+    /// Every installed RYDC pack, opened. A pack that cannot be opened is skipped, never fatal.
+    func openStores() -> [CompactCurveStore] {
+        installed().filter { $0.format == "rydc" }.compactMap { entry in
+            try? CompactCurveStore(fileURL: packURL(entry))
+        }
+    }
+
     /// Re-hashes the installed file. False when it is missing or changed since install.
     func verify(_ code: String) -> Bool {
         guard let entry = installed().first(where: { $0.code == code }),

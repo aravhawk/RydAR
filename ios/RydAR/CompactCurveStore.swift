@@ -701,10 +701,28 @@ private struct RydcBits {
 /// The one place that picks the road file. The compact file is used only when the flag is on and
 /// the file is in the bundle. Anything else opens the SQLite file as before.
 enum BundledCurveStore {
-    static func open() throws -> any CurveStore {
+    static func open(
+        defaults: UserDefaults = .standard,
+        packs: StatePackStore? = StatePackStore.shared
+    ) throws -> any CurveStore {
+        let bundled: any CurveStore
         if CompactCurveStore.isEnabled, let compact = try? CompactCurveStore.openBundled() {
-            return compact
+            bundled = compact
+        } else {
+            bundled = try SQLiteCurveStore.openBundled()
         }
-        return try SQLiteCurveStore.openBundled()
+        return compose(bundled: bundled, defaults: defaults, packs: packs)
+    }
+
+    /// Multi-state coverage: installed state packs join the bundled store. With the flag off, or with
+    /// no pack installed, this returns `bundled` itself.
+    static func compose(
+        bundled: any CurveStore,
+        defaults: UserDefaults = .standard,
+        packs: StatePackStore? = StatePackStore.shared
+    ) -> any CurveStore {
+        guard MultiStateFlag.isEnabled(defaults), let packs else { return bundled }
+        let extra = packs.openStores()
+        return extra.isEmpty ? bundled : MultiStateCurveStore(primary: bundled, packs: extra)
     }
 }

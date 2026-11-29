@@ -113,6 +113,7 @@ def main() -> None:
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--format", choices=("rydc", "sqlite"), default="rydc")
     parser.add_argument("--jobs", type=int, default=4, help="states packed in parallel, one process each")
+    parser.add_argument("--workers", type=int, default=1, help="processes inside one state's fit (use with --jobs 1 for a very large state)")
     parser.add_argument("--max-minutes", type=float, help="start no new state after this many minutes (rerun to continue)")
     args = parser.parse_args()
     codes = [c.upper() for c in args.states] or list(states.STATES)
@@ -121,8 +122,14 @@ def main() -> None:
     deadline = time.time() + args.max_minutes * 60 if args.max_minutes else None
     from concurrent.futures import ProcessPoolExecutor
 
+    if args.jobs == 1:
+        for code in codes:
+            message = pack_one(code, args.format, args.workers, args.force, deadline)
+            if message:
+                print(message, flush=True)
+        return
     with ProcessPoolExecutor(args.jobs) as pool:
-        futures = [pool.submit(pack_one, c, args.format, 1, args.force, deadline) for c in codes]
+        futures = [pool.submit(pack_one, c, args.format, args.workers, args.force, deadline) for c in codes]
         for future in futures:
             message = future.result()
             if message:
