@@ -79,7 +79,15 @@ def pipeline(code: str, do_validate: bool, force: bool, keep_raw: bool, do_pack:
     pack_meta = W10 / "packs" / "rydc" / f"{code}.pack.json"
     if do_pack and (force or not pack_meta.exists()):
         mark(code, "pack", run([PY, str(HERE.parent / "osm" / "make_packs.py"), code, "--jobs", "1", "--force"], {"RYDAR_PACK_WORK": str(W10)}, log))
-    summary = {"state": code, "build": stats, "pack": json.loads(pack_meta.read_text()) if pack_meta.exists() else None,
+    import sqlite3
+
+    connection = sqlite3.connect(f"file:{W10 / 'records' / (code + '.sqlite')}?mode=ro", uri=True)
+    total, closed, sparse, small, ramp, private = connection.execute(
+        "SELECT COUNT(*), SUM(closed_loop), SUM(quality_flags LIKE '%sparse%'), SUM(quality_flags LIKE '%lt50%'), SUM(quality_flags LIKE '%ramp%'), "
+        "SUM(LOWER(COALESCE(rd_class, '')) LIKE '%private%') FROM curves").fetchone()
+    connection.close()
+    flags = {"curves": total, "closed_loop": closed, "sparse_vertices": sparse, "lt50ft": small, "ramp_like": ramp, "private_class": private}
+    summary = {"state": code, "build": stats, "flags": flags, "pack": json.loads(pack_meta.read_text()) if pack_meta.exists() else None,
                "validation": json.loads(result_path.read_text()) if result_path.exists() else None,
                "osm_baseline": json.loads((W3 / "records" / f"{code}.stats.json").read_text()) if (W3 / "records" / f"{code}.stats.json").exists() else None,
                "stages": json.loads((W10 / "state" / f"{code}.json").read_text())}

@@ -114,6 +114,7 @@ def build(code: str, force: bool = False, tag: str | None = None) -> dict:
         ways = adapters.read_source(code, primary_cfg)
         ways["src"] = stats["primary"]
     stats["primary_features"] = len(ways)
+    stats["primary_duplicates_dropped"] = ways.attrs.get("duplicates_dropped", 0)
     stats["primary_km"] = round(km(ways), 1)
     stats["surface_pct_km_primary"] = surface_share(ways)
     gap_cfg = cfg.get("gap_geometry")

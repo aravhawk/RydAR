@@ -159,7 +159,21 @@ def read_union(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
         frame = read_source(f"{code}-p{index}", {"name": cfg.get("name"), **part}, log)
         frame["source_id"] = frame["source_id"] + index * 10**10
         frames.append(frame)
-    return gpd.GeoDataFrame(pd.concat(frames, ignore_index=True), geometry="geometry", crs=4326)
+    merged = gpd.GeoDataFrame(pd.concat(frames, ignore_index=True), geometry="geometry", crs=4326)
+    return dedupe(merged)
+
+
+def dedupe(frame: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Drop features whose geometry repeats an earlier one, in either direction (LRS layers repeat a road per direction or lane;
+    two copies of one road merge into a closed ring in the chain step and the real curves on it are then flagged closed_loop)."""
+    geoms = shapely.set_precision(frame.geometry.values, 1e-6)
+    forward = shapely.to_wkb(geoms)
+    backward = shapely.to_wkb(shapely.reverse(geoms))
+    key = np.where(forward <= backward, forward, backward)
+    keep = ~pd.Series(key).duplicated().values
+    out = frame[keep].reset_index(drop=True)
+    out.attrs["duplicates_dropped"] = int((~keep).sum())
+    return out
 
 
 def read_source(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
@@ -170,7 +184,7 @@ def read_source(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
         hpms.download_state(code)
         return hpms.read_state(code)
     if kind == "arcgis":
-        return read_arcgis(code, cfg, log)
+        return dedupe(read_arcgis(code, cfg, log))
     if kind == "file":
-        return read_file(code, cfg, log)
+        return dedupe(read_file(code, cfg, log))
     raise ValueError(f"unknown source type {kind}")

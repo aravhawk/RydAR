@@ -59,7 +59,33 @@
   "t_total_s": 342.6,
   "t_detect_and_write_s": 46.4
  },
- "pack": null,
+ "pack": {
+  "code": "NJ",
+  "format": "rydc",
+  "curves": 84366,
+  "build_stats": {
+   "records_in": 122962,
+   "records_kept": 84366,
+   "dropped_unwarnable": 38596,
+   "tiles": 4549,
+   "names": 29433,
+   "groups": 21,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 3332424,
+   "bytes_header": 64,
+   "bytes_groups": 716,
+   "bytes_names": 491930,
+   "bytes_dir": 34480,
+   "bytes_tiles": 2805234,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 3332424,
+  "sha256": "9172cea74c6175720400c84859a93a48e91372bfa9bf702aa7eea50e0e8efa74",
+  "extract_sha256": "d96849f6534558d3a9f27b394a312c69665ecb29b445c20997a581c19efae096",
+  "extract_last_modified": "Sun, 29 Nov 2026 10:17:07 GMT",
+  "records_curves": 122962,
+  "pack_seconds": 1586.4
+ },
  "validation": {
   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
   "a": "authoritative",

@@ -1,0 +1,143 @@
+{
+ "state": "MI",
+ "build": {
+  "state": "MI",
+  "primary": "mdot_mire_fde",
+  "license": "No license stated (MDOT website disclaimer only)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 31806,
+    "filled": 5480
+   }
+  },
+  "primary_features": 708231,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 240981.6,
+  "surface_pct_km_primary": {
+   "paved": 62.72,
+   "unpaved": 30.48,
+   "unknown": 6.8
+  },
+  "osm_km": 285116.0,
+  "surface_pct_km_final": {
+   "paved": 62.97,
+   "unpaved": 31.08,
+   "unknown": 5.95
+  },
+  "sources": [
+   {
+    "name": "mdot_mire_fde",
+    "url": "https://services2.arcgis.com/67lKNkQ2TO1I3lhR/arcgis/rest/services/MIRE_FDE_Data/FeatureServer/2",
+    "license": "No license stated (MDOT website disclaimer only)",
+    "license_class": "unstated",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "unclear",
+  "extract_last_modified": "Sun, 29 Nov 2026 10:54:20 GMT",
+  "extract_sha256": "9a4124bb0503f934c264ce3b5df15b34c85caeea720cd5504f20ddb4551e311a",
+  "download_s": 284.3,
+  "ways": 708231,
+  "way_km": 240981.58446415616,
+  "vertices": 4624987,
+  "vertices_per_km": 19.19,
+  "t_read_s": 285.6,
+  "curves_detected": 193706,
+  "curves_dropped_other_state_or_offshore": 7,
+  "curves": 193699,
+  "curves_clean": 99524,
+  "records_bytes": 129871872,
+  "t_total_s": 353.1,
+  "t_detect_and_write_s": 67.5
+ },
+ "pack": null,
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "authoritative",
+  "b": "osm",
+  "surface_known_share_a_pct": 91.42,
+  "surface_known_share_b_pct": 71.42,
+  "app_eligible_both": {
+   "authoritative_curves": 99524,
+   "osm_curves": 120406,
+   "authoritative_recalled_by_osm_pct": 53.91,
+   "osm_confirmed_by_authoritative_pct": 44.48,
+   "radius_agreement": {
+    "pairs": 53657,
+    "median_abs_diff_ft": 4.57,
+    "median_abs_diff_pct": 2.75,
+    "within_10pct": 72.48,
+    "within_20pct": 87.38,
+    "median_ratio_b_over_a": 1.0002
+   },
+   "surface_agreement_known_both": {
+    "pairs": 26246,
+    "agree_pct": 92.5
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "authoritative_curves": 99524,
+   "osm_curves": 348647,
+   "authoritative_recalled_by_osm_pct": 75.53,
+   "osm_confirmed_by_authoritative_pct": 21.71,
+   "radius_agreement": {
+    "pairs": 75172,
+    "median_abs_diff_ft": 6.83,
+    "median_abs_diff_pct": 4.39,
+    "within_10pct": 65.98,
+    "within_20pct": 82.87,
+    "median_ratio_b_over_a": 0.9991
+   },
+   "surface_agreement_known_both": {
+    "pairs": 37737,
+    "agree_pct": 91.88
+   }
+  },
+  "seconds": 38.4,
+  "state": "MI",
+  "osm_curves_total": 348647
+ },
+ "osm_baseline": {
+  "state": "MI",
+  "source": "osm",
+  "extract": "michigan-latest.osm.pbf",
+  "extract_bytes": 319080695,
+  "extract_sha256": "85599156f45d6b18c85a34b3ba99231233e77517be876a737d1b76de3a7df1e2",
+  "extract_last_modified": "Sun, 29 Nov 2026 08:58:54 GMT",
+  "ways": 458372,
+  "way_km": 285115.9735072974,
+  "vertices": 5861434,
+  "vertices_per_km": 20.56,
+  "t_read_s": 163.8,
+  "curves_detected": 349901,
+  "curves_dropped_other_state_or_offshore": 1254,
+  "curves": 348647,
+  "curves_clean": 120406,
+  "records_bytes": 229527552,
+  "t_total_s": 261.2,
+  "t_detect_and_write_s": 97.4
+ },
+ "stages": {
+  "osm": {
+   "seconds": 262.0,
+   "finished": "2026-11-29T10:49:35Z"
+  },
+  "build": {
+   "seconds": 354.1,
+   "finished": "2026-11-29T10:55:29Z"
+  },
+  "validate": {
+   "seconds": 38.7,
+   "finished": "2026-11-29T10:56:08Z"
+  }
+ }
+}

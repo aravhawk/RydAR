@@ -58,7 +58,33 @@
   "t_total_s": 397.6,
   "t_detect_and_write_s": 122.2
  },
- "pack": null,
+ "pack": {
+  "code": "WI",
+  "format": "rydc",
+  "curves": 34377,
+  "build_stats": {
+   "records_in": 263516,
+   "records_kept": 34377,
+   "dropped_unwarnable": 229139,
+   "tiles": 6710,
+   "names": 7694,
+   "groups": 72,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 1245729,
+   "bytes_header": 64,
+   "bytes_groups": 2443,
+   "bytes_names": 112350,
+   "bytes_dir": 45625,
+   "bytes_tiles": 1085247,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 1245729,
+  "sha256": "aaf19f66a8c5e38755c73dfbc8a341a9414c864aa0c00eff6b86b57e9148b38b",
+  "extract_sha256": "fad6e12b5414709a45c4ac690885211393318f4312c0cfe5160570a179776d0e",
+  "extract_last_modified": "Sun, 29 Nov 2026 10:42:45 GMT",
+  "records_curves": 263516,
+  "pack_seconds": 662.6
+ },
  "validation": {
   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
   "a": "authoritative",
