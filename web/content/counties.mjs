@@ -185,7 +185,7 @@ export function countyPages() {
     }
     blocks.push({ type: 'note', text: 'Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.' });
     return {
-      kind: 'county', county: name,
+      kind: 'county', county: name, art: 'county', heroCurve: sharpest[0]?.id,
       path: countyPath(name),
       title: `Curvy Roads in ${full}, AR: Curve Map | RydAR`,
       description: surfaceKnown

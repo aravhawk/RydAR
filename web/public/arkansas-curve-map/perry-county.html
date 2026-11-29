@@ -36,41 +36,63 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
-  <header class="top"><a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a></header>
-  <main>
-    <header class="hero">
-      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/arkansas-curve-map">Arkansas curve map</a><span aria-hidden="true">/</span><span aria-current="page">Perry County</span></nav>
-      <h1>Curvy roads in Perry County</h1>
-      <p class="lede">1,671 mapped bends on Perry County, Arkansas roads, each with a suggested speed. 76% are on unpaved roads.</p>
-      <a class="action" href="/?county=Perry">Open Perry County on the map<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <nav aria-label="Main"><a href="/">Map</a><a href="/arkansas-curve-map">Counties</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
+  </header>
+  <main id="main">
+    <header class="hero has-plate">
+      <div class="hero-text">
+        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/arkansas-curve-map">Arkansas curve map</a><span aria-hidden="true">/</span><span aria-current="page">Perry County</span></nav>
+        <h1>Curvy roads in Perry County</h1>
+        <p class="lede">1,671 mapped bends on Perry County, Arkansas roads, each with a suggested speed. 76% are on unpaved roads.</p>
+        <a class="action" href="/?county=Perry">Open Perry County on the map<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <figure class="plate"><svg class="plate-svg" viewBox="0 0 640 420" role="img" aria-labelledby="plate-105-124354-182164-t" focusable="false">
+  <title id="plate-105-124354-182164-t">Greathouse Rd, Perry County: a unpaved curve with a 50 ft radius and a 192 degree turn, drawn to scale</title>
+  <path class="p-grid" d="M-55.8 0V420M54.2 0V420M164.2 0V420M274.2 0V420M384.2 0V420M494.2 0V420M604.2 0V420M0 443.8H640M0 333.8H640M0 223.8H640M0 113.8H640M0 3.8H640"/>
+  <path class="p-edge gravel" d="M494.2 113.8L513.9 145.8L527.1 177.9L533.7 210L520.5 242.1L507.4 274.2L474.5 290.2L441.6 298.2L402.2 306.2L369.3 298.2L329.9 298.2L297 290.2L264.1 274.2L231.2 258.1L204.9 234.1L178.7 210L152.4 185.9L132.6 161.9L106.3 129.8" stroke-width="52.8"/>
+  <path class="p-road gravel" d="M494.2 113.8L513.9 145.8L527.1 177.9L533.7 210L520.5 242.1L507.4 274.2L474.5 290.2L441.6 298.2L402.2 306.2L369.3 298.2L329.9 298.2L297 290.2L264.1 274.2L231.2 258.1L204.9 234.1L178.7 210L152.4 185.9L132.6 161.9L106.3 129.8" stroke-width="52.8"/>
+
+  <path class="p-radius" d="M520.5 242.1L421 195.1"/>
+  <circle class="p-dot" cx="520.5" cy="242.1" r="3.5"/>
+  <path class="p-hub" d="M415 195.1h12M421 189.1v12"/>
+  <text class="p-label" x="478.8" y="210.6">R 50 ft</text>
+  <g class="p-scale" transform="translate(16 404)"><path d="M0 0v-8M0 0H110m0 0v-8"/><text x="0" y="-14">50 ft</text></g>
+  <g class="p-north" transform="translate(612 36)"><path d="M0 14V-10M-5 -3 0 -12 5 -3"/><text x="0" y="30" text-anchor="middle">N</text></g>
+</svg><figcaption><p class="facts">R 50 ft · turn 192° · unpaved · 7–9 mph suggested</p>Sharpest bend on a named road in Perry County. Drawn to scale from the curve’s own road line. The road is shown at a nominal 24 ft wide.</figcaption></figure>
     </header>
-    <dl class="stats"><div class="card stat"><dt>mapped curves</dt><dd>1,671</dd></div><div class="card stat"><dt>on paved roads</dt><dd>393</dd></div><div class="card stat"><dt>on unpaved roads</dt><dd>1,278</dd></div><div class="card stat"><dt>of 75 counties</dt><dd>#35</dd></div></dl>
-    <section class="card data">
-      <h2>Curviest roads in Perry County</h2><p>Named roads with the most mapped bends. Trail 45 leads with 32.</p>
+    <dl class="readout" data-count="4"><div><dt>mapped curves</dt><dd>1,671</dd></div><div><dt>on paved roads</dt><dd>393</dd></div><div><dt>on unpaved roads</dt><dd>1,278</dd></div><div><dt>of 75 counties</dt><dd>#35</dd></div></dl>
+    <section class="sheet data">
+      <div class="sheet-head"><h2>Curviest roads in Perry County</h2><p>Named roads with the most mapped bends. Trail 45 leads with 32.</p></div>
       <div class="scroll" role="region" aria-label="Curviest roads in Perry County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Curves</th><th scope="col" class="num">Tightest</th></tr></thead>
         <tbody><tr><th scope="row">Trail 45<span class="sub">Unpaved</span></th><td class="num">32</td><td class="num">116 ft</td></tr><tr><th scope="row">Greathouse Rd<span class="sub">Unpaved</span></th><td class="num">28</td><td class="num">50 ft</td></tr><tr><th scope="row">FR 207<span class="sub">Unpaved</span></th><td class="num">28</td><td class="num">76 ft</td></tr><tr><th scope="row">Hollis Trl<span class="sub">Unpaved</span></th><td class="num">28</td><td class="num">87 ft</td></tr><tr><th scope="row">AR 7 Hwy S<span class="sub">Paved</span></th><td class="num">28</td><td class="num">177 ft</td></tr><tr><th scope="row">Browns Creek Rd<span class="sub">Unpaved</span></th><td class="num">25</td><td class="num">61 ft</td></tr><tr><th scope="row">Trail 86<span class="sub">Unpaved</span></th><td class="num">24</td><td class="num">79 ft</td></tr><tr><th scope="row">Deberrie Rd<span class="sub">Unpaved</span></th><td class="num">23</td><td class="num">62 ft</td></tr><tr><th scope="row">Tower Rd<span class="sub">Unpaved</span></th><td class="num">18</td><td class="num">64 ft</td></tr><tr><th scope="row">FR 251<span class="sub">Unpaved</span></th><td class="num">16</td><td class="num">53 ft</td></tr></tbody>
       </table></div>
     </section>
-    <section class="card data">
-      <h2>Sharpest bends in Perry County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p>
+    <section class="sheet data">
+      <div class="sheet-head"><h2>Sharpest bends in Perry County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p></div>
       <div class="scroll" role="region" aria-label="Sharpest bends in Perry County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Radius</th><th scope="col" class="num">Suggested speed</th></tr></thead>
         <tbody><tr><th scope="row">Greathouse Rd<span class="sub">Unpaved · 192° turn</span></th><td class="num">50 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Milan Ln<span class="sub">Unpaved · 101° turn</span></th><td class="num">50 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Valley View Dr<span class="sub">Unpaved · 243° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Adkins Way<span class="sub">Unpaved · 227° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Copperhead Ln<span class="sub">Unpaved · 219° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">E Perry County Line Rd<span class="sub">Paved · 90° turn</span></th><td class="num">51 ft</td><td class="num">9–11 mph</td></tr><tr><th scope="row">Privacy Pt<span class="sub">Unpaved · 93° turn</span></th><td class="num">52 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">FR 251<span class="sub">Unpaved · 147° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Napoleon Ln<span class="sub">Unpaved · 101° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Mountain Valley Dr<span class="sub">Paved · 98° turn</span></th><td class="num">53 ft</td><td class="num">10–11 mph</td></tr></tbody>
       </table></div>
     </section>
-    <section class="card links">
-      <h2>Nearby counties</h2>
-      <ul class="link-grid"><li><a href="/arkansas-curve-map/conway-county"><span>Conway County</span><small>1,706 curves</small></a></li><li><a href="/arkansas-curve-map/faulkner-county"><span>Faulkner County</span><small>3,132 curves</small></a></li><li><a href="/arkansas-curve-map/garland-county"><span>Garland County</span><small>9,443 curves</small></a></li><li><a href="/arkansas-curve-map/pulaski-county"><span>Pulaski County</span><small>7,553 curves</small></a></li><li><a href="/arkansas-curve-map/saline-county"><span>Saline County</span><small>5,203 curves</small></a></li><li><a href="/arkansas-curve-map/yell-county"><span>Yell County</span><small>3,399 curves</small></a></li></ul>
+    <section class="sheet index">
+      <div class="sheet-head"><h2>Nearby counties</h2></div>
+      <ul class="gazetteer"><li><a href="/arkansas-curve-map/conway-county"><span>Conway County</span><small>1,706 curves</small></a></li><li><a href="/arkansas-curve-map/faulkner-county"><span>Faulkner County</span><small>3,132 curves</small></a></li><li><a href="/arkansas-curve-map/garland-county"><span>Garland County</span><small>9,443 curves</small></a></li><li><a href="/arkansas-curve-map/pulaski-county"><span>Pulaski County</span><small>7,553 curves</small></a></li><li><a href="/arkansas-curve-map/saline-county"><span>Saline County</span><small>5,203 curves</small></a></li><li><a href="/arkansas-curve-map/yell-county"><span>Yell County</span><small>3,399 curves</small></a></li></ul>
     </section>
-    <p class="note">Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p>
+    <aside class="callout"><p>Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p></aside>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Map</a><a href="/arkansas-curve-map">Arkansas curve map</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>
-    <p class="brandline"><strong>RydAR</strong> · Curve warnings for Arkansas roads</p>
+    <p class="brandline"><strong>RydAR</strong> Suggested curve speeds, from the road itself.</p>
+    <p class="brandline">A guide, not a posted limit.</p>
   </footer>
 </body>
 </html>

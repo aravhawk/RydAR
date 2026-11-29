@@ -36,41 +36,63 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
-  <header class="top"><a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a></header>
-  <main>
-    <header class="hero">
-      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/arkansas-curve-map">Arkansas curve map</a><span aria-hidden="true">/</span><span aria-current="page">Pope County</span></nav>
-      <h1>Curvy roads in Pope County</h1>
-      <p class="lede">828 mapped bends on Pope County, Arkansas roads, each with a suggested speed.</p>
-      <a class="action" href="/?county=Pope">Open Pope County on the map<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <nav aria-label="Main"><a href="/">Map</a><a href="/arkansas-curve-map">Counties</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
+  </header>
+  <main id="main">
+    <header class="hero has-plate">
+      <div class="hero-text">
+        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/arkansas-curve-map">Arkansas curve map</a><span aria-hidden="true">/</span><span aria-current="page">Pope County</span></nav>
+        <h1>Curvy roads in Pope County</h1>
+        <p class="lede">828 mapped bends on Pope County, Arkansas roads, each with a suggested speed.</p>
+        <a class="action" href="/?county=Pope">Open Pope County on the map<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <figure class="plate"><svg class="plate-svg" viewBox="0 0 640 420" role="img" aria-labelledby="plate-115-133084-203258-t" focusable="false">
+  <title id="plate-115-133084-203258-t">Indian Creek Rd, Pope County: a unpaved curve with a 50 ft radius and a 186 degree turn, drawn to scale</title>
+  <path class="p-grid" d="M-101.7 0V420M3.9 0V420M109.5 0V420M215.1 0V420M320.7 0V420M426.3 0V420M531.9 0V420M637.5 0V420M0 469.6H640M0 364H640M0 258.4H640M0 152.8H640M0 47.2H640"/>
+  <path class="p-edge gravel" d="M426.3 364L395 356.3L363.8 340.9L332.5 325.5L301.2 302.4L270 287L245 271.6L232.5 233.1L220 202.3L213.7 171.5L213.7 140.7L226.2 102.2L238.7 71.4L270 63.7L307.5 56L338.8 56L370 71.4" stroke-width="50.7"/>
+  <path class="p-road gravel" d="M426.3 364L395 356.3L363.8 340.9L332.5 325.5L301.2 302.4L270 287L245 271.6L232.5 233.1L220 202.3L213.7 171.5L213.7 140.7L226.2 102.2L238.7 71.4L270 63.7L307.5 56L338.8 56L370 71.4" stroke-width="50.7"/>
+
+  <path class="p-radius" d="M238.7 71.4L309.4 149.9"/>
+  <circle class="p-dot" cx="238.7" cy="71.4" r="3.5"/>
+  <path class="p-hub" d="M303.4 149.9h12M309.4 143.9v12"/>
+  <text class="p-label" x="282" y="102.7">R 50 ft</text>
+  <g class="p-scale" transform="translate(16 404)"><path d="M0 0v-8M0 0H211.2m0 0v-8"/><text x="0" y="-14">100 ft</text></g>
+  <g class="p-north" transform="translate(612 36)"><path d="M0 14V-10M-5 -3 0 -12 5 -3"/><text x="0" y="30" text-anchor="middle">N</text></g>
+</svg><figcaption><p class="facts">R 50 ft · turn 186° · unpaved · 7–9 mph suggested</p>Sharpest bend on a named road in Pope County. Drawn to scale from the curve’s own road line. The road is shown at a nominal 24 ft wide.</figcaption></figure>
     </header>
-    <dl class="stats"><div class="card stat"><dt>mapped curves</dt><dd>828</dd></div><div class="card stat"><dt>named roads with curves</dt><dd>487</dd></div><div class="card stat"><dt>tightest named bend</dt><dd>50 ft</dd></div><div class="card stat"><dt>of 75 counties</dt><dd>#49</dd></div></dl>
-    <section class="card data">
-      <h2>Curviest roads in Pope County</h2><p>Named roads with the most mapped bends. Iron Ore Mountain Rd leads with 17.</p>
+    <dl class="readout" data-count="4"><div><dt>mapped curves</dt><dd>828</dd></div><div><dt>named roads with curves</dt><dd>487</dd></div><div><dt>tightest named bend</dt><dd>50 ft</dd></div><div><dt>of 75 counties</dt><dd>#49</dd></div></dl>
+    <section class="sheet data">
+      <div class="sheet-head"><h2>Curviest roads in Pope County</h2><p>Named roads with the most mapped bends. Iron Ore Mountain Rd leads with 17.</p></div>
       <div class="scroll" role="region" aria-label="Curviest roads in Pope County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Curves</th><th scope="col" class="num">Tightest</th></tr></thead>
         <tbody><tr><th scope="row">Iron Ore Mountain Rd</th><td class="num">17</td><td class="num">56 ft</td></tr><tr><th scope="row">Summit Pl</th><td class="num">11</td><td class="num">55 ft</td></tr><tr><th scope="row">Riverstone St</th><td class="num">10</td><td class="num">64 ft</td></tr><tr><th scope="row">Summit Loop</th><td class="num">9</td><td class="num">53 ft</td></tr><tr><th scope="row">SR 363</th><td class="num">8</td><td class="num">113 ft</td></tr><tr><th scope="row">University Dr</th><td class="num">7</td><td class="num">160 ft</td></tr><tr><th scope="row">Illinois Bayou Rd</th><td class="num">6</td><td class="num">61 ft</td></tr><tr><th scope="row">State Park Dr</th><td class="num">5</td><td class="num">70 ft</td></tr><tr><th scope="row">Welsh Pony Pl</th><td class="num">5</td><td class="num">104 ft</td></tr><tr><th scope="row">Apple Ln</th><td class="num">5</td><td class="num">105 ft</td></tr></tbody>
       </table></div>
     </section>
-    <section class="card data">
-      <h2>Sharpest bends in Pope County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops. Surface isn’t recorded for most roads here, so speeds use the more cautious unpaved figure.</p>
+    <section class="sheet data">
+      <div class="sheet-head"><h2>Sharpest bends in Pope County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops. Surface isn’t recorded for most roads here, so speeds use the more cautious unpaved figure.</p></div>
       <div class="scroll" role="region" aria-label="Sharpest bends in Pope County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Radius</th><th scope="col" class="num">Suggested speed</th></tr></thead>
         <tbody><tr><th scope="row">Indian Creek Rd<span class="sub">186° turn</span></th><td class="num">50 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Br Dr<span class="sub">112° turn</span></th><td class="num">50 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Rayney Ln<span class="sub">126° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Country Club Mnr<span class="sub">98° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Pond View Ln<span class="sub">93° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Condley Ln<span class="sub">119° turn</span></th><td class="num">52 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Condley Lake Rd<span class="sub">110° turn</span></th><td class="num">52 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Piney Rd<span class="sub">151° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">NW 7th St<span class="sub">107° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Trails End<span class="sub">100° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr></tbody>
       </table></div>
     </section>
-    <section class="card links">
-      <h2>Nearby counties</h2>
-      <ul class="link-grid"><li><a href="/arkansas-curve-map/conway-county"><span>Conway County</span><small>1,706 curves</small></a></li><li><a href="/arkansas-curve-map/johnson-county"><span>Johnson County</span><small>1,197 curves</small></a></li><li><a href="/arkansas-curve-map/logan-county"><span>Logan County</span><small>647 curves</small></a></li><li><a href="/arkansas-curve-map/newton-county"><span>Newton County</span><small>3,918 curves</small></a></li><li><a href="/arkansas-curve-map/searcy-county"><span>Searcy County</span><small>2,746 curves</small></a></li><li><a href="/arkansas-curve-map/van-buren-county"><span>Van Buren County</span><small>4,091 curves</small></a></li><li><a href="/arkansas-curve-map/yell-county"><span>Yell County</span><small>3,399 curves</small></a></li></ul>
+    <section class="sheet index">
+      <div class="sheet-head"><h2>Nearby counties</h2></div>
+      <ul class="gazetteer"><li><a href="/arkansas-curve-map/conway-county"><span>Conway County</span><small>1,706 curves</small></a></li><li><a href="/arkansas-curve-map/johnson-county"><span>Johnson County</span><small>1,197 curves</small></a></li><li><a href="/arkansas-curve-map/logan-county"><span>Logan County</span><small>647 curves</small></a></li><li><a href="/arkansas-curve-map/newton-county"><span>Newton County</span><small>3,918 curves</small></a></li><li><a href="/arkansas-curve-map/searcy-county"><span>Searcy County</span><small>2,746 curves</small></a></li><li><a href="/arkansas-curve-map/van-buren-county"><span>Van Buren County</span><small>4,091 curves</small></a></li><li><a href="/arkansas-curve-map/yell-county"><span>Yell County</span><small>3,399 curves</small></a></li></ul>
     </section>
-    <p class="note">Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p>
+    <aside class="callout"><p>Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p></aside>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Map</a><a href="/arkansas-curve-map">Arkansas curve map</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>
-    <p class="brandline"><strong>RydAR</strong> · Curve warnings for Arkansas roads</p>
+    <p class="brandline"><strong>RydAR</strong> Suggested curve speeds, from the road itself.</p>
+    <p class="brandline">A guide, not a posted limit.</p>
   </footer>
 </body>
 </html>

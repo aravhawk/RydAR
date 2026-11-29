@@ -6,6 +6,7 @@ import { countyPages, counties, statewide, FRICTION } from '../content/counties.
 import { renderCard, cardAlt, WIDTH, HEIGHT } from './og-card.mjs';
 import { ICONS, renderIcon } from './icons.mjs';
 import { shell } from './templates.mjs';
+import { buildArt } from './plates.mjs';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -130,12 +131,13 @@ const write = (name, html) => writeFile(`${publicDir}${name}`, html.replace(/[ \
 const generated = countyPages();
 const indexed = [...pages, ...generated];
 
+const art = await buildArt(indexed);
 await mkdir(`${publicDir}arkansas-curve-map`, { recursive: true });
 await mkdir(`${publicDir}og`, { recursive: true });
 for (const page of indexed) {
   await write(`${page.path.slice(1)}.html`, shell({
     head: metadata(page), current: page.path, parents: page.parents, crumb: page.label,
-    heading: page.heading, intro: page.intro, action: page.action, blocks: page.blocks,
+    heading: page.heading, intro: page.intro, action: page.action, art: art.get(page.path), blocks: page.blocks,
   }));
 }
 

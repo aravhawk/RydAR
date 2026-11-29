@@ -36,41 +36,63 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
-  <header class="top"><a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a></header>
-  <main>
-    <header class="hero">
-      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/arkansas-curve-map">Arkansas curve map</a><span aria-hidden="true">/</span><span aria-current="page">Arkansas County</span></nav>
-      <h1>Curvy roads in Arkansas County</h1>
-      <p class="lede">738 mapped bends on Arkansas County, Arkansas roads, each with a suggested speed. 75% are on unpaved roads.</p>
-      <a class="action" href="/?county=Arkansas">Open Arkansas County on the map<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <nav aria-label="Main"><a href="/">Map</a><a href="/arkansas-curve-map">Counties</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
+  </header>
+  <main id="main">
+    <header class="hero has-plate">
+      <div class="hero-text">
+        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/arkansas-curve-map">Arkansas curve map</a><span aria-hidden="true">/</span><span aria-current="page">Arkansas County</span></nav>
+        <h1>Curvy roads in Arkansas County</h1>
+        <p class="lede">738 mapped bends on Arkansas County, Arkansas roads, each with a suggested speed. 75% are on unpaved roads.</p>
+        <a class="action" href="/?county=Arkansas">Open Arkansas County on the map<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <figure class="plate"><svg class="plate-svg" viewBox="0 0 640 420" role="img" aria-labelledby="plate-001-934-787-t" focusable="false">
+  <title id="plate-001-934-787-t">Hillcrest Dr, Arkansas County: a paved curve with a 50 ft radius and a 159 degree turn, drawn to scale</title>
+  <path class="p-grid" d="M-73.6 0V420M36.4 0V420M146.4 0V420M256.4 0V420M366.4 0V420M476.4 0V420M586.4 0V420M0 423.7H640M0 313.7H640M0 203.7H640M0 93.7H640"/>
+  <path class="p-edge" d="M366.4 93.7L333.3 109.7L300.1 117.8L267 141.8L247.1 165.9L233.8 198L240.5 230.1L247.1 270.2L273.6 294.2L300.1 318.3L333.3 326.3L366.4 326.3L406.2 326.3" stroke-width="55.8"/>
+  <path class="p-road" d="M366.4 93.7L333.3 109.7L300.1 117.8L267 141.8L247.1 165.9L233.8 198L240.5 230.1L247.1 270.2L273.6 294.2L300.1 318.3L333.3 326.3L366.4 326.3L406.2 326.3" stroke-width="51.8"/>
+  <path class="p-center" d="M366.4 93.7L333.3 109.7L300.1 117.8L267 141.8L247.1 165.9L233.8 198L240.5 230.1L247.1 270.2L273.6 294.2L300.1 318.3L333.3 326.3L366.4 326.3L406.2 326.3" stroke-width="2.2" stroke-dasharray="26.4 26.4"/>
+  <path class="p-radius" d="M233.8 198L342.6 214.4"/>
+  <circle class="p-dot" cx="233.8" cy="198" r="3.5"/>
+  <path class="p-hub" d="M336.6 214.4h12M342.6 208.4v12"/>
+  <text class="p-label" x="296.2" y="198.2">R 50 ft</text>
+  <g class="p-scale" transform="translate(16 404)"><path d="M0 0v-8M0 0H110m0 0v-8"/><text x="0" y="-14">50 ft</text></g>
+  <g class="p-north" transform="translate(612 36)"><path d="M0 14V-10M-5 -3 0 -12 5 -3"/><text x="0" y="30" text-anchor="middle">N</text></g>
+</svg><figcaption><p class="facts">R 50 ft · turn 159° · paved · 9–11 mph suggested</p>Sharpest bend on a named road in Arkansas County. Drawn to scale from the curve’s own road line. The road is shown at a nominal 24 ft wide.</figcaption></figure>
     </header>
-    <dl class="stats"><div class="card stat"><dt>mapped curves</dt><dd>738</dd></div><div class="card stat"><dt>on paved roads</dt><dd>186</dd></div><div class="card stat"><dt>on unpaved roads</dt><dd>552</dd></div><div class="card stat"><dt>of 75 counties</dt><dd>#55</dd></div></dl>
-    <section class="card data">
-      <h2>Curviest roads in Arkansas County</h2><p>Named roads with the most mapped bends. Lower White To Star Rd leads with 28.</p>
+    <dl class="readout" data-count="4"><div><dt>mapped curves</dt><dd>738</dd></div><div><dt>on paved roads</dt><dd>186</dd></div><div><dt>on unpaved roads</dt><dd>552</dd></div><div><dt>of 75 counties</dt><dd>#55</dd></div></dl>
+    <section class="sheet data">
+      <div class="sheet-head"><h2>Curviest roads in Arkansas County</h2><p>Named roads with the most mapped bends. Lower White To Star Rd leads with 28.</p></div>
       <div class="scroll" role="region" aria-label="Curviest roads in Arkansas County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Curves</th><th scope="col" class="num">Tightest</th></tr></thead>
         <tbody><tr><th scope="row">Lower White To Star Rd<span class="sub">Unpaved</span></th><td class="num">28</td><td class="num">67 ft</td></tr><tr><th scope="row">Trusten Holder WMA Rd<span class="sub">Unpaved</span></th><td class="num">20</td><td class="num">87 ft</td></tr><tr><th scope="row">Highway 44<span class="sub">Paved</span></th><td class="num">19</td><td class="num">102 ft</td></tr><tr><th scope="row">Wolf Lake Rd<span class="sub">Unpaved</span></th><td class="num">19</td><td class="num">130 ft</td></tr><tr><th scope="row">Hickory Ridge Loop Rd<span class="sub">Unpaved</span></th><td class="num">15</td><td class="num">58 ft</td></tr><tr><th scope="row">Highway 152<span class="sub">Paved</span></th><td class="num">15</td><td class="num">163 ft</td></tr><tr><th scope="row">Farm East Rd<span class="sub">Unpaved</span></th><td class="num">14</td><td class="num">87 ft</td></tr><tr><th scope="row">S CC Camp Rd<span class="sub">Unpaved</span></th><td class="num">13</td><td class="num">59 ft</td></tr><tr><th scope="row">Little Round Pond Rd<span class="sub">Unpaved</span></th><td class="num">13</td><td class="num">98 ft</td></tr><tr><th scope="row">Biss Rd<span class="sub">Unpaved</span></th><td class="num">12</td><td class="num">74 ft</td></tr></tbody>
       </table></div>
     </section>
-    <section class="card data">
-      <h2>Sharpest bends in Arkansas County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p>
+    <section class="sheet data">
+      <div class="sheet-head"><h2>Sharpest bends in Arkansas County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p></div>
       <div class="scroll" role="region" aria-label="Sharpest bends in Arkansas County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Radius</th><th scope="col" class="num">Suggested speed</th></tr></thead>
         <tbody><tr><th scope="row">Hillcrest Dr<span class="sub">Paved · 159° turn</span></th><td class="num">50 ft</td><td class="num">9–11 mph</td></tr><tr><th scope="row">Green Meadow Dr<span class="sub">Paved · 92° turn</span></th><td class="num">50 ft</td><td class="num">9–11 mph</td></tr><tr><th scope="row">S Main St<span class="sub">Paved · 93° turn</span></th><td class="num">54 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Upper Surround West Rd<span class="sub">Unpaved · 109° turn</span></th><td class="num">55 ft</td><td class="num">8–9 mph</td></tr><tr><th scope="row">Hickory Ridge To Mud Lake Rd<span class="sub">Unpaved · 94° turn</span></th><td class="num">55 ft</td><td class="num">8–9 mph</td></tr><tr><th scope="row">Kline Ln<span class="sub">Unpaved · 94° turn</span></th><td class="num">56 ft</td><td class="num">8–10 mph</td></tr><tr><th scope="row">Oates Ln<span class="sub">Unpaved · 92° turn</span></th><td class="num">56 ft</td><td class="num">8–10 mph</td></tr><tr><th scope="row">Phillips Comm College<span class="sub">Paved · 91° turn</span></th><td class="num">56 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Willis McCallie Dr Ext<span class="sub">Unpaved · 76° turn</span></th><td class="num">56 ft</td><td class="num">8–10 mph</td></tr><tr><th scope="row">Cullipher Rd<span class="sub">Unpaved · 94° turn</span></th><td class="num">57 ft</td><td class="num">8–10 mph</td></tr></tbody>
       </table></div>
     </section>
-    <section class="card links">
-      <h2>Nearby counties</h2>
-      <ul class="link-grid"><li><a href="/arkansas-curve-map/desha-county"><span>Desha County</span><small>436 curves</small></a></li><li><a href="/arkansas-curve-map/jefferson-county"><span>Jefferson County</span><small>948 curves</small></a></li><li><a href="/arkansas-curve-map/lincoln-county"><span>Lincoln County</span><small>276 curves</small></a></li><li><a href="/arkansas-curve-map/lonoke-county"><span>Lonoke County</span><small>930 curves</small></a></li><li><a href="/arkansas-curve-map/monroe-county"><span>Monroe County</span><small>167 curves</small></a></li><li><a href="/arkansas-curve-map/phillips-county"><span>Phillips County</span><small>822 curves</small></a></li><li><a href="/arkansas-curve-map/prairie-county"><span>Prairie County</span><small>422 curves</small></a></li></ul>
+    <section class="sheet index">
+      <div class="sheet-head"><h2>Nearby counties</h2></div>
+      <ul class="gazetteer"><li><a href="/arkansas-curve-map/desha-county"><span>Desha County</span><small>436 curves</small></a></li><li><a href="/arkansas-curve-map/jefferson-county"><span>Jefferson County</span><small>948 curves</small></a></li><li><a href="/arkansas-curve-map/lincoln-county"><span>Lincoln County</span><small>276 curves</small></a></li><li><a href="/arkansas-curve-map/lonoke-county"><span>Lonoke County</span><small>930 curves</small></a></li><li><a href="/arkansas-curve-map/monroe-county"><span>Monroe County</span><small>167 curves</small></a></li><li><a href="/arkansas-curve-map/phillips-county"><span>Phillips County</span><small>822 curves</small></a></li><li><a href="/arkansas-curve-map/prairie-county"><span>Prairie County</span><small>422 curves</small></a></li></ul>
     </section>
-    <p class="note">Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p>
+    <aside class="callout"><p>Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p></aside>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Map</a><a href="/arkansas-curve-map">Arkansas curve map</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>
-    <p class="brandline"><strong>RydAR</strong> · Curve warnings for Arkansas roads</p>
+    <p class="brandline"><strong>RydAR</strong> Suggested curve speeds, from the road itself.</p>
+    <p class="brandline">A guide, not a posted limit.</p>
   </footer>
 </body>
 </html>

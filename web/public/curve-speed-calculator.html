@@ -36,36 +36,59 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
-  <header class="top"><a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a></header>
-  <main>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <nav aria-label="Main"><a href="/">Map</a><a href="/arkansas-curve-map">Counties</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator" aria-current="page">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
+  </header>
+  <main id="main">
     <header class="hero">
-      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><span aria-current="page">Curve speed calculator</span></nav>
-      <h1>How fast for this curve?</h1>
-      <p class="lede">Enter a bend’s radius for a suggested speed, from the same formula RydAR uses.</p>
+      <div class="hero-text">
+        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><span aria-current="page">Curve speed calculator</span></nav>
+        <h1>How fast for this curve?</h1>
+        <p class="lede">Enter a bend’s radius for a suggested speed, from the same formula RydAR uses.</p>
+
+      </div>
 
     </header>
-    <section class="card calc" aria-label="Curve speed calculator">
-      <form id="calc" class="calc-form">
-        <div class="calc-field">
-          <label for="radius">Curve radius</label>
-          <div class="calc-input">
-            <input id="radius" name="radius" type="number" inputmode="decimal" min="1" max="100000" step="any" value="300">
-            <select id="unit" name="unit" aria-label="Radius unit"><option value="ft" selected>ft</option><option value="m">m</option></select>
+    <section class="sheet calc" aria-label="Curve speed calculator">
+      <div class="sheet-head"><h2>Try a radius</h2><p>The drawing is a 90° turn at the radius you enter, to scale.</p></div>
+      <div class="calc-body">
+        <form id="calc" class="calc-form">
+          <div class="field">
+            <label for="radius">Curve radius</label>
+            <div class="field-input">
+              <input id="radius" name="radius" type="number" inputmode="decimal" min="1" max="100000" step="any" value="300">
+              <select id="unit" name="unit" aria-label="Radius unit"><option value="ft" selected>ft</option><option value="m">m</option></select>
+            </div>
           </div>
-        </div>
-        <fieldset class="calc-field">
-          <legend>Road surface</legend>
-          <div class="segmented">
-            <label><input type="radio" name="surface" value="paved" checked><span>Paved</span></label>
-            <label><input type="radio" name="surface" value="unpaved"><span>Unpaved</span></label>
-          </div>
-        </fieldset>
-      </form>
-      <output class="calc-result" for="radius unit" aria-live="polite"><span id="calc-speed">24–27</span><span class="calc-unit">mph</span></output>
-      <p class="calc-sub" id="calc-sub">About 38–44 km/h. RydAR would say “Slow to 24 mph for the curve ahead.”</p>
+          <fieldset class="field">
+            <legend>Road surface</legend>
+            <div class="segmented">
+              <label><input type="radio" name="surface" value="paved" checked><span>Paved</span></label>
+              <label><input type="radio" name="surface" value="unpaved"><span>Unpaved</span></label>
+            </div>
+          </fieldset>
+        </form>
+        <output class="readout-plate" for="radius unit" aria-live="polite"><span class="calc-speed" id="calc-speed">24–27</span><span class="calc-unit">mph<small>suggested, not posted</small></span></output>
+        <p class="calc-sub" id="calc-sub">About 38–44 km/h. RydAR would say “Slow to 24 mph for the curve ahead.”</p>
+        <figure class="plate calc-figure">
+          <svg class="plate-svg" viewBox="0 0 480 320" role="img" aria-label="A 90 degree turn drawn to scale at the radius entered" focusable="false">
+            <path id="draw-edge" class="p-edge" d="M124 276L211 276A145 145 0 0 0 356 131L356 44" stroke-width="14.6"/>
+            <path id="draw-road" class="p-road" d="M124 276L211 276A145 145 0 0 0 356 131L356 44" stroke-width="10.6"/>
+            <path id="draw-center" class="p-center" d="M124 276L211 276A145 145 0 0 0 356 131L356 44" stroke-width="1.5" stroke-dasharray="8 8"/>
+            <path id="draw-leader" class="p-radius" d="M313.5 233.5L211 131"/>
+            <path id="draw-hub" class="p-hub" d="M205 131h12M211 125v12"/>
+            <text id="draw-label" class="p-label" x="272.3" y="174.3">R 300 ft</text>
+            <g class="p-scale" transform="translate(16 306)"><path id="draw-bar" d="M0 0v-8M0 0H96.7m0 0v-8"/><text id="draw-bar-text" x="0" y="-14">200 ft</text></g>
+          </svg>
+        </figure>
+      </div>
     </section>
     <script>
 (() => {
@@ -73,6 +96,26 @@
   const speed = document.getElementById('calc-speed');
   const sub = document.getElementById('calc-sub');
   const friction = {"paved":0.15,"unpaved":0.1};
+  const schematic = function schematic(radius, paved) {
+  const [W, H, pad] = [480, 320, 44];
+  const tail = radius * 0.6;
+  const span = radius + tail;
+  const s = Math.min((W - 2 * pad) / span, (H - 2 * pad) / span);
+  const X = (x) => Math.round((W - span * s) / 2 * 10 + (x + tail) * s * 10) / 10;
+  const Y = (y) => Math.round(((H + span * s) / 2 - y * s) * 10) / 10;
+  const r = Math.round(radius * s * 10) / 10;
+  const d = 'M' + X(-tail) + ' ' + Y(0) + 'L' + X(0) + ' ' + Y(0) + 'A' + r + ' ' + r + ' 0 0 0 ' + X(radius) + ' ' + Y(radius) + 'L' + X(radius) + ' ' + Y(radius + tail);
+  const mid = [0.7071 * radius, 0.2929 * radius];
+  const steps = [5, 10, 25, 50, 100, 200, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000];
+  const bar = steps.find((n) => n * s >= 90) || 100000;
+  const w = Math.max(24 * s, 6);
+  return {
+    d, bar, barPx: Math.round(bar * s * 10) / 10, edge: Math.round((w + (paved ? 3 : 0)) * 10) / 10, road: Math.round((w - (paved ? 1 : 0)) * 10) / 10,
+    center: Math.max(1.5, Math.round(s * 10) / 10), dash: Math.max(8, Math.round(12 * s * 10) / 10),
+    leader: 'M' + X(mid[0]) + ' ' + Y(mid[1]) + 'L' + X(0) + ' ' + Y(radius), hub: [X(0), Y(radius)], label: [X(mid[0] / 2) + 10, Y((mid[1] + radius) / 2) - 8],
+  };
+};
+  const $ = (id) => document.getElementById(id);
   const mph = (r, e, f) => Math.sqrt(Math.max(0, 15 * r * (e + f)));
   const update = () => {
     const value = Number(form.radius.value);
@@ -82,11 +125,27 @@
       sub.textContent = 'Enter a radius above zero.';
       return;
     }
+    const paved = form.surface.value === 'paved';
     const f = friction[form.surface.value];
     const low = mph(feet, -0.02, f);
     const high = mph(feet, 0.02, f);
     speed.textContent = Math.floor(low) + '–' + Math.floor(high);
     sub.textContent = 'About ' + Math.floor(low * 1.609344) + '–' + Math.floor(high * 1.609344) + ' km/h. RydAR would say “Slow to ' + Math.floor(low) + ' mph for the curve ahead.”';
+    const g = schematic(feet, paved);
+    for (const id of ['edge', 'road', 'center']) $('draw-' + id).setAttribute('d', g.d);
+    $('draw-edge').setAttribute('stroke-width', g.edge);
+    $('draw-road').setAttribute('stroke-width', g.road);
+    $('draw-center').setAttribute('stroke-width', g.center);
+    $('draw-center').setAttribute('stroke-dasharray', g.dash + ' ' + g.dash);
+    for (const id of ['edge', 'road', 'center']) $('draw-' + id).classList.toggle('gravel', !paved);
+    $('draw-center').style.display = paved ? '' : 'none';
+    $('draw-leader').setAttribute('d', g.leader);
+    $('draw-hub').setAttribute('d', 'M' + (g.hub[0] - 6) + ' ' + g.hub[1] + 'h12M' + g.hub[0] + ' ' + (g.hub[1] - 6) + 'v12');
+    $('draw-label').setAttribute('x', g.label[0]);
+    $('draw-label').setAttribute('y', g.label[1]);
+    $('draw-label').textContent = 'R ' + Math.round(feet).toLocaleString('en-US') + ' ft';
+    $('draw-bar').setAttribute('d', 'M0 0v-8M0 0H' + g.barPx + 'm0 0v-8');
+    $('draw-bar-text').textContent = g.bar.toLocaleString('en-US') + ' ft';
   };
   form.addEventListener('input', update);
   form.addEventListener('change', update);
@@ -94,21 +153,22 @@
   update();
 })();
 </script>
-    <section class="card data">
-      <h2>Suggested speed by radius</h2><p>Banking from −2% to +2%. Friction 0.15 paved, 0.10 unpaved.</p>
+    <section class="sheet data">
+      <div class="sheet-head"><h2>Suggested speed by radius</h2><p>Banking from −2% to +2%. Friction 0.15 paved, 0.10 unpaved.</p></div>
       <div class="scroll" role="region" aria-label="Suggested speed by radius" tabindex="0"><table>
         <thead><tr><th scope="col" class="num">Radius</th><th scope="col" class="num">Paved</th><th scope="col" class="num">Unpaved</th></tr></thead>
         <tbody><tr><th scope="row" class="num">50 ft</th><td class="num">9–11 mph</td><td class="num">7–9 mph</td></tr><tr><th scope="row" class="num">75 ft</th><td class="num">12–13 mph</td><td class="num">9–11 mph</td></tr><tr><th scope="row" class="num">100 ft</th><td class="num">13–15 mph</td><td class="num">10–13 mph</td></tr><tr><th scope="row" class="num">150 ft</th><td class="num">17–19 mph</td><td class="num">13–16 mph</td></tr><tr><th scope="row" class="num">200 ft</th><td class="num">19–22 mph</td><td class="num">15–18 mph</td></tr><tr><th scope="row" class="num">250 ft</th><td class="num">22–25 mph</td><td class="num">17–21 mph</td></tr><tr><th scope="row" class="num">300 ft</th><td class="num">24–27 mph</td><td class="num">18–23 mph</td></tr><tr><th scope="row" class="num">400 ft</th><td class="num">27–31 mph</td><td class="num">21–26 mph</td></tr><tr><th scope="row" class="num">500 ft</th><td class="num">31–35 mph</td><td class="num">24–30 mph</td></tr><tr><th scope="row" class="num">600 ft</th><td class="num">34–39 mph</td><td class="num">26–32 mph</td></tr><tr><th scope="row" class="num">800 ft</th><td class="num">39–45 mph</td><td class="num">30–37 mph</td></tr><tr><th scope="row" class="num">1,000 ft</th><td class="num">44–50 mph</td><td class="num">34–42 mph</td></tr></tbody>
       </table></div>
     </section>
-    <section class="card faq">
-      <h2>Questions</h2>
-      <details><summary>How is a safe curve speed calculated?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>V = √(15 · R · (e + f)), with V in mph, R the radius in feet, e the banking, and f the side friction. Engineers use the same relation to design curves.</p></details><details><summary>How do I find a curve’s radius?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>Tap any Arkansas curve on the <a href="/">RydAR map</a> to see its radius. In the field, measure a chord C and the middle ordinate M; then R = C² ÷ 8M + M ÷ 2.</p></details><details><summary>Why is unpaved slower?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>Gravel and dirt grip less, so the formula uses 0.10 friction instead of 0.15.</p></details><details><summary>Is this the advisory speed on the yellow sign?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>Not necessarily. Posted advisory speeds are set by the road agency. Use this as a guide, and drive slower in rain, on gravel, or with worn tires.</p></details>
+    <section class="sheet faq">
+      <div class="sheet-head"><h2>Questions</h2></div>
+      <div class="qa"><details><summary>How is a safe curve speed calculated?</summary><p>V = √(15 · R · (e + f)), with V in mph, R the radius in feet, e the banking, and f the side friction. Engineers use the same relation to design curves.</p></details><details><summary>How do I find a curve’s radius?</summary><p>Tap any Arkansas curve on the <a href="/">RydAR map</a> to see its radius. In the field, measure a chord C and the middle ordinate M; then R = C² ÷ 8M + M ÷ 2.</p></details><details><summary>Why is unpaved slower?</summary><p>Gravel and dirt grip less, so the formula uses 0.10 friction instead of 0.15.</p></details><details><summary>Is this the advisory speed on the yellow sign?</summary><p>Not necessarily. Posted advisory speeds are set by the road agency. Use this as a guide, and drive slower in rain, on gravel, or with worn tires.</p></details></div>
     </section>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Map</a><a href="/arkansas-curve-map">Arkansas curve map</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>
-    <p class="brandline"><strong>RydAR</strong> · Curve warnings for Arkansas roads</p>
+    <p class="brandline"><strong>RydAR</strong> Suggested curve speeds, from the road itself.</p>
+    <p class="brandline">A guide, not a posted limit.</p>
   </footer>
 </body>
 </html>

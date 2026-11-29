@@ -36,41 +36,60 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
-  <header class="top"><a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a></header>
-  <main>
-    <header class="hero">
-      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/arkansas-curve-map">Arkansas curve map</a><span aria-hidden="true">/</span><span aria-current="page">Calhoun County</span></nav>
-      <h1>Curvy roads in Calhoun County</h1>
-      <p class="lede">537 mapped bends on Calhoun County, Arkansas roads, each with a suggested speed. 79% are on unpaved roads.</p>
-      <a class="action" href="/?county=Calhoun">Open Calhoun County on the map<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <nav aria-label="Main"><a href="/">Map</a><a href="/arkansas-curve-map">Counties</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
+  </header>
+  <main id="main">
+    <header class="hero has-plate">
+      <div class="hero-text">
+        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/arkansas-curve-map">Arkansas curve map</a><span aria-hidden="true">/</span><span aria-current="page">Calhoun County</span></nav>
+        <h1>Curvy roads in Calhoun County</h1>
+        <p class="lede">537 mapped bends on Calhoun County, Arkansas roads, each with a suggested speed. 79% are on unpaved roads.</p>
+        <a class="action" href="/?county=Calhoun">Open Calhoun County on the map<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <figure class="plate"><svg class="plate-svg" viewBox="0 0 640 420" role="img" aria-labelledby="plate-013-28160-33026-t" focusable="false">
+  <title id="plate-013-28160-33026-t">Arkansas Fire Training Academy, Calhoun County: a paved curve with a 55 ft radius and a 89 degree turn, drawn to scale</title>
+  <path class="p-grid" d="M-90 0V420M20 0V420M130 0V420M240 0V420M350 0V420M460 0V420M570 0V420M0 439.7H640M0 329.7H640M0 219.7H640M0 109.7H640"/>
+  <path class="p-edge" d="M350 109.7L363.4 141.8L376.7 173.9L383.4 214L383.4 246.1L356.7 270.2L323.3 286.2L290 294.2L256.6 310.3" stroke-width="55.8"/>
+  <path class="p-road" d="M350 109.7L363.4 141.8L376.7 173.9L383.4 214L383.4 246.1L356.7 270.2L323.3 286.2L290 294.2L256.6 310.3" stroke-width="51.8"/>
+  <path class="p-center" d="M350 109.7L363.4 141.8L376.7 173.9L383.4 214L383.4 246.1L356.7 270.2L323.3 286.2L290 294.2L256.6 310.3" stroke-width="2.2" stroke-dasharray="26.4 26.4"/>
+
+  <g class="p-scale" transform="translate(16 404)"><path d="M0 0v-8M0 0H110m0 0v-8"/><text x="0" y="-14">50 ft</text></g>
+  <g class="p-north" transform="translate(612 36)"><path d="M0 14V-10M-5 -3 0 -12 5 -3"/><text x="0" y="30" text-anchor="middle">N</text></g>
+</svg><figcaption><p class="facts">R 55 ft · turn 89° · paved · 10–11 mph suggested</p>Sharpest bend on a named road in Calhoun County. Drawn to scale from the curve’s own road line. The road is shown at a nominal 24 ft wide.</figcaption></figure>
     </header>
-    <dl class="stats"><div class="card stat"><dt>mapped curves</dt><dd>537</dd></div><div class="card stat"><dt>on paved roads</dt><dd>114</dd></div><div class="card stat"><dt>on unpaved roads</dt><dd>423</dd></div><div class="card stat"><dt>of 75 counties</dt><dd>#61</dd></div></dl>
-    <section class="card data">
-      <h2>Curviest roads in Calhoun County</h2><p>Named roads with the most mapped bends. Calhoun 245 leads with 20.</p>
+    <dl class="readout" data-count="4"><div><dt>mapped curves</dt><dd>537</dd></div><div><dt>on paved roads</dt><dd>114</dd></div><div><dt>on unpaved roads</dt><dd>423</dd></div><div><dt>of 75 counties</dt><dd>#61</dd></div></dl>
+    <section class="sheet data">
+      <div class="sheet-head"><h2>Curviest roads in Calhoun County</h2><p>Named roads with the most mapped bends. Calhoun 245 leads with 20.</p></div>
       <div class="scroll" role="region" aria-label="Curviest roads in Calhoun County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Curves</th><th scope="col" class="num">Tightest</th></tr></thead>
         <tbody><tr><th scope="row">Calhoun 245<span class="sub">Unpaved</span></th><td class="num">20</td><td class="num">72 ft</td></tr><tr><th scope="row">Calhoun 39<span class="sub">Unpaved</span></th><td class="num">15</td><td class="num">134 ft</td></tr><tr><th scope="row">Calhoun 163<span class="sub">Unpaved</span></th><td class="num">14</td><td class="num">77 ft</td></tr><tr><th scope="row">E Calhoun 244<span class="sub">Unpaved</span></th><td class="num">13</td><td class="num">69 ft</td></tr><tr><th scope="row">Calhoun 62<span class="sub">Unpaved</span></th><td class="num">12</td><td class="num">65 ft</td></tr><tr><th scope="row">Calhoun 165<span class="sub">Unpaved</span></th><td class="num">12</td><td class="num">101 ft</td></tr><tr><th scope="row">AR 203 Hwy<span class="sub">Paved</span></th><td class="num">11</td><td class="num">60 ft</td></tr><tr><th scope="row">Calhoun 171<span class="sub">Unpaved</span></th><td class="num">10</td><td class="num">139 ft</td></tr><tr><th scope="row">Calhoun 60<span class="sub">Unpaved</span></th><td class="num">10</td><td class="num">157 ft</td></tr><tr><th scope="row">Calhoun 164<span class="sub">Unpaved</span></th><td class="num">10</td><td class="num">183 ft</td></tr></tbody>
       </table></div>
     </section>
-    <section class="card data">
-      <h2>Sharpest bends in Calhoun County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p>
+    <section class="sheet data">
+      <div class="sheet-head"><h2>Sharpest bends in Calhoun County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p></div>
       <div class="scroll" role="region" aria-label="Sharpest bends in Calhoun County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Radius</th><th scope="col" class="num">Suggested speed</th></tr></thead>
         <tbody><tr><th scope="row">Arkansas Fire Training Academy<span class="sub">Paved · 89° turn</span></th><td class="num">55 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Calhoun 294<span class="sub">Paved · 94° turn</span></th><td class="num">56 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Hussey Rd<span class="sub">Paved · 75° turn</span></th><td class="num">58 ft</td><td class="num">10–12 mph</td></tr><tr><th scope="row">AR 203 Hwy<span class="sub">Paved · 106° turn</span></th><td class="num">60 ft</td><td class="num">10–12 mph</td></tr><tr><th scope="row">Smith St<span class="sub">Paved · 91° turn</span></th><td class="num">62 ft</td><td class="num">10–12 mph</td></tr><tr><th scope="row">Calhoun 81<span class="sub">Unpaved · 84° turn</span></th><td class="num">63 ft</td><td class="num">8–10 mph</td></tr><tr><th scope="row">Calhoun 62<span class="sub">Unpaved · 65° turn</span></th><td class="num">65 ft</td><td class="num">8–10 mph</td></tr><tr><th scope="row">Calhoun 178<span class="sub">Unpaved · 88° turn</span></th><td class="num">66 ft</td><td class="num">8–10 mph</td></tr><tr><th scope="row">Calhoun 459<span class="sub">Unpaved · 87° turn</span></th><td class="num">66 ft</td><td class="num">8–10 mph</td></tr><tr><th scope="row">Calhoun 20<span class="sub">Unpaved · 76° turn</span></th><td class="num">66 ft</td><td class="num">8–10 mph</td></tr></tbody>
       </table></div>
     </section>
-    <section class="card links">
-      <h2>Nearby counties</h2>
-      <ul class="link-grid"><li><a href="/arkansas-curve-map/bradley-county"><span>Bradley County</span><small>753 curves</small></a></li><li><a href="/arkansas-curve-map/cleveland-county"><span>Cleveland County</span><small>253 curves</small></a></li><li><a href="/arkansas-curve-map/dallas-county"><span>Dallas County</span><small>179 curves</small></a></li><li><a href="/arkansas-curve-map/ouachita-county"><span>Ouachita County</span><small>1,025 curves</small></a></li><li><a href="/arkansas-curve-map/union-county"><span>Union County</span><small>1,932 curves</small></a></li></ul>
+    <section class="sheet index">
+      <div class="sheet-head"><h2>Nearby counties</h2></div>
+      <ul class="gazetteer"><li><a href="/arkansas-curve-map/bradley-county"><span>Bradley County</span><small>753 curves</small></a></li><li><a href="/arkansas-curve-map/cleveland-county"><span>Cleveland County</span><small>253 curves</small></a></li><li><a href="/arkansas-curve-map/dallas-county"><span>Dallas County</span><small>179 curves</small></a></li><li><a href="/arkansas-curve-map/ouachita-county"><span>Ouachita County</span><small>1,025 curves</small></a></li><li><a href="/arkansas-curve-map/union-county"><span>Union County</span><small>1,932 curves</small></a></li></ul>
     </section>
-    <p class="note">Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p>
+    <aside class="callout"><p>Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p></aside>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Map</a><a href="/arkansas-curve-map">Arkansas curve map</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>
-    <p class="brandline"><strong>RydAR</strong> · Curve warnings for Arkansas roads</p>
+    <p class="brandline"><strong>RydAR</strong> Suggested curve speeds, from the road itself.</p>
+    <p class="brandline">A guide, not a posted limit.</p>
   </footer>
 </body>
 </html>
