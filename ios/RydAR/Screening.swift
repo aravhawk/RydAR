@@ -300,7 +300,11 @@ enum CurveAlerts {
     static let groupGapMeters = 400.0
     static let sharperByMPH = 8
 
-    static func stretch(focus: CurveApproach, ahead: [CurveApproach]) -> [CurveApproach] {
+    static func stretch(
+        focus: CurveApproach,
+        ahead: [CurveApproach],
+        grouping: CurveGrouping = .standard
+    ) -> [CurveApproach] {
         let ordered = ahead
             .filter { $0.distanceMeters + 1 >= focus.distanceMeters }
             .sorted { $0.distanceMeters < $1.distanceMeters }
@@ -308,24 +312,27 @@ enum CurveAlerts {
         var chain = [ordered[start]]
         for item in ordered.dropFirst(start + 1) {
             let gap = item.distanceMeters - chain[chain.count - 1].distanceMeters
-            if gap > groupGapMeters { break }
-            if item.advisoryMPH + sharperByMPH <= focus.advisoryMPH { break }
+            if gap > grouping.gapMeters { break }
+            if item.advisoryMPH + grouping.sharperByMPH <= focus.advisoryMPH { break }
             chain.append(item)
         }
         return chain
     }
 
-    static func spokenLine(stretch: [CurveApproach]) -> String {
+    static func spokenLine(stretch: [CurveApproach], counted: Bool = false) -> String {
         let limit = stretch.map(\.advisoryMPH).min() ?? 0
         guard stretch.count >= 2, let end = stretch.last else {
             return spokenCurveWarning(advisoryMPH: limit)
         }
         let distance = stretchDistancePhrase(meters: end.distanceMeters)
+        if counted {
+            return "\(stretch.count) curves ahead over the next \(distance), keep it under \(speedText(mph: Double(limit), down: true))."
+        }
         return "Curves ahead for the next \(distance), keep it under \(speedText(mph: Double(limit), down: true))."
     }
 
-    static func displayNotice(stretch: [CurveApproach], overAdvisory: Bool) -> String {
-        if overAdvisory { return spokenLine(stretch: stretch) }
+    static func displayNotice(stretch: [CurveApproach], overAdvisory: Bool, counted: Bool = false) -> String {
+        if overAdvisory { return spokenLine(stretch: stretch, counted: counted) }
         let limit = stretch.map(\.advisoryMPH).min() ?? 0
         if stretch.count >= 2 { return "Keep it under \(speedText(mph: Double(limit), down: true))" }
         return "Suggested speed: \(speedText(mph: Double(limit), down: true))"

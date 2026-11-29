@@ -201,6 +201,7 @@ final class LiveTripSession {
             }
             self.publishDrive(update, curve: curve)
         }
+        engine.onNotice = { [weak self] _ in self?.publishNotice() }
         engine.onLocationAuthorization = { [weak self] in
             guard let self, self.engine.snapshot.tripID != nil, !self.engine.snapshot.paused else { return }
             let banner = self.engine.waitingStatus()
@@ -273,6 +274,7 @@ final class LiveTripSession {
         showingFix = false
         announcedSignalLoss = false
         gpsWatchdog = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            self?.engine.tickNotices()
             self?.checkGPSSilence()
         }
     }
@@ -450,8 +452,19 @@ final class LiveTripSession {
             tripTitle: tripTitle,
             advisoryNotice: advisoryNotice,
             advisoryWarning: advisoryWarning,
-            cameraRunning: engine.dashEnabled && reading.state == .running && !paused
+            cameraRunning: engine.dashEnabled && reading.state == .running && !paused,
+            warningAvailability: engine.warningAvailability,
+            noticeLine: engine.noticeLine()
         )
+    }
+
+    private func publishNotice() {
+        let line = engine.noticeLine()
+        let availability = engine.warningAvailability
+        hop {
+            self.bridge.drive.noticeLine = line
+            self.bridge.drive.warningAvailability = availability
+        }
     }
 
     private var cameraStatus: String {

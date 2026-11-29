@@ -83,6 +83,8 @@ struct OnboardingScreen: View {
                 Link("Privacy policy", destination: RydarLinks.privacyPolicy)
             }
 
+            VehicleProfileSection()
+
             Section {
                 ForEach(TreadChoice.allCases) { choice in
                     TreadChoiceButton(choice: choice, selection: $tread)

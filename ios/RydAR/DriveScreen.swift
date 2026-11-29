@@ -40,14 +40,27 @@ struct DriveScreen: View {
                     .foregroundStyle(RydarTheme.accent)
                 Text("Put the phone away.")
                     .font(.largeTitle.bold())
-                Text(trip.drive.isPaused ? "Warnings paused." : "Warnings are on.")
+                Text(warningStatusLine(paused: trip.drive.isPaused, availability: trip.drive.warningAvailability))
                     .font(.title2.weight(.semibold))
+                    .accessibilityIdentifier("warningStatus")
+                if let line = trip.drive.noticeLine {
+                    Text(line)
+                        .font(.title3)
+                        .accessibilityIdentifier("driveNotice")
+                }
             } else if trip.drive.isPaused {
                 Text("Paused")
                     .font(.system(.largeTitle, design: .rounded).bold())
                 Text("Warnings paused.")
                     .foregroundStyle(.secondary)
             } else {
+                if let line = trip.drive.noticeLine {
+                    Text(line)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(RydarTheme.warningText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("driveNotice")
+                }
                 RydarEyebrow(text: "Next curve")
                 if let distance = trip.drive.distanceMeters, distance.isFinite, distance >= 0 {
                     let shown = distanceText(meters: distance)
@@ -106,6 +119,7 @@ struct DriveScreen: View {
                             .accessibilityIdentifier("riderLocation")
                     }
                 }
+                WetRoadToggle()
                 if let measured = trip.drive.measuredSpeedMPH,
                    let prompt = trip.drive.promptSpeedMPH,
                    measured - prompt > 3 {
