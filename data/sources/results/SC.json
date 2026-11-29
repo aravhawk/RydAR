@@ -1,0 +1,155 @@
+{
+ "state": "SC",
+ "build": {
+  "state": "SC",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 222356,
+    "filled": 118305
+   },
+   "surface_by_class": {
+    "paved_by_class": 3748
+   },
+   "gap_geometry_decision": "auto: hpms local share 0.677 >= 0.25"
+  },
+  "primary_features": 274778,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 128436.2,
+  "surface_pct_km_primary": {
+   "paved": 5.48,
+   "unpaved": 0.0,
+   "unknown": 94.52
+  },
+  "osm_km": 160113.1,
+  "hpms_local_share": 0.677,
+  "surface_pct_km_final": {
+   "paved": 55.76,
+   "unpaved": 10.13,
+   "unknown": 34.11
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [
+   {
+    "name": "SCDOT EGIS OTHER_ROADS",
+    "url": "https://gis.scdot.org/hosting/rest/services/EGIS_No_Imagery/MapServer/17",
+    "license_class": "restricted",
+    "reason": "SCDOT terms bar derivative works and publication without written permission"
+   }
+  ],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 13:22:32 GMT",
+  "extract_sha256": "378a2fc91fe826325e1e9d4a217222b7846e23c7c9244c8ba4fe981e7f3a9897",
+  "download_s": 411.5,
+  "ways": 274778,
+  "way_km": 128436.15096294886,
+  "vertices": 4427791,
+  "vertices_per_km": 34.47,
+  "t_read_s": 412.5,
+  "curves_detected": 159685,
+  "curves_dropped_other_state_or_offshore": 4,
+  "curves": 159681,
+  "curves_clean": 116800,
+  "records_bytes": 105545728,
+  "t_total_s": 472.2,
+  "t_detect_and_write_s": 59.7
+ },
+ "pack": null,
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "hpms",
+  "b": "osm",
+  "surface_known_share_a_pct": 55.63,
+  "surface_known_share_b_pct": 62.14,
+  "app_eligible_both": {
+   "hpms_curves": 116800,
+   "osm_curves": 104723,
+   "hpms_recalled_by_osm_pct": 53.8,
+   "osm_confirmed_by_hpms_pct": 60.06,
+   "radius_agreement": {
+    "pairs": 62835,
+    "median_abs_diff_ft": 6.62,
+    "median_abs_diff_pct": 4.18,
+    "within_10pct": 70.99,
+    "within_20pct": 88.26,
+    "median_ratio_b_over_a": 1.0005
+   },
+   "surface_agreement_known_both": {
+    "pairs": 43812,
+    "agree_pct": 99.11
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "hpms_curves": 116800,
+   "osm_curves": 221417,
+   "hpms_recalled_by_osm_pct": 79.01,
+   "osm_confirmed_by_hpms_pct": 42.06,
+   "radius_agreement": {
+    "pairs": 92282,
+    "median_abs_diff_ft": 9.18,
+    "median_abs_diff_pct": 6.08,
+    "within_10pct": 63.34,
+    "within_20pct": 83.44,
+    "median_ratio_b_over_a": 0.9973
+   },
+   "surface_agreement_known_both": {
+    "pairs": 57084,
+    "agree_pct": 99.17
+   }
+  },
+  "seconds": 45.6,
+  "state": "SC",
+  "osm_curves_total": 221417
+ },
+ "osm_baseline": {
+  "state": "SC",
+  "source": "osm",
+  "extract": "south-carolina-latest.osm.pbf",
+  "extract_bytes": 166938621,
+  "extract_sha256": "c5d6e221eb86eae14efb10b88a7595201003b686f5b0b16387b3d507e6f1bdbe",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:00:23 GMT",
+  "ways": 284983,
+  "way_km": 160113.0836538195,
+  "vertices": 4106972,
+  "vertices_per_km": 25.65,
+  "t_read_s": 127.8,
+  "curves_detected": 223786,
+  "curves_dropped_other_state_or_offshore": 2369,
+  "curves": 221417,
+  "curves_clean": 104723,
+  "records_bytes": 149504000,
+  "t_total_s": 209.3,
+  "t_detect_and_write_s": 81.5
+ },
+ "stages": {
+  "osm": {
+   "seconds": 210.1,
+   "finished": "2026-11-29T13:15:40Z"
+  },
+  "build": {
+   "seconds": 473.3,
+   "finished": "2026-11-29T13:23:34Z"
+  },
+  "validate": {
+   "seconds": 45.8,
+   "finished": "2026-11-29T13:24:19Z"
+  }
+ }
+}

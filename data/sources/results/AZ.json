@@ -77,7 +77,33 @@
   "t_total_s": 149.8,
   "t_detect_and_write_s": 25.9
  },
- "pack": null,
+ "pack": {
+  "code": "AZ",
+  "format": "rydc",
+  "curves": 35633,
+  "build_stats": {
+   "records_in": 60440,
+   "records_kept": 35633,
+   "dropped_unwarnable": 24807,
+   "tiles": 6097,
+   "names": 9491,
+   "groups": 15,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 1469559,
+   "bytes_header": 64,
+   "bytes_groups": 500,
+   "bytes_names": 313171,
+   "bytes_dir": 37686,
+   "bytes_tiles": 1118138,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 1469559,
+  "sha256": "1ca1fc5b629f731280e0b9a6c5cb7f70a45519037f6c59346353af8e56757464",
+  "extract_sha256": "90491c279d73bc6b4f6c6588e9a6df1a0dca01cec384c6b1c0cba0b9dfd5b405",
+  "extract_last_modified": "Sun, 29 Nov 2026 13:07:25 GMT",
+  "records_curves": 60440,
+  "pack_seconds": 515.9
+ },
  "validation": {
   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
   "a": "hpms",

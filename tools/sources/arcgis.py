@@ -57,6 +57,23 @@ def download(layer: str, out_dir: Path, where: str = "1=1", fields: str = "*", o
     done = out_dir / "DONE"
     if done.exists():
         return {**json.loads(done.read_text()), "resumed": True}
+    lock = out_dir / "LOCK"
+    while lock.exists() and not done.exists():
+        try:
+            os.kill(int(lock.read_text()), 0)
+        except (ProcessLookupError, ValueError):
+            break
+        time.sleep(20)
+    if done.exists():
+        return {**json.loads(done.read_text()), "resumed": True}
+    lock.write_text(str(os.getpid()))
+    try:
+        return _download(layer, out_dir, pages, done, where, fields, oid_field, page_size, log, out_sr)
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+def _download(layer, out_dir, pages, done, where, fields, oid_field, page_size, log, out_sr) -> dict:
     started = time.time()
     info = get_json(layer, {"f": "json"})
     limit = page_size or int(info.get("maxRecordCount") or 1000)
