@@ -62,7 +62,7 @@ bench = {name: load(f"bench/{name}.json") for name in ("old", "us", "us_exact")}
 wanted = ("open_ms", "near_550m_first_pass", "near_550m_second_pass", "viewport_0.05deg_limit400_with_coordinates", "viewport_0.3deg_limit800_points_only",
           "curve_by_id", "search_roads_limit8", "rss_kb_before_open", "rss_kb_after_open", "rss_kb_after_queries", "rss_kb_peak_hwm", "id_and_search_index_build_ms")
 latency = {k: {w: v for w, v in d.items() if w in wanted} for k, d in bench.items()}
-ci = (W / "ci_measure.txt").read_text().splitlines() if (W / "ci_measure.txt").exists() else []
+ci = [l for l in (W / "ci_measure.txt").read_text().splitlines() if l.startswith("RYDU-MEASURE ")] if (W / "ci_measure.txt").exists() else []
 
 result = {
     "generated_by": "python3 tools/rydu/assemble_results.py <work dir>",
@@ -149,7 +149,7 @@ for variant, label in (("rydu_exact_radius", "exact"), ("rydu_0.01ft_radius", "0
     for e in equality[variant]:
         w(f"| {label} #{e['box']} | {e['old_curves']:,} / {e['new_curves']:,} | {e['mismatches'] or 'none'} | {pct(e['max_radius_delta_ft'])} | {e['radius_bit_differences']:,} | {pct(e.get('max_marker_displacement_m'))} | {pct(e.get('max_bbox_delta_degrees'))} |")
 w("")
-w("The marker (the map pin) is stored as an 8 bit fraction of the path length, as in RYDC. The engine does not use it when a curve has coordinates. The 0.01 ft rows were run before the marker and bounding box columns were added to the comparison.")
+w("The marker (the map pin) is stored as an 8 bit fraction of the path length, as in RYDC, so the pin can sit up to about 1.1 m from the reference position; the engine does not use it when a curve has coordinates. Bounding boxes are identical. The 0.01 ft rows were run before the marker and bounding box columns were added to the comparison.")
 w("")
 w("### The 1.0 m tolerance RYDC packs, for contrast (WS1, Arkansas, 4,000 synthetic drives)")
 w("")
@@ -194,5 +194,5 @@ w(f"| start position + id index | {round(lo['bits_per_curve_by_field']['start po
 w("")
 w("Estimated floor for the same information: the coordinates cannot go much below 2.8 bits per step (about 32 bits instead of 38), radius not below about 13.8, so about **104 bits per curve (about 87 MB)** for the 0.01 ft radius mode and about 142 bits (about 120 MB) for exact radius (the exact delta needs about 38 bits of true entropy). RYDU reaches " + f"{lo['bits_per_curve']} and {ex['bits_per_curve']}: within 7 to 9 percent of that estimate. The exact-radius delta spends 7 raw bits on a bit-length that is almost constant; modelling it would save about 5 bits per curve (about 4 MB).")
 w("")
-w("To reach 100x against the SQLite reference a curve would need 45 bits, less than its radius (13.8), marker (7.3), deflection (5.8) and start position (20.3) cost together (47), before any coordinates. Losing any of those fields changes either the spoken warning or the map, and the 1.0 m tolerance packs already change 3.8% of synthetic drives (WS1), so the measured frontier of a lossless, warning-identical file is about 40x for 0.01 ft radius and about 29x for exact radius against the SQLite reference, and 1.9x to 2.7x against the RYDC packs.")
+w("To reach 100x against the SQLite reference a curve would need 45 bits. Its radius (13.8 to 14.9), start position and id (28) and coordinates (about 32 to 38) alone are about 75 to 80 bits, and those decide the warnings: the radius is compared with the speed, the polyline is what the engine measures against (WS1: moving it about a metre changes about 5.6% of synthetic drives; the 1.0 m tolerance packs change 3.8%). Even dropping the two map-only fields, deflection and marker (13 bits), would leave about 97 bits, 46x. So the measured frontier of a lossless, warning-identical file is about 40x (0.01 ft radius, one flipped warning in 24,000 drives) and 29x (exact radius, none flipped) against the SQLite reference, and 2.7x and 1.9x against the RYDC packs.")
 (ROOT / "docs" / "results" / "ws11-offline-us.md").write_text("\n".join(lines).replace("§", chr(96)) + "\n")
