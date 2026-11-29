@@ -8,6 +8,7 @@ struct HomeScreen: View {
     @AppStorage("rydar.dashEnabled") private var dashEnabled = true
     @AppStorage(TreadStore.choiceKey) private var treadRaw = ""
     @StateObject private var readiness = TripReadinessMonitor()
+    @StateObject private var statePacks = StatePackController()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
 
@@ -40,6 +41,10 @@ struct HomeScreen: View {
                             .foregroundStyle(readiness.readiness == .outsideArkansas ? Color.primary : Color.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("tripReadiness")
+                    }
+                    if MultiStateFlag.isEnabled(), readiness.readiness == .outsideArkansas {
+                        StatePackPrompt(controller: statePacks, coordinate: readiness.coordinate)
+                            .task { await statePacks.refresh() }
                     }
                     if tread?.replaceBeforeDriving == true {
                         Text("Replace your tires before driving.")
@@ -74,6 +79,7 @@ struct HomeScreen: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .onAppear { readiness.refresh() }
+        .onChange(of: statePacks.installed) { _, _ in readiness.refresh() }
         .onDisappear { readiness.stop() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { readiness.refresh() } else { readiness.stop() }

@@ -123,7 +123,7 @@ struct MapScreen: View {
     @State private var curves: [Curve] = []
     @State private var counties: [CurveCounty] = []
     @State private var selected: Curve?
-    @State private var countyName = "All of Arkansas"
+    @State private var countyName = CoverageCopy.allRegions()
     @State private var showPaved = true
     @State private var showUnpaved = true
     @State private var wide = true
@@ -214,7 +214,7 @@ struct MapScreen: View {
                   coordinate.latitude.isFinite,
                   abs(coordinate.latitude) > 0.01 || abs(coordinate.longitude) > 0.01 else { return }
             framed = true
-            countyName = "All of Arkansas"
+            countyName = CoverageCopy.allRegions()
             move(to: .region(MKCoordinateRegion(
                 center: coordinate,
                 latitudinalMeters: 3200,
@@ -370,7 +370,7 @@ struct MapScreen: View {
 
     private func showAll() {
         searchGeneration += 1
-        countyName = "All of Arkansas"
+        countyName = CoverageCopy.allRegions()
         selected = nil
         move(to: .region(Self.arkansas))
     }
@@ -566,7 +566,7 @@ private struct MapSearchControls: View {
 
     private var countyMenu: some View {
         Menu {
-            Button("All of Arkansas", systemImage: "map", action: onShowAll)
+            Button(CoverageCopy.allRegions(), systemImage: "map", action: onShowAll)
             ForEach(counties) { county in
                 Button(county.name, systemImage: "mappin.and.ellipse") { onCounty(county) }
             }

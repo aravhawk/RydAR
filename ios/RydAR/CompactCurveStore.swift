@@ -714,15 +714,14 @@ enum BundledCurveStore {
         return compose(bundled: bundled, defaults: defaults, packs: packs)
     }
 
-    /// Multi-state coverage: installed state packs join the bundled store. With the flag off, or with
-    /// no pack installed, this returns `bundled` itself.
+    /// Multi-state coverage: installed state packs join the bundled store, including packs installed
+    /// later. With the flag off this returns `bundled` itself.
     static func compose(
         bundled: any CurveStore,
         defaults: UserDefaults = .standard,
         packs: StatePackStore? = StatePackStore.shared
     ) -> any CurveStore {
         guard MultiStateFlag.isEnabled(defaults), let packs else { return bundled }
-        let extra = packs.openStores()
-        return extra.isEmpty ? bundled : MultiStateCurveStore(primary: bundled, packs: extra)
+        return MultiStateCurveStore(primary: bundled, packs: packs)
     }
 }

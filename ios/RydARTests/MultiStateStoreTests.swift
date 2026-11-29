@@ -111,6 +111,7 @@ final class MultiStateStoreTests: XCTestCase {
 
     func testFlagOffIsTheBundledStoreItselfAndIgnoresInstalledPacks() async throws {
         try await installOklahoma()
+        defaults.set(false, forKey: MultiStateFlag.defaultsKey)
         let bundled = ArkansasStub()
         let store = BundledCurveStore.compose(bundled: bundled, defaults: defaults, packs: packs)
         XCTAssertTrue(store is ArkansasStub, "flag off returns the bundled store unchanged")
@@ -118,9 +119,21 @@ final class MultiStateStoreTests: XCTestCase {
         XCTAssertTrue(store.curves(nearLatitude: StatePackFixture.curveLatitude, longitude: StatePackFixture.curveLongitude, radiusMeters: 200).isEmpty)
     }
 
-    func testFlagOnWithNoPackInstalledIsTheBundledStore() {
+    func testFlagOnWithNoPackStillAnswersArkansasAndPicksUpALaterInstall() async throws {
         defaults.set(true, forKey: MultiStateFlag.defaultsKey)
-        XCTAssertTrue(BundledCurveStore.compose(bundled: ArkansasStub(), defaults: defaults, packs: packs) is ArkansasStub)
+        let store = BundledCurveStore.compose(bundled: ArkansasStub(), defaults: defaults, packs: packs)
+        XCTAssertNotNil(store.curve(id: "007-2-3"))
+        XCTAssertNil(store.curve(id: StatePackFixture.curveID))
+        try await installOklahoma()
+        XCTAssertNotNil(store.curve(id: StatePackFixture.curveID), "a pack installed while the app runs is used without a relaunch")
+        try packs.remove("OK")
+        XCTAssertNil(store.curve(id: StatePackFixture.curveID))
+    }
+
+    func testTheShippedDefaultIsOneConstantAndAStoredValueOverridesIt() {
+        XCTAssertEqual(MultiStateFlag.isEnabled(defaults), MultiStateFlag.defaultEnabled)
+        defaults.set(!MultiStateFlag.defaultEnabled, forKey: MultiStateFlag.defaultsKey)
+        XCTAssertEqual(MultiStateFlag.isEnabled(defaults), !MultiStateFlag.defaultEnabled)
     }
 
     #if !os(Linux)
@@ -132,6 +145,7 @@ final class MultiStateStoreTests: XCTestCase {
             )
         }
         try await installOklahoma()
+        defaults.set(false, forKey: MultiStateFlag.defaultsKey)
         XCTAssertEqual(readiness(latitude: 35.47, longitude: -97.52), .outsideArkansas, "flag off: the pack is ignored")
         defaults.set(true, forKey: MultiStateFlag.defaultsKey)
         XCTAssertEqual(readiness(latitude: 35.47, longitude: -97.52), .ready, "Oklahoma City with the pack installed")
