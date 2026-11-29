@@ -5,8 +5,9 @@ process.env.PASS_CHALLENGE_SECRET = "s".repeat(32);
 delete process.env.DATABASE_URL;
 delete process.env.POSTGRES_URL;
 
-const { default: app, useDatabaseForTests, clientDataHash, pruneStale, screenPasses, curveExists, MAX_BODY_BYTES, MAX_PASSES_PER_CURVE_PER_BATCH } =
+const { default: app, useDatabaseForTests, clientDataHash, pruneStale, screenPasses, MAX_BODY_BYTES, MAX_PASSES_PER_CURVE_PER_BATCH } =
   await import("../server.ts");
+const { curveKnown } = await import("../curveindex.ts");
 const { issueChallenge } = await import("../challenge.ts");
 const { LIMITS } = await import("../ratelimit.ts");
 const { SECRET, APP_ID, assertion, freshDatabase, passFor, realCurveIds, register, softwareKey } = await import("./harness.ts");
@@ -129,8 +130,8 @@ describe("assertions and replay", () => {
 
 describe("what a pass may contain", () => {
   test("unknown curves are dropped; a batch of only unknown curves is refused", async () => {
-    assert.equal(curveExists(curves[0]), true);
-    assert.equal(curveExists("007-9999999-9999999"), false);
+    assert.equal(await curveKnown(curves[0]), true);
+    assert.equal(await curveKnown("007-9999999-9999999"), false);
     const mixed = await send([passFor(curves[0]), passFor("007-9999999-9999999")]);
     assert.deepEqual(await mixed.json(), { stored: 1 });
     assert.equal((await send([passFor("007-9999999-9999999")])).status, 400);
@@ -138,7 +139,7 @@ describe("what a pass may contain", () => {
 
   test("one curve and direction counts at most MAX_PASSES_PER_CURVE_PER_BATCH times per batch", async () => {
     const flood = Array.from({ length: 400 }, () => passFor(curves[0]));
-    assert.equal(screenPasses(flood as never).length, MAX_PASSES_PER_CURVE_PER_BATCH);
+    assert.equal((await screenPasses(flood as never)).length, MAX_PASSES_PER_CURVE_PER_BATCH);
     const response = await send(flood);
     assert.deepEqual(await response.json(), { stored: MAX_PASSES_PER_CURVE_PER_BATCH });
   });

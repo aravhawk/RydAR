@@ -3,7 +3,7 @@ import { neon } from "@neondatabase/serverless";
 import { Hono, type Context } from "hono";
 import { AttestationError, sha256, verifyAssertion, verifyAttestation } from "./appattest.js";
 import { checkChallenge, issueChallenge } from "./challenge.js";
-import { CURVE_IDS_BY_COUNTY } from "./curve-ids.js";
+import { curveKnown, isCurveIdShape } from "./curveindex.js";
 import {
   LIMITS,
   RATE_LIMIT_SCHEMA,
@@ -36,7 +36,6 @@ const COUNTY_FIPS: Record<string, string> = {
 
 const DIRECTIONS = new Set(["N", "NE", "E", "SE", "S", "SW", "W", "NW"]);
 
-const CURVE_ID = /^(\d{3})-\d{1,7}-\d{1,7}$/;
 const APP_VERSION = /^[0-9A-Za-z.+-]{1,32}$/;
 
 export interface PassBody {
@@ -53,18 +52,12 @@ function countyPrefix(county: string): string | null {
   return Object.hasOwn(COUNTY_FIPS, name) ? `${COUNTY_FIPS[name]}-` : null;
 }
 
-function isArkansasCurveID(id: string): boolean {
-  const county = Number(id.slice(0, 3));
-  return county >= 1 && county <= 149 && county % 2 === 1;
-}
-
 function isPass(value: unknown): value is PassBody {
   if (typeof value !== "object" || value === null) return false;
   const row = value as Record<string, unknown>;
   return (
     typeof row.curve_id === "string" &&
-    CURVE_ID.test(row.curve_id) &&
-    isArkansasCurveID(row.curve_id) &&
+    isCurveIdShape(row.curve_id) &&
     typeof row.direction === "string" &&
     DIRECTIONS.has(row.direction) &&
     typeof row.speed_band_mph === "number" &&
@@ -243,23 +236,15 @@ export function parsePayload(bytes: Buffer): PassBody[] | null {
   return passes.every(isPass) ? (passes as PassBody[]) : null;
 }
 
-let curveIndex: Map<string, Set<string>> | null = null;
-
-/** True when the phone ships this curve (the ids in curve-ids.ts come from curves.sqlite). */
-export function curveExists(id: string): boolean {
-  if (!curveIndex) {
-    curveIndex = new Map(
-      Object.entries(CURVE_IDS_BY_COUNTY).map(([county, ids]) => [county, new Set(ids.split(","))]),
-    );
-  }
-  return curveIndex.get(id.slice(0, 3))?.has(id.slice(4)) ?? false;
-}
-
-/** Drops passes for curves that do not exist, then keeps at most MAX_PASSES_PER_CURVE_PER_BATCH per curve and direction. */
-export function screenPasses(passes: PassBody[]): PassBody[] {
+/**
+ * Drops passes for curves that do not exist (see curveindex.ts), then keeps at most
+ * MAX_PASSES_PER_CURVE_PER_BATCH per curve and direction.
+ */
+export async function screenPasses(passes: PassBody[]): Promise<PassBody[]> {
+  const known = await Promise.all(passes.map((pass) => curveKnown(pass.curve_id)));
   const seen = new Map<string, number>();
-  return passes.filter((pass) => {
-    if (!curveExists(pass.curve_id)) return false;
+  return passes.filter((pass, index) => {
+    if (!known[index]) return false;
     const slot = `${pass.curve_id}|${pass.direction}`;
     const count = (seen.get(slot) ?? 0) + 1;
     seen.set(slot, count);
@@ -451,7 +436,7 @@ app.post("/api/pass", async (c) => {
   const payload = Buffer.from(batch.payload, "base64");
   const parsed = parsePayload(payload);
   if (!parsed) return c.json({ error: "invalid passes" }, 400, noStore);
-  const passes = screenPasses(parsed);
+  const passes = await screenPasses(parsed);
   if (passes.length === 0) return c.json({ error: "invalid passes" }, 400, noStore);
   if (!checkChallenge(secret, batch.challenge)) return c.json({ error: "challenge expired" }, 401, noStore);
 

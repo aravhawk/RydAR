@@ -147,7 +147,7 @@ export const pages = [
         ['share', 'Anonymous curve data, your choice', 'After a trip: curve, direction, speed, and hour. You choose in setup and can turn it off in Settings.'],
         ['pin', 'Map location is optional', 'Your browser may offer to center the map on you. It stays in your browser.'],
       ] },
-      { type: 'policy', updated: 'November 2, 2026', sections: [
+      { type: 'policy', updated: 'November 29, 2026', sections: [
         ['What the app sends', [
           'Only if <strong>Share anonymous curve data</strong> is on. You choose during setup, and you can change it anytime in Settings.',
           'After each trip, for each curve you passed, the app sends:',
@@ -163,14 +163,16 @@ export const pages = [
         ]],
         ['How the server knows a batch came from RydAR', [
           'The first time the app shares, it makes a signing key inside your iPhone’s Secure Enclave, and Apple’s App Attest confirms the key belongs to the genuine RydAR app on a real iPhone. Each trip’s batch is then signed with that key, which shows nothing in it was changed and that it isn’t a copy of an earlier batch.',
-          'For each key, the server keeps a one-way fingerprint of the key’s ID, its public key, a counter that blocks replays, and the last day it was used. That record is never stored with or linked to your passes, and it is deleted after 180 days without use. The key itself never leaves your iPhone and isn’t backed up.',
+          'For each key, the server keeps a one-way fingerprint of the key’s ID, its public key, a counter that blocks replays, and the week it was last used (not the day). That record is never stored with or linked to your passes, and it is deleted after 180 days without use. The key itself never leaves your iPhone and isn’t backed up.',
           'Turning sharing off or resetting all data deletes the key. If you share again, the app makes a new one, so later trips can’t be connected to earlier ones.',
         ]],
         ['What the server keeps', [
-          'The five values above for each pass, plus the day it arrived (the day, not the time). RydAR does not store IP addresses. A stored pass can’t be traced back to you, your phone, or a trip.',
+          'The server doesn’t keep passes as separate rows. For each pass it adds one to a counter for that exact combination of curve, direction, hour of day, speed (rounded to the nearest mph), app version, and the day it arrived (the day, not the time). Passes from different trips on the same day land in the same counter, so no stored row belongs to one trip, and the database holds no trip, batch, key, or timestamp that could join rows back together. To keep the physical order of the rows from showing which arrived together, the server periodically rewrites the table sorted by curve.',
+          'A counter that only one pass has reached is still stored. It doesn’t say who drove, but a curve few people drive is a small crowd. The public downloads leave out curves with fewer than 3 passes.',
+          'RydAR doesn’t store IP addresses. To stop abuse, the server counts requests under a scrambled name made from your network address (or your key’s fingerprint) mixed with a secret that changes every day. The name can’t be turned back into an address without that secret, and these counters are deleted after 2 days. A scrambled fingerprint of each batch is kept for 15 days, only so a batch that is sent twice is counted once.',
         ]],
         ['How it’s used', [
-          'To show how drivers take each curve on the public map at rydar.org and in per-county downloads, which list how many passes each curve has and in how many different hours. It is not sold, not used for advertising, not used to track you, and not combined with other data.',
+          'To show how drivers take each curve on the public map at rydar.org and in per-county downloads, which list how many passes each curve has and in how many different hours (curves with fewer than 3 passes are left out). It is not sold, not used for advertising, not used to track you, and not combined with other data.',
         ]],
         ['Who else handles data', [
           { list: [
@@ -188,7 +190,8 @@ export const pages = [
         ]],
         ['How long data is kept', [
           { list: [
-            'Anonymous passes on the server: kept indefinitely to build the map.',
+            'Anonymous pass counters on the server: kept indefinitely to build the map.',
+            'Abuse-limit counters: deleted after 2 days. Batch fingerprints: deleted after 15 days.',
             'Signing-key records on the server: deleted after 180 days without use.',
             'Data on your iPhone: until you reset it or delete the app.',
           ] },

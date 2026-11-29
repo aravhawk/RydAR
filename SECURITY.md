@@ -49,11 +49,11 @@ public reader ──(4) TLS, CDN-cacheable ───────────┘ 
 | | Replay a captured request | Assertion counter must rise; the update that moves it and the insert are one statement | `security.test.ts` "the same assertion cannot be replayed", "two concurrent assertions with one counter store exactly one batch" |
 | | Replay a challenge | Challenges are HMAC-signed, expire after 10 minutes, and are not single-use by design: a reused challenge is harmless because each assertion has its own counter and a repeated attestation only re-registers the same key | `challenge.test.ts`; `security.test.ts` "a stale, forged, or foreign challenge is refused" |
 | **T**ampering | Edit passes in flight | The assertion signs SHA-256(prefix, challenge, payload bytes) | `server.test.ts` "the client data hash matches the app's construction"; `security.test.ts` "a signature made for another app id or another key is refused" |
-| | Skew statistics with garbage | Format and range checks; curve must exist in the shipped table; at most 25 passes per curve and direction per batch; 5,000 passes per key per day | `security.test.ts` "what a pass may contain", "rate limits" |
+| | Skew statistics with garbage | Format and range checks; curve must exist (Arkansas exact list; state packs by shape and Bloom filter, see "Curve id validation across the country"); at most 25 passes per curve and direction per batch; 5,000 passes per key per day | `security.test.ts` "what a pass may contain", "rate limits" |
 | | Resend the same batch to double count | A keyed tag of key hash and payload is remembered for 15 days | `security.test.ts` "the same batch under a fresh assertion is stored once" |
 | | SQL injection | Every statement is parameterised. County names come from a fixed table. | `security.test.ts` "hostile county names never reach the database", "values outside the contract are refused" |
 | **R**epudiation | A key denies sending | Not a goal: passes are anonymous on purpose. | n/a |
-| **I**nformation disclosure | Link a pass to a person or key | No key, IP, or device field exists in `passes`; timestamps are cut to the day | `security.test.ts` "a signed batch is stored with the day only, and nothing links it to the key" |
+| **I**nformation disclosure | Link a pass to a person or key | Passes are stored as day counters (`pass_cells`): no key, IP, device, id or batch field, no time finer than a day; speed to the whole mph | `unlinkability.test.ts` (all six), `security.test.ts` "a signed batch is stored as day counts, and nothing links it to the key" |
 | | Link through rate-limit data | Buckets are named by a keyed daily HMAC and deleted after 2 days; never joined to passes | `security.test.ts` "buckets never hold an IP address or a key hash"; `ratelimit.test.ts` "bucket names are keyed, per kind, and change every UTC day" |
 | | Errors or logs leak internals | One generic 500 body; the log line is the exception class name only | `security.test.ts` "a database failure answers with a bare 500 and leaks nothing" |
 | | Cross-origin reads | No CORS headers are ever sent; responses carry `nosniff`, `no-referrer`, a CSP of `default-src 'none'`, and CORP `same-origin` | `security.test.ts` "API responses carry security headers and no CORS grant" |
@@ -73,15 +73,15 @@ public reader ──(4) TLS, CDN-cacheable ───────────┘ 
 
 **Learn where someone drove.**
 - Over the network: TLS, no cookies, no IP stored (below).
-- From the database: see the "attacker with full DB access" section. The honest answer is that a reader can group passes into probable trips, because rows of one batch are stored next to each other (finding F-12, open).
+- From the database: see the "attacker with full DB access" section. Passes are stored as day counters, not rows (finding F-12, fixed), so there is no per-pass row to group; the limit is the compaction window below.
 
 **Take the service down.** Floods are cut by the buckets and the body limit. A flood of requests that never reach the bucket (for example a volumetric attack) is the platform's job. If the database is down, the limiter lets requests through, and then the insert fails with a 500, so uploads stop anyway.
 
 ## Aggregation and poisoning
 
-The only aggregation the server publishes is `/api/export/<county>.csv`: per curve, the number of passes and the number of distinct hours. No speed is aggregated or published today. The poisoning controls therefore bound **counts**:
+The only aggregation the server publishes is `/api/export/<county>.csv`: per curve, the number of passes and the number of distinct hours, for curves with at least 3 passes. No speed is aggregated or published today. The poisoning controls therefore bound **counts**:
 
-- passes for curves not in the shipped table are dropped (168,357 curves in `web/curve-ids.ts`, generated from `ios/RydAR/curves.sqlite`, checked by `npm run check:curve-index`);
+- passes for curves that do not exist are dropped (Arkansas GIS ids: exact list of 168,357; state-pack ids: grammar, state code and a per-state Bloom filter once generated, see below; checked by `npm run check:curve-index`);
 - one batch counts a curve and direction at most 25 times;
 - one key adds at most 5,000 passes a day;
 - a resent batch counts once.
@@ -92,29 +92,49 @@ A per-key per-curve cap over several days cannot be enforced without storing whi
 
 | Table | Columns | Kept |
 |---|---|---|
-| `passes` | id, curve id, direction, speed (mph, as recorded), hour of day (0–23), app version, **day** (midnight UTC) | Indefinitely. Only key records and the helper tables below expire. |
+| `pass_cells` | curve id, direction, hour of day (0-23), speed (whole mph), app version, **day**, **n** (how many passes fell in this exact cell that day) | Indefinitely. |
 | `app_keys` | SHA-256 of the key id, the public key, last assertion counter, **week** of last use | Deleted after 180 days without use. |
 | `batch_seen` | HMAC tag of key hash and payload, day | 15 days. |
 | `rate_limits` | HMAC bucket name, token count, last update time | 2 days. |
 
-Deletion runs on about one in ten successful uploads or registrations, not on a schedule. If nobody uploads, expired rows wait for the next upload. A scheduled job would make the 180 days exact. That needs a Vercel cron entry, which is an infrastructure change, so it is a recommendation (below).
+There is no table with one row per pass. Before this change there was (`passes`, with an identity id and a one-day timestamp). On first use after deploy the server folds that table into `pass_cells` in one atomic statement and drops it. Dead row versions from the old table remain on disk until Postgres vacuums them, and Neon backups or branches taken before the migration still contain the old table.
 
-**Never stored by our code:** IP address, user agent, any request header, the raw key id as such (but see below), device model, OS, precise time (the day is the finest value in `passes`), or a trip identifier. The platform's own request logs are outside this code. The privacy page already says that Vercel handles IP addresses to deliver requests.
+Deletion and compaction run on traffic, not on a schedule: about one successful write in ten prunes expired rows, and about one in a hundred also compacts. If nobody uploads, expired rows wait for the next upload. A scheduled job would make the 180 days exact. That needs a Vercel cron entry, which is an infrastructure change, so it is a recommendation (below).
+
+**Never stored by our code:** IP address, user agent, any request header, a trip identifier, a batch identifier, any timestamp finer than a day, or the key id in a form that sits beside passes. The platform's own request logs are outside this code; the privacy page says Vercel handles IP addresses to deliver requests.
 
 **What cannot be linked, and why:**
-- *A pass to a key:* the `INSERT` into `passes` has no key column and no key value in scope. `app_keys` has no pass column. A test lists the columns of `passes`.
-- *Two passes of one key to each other:* nothing in a row identifies the key, and the phone replaces the key after Reset all data or when sharing is turned off.
+- *A counter to a key:* the statement that adds to `pass_cells` has no key column and no key value in scope. `app_keys` has no pass column. A test lists the columns of `pass_cells`.
+- *Two cells to the same batch (F-12):* a cell is shared by every batch that day with the same curve, direction, hour, whole-mph speed and app version, and holds only a count. A row has no id, no batch field and no time finer than a day. Test: two batches that land in one cell leave one row with `n = 2`.
+- *Rows to a batch by position on disk:* `compactCells` rewrites the table sorted by its primary key, so physical order carries curve order, not arrival order. Measured in `docs/results/ws7-security.md`: with the old schema 96.69% of physically adjacent row pairs came from the same batch; after compaction the figure is near chance.
+- *Two passes of one key to each other:* nothing in a cell identifies the key, and the phone replaces the key after Reset all data or when sharing is turned off.
 - *A key to an IP address:* the bucket names are HMACs under a key that changes every UTC day and is derived from a secret that is not in the database. Without the secret the names cannot be reversed or matched to an address. Rows are gone in 2 days.
 
 **Honest limits:**
-1. *Batch adjacency (F-12, open).* The rows of one batch are inserted by one statement and get consecutive ids and adjacent disk positions. A database reader can therefore group rows into probable batches, i.e. a set of curves driven in one trip on one day. The phone shuffles the order inside a batch, so the order of the trip is not revealed, but the set is. The privacy page says a stored pass "can't be traced back to … a trip". That is stronger than what the database guarantees against a database reader. Fix needs a change to what is stored (daily aggregates instead of rows, or a periodic shuffle job) and a wording change.
-2. *Key to batch by elimination.* Last use is kept to the week, not the day, which makes this much harder, but a week in which only one batch arrived still ties that key's counter step to that batch.
-3. *The hash of the key id does not hide the key id from a database reader.* The stored public key is enough to compute the key id. The hash only keeps the raw id out of the table and out of lookups.
-4. *Quasi-identifiers.* A curve on a lightly used road, plus day and hour, can point at the one person who drove it. Publishing counts below a minimum would reduce this. The export is today public per curve.
+1. *Compaction window.* Counters created since the last compaction still sit in arrival order, so until the next compaction a reader who looks at physical order sees which new cells were created together. The measurement shows the before-compaction value equals the old schema's. At one compaction per hundred uploads the expected window is about a hundred uploads. To close it, run `CLUSTER pass_cells USING pass_cells_pkey` from a cron, at the cost of a short exclusive table lock.
+2. *Cells of one pass.* A cell with `n = 1` is one pass: curve, direction, hour, speed and day. It does not name a person, but whoever already knows when and where someone drove can look for it. Holding back rare cells in storage was not done, because it would mean keeping passes somewhere until enough others arrive. The public export instead leaves out curves with fewer than 3 passes (`MIN_EXPORT_PASSES`). The database itself is not k-anonymous.
+3. *Key to batch by elimination.* Last use is kept to the week, not the day, but in a week where only one batch arrived, that key's counter step ties it to that batch. The batch tag is an HMAC, so a reader without `PASS_CHALLENGE_SECRET` cannot link it to anything.
+4. *The hash of the key id does not hide the key id from a database reader.* The stored public key is enough to compute the key id. The hash only keeps the raw id out of the table and out of lookups.
+5. *Quasi-identifiers.* A curve on a lightly used road, plus day and hour, can point at the one person who drove it.
 
-**An attacker with full database access (no secrets)** learns: every pass (curve, direction, exact speed, hour, version, day); how many installs have been active in the last 180 days; each key's public key and how many batches it has sent; probable batch groupings (limit 1). They do **not** learn IP addresses, any key-to-pass link recorded by us, names, device details, or times finer than a day for passes.
+**An attacker with full database access (no secrets)** learns: for every curve, direction, hour, whole-mph speed and day, how many passes there were; how many installs were active in the last 180 days; each key's public key and how many batches it has sent. They do **not** learn IP addresses, any key-to-pass link, the trip or batch of any pass, names, device details, or times finer than a day. Counters created since the last compaction additionally reveal the order in which they were first created.
 
-**If they also hold `PASS_CHALLENGE_SECRET`** they can recompute bucket names. For the last two days they can then test whether a known IP address or a known key hash was active, and read the second-level time and remaining tokens, which reveal batch sizes. Keep the secret out of the database, out of logs, and rotate it if exposed. Rotating invalidates challenges issued in the last 10 minutes and forgets batch tags, so a retry in the next 15 days may count twice.
+**If they also hold `PASS_CHALLENGE_SECRET`** they can recompute bucket names. For the last two days they can then test whether a known IP address or a known key hash was active, and read the second-level time and remaining tokens, which reveal batch sizes. For 15 days they can also test a guessed batch payload against `batch_seen`. Keep the secret out of the database and logs, and rotate it if exposed. Rotating invalidates challenges issued in the last 10 minutes and forgets batch tags, so a retry in the next 15 days may count twice.
+
+## Curve id validation across the country
+
+A pass names a curve. The server refuses ids that name no curve, so a device cannot fill the table with invented cells. The apps use two kinds of ids:
+
+| Form | Example | Check |
+|---|---|---|
+| Arkansas GIS | `007-2-3` | Exact: 168,357 ids from `ios/RydAR/curves.sqlite` in `web/curve-ids.ts`. |
+| State pack (OSM) | `AL-16-1204-3` | Grammar (two capitals, UTM zone 1-60, chain, index, ASCII digits), state code present in the pack manifest, then the state's Bloom filter if one has been generated. |
+
+The pack manifest lists 43 states and 3,711,511 curves, and carries no ids. Shipping every id would put millions of entries inside the function, so each state gets a Bloom filter at a target false-positive rate of 0.1%. All 43 together are 6.7 MB raw (8.9 MB as generated TypeScript). The largest (Pennsylvania, 216,440 curves) is 389 KB, loads in 0.06 ms and answers a lookup in 1.7 microseconds on this machine. Each filter is a lazily imported module, so a request reads one state's filter, not all. A filter never refuses a real curve; it accepts about 1 in 1,000 invented ids. A synthetic test at the largest state's real size measured 994 false positives in 1,000,000 probes (0.0994%; the formula gives 0.1000%).
+
+**Not done yet:** no state filter is committed, because state curve ids live only in the pipeline's record databases, which are not in this repository. Until a state's filter is generated, its ids are accepted on shape alone (grammar, state code, and the same per-batch and per-key caps). That bounds invented cells to 25 per curve and direction per batch and 5,000 passes per key per day, but does not stop them. Generate the filters with `node security/make-curve-index.mjs --manifest data/state-manifest.json --records <dir of ST.sqlite>`, commit `web/curve-index/`, and run `npm run check:curve-index`. A state missing from the manifest is refused outright, so regenerate `curve-index/manifest.ts` whenever the manifest gains a state (it was built from a manifest with 43 of 51 states). Filters are rebuilt, not updated, when a pack changes; an id removed from a pack stays accepted until then. The generator indexes only rows the packs ship (no quality flags, not a closed loop, radius at least 50 ft). The id grammar and the generator were exercised on a small hand-made records database, not on real pipeline output.
+
+A determined attacker can copy real ids from the published packs, so this check bounds the *table*, not the *statistics*. Statistics are bounded by the caps above and, before speeds are ever published, by the robust statistics recommended in "Aggregation and poisoning".
 
 ## Controls reference
 
@@ -129,9 +149,11 @@ Deletion runs on about one in ten successful uploads or registrations, not on a 
 | Token-bucket limits, one statement, database clock | `ratelimit.ts` | `ratelimit.test.ts` (Postgres and in-memory agree; 40 concurrent takes spend exactly 10 of 10) |
 | Client address from platform header, IPv6 by /64, `X-Forwarded-For` right-most only | `ratelimit.ts` | `ratelimit.test.ts`, `security.test.ts` "a client cannot pick its bucket with X-Forwarded-For" |
 | Body limit while streaming; JSON only | `server.ts` | `security.test.ts` |
-| Curve must exist; per-curve cap; `app_version` charset | `server.ts` | `security.test.ts` |
+| Curve id must exist (exact list, or shape + state + Bloom filter); per-curve cap; `app_version` charset | `server.ts`, `curveindex.ts`, `bloom.ts` | `security.test.ts`, `nationwide.test.ts` |
+| Passes stored as day counters; compaction; export suppression below 3 passes | `server.ts` | `unlinkability.test.ts`, `security.test.ts` "export counts per curve…" |
 | Resent batch counted once | `server.ts` | `security.test.ts` |
 | Schema migration only when needed | `server.ts` | `security.test.ts` "an old database…" |
+| Folding of the old one-row-per-pass table | `server.ts` | `security.test.ts` "an old one-row-per-pass table is folded into day counts and dropped" |
 | Pruning of keys, tags, buckets | `server.ts` | `security.test.ts` "idle keys, old batch tags, and old rate buckets are deleted" |
 
 ## Dependencies
@@ -145,7 +167,8 @@ These were not done because they touch Vercel configuration, secrets, or other w
 1. **Scheduled pruning.** Add a Vercel cron that calls an endpoint guarded by `CRON_SECRET` and runs `pruneStale`, so the 180-day and 2-day deletions are exact.
 2. **Secret hygiene.** Generate `PASS_CHALLENGE_SECRET` with `openssl rand -base64 48`. The code only checks length ≥ 32; it cannot check randomness.
 3. **Static-site headers.** `web/vercel.json` sets no security headers for HTML pages (CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`). The API now sets its own.
-4. **Privacy wording.** (a) The privacy page and README say the key record keeps "the last day it was used"; it is now the last week. (b) They say IP addresses are not stored. That is still true, but rate limiting keeps a keyed hash of the address for up to 2 days; say so. (c) Soften "can't be traced back to … a trip" until finding F-12 is fixed.
-5. **Fix F-12.** Store daily per-curve aggregates, or run a periodic job that rewrites `passes` in random order and drops the identity column.
-6. **Minimum count for export** (for example 5) to reduce quasi-identifier exposure.
+4. **Privacy wording.** Done in this branch for the privacy page source (web/content/pages.mjs) and README: last-seen week, day counters, 2-day keyed address counters, 15-day batch fingerprints, export suppression. Re-read both against the code before each release. The App Store privacy label has not been checked or changed.
+5. **Close the compaction window.** Run `CLUSTER pass_cells USING pass_cells_pkey` from a cron, and consider compacting on every upload once volume is known.
+6. **Raise the export minimum** (now 3) once volume allows, to reduce quasi-identifier exposure.
+8. **Generate the state Bloom filters** from the pipeline's record databases and commit `web/curve-index/` (see "Curve id validation across the country"). Until then, state-pack ids are checked on shape only.
 7. **Neon:** use a role limited to `SELECT/INSERT/UPDATE/DELETE` on these four tables, and a separate read-only role for any analysis.

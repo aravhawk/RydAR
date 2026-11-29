@@ -59,23 +59,41 @@ test("passes from two batches that land in the same cell are one counter, so the
   assert.deepEqual(shared.map((r) => r.n), [2], "31.5 and 31.6 mph both land in the 32 mph cell: two batches, one row");
 });
 
-test("a batch of distinct cells leaves no way to tell from the rows alone which belong together", async () => {
-  const keys = [softwareKey(), softwareKey(), softwareKey()];
-  for (const key of keys) await register(database.db, key);
-  const owner = new Map<string, number>();
-  for (const [index, key] of keys.entries()) {
-    const own = curves.slice(index * 150, index * 150 + 150);
-    for (const id of own) owner.set(id, index);
-    await upload(key, own.map((id) => passFor(id)), `198.51.100.${index + 10}`);
+test("after compaction, rows next to each other on disk are no more likely to share a batch than chance", async () => {
+  const batches = 30;
+  const size = 20;
+  const key = softwareKey();
+  await register(database.db, key);
+  const all = realCurveIds(2_000).filter((_, i) => i % 3 === 0).slice(0, batches * size);
+  let seed = 99;
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
   }
+  const owner = new Map<string, number>();
+  all.forEach((id, i) => owner.set(id, Math.floor(i / size)));
+  const realRandom = Math.random;
+  Math.random = () => 0.999;
+  try {
+    for (let b = 0; b < batches; b++) {
+      await upload(key, all.slice(b * size, (b + 1) * size).map((id) => passFor(id)), `10.1.${b}.1`);
+    }
+  } finally {
+    Math.random = realRandom;
+  }
+  const fraction = async () => {
+    const order = (await rows("SELECT curve_id FROM pass_cells ORDER BY ctid")).map((r) => r.curve_id);
+    assert.equal(order.length, batches * size);
+    let same = 0;
+    for (let i = 1; i < order.length; i++) if (owner.get(order[i]) === owner.get(order[i - 1])) same++;
+    return same / (order.length - 1);
+  };
+  assert.ok((await fraction()) > 0.9, "before compaction a batch sits together");
   await compactCells(database.db);
-  const physical = (await rows("SELECT curve_id FROM pass_cells ORDER BY ctid")).map((r) => r.curve_id);
-  assert.equal(physical.length, 450);
-  let sameBatchNeighbours = 0;
-  for (let i = 1; i < physical.length; i++) if (owner.get(physical[i]) === owner.get(physical[i - 1])) sameBatchNeighbours++;
-  const ordered = [...physical].sort();
-  assert.deepEqual(physical, ordered, "physical order is key order, which says nothing about arrival");
-  assert.ok(sameBatchNeighbours < 449, "neighbours in key order are not all from one batch");
+  const after = await fraction();
+  const chance = (size - 1) / (batches * size - 1);
+  assert.ok(after < chance * 3, `after compaction ${after} vs chance ${chance}`);
 });
 
 test("before compaction rows sit in arrival order; compaction removes that", async () => {
