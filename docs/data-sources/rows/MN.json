@@ -1,0 +1,76 @@
+{
+ "state": "MN",
+ "name": "Minnesota",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "MnDOT Roadway Surface Material (BASIC_PAVEMENT_TYPE LRS events) on MnDOT Roadway Routes",
+  "publisher": "Minnesota Department of Transportation (MnDOT), Transportation Data & Analysis",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=82b97e4746934c41a61c173d56ce43f0",
+  "endpoint_url": "https://webgis.dot.state.mn.us/65agsf1/rest/services/sdw_incdt/BASIC_PAVEMENT_TYPE/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (polyline LRS events with geometry, NAD83 UTM 15N)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly) plus groupByFieldsForStatistics on BASIC_PAVEMENT_TYPE_DESC"
+  },
+  "license": {
+   "stated": true,
+   "text": "\"By accepting this data, the user agrees not to transmit this data or provide access to it or any part of it to another party or the public unless the user shall include with the data a copy of the disclaimer. The disclaimer can be found in Section 6 of this document (Distribution Liability). For local roads, this information was populated from regional default values.\"",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/82b97e4746934c41a61c173d56ce43f0?f=json"
+  },
+  "bulk_download": "maxRecordCount 4000 with resultOffset pagination; 378,297 features, so about 95 requests.",
+  "feature_count": 378297,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Routes item: 'Routes represent road centerlines for all public roads within the state of Minnesota' with route systems incl. County State Aid Highway, County Road, Township Road. ROUTES ROUTE_SYSTEM counts: 10 165,370; 08 79,554; 21 34,471; 30 22,686; ... (31 codes). Surface events total ~487,000 km of Shape__Length (UTM metres) (~302,000 mi vs Minnesota's ~139,000 public-road miles, so likely both inventory directions; not verified)."
+  },
+  "vertex_density": {
+   "median_spacing_m": 77.8,
+   "vertices_per_km": 5.8,
+   "sample_km": 1240.9,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "BASIC_PAVEMENT_TYPE_DESC (code BASIC_PAVEMENT_TYPE)",
+   "values": "Bituminous 231,969 (219,490 km); Aggregate/Gravel 113,089 (227,786 km); Dirt/Unimproved 22,873 (29,962 km); Concrete 10,127 (9,768 km); Other 239. Publisher: on local roads values were 'populated from regional default values', i.e. not observed."
+  },
+  "fields": {
+   "name": null,
+   "class": null,
+   "speed_limit": null,
+   "oneway": null,
+   "other": "ROUTE_ID, FROM_MEASURE, TO_MEASURE; ROUTE_NAME, ROUTE_SYSTEM, OWNERSHIP, TRAFFIC_DIRECTION come from sdw_trans/ROUTES by ROUTE_ID; street names from sdw_trans/STREET_NAME"
+  },
+  "updated": "Service exposes no lastEditDate; item modified 2026-07-14."
+ },
+ "fallback": {
+  "name": "MnGeo opt-in county road centerlines + HPMS 2024 + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "MnDOT LRS geometry is coarse (~78 m median vertex spacing) and local surface is defaulted; county NG911 centerlines (opt-in counties only) and OSM give better geometry and observed surface; HPMS has ~0% local surface in Minnesota."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "ArcGIS Online 'MnDOT curves' (only county road safety plan 'Rural Curves' items by a non-MnDOT account, no service URL) and MnDOT_GIS items (sdw_incdt/sdw_trans/sdw_infra services: shoulders, pavement, routes, reference posts; no curve layer)."
+ },
+ "recommendation": "Use MnDOT ROUTES (all public roads) with BASIC_PAVEMENT_TYPE events as primary but treat local-road surface as a regional default and prefer OSM surface tags where present; MnGeo county centerlines/OSM for finer geometry.",
+ "extra_sources": [
+  {
+   "name": "MnDOT Roadway Routes in Minnesota (sdw_trans/ROUTES)",
+   "url": "https://webgis.dot.state.mn.us/65agsf1/rest/services/sdw_trans/ROUTES/FeatureServer/0",
+   "http_status": 200,
+   "note": "356,125 routes, 'all public roads', ROUTE_SYSTEM, OWNERSHIP, TRAFFIC_DIRECTION; 99.4 m median vertex spacing (4.6 vertices/km) on the probe sample."
+  },
+  {
+   "name": "MnGeo Road Centerlines, Compiled from Opt-In Open Data Counties",
+   "url": "https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mngeo/trans_road_centerlines_open/FeatureServer/0",
+   "http_status": 200,
+   "note": "461,935 features; NG911-style county centerlines, only counties that opted in; no surface (not probed further)."
+  }
+ ],
+ "notes": "Tier B because MnDOT says local-road surface was 'populated from regional default values'. The MnDOT distribution terms require passing the disclaimer along with any redistributed data. ROUTE_SYSTEM codes were not decoded here (e.g. 10 and 08 are the large local systems by count)."
+}

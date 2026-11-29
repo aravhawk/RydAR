@@ -1,0 +1,79 @@
+{
+ "state": "MS",
+ "name": "Mississippi",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "MDOT Road Centerlines LRM (MDOT_CO_LRM, November 2025), distributed by MARIS",
+  "publisher": "Mississippi Department of Transportation (MDOT), distributed by the Mississippi Automated Resource Information System (MARIS)",
+  "landing_url": "https://maris.mississippi.edu/HTML/DATA/data_Transportation/MDOTRoadCenterlines.html",
+  "endpoint_url": "https://maris.mississippi.edu/MARISdata/Transportation/MS_MDOTCenterlines_Nov2025.zip",
+  "format": "Zipped shapefile (MS_MDOTLRM_Nov25); also MapServer layers by route class at https://gis.mississippi.edu/server/rest/services/Transportation/MS_MDOTLRM_Nov25/MapServer",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "HEAD (content-length 39,924,033, last-modified 2025-11-10), remote zip listing via tools/httpzip.py, arcgis_probe.py on MapServer/9"
+  },
+  "license": {
+   "stated": true,
+   "text": "\"The Mississippi Department of Transportation (MDOT) Centerlines datasets (MDOT_CO_LRM and MDOT_CO_LRS) have no access or use limitations. These datasets are considered public-domain information and may be accessed, copied, distributed, and used, including for commercial purposes, as permitted by applicable law.\" Requested attribution: \"Source: Mississippi Department of Transportation via MARIS, https://www.mdot.ms.gov\".",
+   "source_url": "https://maris.mississippi.edu/MISC/Transportation/MDOT_Centerlines_Use.pdf"
+  },
+  "bulk_download": "Single statewide zip, 39,924,033 bytes (MS_MDOTLRM_Nov25.shp 69.5 MB, .dbf 78.0 MB uncompressed); legacy editions 2015-Oct 2024 on the same page. The MapServer layers have maxRecordCount 2000 and supportsPagination false, so the zip is the practical bulk path.",
+  "feature_count": 293368,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "MARIS description: 'a complete dataset of roads in the State of Mississippi ... This feature contains the State Maintained Routes as well as Local Roads.' MapServer layer counts: LOCAL 188,983; CR (county roads) 47,708; MS routes 25,433; US 15,075; OR (other) 14,719; Interstate 1,213; NT 237. feature_count is from the shapefile .shx size ((2,347,044-100)/8)."
+  },
+  "vertex_density": {
+   "median_spacing_m": 25.8,
+   "vertices_per_km": 30.2,
+   "sample_km": 118.8,
+   "method": "arcgis_probe.py on MapServer/9 (LOCAL layer); pagination unsupported, so the probe's offset sampling may have repeated the first page"
+  },
+  "surface": null,
+  "fields": {
+   "name": "ROAD_NAME",
+   "class": "ROUTE_CLAS",
+   "speed_limit": null,
+   "oneway": "PASS_DIR (inventory direction)",
+   "other": "SRI, ROUTE_ID, MP_START, MP_END, M_LENGTH, COUNTY, SEG_NO, INV_NO"
+  },
+  "updated": "November 2025 edition (zip last-modified 2025-11-10)."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "HPMS is public domain but has ~0% surface on Mississippi local miles; OSM surface tags are the only statewide local surface source found."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "MARIS Transportation data page and MS_MDOTLRM_Nov25 MapServer; ArcGIS Online searches 'MDOT Mississippi roads' and 'Mississippi DOT surface type' (HDR's Mississippi RCI covers interstate/US/state routes only and has no curve layer)."
+ },
+ "recommendation": "Use the MDOT LRM centerlines (public domain, all state and local roads) as primary geometry with OSM surface tags, since no public surface attribute exists for Mississippi local roads; HPMS 2024 as fallback.",
+ "extra_sources": [
+  {
+   "name": "Mississippi Roadway Characteristics Inventory (RCI), HDR-hosted for MDOT transit study",
+   "url": "https://services.arcgis.com/04HiymDgLlsbhaV4/arcgis/rest/services/Mississippi_RCI/FeatureServer/0",
+   "http_status": 200,
+   "note": "47,803 features on interstate/US/state routes with INVSURFACETYPENMBR, HPMS_SURFACETYPENMBR, SPEEDLIMIT; consultant-owned, empty licenseInfo; state system only."
+  },
+  {
+   "name": "MS_MDOT_Centerlines (Nov 2022) on MFC server",
+   "url": "https://arcsrv.mfc.ms.gov/server/rest/services/Hosted/MS_MDOT_Centerlines/FeatureServer/0",
+   "http_status": null,
+   "note": "Older copy hosted by Mississippi Forestry Commission; not probed."
+  },
+  {
+   "name": "MDEM Transportation (MDOT_CO_LRM on gisonline.ms.gov)",
+   "url": "http://www.gisonline.ms.gov/arcgis/rest/services/MDEQ/MDEM_Transportation/MapServer",
+   "http_status": null,
+   "note": "State GIS copy referenced by gis.ms.gov; not probed."
+  }
+ ],
+ "notes": "No surface attribute on the LRM. A per-state surface would have to come from OSM or from a future MDOT MIRE/RCI data collection (MDOT issued an RFP for roadway inventory data collection; nothing public yet). groupByFieldsForStatistics on the MapServer returned 400, so ROUTE_CLAS counts are per layer, not per value."
+}
