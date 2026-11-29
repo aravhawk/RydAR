@@ -26,8 +26,9 @@ The temporary workflow runs xcodebuild build+test (unsigned, iOS Simulator) on a
 
 | What | Run |
 |---|---|
-| Integration, final | INTEGRATION_RUN_URL |
+| Integration, final | https://github.com/aravhawk/RydAR/actions/runs/46232141485 (commit d88c596: macOS 189 iOS tests, 0 failures; study e2e, Python, web, Lighthouse+axe all green) |
 | Integration, earlier merge | https://github.com/aravhawk/RydAR/actions/runs/46228719056 |
+| Baseline: unmodified main + workflow, 138 original iOS tests (WS5 branch run, ml-only changes) | https://github.com/aravhawk/RydAR/actions/runs/46230856120 (138 tests, 0 failures) |
 | WS3 (PR #13), iOS + Python + Web green | https://github.com/aravhawk/RydAR/actions/runs/46229274264 |
 | WS4 (PR #7), web + python green | https://github.com/aravhawk/RydAR/actions/runs/46225710696 |
 | WS6 (PR #9), 157 iOS tests, 0 failures, study e2e job | see PR #9 checks (commit 252d4be) |
@@ -35,6 +36,15 @@ The temporary workflow runs xcodebuild build+test (unsigned, iOS Simulator) on a
 | WS1, WS2, WS9 | see each PR's checks |
 
 What a green macOS job verifies: the app and all unit tests compile and pass on the simulator, including the original suite. What it does not verify: real-device behaviour, sensors, Core ML on device, camera, App Attest on hardware, App Store signing.
+
+## Test counts
+
+| Suite | Count | Result |
+|---|---|---|
+| iOS XCTest, original suite | 138 | 0 failures (macOS runner, run 46230856120) |
+| iOS XCTest, integration (original + compact store, state packs, study, e2e, others) | 189 | 0 failures (run 46232141485) |
+| Web (node --test) | 83 (was 29) | pass |
+| Python tools/ml/study/stats | see each PR | pass in the Python CI job |
 
 ## WS1: compact curve format (PR #12)
 
