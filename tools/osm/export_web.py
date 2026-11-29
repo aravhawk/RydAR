@@ -89,7 +89,6 @@ def main() -> None:
         print(code, entry, flush=True)
         index_path.write_text(json.dumps(index, indent=1))
     if args.pmtiles and not args.states:
-        inputs = [f"-L{c}:{OUT / 'points' / f'{c}.geojsonl'}" for c in index]
         target = OUT / "pmtiles" / "US-points.pmtiles"
         subprocess.run(["tippecanoe", "-q", "-f", "-o", str(target), "-Z0", "-z9", "--drop-densest-as-needed", "-l", "points",
                         *[str(OUT / "points" / f"{c}.geojsonl") for c in index]], check=True)

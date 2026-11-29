@@ -217,8 +217,12 @@ struct StatePackManager {
     var transport: StatePackTransport = DefaultStatePackTransport()
     var manifestURL: URL?
 
+    /// The shipped default. Nil until a pack host exists; set it to the manifest's https URL then
+    /// (docs/NATIONWIDE.md). A value stored under `manifestURLKey` overrides it.
+    static let defaultManifestURL: String? = nil
+
     static func configuredManifestURL(_ defaults: UserDefaults = .standard) -> URL? {
-        defaults.string(forKey: manifestURLKey).flatMap { URL(string: $0) }
+        (defaults.string(forKey: manifestURLKey) ?? defaultManifestURL).flatMap { URL(string: $0) }
     }
 
     func fetchManifest() async throws -> StatePackManifest {

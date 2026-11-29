@@ -136,6 +136,9 @@ struct SettingsScreen: View {
             Section {
                 LabeledContent("Version", value: Self.versionText)
                 LabeledContent("Road data", value: CoverageCopy.roadDataSource())
+                if MultiStateFlag.isEnabled() {
+                    Link("© OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
+                }
                 Link("rydar.org", destination: RydarLinks.website)
             } header: {
                 Text("About")
