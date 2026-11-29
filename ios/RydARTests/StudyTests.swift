@@ -50,7 +50,7 @@ final class StudyTests: XCTestCase {
     // MARK: Settings
 
     func testStudyIsOffByDefaultAndNeedsConsent() {
-        let settings = StudySettings(defaults: freshDefaults())
+        let settings = StudySettings(defaults: freshDefaults(), available: true)
         XCTAssertFalse(settings.isActive)
         settings.enabled = true
         XCTAssertFalse(settings.isActive, "switch alone is not consent")
@@ -65,7 +65,7 @@ final class StudyTests: XCTestCase {
         let defaults = freshDefaults()
         defaults.set(StudyRules.consentVersion - 1, forKey: StudySettings.consentKey)
         defaults.set(true, forKey: StudySettings.enabledKey)
-        XCTAssertFalse(StudySettings(defaults: defaults).isActive)
+        XCTAssertFalse(StudySettings(defaults: defaults, available: true).isActive)
     }
 
     // MARK: CSV
@@ -235,6 +235,37 @@ final class StudyTests: XCTestCase {
         XCTAssertEqual(try off.study.passCount(), 0)
     }
 
+    // MARK: Build gate (H3)
+
+    func testADefaultBuildHasNoStudyAndNothingCanTurnItOn() {
+        #if STUDY_ENABLED
+        XCTAssertTrue(StudyBuild.isAvailable)
+        #else
+        XCTAssertFalse(StudyBuild.isAvailable, "Settings shows no Research section and no study session can start")
+        #endif
+        let defaults = freshDefaults()
+        let built = StudySettings(defaults: defaults)
+        built.agree()
+        built.assignmentMode = .alwaysMuted
+        XCTAssertEqual(built.isActive, StudyBuild.isAvailable)
+        XCTAssertFalse(StudySettings(defaults: defaults, available: false).isActive, "stored consent and switch do nothing when the build has no study")
+    }
+
+    func testAnUnavailableStudyNeverMutesOrLogsATrip() throws {
+        let control = try runTrip(mode: .alwaysOn, studyOn: false, available: false)
+        XCTAssertFalse(control.speech.spoken.isEmpty)
+        for mode in StudyAssignmentMode.allCases {
+            for driverMode in [DriverMode.adult, .under18] {
+                let run = try runTrip(mode: mode, studyOn: true, driverMode: driverMode, available: false)
+                XCTAssertEqual(run.speech.spoken, control.speech.spoken, "\(mode) \(driverMode): warnings play as normal")
+                XCTAssertEqual(try run.study.passCount(), 0, "nothing is logged to the study store")
+                XCTAssertEqual(run.passLogRows, control.passLogRows)
+            }
+        }
+        let available = try runTrip(mode: .alwaysMuted, available: true)
+        XCTAssertTrue(available.speech.spoken.isEmpty, "the same trip does mute in a study build, so the gate is what stops it")
+    }
+
     func testTeenTripsAreNeverMutedOrLogged() throws {
         let teen = try runTrip(mode: .alwaysMuted, driverMode: .under18)
         XCTAssertFalse(teen.speech.spoken.isEmpty)
@@ -243,7 +274,7 @@ final class StudyTests: XCTestCase {
 
     func testRandomizedTripsAlternateAcrossTwoTrips() throws {
         let study = try makeStore()
-        let settings = StudySettings(defaults: freshDefaults())
+        let settings = StudySettings(defaults: freshDefaults(), available: true)
         settings.agree()
         let engine = try makeEngine(study: study, settings: settings, speech: StudySpyPrompt())
         var conditions: [StudyCondition] = []
@@ -274,9 +305,9 @@ final class StudyTests: XCTestCase {
         var passLogRows: Int
     }
 
-    private func runTrip(mode: StudyAssignmentMode, studyOn: Bool = true, driverMode: DriverMode = .adult) throws -> Run {
+    private func runTrip(mode: StudyAssignmentMode, studyOn: Bool = true, driverMode: DriverMode = .adult, available: Bool = true) throws -> Run {
         let study = try makeStore()
-        let settings = StudySettings(defaults: freshDefaults())
+        let settings = StudySettings(defaults: freshDefaults(), available: available)
         if studyOn { settings.agree() }
         settings.assignmentMode = mode
         let speech = StudySpyPrompt()

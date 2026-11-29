@@ -4,10 +4,13 @@ struct DebriefScreen: View {
     @ObservedObject var trip: TripScreenBridge
     @AppStorage(UnitSystem.key) private var units = UnitSystem.imperial.rawValue
     var onDone: () -> Void
-    @AppStorage("rydar.uploadOptIn") private var uploadOptIn = true
+    @AppStorage(UploadConsent.optInKey) private var uploadOptIn = false
 
     /// The Settings switch can stay on while this trip sent nothing.
     private var uploadSentence: String {
+        if trip.driverMode == .under18 {
+            return "Teen trips are never shared."
+        }
         if !uploadOptIn {
             return "Uploads are off."
         }
@@ -77,6 +80,7 @@ struct DebriefScreen: View {
                     Text(pass.surfaceUsed.rawValue.capitalized)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                    ReportCurveButton(curveID: pass.curve.id)
                 }
             }
             if !trip.timingNote.isEmpty {
