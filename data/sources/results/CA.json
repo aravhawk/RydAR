@@ -1,0 +1,84 @@
+{
+ "state": "CA",
+ "build": {
+  "state": "CA",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 604611,
+    "filled": 186981
+   },
+   "surface_by_class": {
+    "paved_by_class": 22495
+   },
+   "gap_geometry_decision": "auto: hpms local share 0.632 >= 0.25"
+  },
+  "primary_features": 958195,
+  "primary_duplicates_dropped": 98,
+  "primary_km": 290399.6,
+  "surface_pct_km_primary": {
+   "paved": 10.62,
+   "unpaved": 0.0,
+   "unknown": 89.38
+  },
+  "osm_km": 649399.8,
+  "hpms_local_share": 0.632,
+  "surface_pct_km_final": {
+   "paved": 42.4,
+   "unpaved": 6.81,
+   "unknown": 50.79
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 18:12:11 GMT",
+  "extract_sha256": "3573545c18a4eb5f4e9b203138205b1a3f9a36dc8511b6116f1e9c88c97fdfd4",
+  "download_s": 122.1,
+  "ways": 958195,
+  "way_km": 290399.61341042665,
+  "vertices": 8732825,
+  "vertices_per_km": 30.07,
+  "t_read_s": 125.1,
+  "curves_detected": 499334,
+  "curves_dropped_other_state_or_offshore": 4,
+  "curves": 499330,
+  "curves_clean": 334173,
+  "records_bytes": 333758464,
+  "t_total_s": 236.8,
+  "t_detect_and_write_s": 111.7
+ },
+ "flags": {
+  "curves": 499330,
+  "closed_loop": 6231,
+  "sparse_vertices": 147610,
+  "lt50ft": 25083,
+  "ramp_like": 6393,
+  "private_class": 0
+ },
+ "pack": null,
+ "validation": null,
+ "osm_baseline": null,
+ "stages": {
+  "build": {
+   "seconds": 239.3,
+   "finished": "2026-11-29T18:14:08Z"
+  }
+ }
+}

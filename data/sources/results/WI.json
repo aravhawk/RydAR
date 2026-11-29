@@ -6,22 +6,23 @@
   "license": "No license grant (WisDOT disclaimer)",
   "fallbacks": {
    "surface_from_osm_tags": {
-    "unknown_before": 108781,
-    "filled": 61104
+    "unknown_before": 69852,
+    "filled": 41936
    }
   },
-  "primary_features": 1011803,
-  "primary_km": 378192.9,
+  "primary_features": 527682,
+  "primary_duplicates_dropped": 484121,
+  "primary_km": 196157.1,
   "surface_pct_km_primary": {
-   "paved": 73.15,
-   "unpaved": 14.8,
-   "unknown": 12.04
+   "paved": 71.2,
+   "unpaved": 14.37,
+   "unknown": 14.43
   },
   "osm_km": 223748.9,
   "surface_pct_km_final": {
-   "paved": 79.42,
-   "unpaved": 14.94,
-   "unknown": 5.64
+   "paved": 79.29,
+   "unpaved": 14.5,
+   "unknown": 6.2
   },
   "sources": [
    {
@@ -42,92 +43,100 @@
   ],
   "withheld_sources": [],
   "redistribution": "unclear",
-  "extract_last_modified": "Sun, 29 Nov 2026 10:42:45 GMT",
-  "extract_sha256": "fad6e12b5414709a45c4ac690885211393318f4312c0cfe5160570a179776d0e",
-  "download_s": 272.3,
-  "ways": 1011803,
-  "way_km": 378192.8836622282,
-  "vertices": 9154080,
-  "vertices_per_km": 24.2,
-  "t_read_s": 275.4,
-  "curves_detected": 263532,
-  "curves_dropped_other_state_or_offshore": 16,
-  "curves": 263516,
-  "curves_clean": 34377,
-  "records_bytes": 178528256,
-  "t_total_s": 397.6,
-  "t_detect_and_write_s": 122.2
+  "extract_last_modified": "Sun, 29 Nov 2026 14:43:54 GMT",
+  "extract_sha256": "682adee200a0310b4527c4ad74301ed0864b40aa288a5b50502e931f8f54aa88",
+  "download_s": 364.8,
+  "ways": 527682,
+  "way_km": 196157.1395549054,
+  "vertices": 4783486,
+  "vertices_per_km": 24.39,
+  "t_read_s": 366.2,
+  "curves_detected": 147003,
+  "curves_dropped_other_state_or_offshore": 8,
+  "curves": 146995,
+  "curves_clean": 72046,
+  "records_bytes": 98353152,
+  "t_total_s": 428.2,
+  "t_detect_and_write_s": 62.0
+ },
+ "flags": {
+  "curves": 146995,
+  "closed_loop": 3845,
+  "sparse_vertices": 72200,
+  "lt50ft": 3884,
+  "ramp_like": 0,
+  "private_class": 0
  },
  "pack": {
   "code": "WI",
   "format": "rydc",
-  "curves": 34377,
+  "curves": 72046,
   "build_stats": {
-   "records_in": 263516,
-   "records_kept": 34377,
-   "dropped_unwarnable": 229139,
-   "tiles": 6710,
-   "names": 7694,
+   "records_in": 146995,
+   "records_kept": 72046,
+   "dropped_unwarnable": 74949,
+   "tiles": 14970,
+   "names": 26700,
    "groups": 72,
    "radius_signature_not_preservable": 0,
-   "bytes_total": 1245729,
+   "bytes_total": 2824985,
    "bytes_header": 64,
    "bytes_groups": 2443,
-   "bytes_names": 112350,
-   "bytes_dir": 45625,
-   "bytes_tiles": 1085247,
+   "bytes_names": 356129,
+   "bytes_dir": 94597,
+   "bytes_tiles": 2371752,
    "fit_err_over_tol": 0
   },
-  "bytes": 1245729,
-  "sha256": "aaf19f66a8c5e38755c73dfbc8a341a9414c864aa0c00eff6b86b57e9148b38b",
-  "extract_sha256": "fad6e12b5414709a45c4ac690885211393318f4312c0cfe5160570a179776d0e",
-  "extract_last_modified": "Sun, 29 Nov 2026 10:42:45 GMT",
-  "records_curves": 263516,
-  "pack_seconds": 662.6
+  "bytes": 2824985,
+  "sha256": "6c6ca95335a48bb69ff43338658daa4a05b70d66276237eb558c66b4b08346b9",
+  "extract_sha256": "682adee200a0310b4527c4ad74301ed0864b40aa288a5b50502e931f8f54aa88",
+  "extract_last_modified": "Sun, 29 Nov 2026 14:43:54 GMT",
+  "records_curves": 146995,
+  "pack_seconds": 1346.2
  },
  "validation": {
   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
   "a": "authoritative",
   "b": "osm",
-  "surface_known_share_a_pct": 94.24,
+  "surface_known_share_a_pct": 94.37,
   "surface_known_share_b_pct": 49.16,
   "app_eligible_both": {
-   "authoritative_curves": 34377,
+   "authoritative_curves": 72046,
    "osm_curves": 91198,
-   "authoritative_recalled_by_osm_pct": 53.96,
-   "osm_confirmed_by_authoritative_pct": 10.05,
+   "authoritative_recalled_by_osm_pct": 51.59,
+   "osm_confirmed_by_authoritative_pct": 41.02,
    "radius_agreement": {
-    "pairs": 18550,
-    "median_abs_diff_ft": 12.68,
-    "median_abs_diff_pct": 5.84,
-    "within_10pct": 62.47,
-    "within_20pct": 82.24,
-    "median_ratio_b_over_a": 0.9894
+    "pairs": 37166,
+    "median_abs_diff_ft": 9.8,
+    "median_abs_diff_pct": 5.55,
+    "within_10pct": 64.34,
+    "within_20pct": 84.0,
+    "median_ratio_b_over_a": 0.9959
    },
    "surface_agreement_known_both": {
-    "pairs": 6960,
-    "agree_pct": 99.31
+    "pairs": 12865,
+    "agree_pct": 98.32
    }
   },
   "a_eligible_vs_b_all": {
-   "authoritative_curves": 34377,
+   "authoritative_curves": 72046,
    "osm_curves": 236274,
-   "authoritative_recalled_by_osm_pct": 82.78,
-   "osm_confirmed_by_authoritative_pct": 6.29,
+   "authoritative_recalled_by_osm_pct": 79.24,
+   "osm_confirmed_by_authoritative_pct": 24.52,
    "radius_agreement": {
-    "pairs": 28456,
-    "median_abs_diff_ft": 16.06,
-    "median_abs_diff_pct": 7.95,
-    "within_10pct": 55.94,
-    "within_20pct": 77.46,
-    "median_ratio_b_over_a": 0.983
+    "pairs": 57088,
+    "median_abs_diff_ft": 12.63,
+    "median_abs_diff_pct": 7.41,
+    "within_10pct": 57.77,
+    "within_20pct": 78.89,
+    "median_ratio_b_over_a": 0.9916
    },
    "surface_agreement_known_both": {
-    "pairs": 10537,
-    "agree_pct": 99.26
+    "pairs": 18836,
+    "agree_pct": 98.15
    }
   },
-  "seconds": 21.7,
+  "seconds": 30.8,
   "state": "WI",
   "osm_curves_total": 236274
  },
@@ -142,27 +151,27 @@
   "way_km": 223748.89065082395,
   "vertices": 4420805,
   "vertices_per_km": 19.76,
-  "t_read_s": 213.7,
+  "t_read_s": 12.9,
   "curves_detected": 237409,
   "curves_dropped_other_state_or_offshore": 1135,
   "curves": 236274,
   "curves_clean": 91198,
   "records_bytes": 158277632,
-  "t_total_s": 283.2,
-  "t_detect_and_write_s": 69.5
+  "t_total_s": 87.0,
+  "t_detect_and_write_s": 74.1
  },
  "stages": {
   "osm": {
-   "seconds": 283.9,
-   "finished": "2026-11-29T10:38:12Z"
+   "seconds": 87.9,
+   "finished": "2026-11-29T15:21:09Z"
   },
   "build": {
-   "seconds": 398.9,
-   "finished": "2026-11-29T10:44:51Z"
+   "seconds": 429.6,
+   "finished": "2026-11-29T14:44:58Z"
   },
   "validate": {
-   "seconds": 21.9,
-   "finished": "2026-11-29T10:45:13Z"
+   "seconds": 31.0,
+   "finished": "2026-11-29T15:21:40Z"
   }
  }
 }

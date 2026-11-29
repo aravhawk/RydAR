@@ -1418,12 +1418,6 @@
       "35"
      ]
     }
-   },
-   {
-    "type": "hpms",
-    "name": "hpms_surface",
-    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
-    "license_class": "pd"
    }
   ],
   "class_surface": false,

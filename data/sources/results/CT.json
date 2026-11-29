@@ -6,8 +6,8 @@
   "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
   "fallbacks": {
    "surface_from_ctdot_lanes": {
-    "unknown_before": 66502,
-    "filled": 66500,
+    "unknown_before": 66501,
+    "filled": 66499,
     "donor_features": 100321,
     "donor_license": "Disclaimer only, no license grant"
    },
@@ -20,9 +20,9 @@
    },
    "gap_geometry_decision": "auto: hpms local share 0.647 >= 0.25"
   },
-  "primary_features": 96208,
-  "primary_duplicates_dropped": 0,
-  "primary_km": 36523.4,
+  "primary_features": 96207,
+  "primary_duplicates_dropped": 1,
+  "primary_km": 36523.3,
   "surface_pct_km_primary": {
    "paved": 9.19,
    "unpaved": 0.0,
@@ -61,21 +61,29 @@
   ],
   "withheld_sources": [],
   "redistribution": "unclear",
-  "extract_last_modified": "Sun, 29 Nov 2026 11:37:55 GMT",
-  "extract_sha256": "ee9d899e3204bbeb64f91ed0288b7f6dfa04baa3d123f78d1b88eecdb3a54f51",
-  "download_s": 85.3,
-  "ways": 96208,
-  "way_km": 36523.42580435467,
-  "vertices": 1660056,
+  "extract_last_modified": "Sun, 29 Nov 2026 15:06:22 GMT",
+  "extract_sha256": "651b58259f78716a01a74ca52cc0aa5571b07bec7ab046d70a3511bb5bf65ac0",
+  "download_s": 255.2,
+  "ways": 96207,
+  "way_km": 36523.26841214275,
+  "vertices": 1660048,
   "vertices_per_km": 45.45,
-  "t_read_s": 85.7,
+  "t_read_s": 255.6,
   "curves_detected": 61118,
   "curves_dropped_other_state_or_offshore": 7,
   "curves": 61111,
   "curves_clean": 50381,
   "records_bytes": 42602496,
-  "t_total_s": 103.9,
-  "t_detect_and_write_s": 18.2
+  "t_total_s": 276.2,
+  "t_detect_and_write_s": 20.6
+ },
+ "flags": {
+  "curves": 61111,
+  "closed_loop": 3533,
+  "sparse_vertices": 6056,
+  "lt50ft": 2327,
+  "ramp_like": 989,
+  "private_class": 0
  },
  "pack": {
   "code": "CT",
@@ -99,10 +107,10 @@
   },
   "bytes": 1825406,
   "sha256": "2aab351f0ec5fd77be5ef90f4335735b49038950d896d9d4556c23a84ce0a9bc",
-  "extract_sha256": "ee9d899e3204bbeb64f91ed0288b7f6dfa04baa3d123f78d1b88eecdb3a54f51",
-  "extract_last_modified": "Sun, 29 Nov 2026 11:37:55 GMT",
+  "extract_sha256": "651b58259f78716a01a74ca52cc0aa5571b07bec7ab046d70a3511bb5bf65ac0",
+  "extract_last_modified": "Sun, 29 Nov 2026 15:06:22 GMT",
   "records_curves": 61111,
-  "pack_seconds": 681.1
+  "pack_seconds": 575.0
  },
  "validation": {
   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
@@ -146,7 +154,7 @@
     "agree_pct": 97.52
    }
   },
-  "seconds": 14.0,
+  "seconds": 15.1,
   "state": "CT",
   "osm_curves_total": 85051
  },
@@ -161,27 +169,27 @@
   "way_km": 43893.39619489452,
   "vertices": 1770276,
   "vertices_per_km": 40.33,
-  "t_read_s": 108.9,
+  "t_read_s": 6.3,
   "curves_detected": 85911,
   "curves_dropped_other_state_or_offshore": 860,
   "curves": 85051,
   "curves_clean": 46328,
   "records_bytes": 59260928,
-  "t_total_s": 136.9,
-  "t_detect_and_write_s": 28.0
+  "t_total_s": 33.1,
+  "t_detect_and_write_s": 26.8
  },
  "stages": {
   "osm": {
-   "seconds": 137.5,
-   "finished": "2026-11-29T11:36:29Z"
+   "seconds": 33.6,
+   "finished": "2026-11-29T15:30:03Z"
   },
   "build": {
-   "seconds": 104.6,
-   "finished": "2026-11-29T11:38:14Z"
+   "seconds": 276.9,
+   "finished": "2026-11-29T15:06:44Z"
   },
   "validate": {
-   "seconds": 14.0,
-   "finished": "2026-11-29T11:38:28Z"
+   "seconds": 15.2,
+   "finished": "2026-11-29T15:30:18Z"
   }
  }
 }

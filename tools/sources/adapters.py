@@ -181,8 +181,9 @@ def read_source(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
     if kind == "union":
         return read_union(code, cfg, log)
     if kind == "hpms":
-        hpms.download_state(code)
-        return dedupe(hpms.read_state(code))
+        base = code.split("-")[0]
+        hpms.download_state(base)
+        return dedupe(hpms.read_state(base))
     if kind == "arcgis":
         return dedupe(read_arcgis(code, cfg, log))
     if kind == "file":

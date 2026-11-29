@@ -11,6 +11,7 @@
    }
   },
   "primary_features": 100799,
+  "primary_duplicates_dropped": 0,
   "primary_km": 37892.0,
   "surface_pct_km_primary": {
    "paved": 81.25,
@@ -40,22 +41,31 @@
     "role": "surface_tags"
    }
   ],
+  "withheld_sources": [],
   "redistribution": "unclear",
-  "extract_last_modified": "Sun, 29 Nov 2026 09:26:17 GMT",
-  "extract_sha256": "2c34a35f42c1b9019473f738e1d9546a183d8fd59b971f8cf0e4e64b0a277729",
-  "download_s": 29.5,
+  "extract_last_modified": "Sun, 29 Nov 2026 14:55:17 GMT",
+  "extract_sha256": "9819d4cc5aefdb5a18b0dafb1d73552c2f3eeed64775913f0b9a35d2d5198f45",
+  "download_s": 53.8,
   "ways": 100799,
   "way_km": 37891.98625333458,
   "vertices": 1021718,
   "vertices_per_km": 26.96,
-  "t_read_s": 29.8,
+  "t_read_s": 54.0,
   "curves_detected": 31234,
   "curves_dropped_other_state_or_offshore": 3,
   "curves": 31231,
   "curves_clean": 14749,
   "records_bytes": 21430272,
-  "t_total_s": 41.8,
-  "t_detect_and_write_s": 12.0
+  "t_total_s": 66.8,
+  "t_detect_and_write_s": 12.8
+ },
+ "flags": {
+  "curves": 31231,
+  "closed_loop": 2372,
+  "sparse_vertices": 14299,
+  "lt50ft": 1901,
+  "ramp_like": 0,
+  "private_class": 0
  },
  "pack": {
   "code": "ME",
@@ -79,10 +89,10 @@
   },
   "bytes": 573361,
   "sha256": "7d8126fc8d49a29458dca8f2b47df29170050b53c85fedd290793674e2088d1d",
-  "extract_sha256": "2c34a35f42c1b9019473f738e1d9546a183d8fd59b971f8cf0e4e64b0a277729",
-  "extract_last_modified": "Sun, 29 Nov 2026 09:26:17 GMT",
+  "extract_sha256": "9819d4cc5aefdb5a18b0dafb1d73552c2f3eeed64775913f0b9a35d2d5198f45",
+  "extract_last_modified": "Sun, 29 Nov 2026 14:55:17 GMT",
   "records_curves": 31231,
-  "pack_seconds": 218.9
+  "pack_seconds": 194.0
  },
  "validation": {
   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
@@ -126,7 +136,7 @@
     "agree_pct": 93.67
    }
   },
-  "seconds": 9.3,
+  "seconds": 7.9,
   "state": "ME",
   "osm_curves_total": 157935
  },
@@ -141,27 +151,27 @@
   "way_km": 97214.0929349774,
   "vertices": 2303731,
   "vertices_per_km": 23.7,
-  "t_read_s": 57.1,
+  "t_read_s": 3.8,
   "curves_detected": 158616,
   "curves_dropped_other_state_or_offshore": 681,
   "curves": 157935,
   "curves_clean": 48759,
   "records_bytes": 102899712,
-  "t_total_s": 95.6,
-  "t_detect_and_write_s": 38.5
+  "t_total_s": 45.8,
+  "t_detect_and_write_s": 42.0
  },
  "stages": {
   "osm": {
-   "seconds": 96.1,
-   "finished": "2026-11-29T09:25:47Z"
+   "seconds": 46.4,
+   "finished": "2026-11-29T15:28:01Z"
   },
   "build": {
-   "seconds": 42.3,
-   "finished": "2026-11-29T09:26:30Z"
+   "seconds": 67.4,
+   "finished": "2026-11-29T14:55:30Z"
   },
   "validate": {
-   "seconds": 9.4,
-   "finished": "2026-11-29T09:26:39Z"
+   "seconds": 8.0,
+   "finished": "2026-11-29T15:28:09Z"
   }
  }
 }

@@ -59,7 +59,8 @@ def pipeline(code: str, do_validate: bool, force: bool, keep_raw: bool, do_pack:
     log = W10 / "logs" / f"{code}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     osm_env = {"RYDAR_OSM_WORK": str(W3)}
-    if do_validate and not (W3 / "records" / f"{code}.stats.json").exists():
+    if do_validate and (force or not (W10 / "results" / f"{code}.json").exists()) and not ((W3 / "records" / f"{code}.sqlite").exists() and (W3 / "records" / f"{code}.stats.json").exists()):
+        (W3 / "records" / f"{code}.stats.json").unlink(missing_ok=True)
         mark(code, "osm", run([PY, str(HERE.parent / "osm" / "build_state.py"), code], osm_env, log))
     if force or not (W10 / "records" / f"{code}.stats.json").exists():
         mark(code, "build", run([PY, str(HERE / "build.py"), code] + (["--force"] if force else []), osm_env, log))

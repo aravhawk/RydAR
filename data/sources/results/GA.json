@@ -1,0 +1,156 @@
+{
+ "state": "GA",
+ "build": {
+  "state": "GA",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 370777,
+    "filled": 101170
+   },
+   "surface_by_class": {
+    "paved_by_class": 10376
+   },
+   "gap_geometry_decision": "auto: hpms local share 0.682 >= 0.25"
+  },
+  "primary_features": 498774,
+  "primary_duplicates_dropped": 15,
+  "primary_km": 206360.1,
+  "surface_pct_km_primary": {
+   "paved": 7.14,
+   "unpaved": 0.0,
+   "unknown": 92.86
+  },
+  "osm_km": 284590.1,
+  "hpms_local_share": 0.682,
+  "surface_pct_km_final": {
+   "paved": 32.79,
+   "unpaved": 14.35,
+   "unknown": 52.86
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 16:22:49 GMT",
+  "extract_sha256": "ed50cee3ba2169473b1b621e38f6a2308b8e628e6cd8f883eac7a5ee10d0f52e",
+  "download_s": 53.5,
+  "ways": 498774,
+  "way_km": 206360.09192982703,
+  "vertices": 6527596,
+  "vertices_per_km": 31.63,
+  "t_read_s": 55.3,
+  "curves_detected": 254303,
+  "curves_dropped_other_state_or_offshore": 3,
+  "curves": 254300,
+  "curves_clean": 152694,
+  "records_bytes": 168677376,
+  "t_total_s": 135.8,
+  "t_detect_and_write_s": 80.5
+ },
+ "flags": {
+  "curves": 254300,
+  "closed_loop": 1841,
+  "sparse_vertices": 95836,
+  "lt50ft": 7319,
+  "ramp_like": 1023,
+  "private_class": 36
+ },
+ "pack": null,
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "hpms",
+  "b": "osm",
+  "surface_known_share_a_pct": 25.89,
+  "surface_known_share_b_pct": 42.62,
+  "app_eligible_both": {
+   "hpms_curves": 152694,
+   "osm_curves": 175636,
+   "hpms_recalled_by_osm_pct": 44.55,
+   "osm_confirmed_by_hpms_pct": 38.86,
+   "radius_agreement": {
+    "pairs": 68032,
+    "median_abs_diff_ft": 10.85,
+    "median_abs_diff_pct": 7.01,
+    "within_10pct": 59.46,
+    "within_20pct": 80.14,
+    "median_ratio_b_over_a": 0.9955
+   },
+   "surface_agreement_known_both": {
+    "pairs": 18355,
+    "agree_pct": 99.62
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "hpms_curves": 152694,
+   "osm_curves": 448490,
+   "hpms_recalled_by_osm_pct": 79.13,
+   "osm_confirmed_by_hpms_pct": 27.39,
+   "radius_agreement": {
+    "pairs": 120830,
+    "median_abs_diff_ft": 14.69,
+    "median_abs_diff_pct": 9.44,
+    "within_10pct": 51.73,
+    "within_20pct": 74.97,
+    "median_ratio_b_over_a": 0.9839
+   },
+   "surface_agreement_known_both": {
+    "pairs": 27751,
+    "agree_pct": 99.58
+   }
+  },
+  "seconds": 53.7,
+  "state": "GA",
+  "osm_curves_total": 448490
+ },
+ "osm_baseline": {
+  "state": "GA",
+  "source": "osm",
+  "extract": "georgia-latest.osm.pbf",
+  "extract_bytes": 359132183,
+  "extract_sha256": "92b2f732ef9652bab231d6315fb0f4ed4e5e01c1a85703b5cfb636585e87a768",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:03:31 GMT",
+  "ways": 531324,
+  "way_km": 284590.05160071416,
+  "vertices": 7127627,
+  "vertices_per_km": 25.05,
+  "t_read_s": 76.1,
+  "curves_detected": 451961,
+  "curves_dropped_other_state_or_offshore": 3471,
+  "curves": 448490,
+  "curves_clean": 175636,
+  "records_bytes": 300589056,
+  "t_total_s": 195.0,
+  "t_detect_and_write_s": 118.9
+ },
+ "stages": {
+  "osm": {
+   "seconds": 196.0,
+   "finished": "2026-11-29T16:21:55Z"
+  },
+  "build": {
+   "seconds": 137.2,
+   "finished": "2026-11-29T16:24:12Z"
+  },
+  "validate": {
+   "seconds": 54.0,
+   "finished": "2026-11-29T16:25:06Z"
+  }
+ }
+}

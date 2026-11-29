@@ -1,0 +1,163 @@
+{
+ "state": "TX",
+ "build": {
+  "state": "TX",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 868737,
+    "filled": 259478
+   },
+   "surface_by_class": {
+    "paved_by_class": 38480
+   },
+   "gap_geometry_decision": "auto: hpms local share 0.666 >= 0.25"
+  },
+  "primary_features": 1188808,
+  "primary_duplicates_dropped": 19,
+  "primary_km": 531398.7,
+  "surface_pct_km_primary": {
+   "paved": 7.08,
+   "unpaved": 0.01,
+   "unknown": 92.91
+  },
+  "osm_km": 932749.7,
+  "hpms_local_share": 0.666,
+  "surface_pct_km_final": {
+   "paved": 31.92,
+   "unpaved": 7.81,
+   "unknown": 60.27
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [
+   {
+    "name": "TxDOT Roadway Inventory",
+    "url": "https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/TxDOT_Roadway_Inventory/FeatureServer/0",
+    "license_class": "restricted",
+    "reason": "TxDOT: no commercial use, no distribution to third parties without permission"
+   }
+  ],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 17:21:19 GMT",
+  "extract_sha256": "62d96078558c667e4ae88de729a731fff0c31e78168ac44658d9009758133a29",
+  "download_s": 119.8,
+  "ways": 1188808,
+  "way_km": 531398.6850758225,
+  "vertices": 10098153,
+  "vertices_per_km": 19.0,
+  "t_read_s": 123.1,
+  "curves_detected": 419070,
+  "curves_dropped_other_state_or_offshore": 15,
+  "curves": 419055,
+  "curves_clean": 256254,
+  "records_bytes": 268533760,
+  "t_total_s": 259.2,
+  "t_detect_and_write_s": 136.1
+ },
+ "flags": {
+  "curves": 419055,
+  "closed_loop": 5264,
+  "sparse_vertices": 154584,
+  "lt50ft": 24302,
+  "ramp_like": 1213,
+  "private_class": 1
+ },
+ "pack": null,
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "hpms",
+  "b": "osm",
+  "surface_known_share_a_pct": 25.93,
+  "surface_known_share_b_pct": 45.94,
+  "app_eligible_both": {
+   "hpms_curves": 256254,
+   "osm_curves": 295483,
+   "hpms_recalled_by_osm_pct": 42.89,
+   "osm_confirmed_by_hpms_pct": 37.58,
+   "radius_agreement": {
+    "pairs": 109899,
+    "median_abs_diff_ft": 8.76,
+    "median_abs_diff_pct": 5.94,
+    "within_10pct": 65.06,
+    "within_20pct": 86.03,
+    "median_ratio_b_over_a": 0.9942
+   },
+   "surface_agreement_known_both": {
+    "pairs": 31113,
+    "agree_pct": 99.65
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "hpms_curves": 256254,
+   "osm_curves": 951095,
+   "hpms_recalled_by_osm_pct": 72.1,
+   "osm_confirmed_by_hpms_pct": 19.93,
+   "radius_agreement": {
+    "pairs": 184762,
+    "median_abs_diff_ft": 12.29,
+    "median_abs_diff_pct": 8.46,
+    "within_10pct": 55.18,
+    "within_20pct": 78.42,
+    "median_ratio_b_over_a": 0.9767
+   },
+   "surface_agreement_known_both": {
+    "pairs": 48898,
+    "agree_pct": 99.65
+   }
+  },
+  "seconds": 92.0,
+  "state": "TX",
+  "osm_curves_total": 951095
+ },
+ "osm_baseline": {
+  "state": "TX",
+  "source": "osm",
+  "extract": "texas-latest.osm.pbf",
+  "extract_bytes": 729276845,
+  "extract_sha256": "1f523a6e2f93f13768674d6fd1b5a3a53e3967947a517b47f38f76388f42e3b4",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:04:15 GMT",
+  "ways": 1436274,
+  "way_km": 932749.7053710053,
+  "vertices": 15977942,
+  "vertices_per_km": 17.13,
+  "t_read_s": 49.3,
+  "curves_detected": 956459,
+  "curves_dropped_other_state_or_offshore": 5364,
+  "curves": 951095,
+  "curves_clean": 295483,
+  "records_bytes": 622178304,
+  "t_total_s": 334.4,
+  "t_detect_and_write_s": 285.1
+ },
+ "stages": {
+  "build": {
+   "seconds": 262.0,
+   "finished": "2026-11-29T17:23:41Z"
+  },
+  "osm": {
+   "seconds": 336.4,
+   "finished": "2026-11-29T17:38:17Z"
+  },
+  "validate": {
+   "seconds": 92.7,
+   "finished": "2026-11-29T17:39:50Z"
+  }
+ }
+}

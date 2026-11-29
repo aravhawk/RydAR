@@ -1,0 +1,156 @@
+{
+ "state": "NY",
+ "build": {
+  "state": "NY",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 500572,
+    "filled": 126625
+   },
+   "surface_by_class": {
+    "paved_by_class": 6152
+   },
+   "gap_geometry_decision": "auto: hpms local share 0.675 >= 0.25"
+  },
+  "primary_features": 899116,
+  "primary_duplicates_dropped": 1805,
+  "primary_km": 190355.3,
+  "surface_pct_km_primary": {
+   "paved": 23.59,
+   "unpaved": 0.0,
+   "unknown": 76.41
+  },
+  "osm_km": 228229.4,
+  "hpms_local_share": 0.675,
+  "surface_pct_km_final": {
+   "paved": 39.11,
+   "unpaved": 2.99,
+   "unknown": 57.9
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 16:16:59 GMT",
+  "extract_sha256": "70073aa21b820ec9a3fb3a835df9616e32bb30cf25794735637c4cc06f64aa2c",
+  "download_s": 68.6,
+  "ways": 899116,
+  "way_km": 190355.31861220193,
+  "vertices": 5302369,
+  "vertices_per_km": 27.86,
+  "t_read_s": 71.0,
+  "curves_detected": 206324,
+  "curves_dropped_other_state_or_offshore": 16,
+  "curves": 206308,
+  "curves_clean": 98478,
+  "records_bytes": 135303168,
+  "t_total_s": 128.8,
+  "t_detect_and_write_s": 57.8
+ },
+ "flags": {
+  "curves": 206308,
+  "closed_loop": 15422,
+  "sparse_vertices": 91560,
+  "lt50ft": 14750,
+  "ramp_like": 0,
+  "private_class": 2342
+ },
+ "pack": null,
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "hpms",
+  "b": "osm",
+  "surface_known_share_a_pct": 26.81,
+  "surface_known_share_b_pct": 37.21,
+  "app_eligible_both": {
+   "hpms_curves": 98478,
+   "osm_curves": 139950,
+   "hpms_recalled_by_osm_pct": 56.74,
+   "osm_confirmed_by_hpms_pct": 40.11,
+   "radius_agreement": {
+    "pairs": 55879,
+    "median_abs_diff_ft": 7.14,
+    "median_abs_diff_pct": 5.24,
+    "within_10pct": 67.29,
+    "within_20pct": 86.73,
+    "median_ratio_b_over_a": 1.0
+   },
+   "surface_agreement_known_both": {
+    "pairs": 14413,
+    "agree_pct": 99.52
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "hpms_curves": 98478,
+   "osm_curves": 290453,
+   "hpms_recalled_by_osm_pct": 79.15,
+   "osm_confirmed_by_hpms_pct": 27.24,
+   "radius_agreement": {
+    "pairs": 77945,
+    "median_abs_diff_ft": 9.37,
+    "median_abs_diff_pct": 6.67,
+    "within_10pct": 61.63,
+    "within_20pct": 82.64,
+    "median_ratio_b_over_a": 1.0
+   },
+   "surface_agreement_known_both": {
+    "pairs": 20142,
+    "agree_pct": 99.57
+   }
+  },
+  "seconds": 36.6,
+  "state": "NY",
+  "osm_curves_total": 290453
+ },
+ "osm_baseline": {
+  "state": "NY",
+  "source": "osm",
+  "extract": "new-york-latest.osm.pbf",
+  "extract_bytes": 499410897,
+  "extract_sha256": "e9da31454e54d42392430c2b3b390e4add976011c84ef5f8211e79aa991929e0",
+  "extract_last_modified": "Sun, 29 Nov 2026 08:56:56 GMT",
+  "ways": 482131,
+  "way_km": 228229.37900685638,
+  "vertices": 6147977,
+  "vertices_per_km": 26.94,
+  "t_read_s": 153.0,
+  "curves_detected": 292284,
+  "curves_dropped_other_state_or_offshore": 1831,
+  "curves": 290453,
+  "curves_clean": 139950,
+  "records_bytes": 196706304,
+  "t_total_s": 236.8,
+  "t_detect_and_write_s": 83.8
+ },
+ "stages": {
+  "osm": {
+   "seconds": 238.0,
+   "finished": "2026-11-29T16:15:50Z"
+  },
+  "build": {
+   "seconds": 130.6,
+   "finished": "2026-11-29T16:18:01Z"
+  },
+  "validate": {
+   "seconds": 36.9,
+   "finished": "2026-11-29T16:18:38Z"
+  }
+ }
+}

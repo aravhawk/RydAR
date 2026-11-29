@@ -5,8 +5,9 @@
   "primary": "kytc_all_roads",
   "license": "CC0 (KYTC statement: public domain)",
   "fallbacks": {},
-  "primary_features": 399252,
-  "primary_km": 144584.5,
+  "primary_features": 399373,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 144600.3,
   "surface_pct_km_primary": {
    "paved": 86.07,
    "unpaved": 13.93,
@@ -28,21 +29,29 @@
   ],
   "withheld_sources": [],
   "redistribution": "allowed",
-  "extract_last_modified": "Sun, 29 Nov 2026 10:24:14 GMT",
-  "extract_sha256": "1d810ea68957e4d125b1c731a7ba549059ee5a1d5402c96caf3a0874bd7128af",
-  "download_s": 180.8,
-  "ways": 399252,
-  "way_km": 144584.49810338533,
-  "vertices": 4774599,
-  "vertices_per_km": 33.02,
-  "t_read_s": 181.9,
-  "curves_detected": 309475,
+  "extract_last_modified": "Sun, 29 Nov 2026 14:48:13 GMT",
+  "extract_sha256": "d61da7b806e1aad2fc649a74a8fa52c3502ec0f62372f5f7f219ccbecf98a0e4",
+  "download_s": 190.7,
+  "ways": 399373,
+  "way_km": 144600.34856998056,
+  "vertices": 4775432,
+  "vertices_per_km": 33.03,
+  "t_read_s": 191.7,
+  "curves_detected": 309524,
   "curves_dropped_other_state_or_offshore": 34,
-  "curves": 309441,
-  "curves_clean": 214511,
-  "records_bytes": 206868480,
-  "t_total_s": 248.8,
-  "t_detect_and_write_s": 66.9
+  "curves": 309490,
+  "curves_clean": 214541,
+  "records_bytes": 206798848,
+  "t_total_s": 274.1,
+  "t_detect_and_write_s": 82.4
+ },
+ "flags": {
+  "curves": 309490,
+  "closed_loop": 10829,
+  "sparse_vertices": 80646,
+  "lt50ft": 10663,
+  "ramp_like": 0,
+  "private_class": 34718
  },
  "pack": null,
  "validation": {
@@ -52,30 +61,30 @@
   "surface_known_share_a_pct": 100.0,
   "surface_known_share_b_pct": 22.65,
   "app_eligible_both": {
-   "authoritative_curves": 214511,
+   "authoritative_curves": 214541,
    "osm_curves": 220932,
-   "authoritative_recalled_by_osm_pct": 73.62,
-   "osm_confirmed_by_authoritative_pct": 71.6,
+   "authoritative_recalled_by_osm_pct": 73.61,
+   "osm_confirmed_by_authoritative_pct": 71.61,
    "radius_agreement": {
-    "pairs": 157915,
+    "pairs": 157924,
     "median_abs_diff_ft": 2.37,
     "median_abs_diff_pct": 1.38,
     "within_10pct": 89.96,
-    "within_20pct": 96.18,
+    "within_20pct": 96.17,
     "median_ratio_b_over_a": 1.0001
    },
    "surface_agreement_known_both": {
-    "pairs": 24046,
+    "pairs": 24047,
     "agree_pct": 96.25
    }
   },
   "a_eligible_vs_b_all": {
-   "authoritative_curves": 214511,
+   "authoritative_curves": 214541,
    "osm_curves": 336978,
    "authoritative_recalled_by_osm_pct": 82.52,
-   "osm_confirmed_by_authoritative_pct": 52.85,
+   "osm_confirmed_by_authoritative_pct": 52.86,
    "radius_agreement": {
-    "pairs": 177017,
+    "pairs": 177033,
     "median_abs_diff_ft": 2.82,
     "median_abs_diff_pct": 1.59,
     "within_10pct": 86.1,
@@ -83,11 +92,11 @@
     "median_ratio_b_over_a": 0.9997
    },
    "surface_agreement_known_both": {
-    "pairs": 28521,
+    "pairs": 28520,
     "agree_pct": 96.1
    }
   },
-  "seconds": 77.4,
+  "seconds": 91.1,
   "state": "KY",
   "osm_curves_total": 336978
  },
@@ -102,27 +111,27 @@
   "way_km": 160249.25806438705,
   "vertices": 6024107,
   "vertices_per_km": 37.59,
-  "t_read_s": 91.9,
+  "t_read_s": 61.5,
   "curves_detected": 341885,
   "curves_dropped_other_state_or_offshore": 4907,
   "curves": 336978,
   "curves_clean": 220932,
   "records_bytes": 224387072,
-  "t_total_s": 168.6,
-  "t_detect_and_write_s": 76.7
+  "t_total_s": 146.0,
+  "t_detect_and_write_s": 84.5
  },
  "stages": {
   "osm": {
-   "seconds": 169.2,
-   "finished": "2026-11-29T10:21:13Z"
+   "seconds": 146.7,
+   "finished": "2026-11-29T15:24:07Z"
   },
   "build": {
-   "seconds": 249.6,
-   "finished": "2026-11-29T10:25:22Z"
+   "seconds": 274.9,
+   "finished": "2026-11-29T14:49:37Z"
   },
   "validate": {
-   "seconds": 77.7,
-   "finished": "2026-11-29T10:26:40Z"
+   "seconds": 91.4,
+   "finished": "2026-11-29T15:25:38Z"
   }
  }
 }

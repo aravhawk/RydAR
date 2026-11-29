@@ -77,7 +77,33 @@
   "t_total_s": 263.2,
   "t_detect_and_write_s": 30.6
  },
- "pack": null,
+ "pack": {
+  "code": "WV",
+  "format": "rydc",
+  "curves": 129117,
+  "build_stats": {
+   "records_in": 189817,
+   "records_kept": 129117,
+   "dropped_unwarnable": 60700,
+   "tiles": 13000,
+   "names": 13876,
+   "groups": 55,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 4305872,
+   "bytes_header": 64,
+   "bytes_groups": 1851,
+   "bytes_names": 191036,
+   "bytes_dir": 88499,
+   "bytes_tiles": 4024422,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 4305872,
+  "sha256": "6b5cb2d9e9c57847a0417da1d1257f853bafe349d46a54eeadf6268ef52ed9ca",
+  "extract_sha256": "d17cd221bd0b047a24494d3e50720d714c60f15ebcb749ce11428b704292889e",
+  "extract_last_modified": "Sun, 29 Nov 2026 11:44:25 GMT",
+  "records_curves": 189817,
+  "pack_seconds": 1272.3
+ },
  "validation": {
   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
   "a": "hpms",
