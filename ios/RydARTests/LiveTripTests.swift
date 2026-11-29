@@ -241,10 +241,10 @@ final class LiveTripTests: XCTestCase {
         }
         XCTAssertEqual(completed, 1)
         XCTAssertTrue(spy.sent.isEmpty, "passes wait for the end of the trip")
-        harness.bridge.finish()
-        XCTAssertTrue(spy.sent.isEmpty, "a teen trip is never uploaded, even with sharing on")
         harness.bridge.onUploadPreference?(true)
         XCTAssertFalse(harness.engine.uploadOptIn, "turning sharing on mid-trip cannot make a teen trip uploadable")
+        harness.bridge.finish()
+        XCTAssertTrue(spy.sent.isEmpty, "a teen trip is never uploaded, even with sharing on")
         XCTAssertNil(harness.bridge.drive.nextCurve)
     }
 
