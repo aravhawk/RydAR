@@ -40,7 +40,7 @@ final class PassengerTests: XCTestCase {
                 )
                 XCTAssertEqual(
                     driveGate(mode: .under18, speedMps: 10, dashEnabled: camera, uploadOptIn: upload),
-                    DriveGate(allowsSound: true, allowsCamera: false, allowsUpload: upload)
+                    DriveGate(allowsSound: true, allowsCamera: false, allowsUpload: false)
                 )
             }
         }
