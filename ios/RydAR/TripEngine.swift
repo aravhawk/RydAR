@@ -110,14 +110,13 @@ enum Geo {
             }
         }
         let error: Double
+        let tangentError = min(headingError(courseDegrees, bestTangent), headingError(courseDegrees, opposite(bestTangent)))
         if bestDistance < DriveRules.onCurveMeters {
-            let forward = headingError(courseDegrees, bestTangent)
-            let backward = headingError(courseDegrees, opposite(bestTangent))
-            error = min(forward, backward)
+            error = tangentError
         } else {
             error = headingError(courseDegrees, bearing(east: bestEast, north: bestNorth))
         }
-        return CurveSight(distanceMeters: bestDistance, headingError: error)
+        return CurveSight(distanceMeters: bestDistance, headingError: error, tangentError: points.count == 1 ? 0 : tangentError)
     }
 
     static func headingError(_ course: Double, _ bearing: Double) -> Double {
@@ -152,6 +151,9 @@ enum Geo {
 struct CurveSight {
     var distanceMeters: Double
     var headingError: Double
+    /// Angle between the car's course and the curve's own line at its nearest point, either way along it.
+    /// Zero for a curve with a single point, which has no line.
+    var tangentError: Double = 0
 }
 
 struct LocationFix: Equatable {
@@ -242,6 +244,12 @@ struct TripUpdate: Equatable {
     var advisoryNotice: String? = nil
     /// Uses the tightest bend in a grouped warning, rather than only the focused bend.
     var advisoryWarning: Bool? = nil
+    /// Study mode reads these. Every approach in progress, with its distance this fix.
+    var studySamples: [StudyCurveSample] = []
+    /// Curves a warning covers when one is triggered at this fix, whether or not it is played.
+    var warnedCurves: [StudyWarnedCurve] = []
+    /// A plain "sharp turn ahead" for a bend too tight for numeric advice. Carries no speed.
+    var sharpTurnCaution = false
 }
 
 func driveGate(mode: DriverMode?, speedMps: Double, dashEnabled: Bool, uploadOptIn: Bool) -> DriveGate {
@@ -254,7 +262,7 @@ func driveGate(mode: DriverMode?, speedMps: Double, dashEnabled: Bool, uploadOpt
         return DriveGate(
             allowsSound: true,
             allowsCamera: false,
-            allowsUpload: uploadOptIn
+            allowsUpload: UploadConsent.mayUpload(mode: .under18, optIn: uploadOptIn)
         )
     case .adult:
         return DriveGate(
@@ -262,6 +270,8 @@ func driveGate(mode: DriverMode?, speedMps: Double, dashEnabled: Bool, uploadOpt
             allowsCamera: dashEnabled,
             allowsUpload: uploadOptIn
         )
+    case .passenger:
+        return DriveGate(allowsSound: false, allowsCamera: false, allowsUpload: false)
     }
 }
 
@@ -367,6 +377,12 @@ struct TripMatcher {
     var dashEnabled = false
     var uploadOptIn = false
     var tread: TreadChoice = .unsure
+    /// Vehicle, alert level, wet road. Only ever makes a warning earlier or the advice lower.
+    var engineContext = EngineContext.standard
+    var sharpTurnEnabled = false
+    /// Off by default. See `CrossingGuard`.
+    var crossingGuardEnabled = false
+    private var sharpTurns = SharpTurnTracker()
 
     private var streakID: String?
     private var streak = 0
@@ -391,6 +407,7 @@ struct TripMatcher {
         tracks = [:]
         lockedID = nil
         lowConfidenceLockFixes = 0
+        sharpTurns.reset()
     }
 
     /// Forgets the approach in progress but keeps the trip's mode and tread. A pause means the car
@@ -404,6 +421,7 @@ struct TripMatcher {
         tracks = [:]
         lockedID = nil
         lowConfidenceLockFixes = 0
+        sharpTurns.reset()
     }
 
     mutating func end() {
@@ -416,6 +434,7 @@ struct TripMatcher {
         tracks = [:]
         lockedID = nil
         lowConfidenceLockFixes = 0
+        sharpTurns.reset()
     }
 
     mutating func ingest(
@@ -429,6 +448,8 @@ struct TripMatcher {
         vision: VisionCaution = VisionCaution(standingWaterOrSnow: false, severeUnevenOnPaved: false),
         camera: CameraEvidence? = nil,
         braking: Bool = false,
+        brakeDecel: Double = 0,
+        personalization: PersonalizationInput? = nil,
         now: Date? = nil
     ) -> TripUpdate {
         let moment = now ?? fix.timestamp
@@ -478,7 +499,8 @@ struct TripMatcher {
             curveMemory: curveMemory,
             contextOnset: contextOnset,
             curveOnset: curveOnset,
-            onsetNet: onsetNet
+            onsetNet: onsetNet,
+            personalization: personalization
         )
         let hot = scored
             .filter { $0.confidence >= DriveRules.matchConfidenceMinimum }
@@ -514,6 +536,7 @@ struct TripMatcher {
         }
 
         var completed: [CompletedPass] = []
+        var studySamples: [StudyCurveSample] = []
         let seen = Set(scored.map { $0.curve.id })
         for item in scored {
             if tracks[item.curve.id] == nil && !item.ahead { continue }
@@ -525,24 +548,34 @@ struct TripMatcher {
                 courseDegrees: fix.courseDegrees,
                 baseLookAhead: item.baseLookAhead,
                 baseWhenBraking: nil,
+                warnDistance: nil,
                 lookAhead: item.lookAhead,
                 brakingOnset: nil,
                 spoke: false,
                 entered: false,
                 fastInside40: false,
                 surface: item.surface,
-                vLo: item.range.low,
-                vHi: item.range.high,
+                vLo: item.baseRange.low,
+                vHi: item.baseRange.high,
                 radiusFeet: item.curve.radiusFeet,
-                onsetSpeedMps: 0
+                onsetSpeedMps: 0,
+                peakDecel: 0,
+                dark: item.dark,
+                wet: item.wet
             )
             track.lastDistance = item.distance
+            studySamples.append(StudyCurveSample(curveID: item.curve.id, distanceMeters: item.distance, ahead: item.ahead))
             track.baseLookAhead = item.baseLookAhead
             track.lookAhead = item.lookAhead
             track.surface = item.surface
-            track.vLo = item.range.low
-            track.vHi = item.range.high
+            track.vLo = item.baseRange.low
+            track.vHi = item.baseRange.high
             track.radiusFeet = item.curve.radiusFeet
+            track.dark = item.dark
+            track.wet = item.wet
+            if item.ahead, item.distance <= item.lookAhead {
+                track.peakDecel = max(track.peakDecel, max(0, brakeDecel))
+            }
             if item.distance < track.minDistance {
                 track.minDistance = item.distance
                 track.courseDegrees = fix.courseDegrees
@@ -551,7 +584,7 @@ struct TripMatcher {
                 track.entered = true
                 track.approachSpeed = item.effective
             }
-            if item.distance <= DriveRules.lateSpeedMeters && shouldSpeak(effectiveSpeed: item.effective, range: item.range) {
+            if item.distance <= DriveRules.lateSpeedMeters && shouldSpeak(effectiveSpeed: item.effective, range: item.baseRange) {
                 track.fastInside40 = true
             }
             // A brake beyond this warning window is for something else. Counting it
@@ -605,11 +638,16 @@ struct TripMatcher {
         var spokenLine: String?
         var advisoryNotice: String?
         var advisoryWarning: Bool?
+        var warnedCurves: [StudyWarnedCurve] = []
         if let focus {
             let focusStretch = stretch(around: focus, in: scored)
-            let tightest = tightestRange(of: focusStretch, in: scored) ?? focus.range
-            let over = shouldSpeak(effectiveSpeed: focus.effective, range: tightest)
-            advisoryNotice = CurveAlerts.displayNotice(stretch: focusStretch, overAdvisory: over)
+            let tightest = tightestCurve(of: focusStretch, in: scored) ?? focus
+            let over = focus.effective > tightest.warnAbove
+            advisoryNotice = CurveAlerts.displayNotice(
+                stretch: focusStretch,
+                overAdvisory: over,
+                counted: engineContext.alertLevel == .grouped
+            )
             advisoryWarning = over
         }
 
@@ -623,8 +661,8 @@ struct TripMatcher {
             let identifier = item.curve.id
             guard !spokenThisPass.contains(identifier), !silencedThisPass.contains(identifier) else { continue }
             let around = stretch(around: item, in: scored)
-            let range = tightestRange(of: around, in: scored) ?? item.range
-            guard shouldSpeak(effectiveSpeed: item.effective, range: range) else { continue }
+            let tightest = tightestCurve(of: around, in: scored) ?? item
+            guard item.effective > tightest.warnAbove else { continue }
             let approaching = tracks[identifier].map {
                 item.distance <= $0.minDistance + DriveRules.approachSlackMeters
             } ?? true
@@ -637,13 +675,31 @@ struct TripMatcher {
         }
         if let chosen, streak >= DriveRules.requiredFixes, !ambiguous, gate.allowsSound {
             prompt = .speak
-            spokenLine = CurveAlerts.spokenLine(stretch: chosen.stretch)
-            for identifier in chosen.stretch.map(\.id) {
-                spokenThisPass.insert(identifier)
-                if var track = tracks[identifier] {
+            spokenLine = CurveAlerts.spokenLine(stretch: chosen.stretch, counted: engineContext.alertLevel == .grouped)
+            warnedCurves = chosen.stretch.map { StudyWarnedCurve(curveID: $0.id, distanceMeters: $0.distanceMeters) }
+            for approach in chosen.stretch {
+                spokenThisPass.insert(approach.id)
+                if var track = tracks[approach.id] {
                     track.spoke = true
-                    tracks[identifier] = track
+                    track.warnDistance = approach.distanceMeters
+                    tracks[approach.id] = track
                 }
+            }
+        }
+
+        var sharpTurnCaution = false
+        if sharpTurnEnabled {
+            sharpTurnCaution = sharpTurns.evaluate(
+                fix: fix,
+                nearby: nearby,
+                effectiveSpeedMPH: effectiveSpeedMPH(speedMps: max(0, fix.speedMps), accuracyMps: max(0, fix.speedAccuracyMps)),
+                moment: moment,
+                soundAllowed: gate.allowsSound,
+                blocked: prompt != nil || ambiguous
+            )
+            if sharpTurnCaution {
+                prompt = .speak
+                spokenLine = SharpTurnCaution.spokenLine
             }
         }
 
@@ -668,7 +724,10 @@ struct TripMatcher {
             longitude: coordinate?.longitude,
             screeningRange: focus?.range,
             advisoryNotice: advisoryNotice,
-            advisoryWarning: advisoryWarning
+            advisoryWarning: advisoryWarning,
+            studySamples: studySamples,
+            warnedCurves: warnedCurves,
+            sharpTurnCaution: sharpTurnCaution
         )
     }
 
@@ -703,12 +762,12 @@ struct TripMatcher {
             distanceMeters: anchor.distance,
             advisoryMPH: advisorySpeedMPH(anchor.range)
         )
-        return CurveAlerts.stretch(focus: anchorApproach, ahead: approaches)
+        return CurveAlerts.stretch(focus: anchorApproach, ahead: approaches, grouping: engineContext.alertLevel.grouping)
     }
 
-    private func tightestRange(of stretch: [CurveApproach], in scored: [ScoredCurve]) -> ScreeningRange? {
+    private func tightestCurve(of stretch: [CurveApproach], in scored: [ScoredCurve]) -> ScoredCurve? {
         guard let tightest = stretch.min(by: { $0.advisoryMPH < $1.advisoryMPH }) else { return nil }
-        return scored.first { $0.curve.id == tightest.id }?.range
+        return scored.first { $0.curve.id == tightest.id }
     }
 
     /// The locked curve keeps earning the speaking streak, including fixes whose
@@ -746,10 +805,10 @@ struct TripMatcher {
         curveMemory: (String) -> ApproachMemory,
         contextOnset: (String) -> OnsetMemory,
         curveOnset: (String) -> OnsetMemory,
-        onsetNet: () -> OnsetNet
+        onsetNet: () -> OnsetNet,
+        personalization: PersonalizationInput?
     ) -> [ScoredCurve] {
         let hour = Calendar.current.component(.hour, from: moment)
-        let night = isNightHour(hour)
         let net = onsetNet()
         let visionUsed = gate.allowsCamera
             ? vision
@@ -772,10 +831,12 @@ struct TripMatcher {
             let sideways = geometry.distanceMeters * sin(geometry.headingError * .pi / 180)
             let onThisRoad = geometry.distanceMeters < DriveRules.onCurveMeters
                 || sideways <= max(DriveRules.lateralFloorMeters, geometry.distanceMeters * DriveRules.lateralFraction)
-            let confidence = ahead && onThisRoad ? max(0, cos(geometry.headingError * .pi / 180)) : 0
+            let aligned = !crossingGuardEnabled || CrossingGuard.keepsMatch(distanceMeters: geometry.distanceMeters, tangentError: geometry.tangentError)
+            let confidence = ahead && onThisRoad && aligned ? max(0, cos(geometry.headingError * .pi / 180)) : 0
             let fused = fuseSurface(fileLabel: curve.surface, camera: cameraUsed, threshold: DriveRules.materialConfidence)
-            let range = screeningRange(radiusFeet: curve.radiusFeet, surface: fused.0, tread: tread)
+            let baseRange = screeningRange(radiusFeet: curve.radiusFeet, surface: fused.0, tread: tread)
             let effective = effectiveSpeedMPH(speedMps: speed, accuracyMps: max(0, fix.speedAccuracyMps))
+            let dark = isDarkNow(date: moment, hour: hour, latitude: fix.latitude, longitude: fix.longitude)
             let key = approachContextKey(surface: fused.0, radiusFeet: curve.radiusFeet, hour: hour)
             let memory = contextMemories[key] ?? memoryForContext(key)
             contextMemories[key] = memory
@@ -792,19 +853,51 @@ struct TripMatcher {
                 onsetNet: net,
                 radiusFeet: curve.radiusFeet,
                 surface: fused.0,
-                night: night
+                night: dark
+            )
+            var decision = WarningDecision.base(
+                lookAheadMeters: max(extended, base),
+                range: baseRange,
+                effectiveSpeedMPH: effective
+            )
+            let wet = visionUsed.standingWaterOrSnow || engineContext.manualWet
+            if let personalization {
+                decision = personalize(
+                    base: decision,
+                    profile: personalization.profile,
+                    context: PersonalizationContext(
+                        teen: driverMode == .under18,
+                        dark: dark,
+                        wet: wet,
+                        speedMps: speed,
+                        effectiveSpeedMPH: effective
+                    )
+                )
+            }
+            var context = engineContext
+            context.cameraWet = visionUsed.standingWaterOrSnow
+            context.dark = dark
+            decision = applyEngineContext(
+                to: decision,
+                context: context,
+                speedMps: speed,
+                effectiveSpeedMPH: effective
             )
             return ScoredCurve(
                 curve: curve,
                 distance: geometry.distanceMeters,
                 confidence: confidence,
                 ahead: ahead,
-                lookAhead: max(extended, base),
+                lookAhead: decision.lookAheadMeters,
                 baseLookAhead: base,
                 surface: fused.0,
                 surfaceUI: fused.1,
-                range: range,
-                effective: effective
+                range: ScreeningRange(low: decision.suggestedLowMPH, high: decision.suggestedHighMPH),
+                baseRange: baseRange,
+                warnAbove: decision.warnAboveMPH,
+                effective: effective,
+                dark: dark,
+                wet: wet
             )
         }
     }
@@ -831,7 +924,11 @@ struct TripMatcher {
             contextKey: approachContextKey(surface: track.surface, radiusFeet: track.radiusFeet, hour: hour),
             brakingDistanceMeters: track.brakingOnset,
             onsetSpeedMps: track.brakingOnset == nil ? nil : track.onsetSpeedMps,
-            onsetRadiusFeet: track.radiusFeet
+            onsetRadiusFeet: track.radiusFeet,
+            dark: track.dark,
+            wet: track.wet,
+            peakDecelMps2: track.brakingOnset == nil ? nil : track.peakDecel,
+            warnDistanceMeters: track.warnDistance
         )
     }
 }
@@ -845,8 +942,14 @@ private struct ScoredCurve {
     var baseLookAhead: Double
     var surface: RoadSurface
     var surfaceUI: SurfaceUI
+    /// What the driver sees and hears. Equal to baseRange unless personalization tightened it.
     var range: ScreeningRange
+    /// The engine's own range. Passes are recorded against this, so learning never feeds on itself.
+    var baseRange: ScreeningRange
+    var warnAbove: Double
     var effective: Double
+    var dark: Bool
+    var wet: Bool
 }
 
 private struct ApproachTrack {
@@ -857,6 +960,7 @@ private struct ApproachTrack {
     var courseDegrees: Double
     var baseLookAhead: Double
     var baseWhenBraking: Double?
+    var warnDistance: Double?
     var lookAhead: Double
     var brakingOnset: Double?
     var spoke: Bool
@@ -867,6 +971,9 @@ private struct ApproachTrack {
     var vHi: Double
     var radiusFeet: Double
     var onsetSpeedMps: Double
+    var peakDecel: Double
+    var dark: Bool
+    var wet: Bool
 }
 
 final class TripEngine: NSObject, CLLocationManagerDelegate {
@@ -880,11 +987,34 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     var onHandled: ((TripUpdate, Curve?) -> Void)?
     /// Fires when location permission changes during a trip, including a denial.
     var onLocationAuthorization: (() -> Void)?
+    /// Fires when the driver is told the GPS signal or the road data went away or came back.
+    var onNotice: ((DriveNotice) -> Void)?
+    /// Nil reads the vehicle, alert level, and wet road from settings at every fix.
+    var engineContextOverride: EngineContext?
+    /// Where the trip's coverage outline comes from. Read once at the start of a trip.
+    var coverageProvider: () -> CoverageRegion? = { AppCoverage.current() }
+    private var notices = DriveNoticeMachine()
+    private var noticeCoverage: CoverageRegion?
+    private var lastCoverageCheck: Date?
+    private var heldNotices: [DriveNotice] = []
     private(set) var snapshot = DriveSnapshot()
+    /// Fires when a long stop starts or ends. See IdleTripMonitor. Warnings and location are not touched.
+    var onIdleChange: ((IdleTripMonitor.State) -> Void)?
+    private(set) var idleState = IdleTripMonitor.State.active
+    private var idleMonitor = IdleTripMonitor()
 
     private let store: any CurveStore
     private let passLog: PassLog
     private let speech: any PromptPlaying
+    /// Pilot study log. Nil unless the app opened one. See StudyStore.
+    private let studyStore: StudyStore?
+    var studySettings = StudySettings()
+    private var studySession: StudyTripSession?
+    /// Nil follows the Settings switch (rydar.personalization) at the start of each trip.
+    var personalizationOverride: Bool?
+    private(set) var personalizationEnabled = false
+    private var profileCache = DriverProfile.empty
+    private(set) var lastDeceleration = 0.0
     private var matcher = TripMatcher()
     private var tripID: String?
     private var paused = false
@@ -911,14 +1041,15 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         return queue
     }()
 
-    init(store: any CurveStore, passLog: PassLog, speech: any PromptPlaying) {
+    init(store: any CurveStore, passLog: PassLog, speech: any PromptPlaying, studyStore: StudyStore? = nil) {
         self.store = store
         self.passLog = passLog
         self.speech = speech
+        self.studyStore = studyStore
         super.init()
         locationManager.delegate = self
         configurePreciseLocation()
-        motionManager.deviceMotionUpdateInterval = 0.01
+        motionManager.deviceMotionUpdateInterval = MotionSampling.intervalSeconds
     }
 
     /// Opens the bundled curve file. Does not query every row, load Core ML, or start sensors.
@@ -926,7 +1057,8 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         TripEngine(
             store: try BundledCurveStore.open(),
             passLog: try PassLog(databaseURL: BundledCurves.prepareUserData()),
-            speech: SpeechPrompt()
+            speech: StyledPrompt(inner: SpeechPrompt()),
+            studyStore: StudyBuild.isAvailable ? StudyStore.shared : nil
         )
     }
 
@@ -938,8 +1070,26 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         let reported = TreadStore.choice ?? .unsure
         tread = reported
         matcher.begin(driverMode: driverMode, tread: reported)
-        tripID = try passLog.startTrip(mode: driverMode, at: date, notes: nil)
+        tripID = driverMode == .passenger ? UUID().uuidString : try passLog.startTrip(mode: driverMode, at: date, notes: nil)
+        studySession = nil
+        idleMonitor.reset()
+        idleState = .active
+        personalizationEnabled = driverMode != .passenger && (personalizationOverride ?? PersonalizationFlag.isEnabled())
+        profileCache = personalizationEnabled ? ((try? passLog.profile()) ?? .empty) : .empty
+        if let studyStore, studySettings.isActive, StudyRules.covers(driverMode) {
+            let assignment = StudyAssignment.assign(
+                mode: studySettings.assignmentMode,
+                priorRandomized: (try? studyStore.randomizedConditions()) ?? [],
+                seed: UInt64.random(in: UInt64.min...UInt64.max)
+            )
+            studySession = try? StudyTripSession(store: studyStore, assignment: assignment, driverMode: driverMode)
+        }
         setScreenAwake(driverMode != .under18)
+        RoadConditionStore.setWet(false)
+        notices.reset()
+        heldNotices = []
+        noticeCoverage = coverageProvider()
+        lastCoverageCheck = nil
         previousLocation = nil
         nearbyCache = nil
         resetMotionTracking()
@@ -967,6 +1117,9 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
 
     func endTrip() {
         setScreenAwake(false)
+        RoadConditionStore.setWet(false)
+        notices.reset()
+        heldNotices = []
         let releaseSpeech = speechHeld
         speechHeld = false
         paused = false
@@ -979,7 +1132,10 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
             motionManager.stopDeviceMotionUpdates()
         }
         resetMotionTracking()
+        idleMonitor.reset()
+        idleState = .active
         matcher.end()
+        studySession = nil
         tripID = nil
         latestVision = VisionCaution(standingWaterOrSnow: false, severeUnevenOnPaved: false)
         latestCamera = nil
@@ -991,7 +1147,12 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
 
     func pause() {
         paused = true
+        idleMonitor.reset()
+        idleState = .active
+        notices.reset()
+        heldNotices = []
         matcher.resetApproach()
+        studySession?.resetApproach()
         nearbyCache = nil
         if speechHeld {
             speech.releaseAfterTrip()
@@ -1008,6 +1169,8 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     func resume() {
         guard matcher.driverMode != nil else { return }
         paused = false
+        idleMonitor.reset()
+        idleState = .active
         snapshot.paused = false
         guard sensorsWanted else { return }
         if matcher.driverMode.map(allowsInDriveSound) == true {
@@ -1036,13 +1199,17 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         fix: LocationFix,
         nearby explicit: [Curve]? = nil,
         braking: Bool = false,
+        brakeDecel: Double? = nil,
         now: Date? = nil
     ) -> TripUpdate {
         let moment = now ?? Date()
         matcher.dashEnabled = dashEnabled
         matcher.uploadOptIn = uploadOptIn
         let nearby = explicit ?? nearbyCurves(for: fix)
-        let update = matcher.ingest(
+        matcher.engineContext = engineContextOverride ?? EngineContext.current()
+        matcher.sharpTurnEnabled = SharpTurnFlag.isEnabled()
+        matcher.crossingGuardEnabled = CrossingGuard.isEnabled()
+        var update = matcher.ingest(
             fix: fix,
             nearby: nearby,
             memoryForContext: { key in
@@ -1063,29 +1230,87 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
             vision: latestVision,
             camera: cameraForIngest(at: moment),
             braking: braking,
+            brakeDecel: brakeDecel ?? lastDeceleration,
+            personalization: personalizationEnabled ? PersonalizationInput(profile: profileCache) : nil,
             now: moment
         )
-        if let tripID {
+        if let studySession {
+            update = studySession.process(update, fix: fix, at: moment)
+        }
+        noteIdle(fix, at: moment)
+        if let tripID, matcher.driverMode != .passenger {
+            // A muted study trip still logs its passes but teaches nothing, so the two arms are
+            // compared against the same warnings.
+            let learns = studySession?.assignment.condition != .warningsMuted
             for pass in update.completed {
                 do {
-                    try passLog.record(pass, tripID: tripID)
+                    try passLog.record(pass, tripID: tripID, learn: learns, personalize: personalizationEnabled)
                 } catch {
                     debugLog("Pass log failed: \(error)")
                 }
             }
+            if learns, personalizationEnabled, !update.completed.isEmpty {
+                profileCache = (try? passLog.profile()) ?? profileCache
+            }
         }
-        if !paused, update.prompt == .speak {
+        if !paused, matcher.driverMode != .passenger, update.prompt == .speak {
             speech.playCurveTap()
             if let line = update.spokenLine {
                 try? speech.speakWarning(line)
             }
         }
         publish(update)
+        deliverNotices(for: update, fix: fix, at: moment)
         let matched = update.gpsGood
             ? update.matchedCurveID.flatMap { id in nearby.first { $0.id == id } }
             : nil
         onHandled?(update, matched)
         return update
+    }
+
+    /// Tells the driver when GPS or road data coverage goes away or comes back. A notice adds a cue
+    /// and never changes a warning. One that would land on top of a curve warning waits for the next fix.
+    private func deliverNotices(for update: TripUpdate, fix: LocationFix, at moment: Date) {
+        guard tripID != nil, !paused else { return }
+        let signalGood = update.gpsGood || update.gpsStatus == "Standing still"
+        var fired = notices.noteFix(good: signalGood, at: moment)
+        if update.gpsGood, let region = noticeCoverage,
+           lastCoverageCheck.map({ moment.timeIntervalSince($0) >= 2 }) ?? true,
+           let latitude = update.latitude, let longitude = update.longitude {
+            lastCoverageCheck = moment
+            let margin = notices.availability() == .outsideCoverage ? 0 : CoverageRegion.outsideMarginMeters
+            fired += notices.noteCoverage(
+                inside: region.covers(latitude: latitude, longitude: longitude, marginMeters: margin),
+                at: moment
+            )
+        }
+        deliver(fired, curveWarningPlaying: update.prompt == .speak)
+    }
+
+    /// Called once a second while a trip runs, so a signal that goes silent is still noticed.
+    func tickNotices(at moment: Date = Date()) {
+        guard tripID != nil, !paused else { return }
+        deliver(notices.tick(at: moment), curveWarningPlaying: false)
+    }
+
+    var warningAvailability: WarningAvailability { notices.availability() }
+
+    func noticeLine(at moment: Date = Date()) -> String? { notices.screenLine(at: moment) }
+
+    private func deliver(_ fresh: [DriveNotice], curveWarningPlaying: Bool) {
+        heldNotices += fresh
+        guard !curveWarningPlaying else { return }
+        let due = heldNotices
+        heldNotices = []
+        let sounds = matcher.driverMode.map(allowsInDriveSound) == true
+        for notice in due {
+            onNotice?(notice)
+            guard sounds else { continue }
+            speech.playCurveTap()
+            if let line = notice.spokenLine {
+                try? speech.speakWarning(line)
+            }
+        }
     }
 
     /// Looks up a wider circle once, then reuses it while the phone stays within the margin.
@@ -1126,9 +1351,18 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         )
     }
 
+    /// Forgets what personalization learned about this driver. Trips and the base timing memory stay.
+    func resetPersonalization() throws {
+        try passLog.resetProfile()
+        profileCache = .empty
+    }
+
     /// Deletes trips, passes, and timing memory. The curve table stays. Sensors stop.
     func deletePassHistory() throws {
         try passLog.deleteAll()
+        profileCache = .empty
+        try studyStore?.deleteAll()
+        studySettings.withdraw()
         endTrip()
         uploadOptIn = false
     }
@@ -1137,8 +1371,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     func timingNote() -> String {
         let roads = (try? passLog.curvesWithEarlierPrompt()) ?? 0
         guard roads > 0 else { return "" }
-        let noun = roads == 1 ? "road" : "roads"
-        return "Warnings come earlier on \(roads) \(noun) where you tend to brake late."
+        return String(localized: "Warnings come earlier on \(roads) roads where you tend to brake late.")
     }
 
     /// Reads this trip's rows before the caller clears the trip id.
@@ -1154,7 +1387,8 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
            previous.horizontalAccuracy >= 0, previous.horizontalAccuracy <= 50 {
             let elapsed = location.timestamp.timeIntervalSince(previous.timestamp)
             let moved = location.distance(from: previous)
-            if TreadStore.countsTowardReview(meters: moved, speedMps: location.speed, elapsed: elapsed) {
+            if matcher.driverMode != .passenger,
+               TreadStore.countsTowardReview(meters: moved, speedMps: location.speed, elapsed: elapsed) {
                 TreadStore.addMeters(moved)
             }
         }
@@ -1224,9 +1458,33 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         locationManager.startUpdatingLocation()
     }
 
+    /// A long stop saves power: the screen may sleep and the motion sensor stops. Location and
+    /// matching keep running at full rate, so the first fix after pulling away is handled as it always was.
+    /// Movement puts both back.
+    private func noteIdle(_ fix: LocationFix, at moment: Date) {
+        guard tripID != nil, !paused else { return }
+        let still = (isStationaryFix(fix, now: moment) && fix.speedMps < DriveRules.movingSpeedMps)
+            || gpsIsGood(fix, now: moment)
+        let previous = idleMonitor.state
+        let next = idleMonitor.note(
+            speedMps: fix.speedMps, stationary: still, latitude: fix.latitude, longitude: fix.longitude, at: moment
+        )
+        idleState = next
+        guard next != previous else { return }
+        if previous == .active {
+            if sensorsWanted, motionManager.isDeviceMotionActive { motionManager.stopDeviceMotionUpdates() }
+            resetMotionTracking()
+            setScreenAwake(false)
+        } else if next == .active {
+            if sensorsWanted { startMotion() }
+            setScreenAwake(matcher.driverMode != .under18)
+        }
+        onIdleChange?(next)
+    }
+
     private func startMotion() {
         guard motionManager.isDeviceMotionAvailable, !motionManager.isDeviceMotionActive else { return }
-        motionManager.deviceMotionUpdateInterval = 0.01
+        motionManager.deviceMotionUpdateInterval = MotionSampling.intervalSeconds
         motionManager.startDeviceMotionUpdates(using: .xArbitraryZVertical, to: motionQueue) { [weak self] motion, _ in
             guard let motion else { return }
             let horizontal = hypot(motion.userAcceleration.x, motion.userAcceleration.y)
@@ -1238,7 +1496,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         motionLock.lock()
         defer { motionLock.unlock() }
         horizontalGs.append(value)
-        if horizontalGs.count > 10 {
+        if horizontalGs.count > MotionSampling.windowCapacity {
             horizontalGs.removeFirst()
         }
     }
@@ -1259,11 +1517,13 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
 
     func detectBraking(_ fix: LocationFix) -> Bool {
         defer { lastSpeedSample = (fix.speedMps, max(0, fix.speedAccuracyMps), fix.timestamp) }
+        lastDeceleration = 0
         guard fix.speedMps >= 0, let previous = lastSpeedSample, previous.speed >= 0 else { return false }
         let dt = fix.timestamp.timeIntervalSince(previous.time)
         guard dt > 0.2, dt < 5 else { return false }
         let drop = previous.speed - fix.speedMps
         let deceleration = drop / dt
+        lastDeceleration = max(0, deceleration)
         let meanG = meanHorizontalG()
         if meanG >= DriveRules.brakingGs && deceleration >= DriveRules.brakingDeceleration {
             return true

@@ -94,17 +94,18 @@ Same harness against the lossy-geometry packs (`docs/results/ws1-compact-format.
 
 | measurement | SQLite reference | RYDU 0.01 ft | RYDU exact |
 |---|---|---|---|
-| near 550 m, cold (ms), p50 / p95 | 0.83 / 1.63 | 0.90 / 1.93 | 1.21 / 2.82 |
-| near 550 m, warm (ms), p50 / p95 | 0.80 / 1.49 | 0.82 / 1.77 | 0.88 / 1.87 |
-| viewport 0.05 deg (ms), p50 / p95 | 262.84 / 470.94 | 1.83 / 5.20 | 1.96 / 5.43 |
-| viewport 0.3 deg (ms), p50 / p95 | 279.56 / 475.85 | 14.52 / 52.33 | 15.03 / 54.10 |
-| curve(id:) (ms), p50 / p95 | 1.68 / 2.62 | 185.60 / 436.36 | 203.36 / 455.89 |
-| road search (ms), p50 / p95 | 23.15 / 433.26 | 88.16 / 125.10 | 89.97 / 125.82 |
-| open (ms) | 0.15 | 23.38 | 23.55 |
-| RSS after open (MB) | 26 | 31 | 32 |
-| RSS after the queries (MB) | 273 | 196 | 223 |
+| near 550 m, cold (ms), p50 / p95 | 0.80 / 1.47 | 0.92 / 1.96 | 0.97 / 2.04 |
+| near 550 m, warm (ms), p50 / p95 | 0.80 / 1.45 | 0.81 / 1.64 | 0.86 / 1.80 |
+| viewport 0.05 deg (ms), p50 / p95 | 270.39 / 506.65 | 1.89 / 5.43 | 2.05 / 5.72 |
+| viewport 0.3 deg (ms), p50 / p95 | 286.08 / 499.05 | 14.53 / 60.13 | 15.09 / 56.75 |
+| curve(id:), id never seen this session (ms), p50 / p95 | 0.05 / 0.06 | 171.33 / 445.83 | 184.54 / 469.99 |
+| curve(id:) after the curve came back from a map or near query (ms), p50 / p95 | 0.05 / 0.08 | 0.23 / 0.27 | 0.24 / 0.29 |
+| road search (ms), p50 / p95 | 23.20 / 413.10 | 87.89 / 124.73 | 88.23 / 128.17 |
+| open (ms) | 0.16 | 24.79 | 24.96 |
+| RSS after open (MB) | 26 | 32 | 32 |
+| RSS after the queries (MB) | 274 | 209 | 239 |
 
-The driving path (near 550 m) is as fast as SQLite; map viewports are faster; `curve(id:)` and road search are slower (see `docs/OFFLINE_US.md`, known limits). The SQLite RSS counts its page cache; the RYDU RSS counts decoded blocks and the memory mapped pages touched.
+The driving path (near 550 m) is as fast as SQLite; map viewports are faster. `curve(id:)` for a curve the app has just seen (a map tap, a debrief row, a pass of this trip) is a table lookup plus one cached block, well under 5 ms; for an id never seen it scans the county blocks (see `docs/OFFLINE_US.md`, known limits). Road search is slower. The SQLite RSS counts its page cache; the RYDU RSS counts decoded blocks and the memory mapped pages touched.
 
 ## 4. How close to the floor
 

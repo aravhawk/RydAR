@@ -57,10 +57,12 @@ def main() -> int:
         ],
     )
     mlmodel.short_description = (
-        "Experimental road-state model trained on RSCD (CC BY 4.0). "
+        "Experimental road-state model trained on RSCD (Tsinghua; research-only license per the authors). "
         "Not validated on Arkansas roads. Material can only lower the screening "
         "assumption. Friction appearance and unevenness can only move a warning earlier."
     )
+    if blob.get("datasets"):
+        mlmodel.user_defined_metadata["training_datasets"] = " ".join(blob["datasets"])
     mlmodel.user_defined_metadata["material_labels"] = ",".join(blob["material_labels"])
     mlmodel.user_defined_metadata["friction_labels"] = ",".join(blob["friction_labels"])
     mlmodel.user_defined_metadata["uneven_labels"] = ",".join(blob["uneven_labels"])

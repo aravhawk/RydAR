@@ -1,0 +1,1503 @@
+{
+  "workstream": "ws4-counts",
+  "generated_by": "python3 tools/stats/generate_stats.py",
+  "definition": "A curve the app can warn for: a bend of the Arkansas GIS Office road centerlines, tighter than 600 ft in radius, that passes canWarn(on:) in ios/RydAR/TripEngine.swift.",
+  "measured": [
+    {
+      "id": "AR.database_rows",
+      "description": "Rows in the shipped curve database",
+      "value": 168357,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves\""
+    },
+    {
+      "id": "AR.exclusive.closed_loop",
+      "description": "Rows removed by: Closed loop (the bend's start and end meet) (not already removed above)",
+      "value": 1186,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE (1 = 1) AND (closed_loop = 1)\""
+    },
+    {
+      "id": "AR.carrying.closed_loop",
+      "description": "Rows matching: Closed loop (the bend's start and end meet)",
+      "value": 1186,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE closed_loop = 1\""
+    },
+    {
+      "id": "AR.exclusive.ramp_circle_connector",
+      "description": "Rows removed by: Ramp, traffic circle or connector road design (not already removed above)",
+      "value": 154,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE ((1 = 1) AND NOT (closed_loop = 1)) AND (quality_flags LIKE '%ramp_circle_connector%')\""
+    },
+    {
+      "id": "AR.carrying.ramp_circle_connector",
+      "description": "Rows matching: Ramp, traffic circle or connector road design",
+      "value": 193,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE quality_flags LIKE '%ramp_circle_connector%'\""
+    },
+    {
+      "id": "AR.exclusive.lt50ft_corner_or_hairpin",
+      "description": "Rows removed by: Radius under 50 ft (a corner or hairpin, not a bend) (not already removed above)",
+      "value": 723,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE (((1 = 1) AND NOT (closed_loop = 1)) AND NOT (quality_flags LIKE '%ramp_circle_connector%')) AND (quality_flags LIKE '%lt50ft_corner_or_hairpin%')\""
+    },
+    {
+      "id": "AR.carrying.lt50ft_corner_or_hairpin",
+      "description": "Rows matching: Radius under 50 ft (a corner or hairpin, not a bend)",
+      "value": 1143,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE quality_flags LIKE '%lt50ft_corner_or_hairpin%'\""
+    },
+    {
+      "id": "AR.exclusive.sparse_vertices_gt25m",
+      "description": "Rows removed by: Centerline vertices more than 25 m apart (radius not trustworthy) (not already removed above)",
+      "value": 11471,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE ((((1 = 1) AND NOT (closed_loop = 1)) AND NOT (quality_flags LIKE '%ramp_circle_connector%')) AND NOT (quality_flags LIKE '%lt50ft_corner_or_hairpin%')) AND (quality_flags LIKE '%sparse_vertices_gt25m%')\""
+    },
+    {
+      "id": "AR.carrying.sparse_vertices_gt25m",
+      "description": "Rows matching: Centerline vertices more than 25 m apart (radius not trustworthy)",
+      "value": 12425,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE quality_flags LIKE '%sparse_vertices_gt25m%'\""
+    },
+    {
+      "id": "AR.exclusive.other_flag",
+      "description": "Rows removed by: Any other quality flag (not already removed above)",
+      "value": 0,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE (((((1 = 1) AND NOT (closed_loop = 1)) AND NOT (quality_flags LIKE '%ramp_circle_connector%')) AND NOT (quality_flags LIKE '%lt50ft_corner_or_hairpin%')) AND NOT (quality_flags LIKE '%sparse_vertices_gt25m%')) AND (trim(quality_flags) != '')\""
+    },
+    {
+      "id": "AR.carrying.other_flag",
+      "description": "Rows matching: Any other quality flag",
+      "value": 13534,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE trim(quality_flags) != ''\""
+    },
+    {
+      "id": "AR.exclusive.private_road",
+      "description": "Rows removed by: Road class Private (not already removed above)",
+      "value": 1495,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE ((((((1 = 1) AND NOT (closed_loop = 1)) AND NOT (quality_flags LIKE '%ramp_circle_connector%')) AND NOT (quality_flags LIKE '%lt50ft_corner_or_hairpin%')) AND NOT (quality_flags LIKE '%sparse_vertices_gt25m%')) AND NOT (trim(quality_flags) != '')) AND (lower(coalesce(rd_class,'')) LIKE '%private%')\""
+    },
+    {
+      "id": "AR.carrying.private_road",
+      "description": "Rows matching: Road class Private",
+      "value": 2248,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE lower(coalesce(rd_class,'')) LIKE '%private%'\""
+    },
+    {
+      "id": "AR.exclusive.ramp_road_class",
+      "description": "Rows removed by: Road class Ramp (not already removed above)",
+      "value": 19,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE (((((((1 = 1) AND NOT (closed_loop = 1)) AND NOT (quality_flags LIKE '%ramp_circle_connector%')) AND NOT (quality_flags LIKE '%lt50ft_corner_or_hairpin%')) AND NOT (quality_flags LIKE '%sparse_vertices_gt25m%')) AND NOT (trim(quality_flags) != '')) AND NOT (lower(coalesce(rd_class,'')) LIKE '%private%')) AND (lower(coalesce(rd_class,'')) LIKE '%ramp%')\""
+    },
+    {
+      "id": "AR.carrying.ramp_road_class",
+      "description": "Rows matching: Road class Ramp",
+      "value": 19,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE lower(coalesce(rd_class,'')) LIKE '%ramp%'\""
+    },
+    {
+      "id": "AR.exclusive.ramp_design",
+      "description": "Rows removed by: Ramp design without a flag (not already removed above)",
+      "value": 0,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE ((((((((1 = 1) AND NOT (closed_loop = 1)) AND NOT (quality_flags LIKE '%ramp_circle_connector%')) AND NOT (quality_flags LIKE '%lt50ft_corner_or_hairpin%')) AND NOT (quality_flags LIKE '%sparse_vertices_gt25m%')) AND NOT (trim(quality_flags) != '')) AND NOT (lower(coalesce(rd_class,'')) LIKE '%private%')) AND NOT (lower(coalesce(rd_class,'')) LIKE '%ramp%')) AND (lower(trim(coalesce(rd_design,''))) NOT IN ('','single carriageway','dual carriageway','frontage road','sc','dc','dual carriage'))\""
+    },
+    {
+      "id": "AR.carrying.ramp_design",
+      "description": "Rows matching: Ramp design without a flag",
+      "value": 193,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE lower(trim(coalesce(rd_design,''))) NOT IN ('','single carriageway','dual carriageway','frontage road','sc','dc','dual carriage')\""
+    },
+    {
+      "id": "AR.exclusive.radius_under_50ft",
+      "description": "Rows removed by: Radius under 50 ft without a flag (not already removed above)",
+      "value": 0,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE (((((((((1 = 1) AND NOT (closed_loop = 1)) AND NOT (quality_flags LIKE '%ramp_circle_connector%')) AND NOT (quality_flags LIKE '%lt50ft_corner_or_hairpin%')) AND NOT (quality_flags LIKE '%sparse_vertices_gt25m%')) AND NOT (trim(quality_flags) != '')) AND NOT (lower(coalesce(rd_class,'')) LIKE '%private%')) AND NOT (lower(coalesce(rd_class,'')) LIKE '%ramp%')) AND NOT (lower(trim(coalesce(rd_design,''))) NOT IN ('','single carriageway','dual carriageway','frontage road','sc','dc','dual carriage'))) AND (radius_ft < 50)\""
+    },
+    {
+      "id": "AR.carrying.radius_under_50ft",
+      "description": "Rows matching: Radius under 50 ft without a flag",
+      "value": 1135,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE radius_ft < 50\""
+    },
+    {
+      "id": "AR.curves",
+      "description": "Curves: rows that pass every rule above (canWarn)",
+      "value": 153309,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE trim(quality_flags) = '' AND closed_loop = 0 AND radius_ft >= 50 AND lower(coalesce(rd_class,'')) NOT LIKE '%private%' AND lower(coalesce(rd_class,'')) NOT LIKE '%ramp%' AND lower(trim(coalesce(rd_design,''))) IN ('','single carriageway','dual carriageway','frontage road','sc','dc','dual carriage')\""
+    },
+    {
+      "id": "AR.flag_free",
+      "description": "Rows with no quality flag",
+      "value": 154823,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE quality_flags = ''\""
+    },
+    {
+      "id": "AR.legacy_site_count",
+      "description": "Rows the public map used to hold: no quality flag and not a Private road",
+      "value": 153328,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE quality_flags = '' AND lower(coalesce(rd_class,'')) NOT LIKE '%private%'\""
+    },
+    {
+      "id": "AR.legacy_site_paved",
+      "description": "Old website 'on paved roads': those rows whose surface label the app reads as paved",
+      "value": 48723,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE quality_flags = '' AND lower(coalesce(rd_class,'')) NOT LIKE '%private%' AND (lower(trim(surface)) IN ('p','paved','asphalt','concrete','chipnseal','chip seal','chipseal') OR lower(trim(surface)) LIKE 'paved %' OR lower(trim(surface)) LIKE 'paved:%')\""
+    },
+    {
+      "id": "AR.county_class_rows",
+      "description": "Rows with road class County (what tools/build_arkansas.py claims to write to the map)",
+      "value": 83815,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE rd_class = 'County'\""
+    },
+    {
+      "id": "AR.lt50_flag_radius_ge_50",
+      "description": "Rows flagged under 50 ft whose stored radius is 50 ft or more",
+      "value": 8,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE quality_flags LIKE '%lt50ft%' AND radius_ft >= 50\""
+    },
+    {
+      "id": "AR.app_county_sql_rows",
+      "description": "Rows the app's countySQL counts (no flags, not closed, radius >= 50; Private and Ramp not excluded)",
+      "value": 154823,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE quality_flags = '' AND closed_loop = 0 AND radius_ft >= 50\""
+    },
+    {
+      "id": "AR.paved_exact_label",
+      "description": "Curves whose surface label is exactly 'paved'",
+      "value": 44203,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE trim(quality_flags) = '' AND closed_loop = 0 AND radius_ft >= 50 AND lower(coalesce(rd_class,'')) NOT LIKE '%private%' AND lower(coalesce(rd_class,'')) NOT LIKE '%ramp%' AND lower(trim(coalesce(rd_design,''))) IN ('','single carriageway','dual carriageway','frontage road','sc','dc','dual carriage') AND surface = 'paved'\""
+    },
+    {
+      "id": "AR.paved",
+      "description": "Curves on paved roads (app's roadSurface rule)",
+      "value": 48723,
+      "command": "sqlite3 -readonly ios/RydAR/curves.sqlite \"SELECT count(*) FROM curves WHERE trim(quality_flags) = '' AND closed_loop = 0 AND radius_ft >= 50 AND lower(coalesce(rd_class,'')) NOT LIKE '%private%' AND lower(coalesce(rd_class,'')) NOT LIKE '%ramp%' AND lower(trim(coalesce(rd_design,''))) IN ('','single carriageway','dual carriageway','frontage road','sc','dc','dual carriage') AND (lower(trim(surface)) IN ('p','paved','asphalt','concrete','chipnseal','chip seal','chipseal') OR lower(trim(surface)) LIKE 'paved %' OR lower(trim(surface)) LIKE 'paved:%')\""
+    },
+    {
+      "id": "AR.python_rules_agree_with_sql",
+      "description": "Rows compared: the Python copy of canWarn and roadSurface gives the same curve and paved totals as the SQL",
+      "value": 168357,
+      "command": "python3 tools/stats/generate_stats.py --check"
+    },
+    {
+      "id": "AL.curves",
+      "description": "Alabama curves from data/state-manifest.json",
+      "value": 163482,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='AL'][0])\""
+    },
+    {
+      "id": "AL.counties_with_curves",
+      "description": "Alabama counties with at least one curve, from data/county-counts.json",
+      "value": 67,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['AL']['counties']))\""
+    },
+    {
+      "id": "AK.curves",
+      "description": "Alaska curves from data/state-manifest.json",
+      "value": 19651,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='AK'][0])\""
+    },
+    {
+      "id": "AK.counties_with_curves",
+      "description": "Alaska counties with at least one curve, from data/county-counts.json",
+      "value": 30,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['AK']['counties']))\""
+    },
+    {
+      "id": "AZ.curves",
+      "description": "Arizona curves from data/state-manifest.json",
+      "value": 145376,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='AZ'][0])\""
+    },
+    {
+      "id": "AZ.counties_with_curves",
+      "description": "Arizona counties with at least one curve, from data/county-counts.json",
+      "value": 15,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['AZ']['counties']))\""
+    },
+    {
+      "id": "CA.curves",
+      "description": "California curves from data/state-manifest.json",
+      "value": 853576,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='CA'][0])\""
+    },
+    {
+      "id": "CA.counties_with_curves",
+      "description": "California counties with at least one curve, from data/county-counts.json",
+      "value": 58,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['CA']['counties']))\""
+    },
+    {
+      "id": "CO.curves",
+      "description": "Colorado curves from data/state-manifest.json",
+      "value": 169566,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='CO'][0])\""
+    },
+    {
+      "id": "CO.counties_with_curves",
+      "description": "Colorado counties with at least one curve, from data/county-counts.json",
+      "value": 64,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['CO']['counties']))\""
+    },
+    {
+      "id": "CT.curves",
+      "description": "Connecticut curves from data/state-manifest.json",
+      "value": 46323,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='CT'][0])\""
+    },
+    {
+      "id": "CT.counties_with_curves",
+      "description": "Connecticut counties with at least one curve, from data/county-counts.json",
+      "value": 9,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['CT']['counties']))\""
+    },
+    {
+      "id": "DE.curves",
+      "description": "Delaware curves from data/state-manifest.json",
+      "value": 13334,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='DE'][0])\""
+    },
+    {
+      "id": "DE.counties_with_curves",
+      "description": "Delaware counties with at least one curve, from data/county-counts.json",
+      "value": 3,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['DE']['counties']))\""
+    },
+    {
+      "id": "DC.curves",
+      "description": "District of Columbia curves from data/state-manifest.json",
+      "value": 1360,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='DC'][0])\""
+    },
+    {
+      "id": "DC.counties_with_curves",
+      "description": "District of Columbia counties with at least one curve, from data/county-counts.json",
+      "value": 1,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['DC']['counties']))\""
+    },
+    {
+      "id": "FL.curves",
+      "description": "Florida curves from data/state-manifest.json",
+      "value": 177989,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='FL'][0])\""
+    },
+    {
+      "id": "FL.counties_with_curves",
+      "description": "Florida counties with at least one curve, from data/county-counts.json",
+      "value": 67,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['FL']['counties']))\""
+    },
+    {
+      "id": "GA.curves",
+      "description": "Georgia curves from data/state-manifest.json",
+      "value": 175638,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='GA'][0])\""
+    },
+    {
+      "id": "GA.counties_with_curves",
+      "description": "Georgia counties with at least one curve, from data/county-counts.json",
+      "value": 159,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['GA']['counties']))\""
+    },
+    {
+      "id": "HI.curves",
+      "description": "Hawaii curves from data/state-manifest.json",
+      "value": 16546,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='HI'][0])\""
+    },
+    {
+      "id": "HI.counties_with_curves",
+      "description": "Hawaii counties with at least one curve, from data/county-counts.json",
+      "value": 5,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['HI']['counties']))\""
+    },
+    {
+      "id": "ID.curves",
+      "description": "Idaho curves from data/state-manifest.json",
+      "value": 312104,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='ID'][0])\""
+    },
+    {
+      "id": "ID.counties_with_curves",
+      "description": "Idaho counties with at least one curve, from data/county-counts.json",
+      "value": 44,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['ID']['counties']))\""
+    },
+    {
+      "id": "IL.curves",
+      "description": "Illinois curves from data/state-manifest.json",
+      "value": 100109,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='IL'][0])\""
+    },
+    {
+      "id": "IL.counties_with_curves",
+      "description": "Illinois counties with at least one curve, from data/county-counts.json",
+      "value": 102,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['IL']['counties']))\""
+    },
+    {
+      "id": "IN.curves",
+      "description": "Indiana curves from data/state-manifest.json",
+      "value": 81242,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='IN'][0])\""
+    },
+    {
+      "id": "IN.counties_with_curves",
+      "description": "Indiana counties with at least one curve, from data/county-counts.json",
+      "value": 92,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['IN']['counties']))\""
+    },
+    {
+      "id": "IA.curves",
+      "description": "Iowa curves from data/state-manifest.json",
+      "value": 39154,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='IA'][0])\""
+    },
+    {
+      "id": "IA.counties_with_curves",
+      "description": "Iowa counties with at least one curve, from data/county-counts.json",
+      "value": 99,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['IA']['counties']))\""
+    },
+    {
+      "id": "KS.curves",
+      "description": "Kansas curves from data/state-manifest.json",
+      "value": 49740,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='KS'][0])\""
+    },
+    {
+      "id": "KS.counties_with_curves",
+      "description": "Kansas counties with at least one curve, from data/county-counts.json",
+      "value": 105,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['KS']['counties']))\""
+    },
+    {
+      "id": "KY.curves",
+      "description": "Kentucky curves from data/state-manifest.json",
+      "value": 220933,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='KY'][0])\""
+    },
+    {
+      "id": "KY.counties_with_curves",
+      "description": "Kentucky counties with at least one curve, from data/county-counts.json",
+      "value": 120,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['KY']['counties']))\""
+    },
+    {
+      "id": "LA.curves",
+      "description": "Louisiana curves from data/state-manifest.json",
+      "value": 51943,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='LA'][0])\""
+    },
+    {
+      "id": "LA.counties_with_curves",
+      "description": "Louisiana counties with at least one curve, from data/county-counts.json",
+      "value": 64,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['LA']['counties']))\""
+    },
+    {
+      "id": "ME.curves",
+      "description": "Maine curves from data/state-manifest.json",
+      "value": 48759,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='ME'][0])\""
+    },
+    {
+      "id": "ME.counties_with_curves",
+      "description": "Maine counties with at least one curve, from data/county-counts.json",
+      "value": 16,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['ME']['counties']))\""
+    },
+    {
+      "id": "MD.curves",
+      "description": "Maryland curves from data/state-manifest.json",
+      "value": 85269,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MD'][0])\""
+    },
+    {
+      "id": "MD.counties_with_curves",
+      "description": "Maryland counties with at least one curve, from data/county-counts.json",
+      "value": 24,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['MD']['counties']))\""
+    },
+    {
+      "id": "MA.curves",
+      "description": "Massachusetts curves from data/state-manifest.json",
+      "value": 99955,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MA'][0])\""
+    },
+    {
+      "id": "MA.counties_with_curves",
+      "description": "Massachusetts counties with at least one curve, from data/county-counts.json",
+      "value": 14,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['MA']['counties']))\""
+    },
+    {
+      "id": "MI.curves",
+      "description": "Michigan curves from data/state-manifest.json",
+      "value": 120396,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MI'][0])\""
+    },
+    {
+      "id": "MI.counties_with_curves",
+      "description": "Michigan counties with at least one curve, from data/county-counts.json",
+      "value": 83,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['MI']['counties']))\""
+    },
+    {
+      "id": "MN.curves",
+      "description": "Minnesota curves from data/state-manifest.json",
+      "value": 71760,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MN'][0])\""
+    },
+    {
+      "id": "MN.counties_with_curves",
+      "description": "Minnesota counties with at least one curve, from data/county-counts.json",
+      "value": 87,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['MN']['counties']))\""
+    },
+    {
+      "id": "MS.curves",
+      "description": "Mississippi curves from data/state-manifest.json",
+      "value": 49669,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MS'][0])\""
+    },
+    {
+      "id": "MS.counties_with_curves",
+      "description": "Mississippi counties with at least one curve, from data/county-counts.json",
+      "value": 82,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['MS']['counties']))\""
+    },
+    {
+      "id": "MO.curves",
+      "description": "Missouri curves from data/state-manifest.json",
+      "value": 150073,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MO'][0])\""
+    },
+    {
+      "id": "MO.counties_with_curves",
+      "description": "Missouri counties with at least one curve, from data/county-counts.json",
+      "value": 115,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['MO']['counties']))\""
+    },
+    {
+      "id": "MT.curves",
+      "description": "Montana curves from data/state-manifest.json",
+      "value": 85261,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MT'][0])\""
+    },
+    {
+      "id": "MT.counties_with_curves",
+      "description": "Montana counties with at least one curve, from data/county-counts.json",
+      "value": 56,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['MT']['counties']))\""
+    },
+    {
+      "id": "NE.curves",
+      "description": "Nebraska curves from data/state-manifest.json",
+      "value": 32240,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NE'][0])\""
+    },
+    {
+      "id": "NE.counties_with_curves",
+      "description": "Nebraska counties with at least one curve, from data/county-counts.json",
+      "value": 93,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['NE']['counties']))\""
+    },
+    {
+      "id": "NV.curves",
+      "description": "Nevada curves from data/state-manifest.json",
+      "value": 127960,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NV'][0])\""
+    },
+    {
+      "id": "NV.counties_with_curves",
+      "description": "Nevada counties with at least one curve, from data/county-counts.json",
+      "value": 17,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['NV']['counties']))\""
+    },
+    {
+      "id": "NH.curves",
+      "description": "New Hampshire curves from data/state-manifest.json",
+      "value": 54190,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NH'][0])\""
+    },
+    {
+      "id": "NH.counties_with_curves",
+      "description": "New Hampshire counties with at least one curve, from data/county-counts.json",
+      "value": 10,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['NH']['counties']))\""
+    },
+    {
+      "id": "NJ.curves",
+      "description": "New Jersey curves from data/state-manifest.json",
+      "value": 68116,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NJ'][0])\""
+    },
+    {
+      "id": "NJ.counties_with_curves",
+      "description": "New Jersey counties with at least one curve, from data/county-counts.json",
+      "value": 21,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['NJ']['counties']))\""
+    },
+    {
+      "id": "NM.curves",
+      "description": "New Mexico curves from data/state-manifest.json",
+      "value": 90229,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NM'][0])\""
+    },
+    {
+      "id": "NM.counties_with_curves",
+      "description": "New Mexico counties with at least one curve, from data/county-counts.json",
+      "value": 33,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['NM']['counties']))\""
+    },
+    {
+      "id": "NY.curves",
+      "description": "New York curves from data/state-manifest.json",
+      "value": 139953,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NY'][0])\""
+    },
+    {
+      "id": "NY.counties_with_curves",
+      "description": "New York counties with at least one curve, from data/county-counts.json",
+      "value": 62,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['NY']['counties']))\""
+    },
+    {
+      "id": "NC.curves",
+      "description": "North Carolina curves from data/state-manifest.json",
+      "value": 293839,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NC'][0])\""
+    },
+    {
+      "id": "NC.counties_with_curves",
+      "description": "North Carolina counties with at least one curve, from data/county-counts.json",
+      "value": 100,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['NC']['counties']))\""
+    },
+    {
+      "id": "ND.curves",
+      "description": "North Dakota curves from data/state-manifest.json",
+      "value": 76151,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='ND'][0])\""
+    },
+    {
+      "id": "ND.counties_with_curves",
+      "description": "North Dakota counties with at least one curve, from data/county-counts.json",
+      "value": 53,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['ND']['counties']))\""
+    },
+    {
+      "id": "OH.curves",
+      "description": "Ohio curves from data/state-manifest.json",
+      "value": 149639,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='OH'][0])\""
+    },
+    {
+      "id": "OH.counties_with_curves",
+      "description": "Ohio counties with at least one curve, from data/county-counts.json",
+      "value": 88,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['OH']['counties']))\""
+    },
+    {
+      "id": "OK.curves",
+      "description": "Oklahoma curves from data/state-manifest.json",
+      "value": 73795,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='OK'][0])\""
+    },
+    {
+      "id": "OK.counties_with_curves",
+      "description": "Oklahoma counties with at least one curve, from data/county-counts.json",
+      "value": 77,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['OK']['counties']))\""
+    },
+    {
+      "id": "OR.curves",
+      "description": "Oregon curves from data/state-manifest.json",
+      "value": 280154,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='OR'][0])\""
+    },
+    {
+      "id": "OR.counties_with_curves",
+      "description": "Oregon counties with at least one curve, from data/county-counts.json",
+      "value": 36,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['OR']['counties']))\""
+    },
+    {
+      "id": "PA.curves",
+      "description": "Pennsylvania curves from data/state-manifest.json",
+      "value": 216440,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='PA'][0])\""
+    },
+    {
+      "id": "PA.counties_with_curves",
+      "description": "Pennsylvania counties with at least one curve, from data/county-counts.json",
+      "value": 67,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['PA']['counties']))\""
+    },
+    {
+      "id": "RI.curves",
+      "description": "Rhode Island curves from data/state-manifest.json",
+      "value": 12088,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='RI'][0])\""
+    },
+    {
+      "id": "RI.counties_with_curves",
+      "description": "Rhode Island counties with at least one curve, from data/county-counts.json",
+      "value": 5,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['RI']['counties']))\""
+    },
+    {
+      "id": "SC.curves",
+      "description": "South Carolina curves from data/state-manifest.json",
+      "value": 104721,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='SC'][0])\""
+    },
+    {
+      "id": "SC.counties_with_curves",
+      "description": "South Carolina counties with at least one curve, from data/county-counts.json",
+      "value": 46,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['SC']['counties']))\""
+    },
+    {
+      "id": "SD.curves",
+      "description": "South Dakota curves from data/state-manifest.json",
+      "value": 25825,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='SD'][0])\""
+    },
+    {
+      "id": "SD.counties_with_curves",
+      "description": "South Dakota counties with at least one curve, from data/county-counts.json",
+      "value": 66,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['SD']['counties']))\""
+    },
+    {
+      "id": "TN.curves",
+      "description": "Tennessee curves from data/state-manifest.json",
+      "value": 100989,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='TN'][0])\""
+    },
+    {
+      "id": "TN.counties_with_curves",
+      "description": "Tennessee counties with at least one curve, from data/county-counts.json",
+      "value": 95,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['TN']['counties']))\""
+    },
+    {
+      "id": "TX.curves",
+      "description": "Texas curves from data/state-manifest.json",
+      "value": 295472,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='TX'][0])\""
+    },
+    {
+      "id": "TX.counties_with_curves",
+      "description": "Texas counties with at least one curve, from data/county-counts.json",
+      "value": 254,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['TX']['counties']))\""
+    },
+    {
+      "id": "UT.curves",
+      "description": "Utah curves from data/state-manifest.json",
+      "value": 105808,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='UT'][0])\""
+    },
+    {
+      "id": "UT.counties_with_curves",
+      "description": "Utah counties with at least one curve, from data/county-counts.json",
+      "value": 29,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['UT']['counties']))\""
+    },
+    {
+      "id": "VT.curves",
+      "description": "Vermont curves from data/state-manifest.json",
+      "value": 45099,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='VT'][0])\""
+    },
+    {
+      "id": "VT.counties_with_curves",
+      "description": "Vermont counties with at least one curve, from data/county-counts.json",
+      "value": 14,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['VT']['counties']))\""
+    },
+    {
+      "id": "VA.curves",
+      "description": "Virginia curves from data/state-manifest.json",
+      "value": 535382,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='VA'][0])\""
+    },
+    {
+      "id": "VA.counties_with_curves",
+      "description": "Virginia counties with at least one curve, from data/county-counts.json",
+      "value": 133,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['VA']['counties']))\""
+    },
+    {
+      "id": "WA.curves",
+      "description": "Washington curves from data/state-manifest.json",
+      "value": 231143,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='WA'][0])\""
+    },
+    {
+      "id": "WA.counties_with_curves",
+      "description": "Washington counties with at least one curve, from data/county-counts.json",
+      "value": 39,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['WA']['counties']))\""
+    },
+    {
+      "id": "WV.curves",
+      "description": "West Virginia curves from data/state-manifest.json",
+      "value": 74363,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='WV'][0])\""
+    },
+    {
+      "id": "WV.counties_with_curves",
+      "description": "West Virginia counties with at least one curve, from data/county-counts.json",
+      "value": 55,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['WV']['counties']))\""
+    },
+    {
+      "id": "WI.curves",
+      "description": "Wisconsin curves from data/state-manifest.json",
+      "value": 91187,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='WI'][0])\""
+    },
+    {
+      "id": "WI.counties_with_curves",
+      "description": "Wisconsin counties with at least one curve, from data/county-counts.json",
+      "value": 72,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['WI']['counties']))\""
+    },
+    {
+      "id": "WY.curves",
+      "description": "Wyoming curves from data/state-manifest.json",
+      "value": 82979,
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='WY'][0])\""
+    },
+    {
+      "id": "WY.counties_with_curves",
+      "description": "Wyoming counties with at least one curve, from data/county-counts.json",
+      "value": 23,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['WY']['counties']))\""
+    },
+    {
+      "id": "national.curves",
+      "description": "Sum of every state's curves",
+      "value": 6810279,
+      "command": "python3 -c \"import json;print(json.load(open('web/content/stats.json'))['total']['curves'])\""
+    }
+  ],
+  "states": {
+    "AR": {
+      "database_sha256": "9bb073ecafb0ca22b8a00a108899e47bf23eb85b2a9952e4710c7253ad95f959",
+      "database_rows": 168357,
+      "curves": 153309,
+      "waterfall": [
+        {
+          "id": "closed_loop",
+          "label": "Closed loop (the bend's start and end meet)",
+          "rows_removed": 1186,
+          "rows_matching": 1186,
+          "remaining": 167171
+        },
+        {
+          "id": "ramp_circle_connector",
+          "label": "Ramp, traffic circle or connector road design",
+          "rows_removed": 154,
+          "rows_matching": 193,
+          "remaining": 167017
+        },
+        {
+          "id": "lt50ft_corner_or_hairpin",
+          "label": "Radius under 50 ft (a corner or hairpin, not a bend)",
+          "rows_removed": 723,
+          "rows_matching": 1143,
+          "remaining": 166294
+        },
+        {
+          "id": "sparse_vertices_gt25m",
+          "label": "Centerline vertices more than 25 m apart (radius not trustworthy)",
+          "rows_removed": 11471,
+          "rows_matching": 12425,
+          "remaining": 154823
+        },
+        {
+          "id": "other_flag",
+          "label": "Any other quality flag",
+          "rows_removed": 0,
+          "rows_matching": 13534,
+          "remaining": 154823
+        },
+        {
+          "id": "private_road",
+          "label": "Road class Private",
+          "rows_removed": 1495,
+          "rows_matching": 2248,
+          "remaining": 153328
+        },
+        {
+          "id": "ramp_road_class",
+          "label": "Road class Ramp",
+          "rows_removed": 19,
+          "rows_matching": 19,
+          "remaining": 153309
+        },
+        {
+          "id": "ramp_design",
+          "label": "Ramp design without a flag",
+          "rows_removed": 0,
+          "rows_matching": 193,
+          "remaining": 153309
+        },
+        {
+          "id": "radius_under_50ft",
+          "label": "Radius under 50 ft without a flag",
+          "rows_removed": 0,
+          "rows_matching": 1135,
+          "remaining": 153309
+        }
+      ],
+      "milestones": {
+        "flag_free_rows": 154823,
+        "legacy_site_count": 153328,
+        "legacy_site_paved": 48723,
+        "county_class_rows": 83815,
+        "lt50_flag_radius_ge_50": 8,
+        "app_county_sql_rows": 154823,
+        "paved_exact_label": 44203,
+        "legacy_site_unpaved": 104605,
+        "paved_label_variants_read_as_paved": 4520
+      },
+      "surface_labels": [
+        {
+          "label": "unpaved",
+          "rows": 69686,
+          "app_reads_as": "unpaved"
+        },
+        {
+          "label": "paved",
+          "rows": 50875,
+          "app_reads_as": "paved"
+        },
+        {
+          "label": "unknown",
+          "rows": 34331,
+          "app_reads_as": "unpaved"
+        },
+        {
+          "label": "",
+          "rows": 5571,
+          "app_reads_as": "unpaved"
+        },
+        {
+          "label": "p",
+          "rows": 2800,
+          "app_reads_as": "paved"
+        },
+        {
+          "label": "u",
+          "rows": 2582,
+          "app_reads_as": "unpaved"
+        },
+        {
+          "label": "paved: chip seal",
+          "rows": 850,
+          "app_reads_as": "paved"
+        },
+        {
+          "label": "paved: asphalt",
+          "rows": 634,
+          "app_reads_as": "paved"
+        },
+        {
+          "label": "unpaved gravel",
+          "rows": 508,
+          "app_reads_as": "unpaved"
+        },
+        {
+          "label": "unpaved: gravel",
+          "rows": 250,
+          "app_reads_as": "unpaved"
+        },
+        {
+          "label": "paved asphalt",
+          "rows": 212,
+          "app_reads_as": "paved"
+        },
+        {
+          "label": "asphalt",
+          "rows": 16,
+          "app_reads_as": "paved"
+        },
+        {
+          "label": "gravel",
+          "rows": 10,
+          "app_reads_as": "unpaved"
+        },
+        {
+          "label": "paved chip seal",
+          "rows": 10,
+          "app_reads_as": "paved"
+        },
+        {
+          "label": "paved concrete",
+          "rows": 8,
+          "app_reads_as": "paved"
+        },
+        {
+          "label": "dirt",
+          "rows": 6,
+          "app_reads_as": "unpaved"
+        },
+        {
+          "label": "chipnseal",
+          "rows": 5,
+          "app_reads_as": "paved"
+        },
+        {
+          "label": "paved: concrete",
+          "rows": 3,
+          "app_reads_as": "paved"
+        }
+      ],
+      "counties": {
+        "Arkansas": {
+          "database_rows": 738,
+          "curves": 738,
+          "paved": 186,
+          "unpaved": 552,
+          "previous_website_count": 738
+        },
+        "Ashley": {
+          "database_rows": 1420,
+          "curves": 1420,
+          "paved": 361,
+          "unpaved": 1059,
+          "previous_website_count": 1420
+        },
+        "Baxter": {
+          "database_rows": 3859,
+          "curves": 3859,
+          "paved": 1697,
+          "unpaved": 2162,
+          "previous_website_count": 3859
+        },
+        "Benton": {
+          "database_rows": 12582,
+          "curves": 5790,
+          "paved": 3835,
+          "unpaved": 1955,
+          "previous_website_count": 5790
+        },
+        "Boone": {
+          "database_rows": 3257,
+          "curves": 3257,
+          "paved": 810,
+          "unpaved": 2447,
+          "previous_website_count": 3257
+        },
+        "Bradley": {
+          "database_rows": 753,
+          "curves": 753,
+          "paved": 172,
+          "unpaved": 581,
+          "previous_website_count": 753
+        },
+        "Calhoun": {
+          "database_rows": 537,
+          "curves": 537,
+          "paved": 114,
+          "unpaved": 423,
+          "previous_website_count": 537
+        },
+        "Carroll": {
+          "database_rows": 3471,
+          "curves": 3471,
+          "paved": 1,
+          "unpaved": 3470,
+          "previous_website_count": 3471
+        },
+        "Chicot": {
+          "database_rows": 303,
+          "curves": 303,
+          "paved": 128,
+          "unpaved": 175,
+          "previous_website_count": 303
+        },
+        "Clark": {
+          "database_rows": 1947,
+          "curves": 1947,
+          "paved": 949,
+          "unpaved": 998,
+          "previous_website_count": 1947
+        },
+        "Clay": {
+          "database_rows": 508,
+          "curves": 508,
+          "paved": 33,
+          "unpaved": 475,
+          "previous_website_count": 508
+        },
+        "Cleburne": {
+          "database_rows": 1955,
+          "curves": 1955,
+          "paved": 1511,
+          "unpaved": 444,
+          "previous_website_count": 1955
+        },
+        "Cleveland": {
+          "database_rows": 253,
+          "curves": 253,
+          "paved": 84,
+          "unpaved": 169,
+          "previous_website_count": 253
+        },
+        "Columbia": {
+          "database_rows": 1428,
+          "curves": 1159,
+          "paved": 0,
+          "unpaved": 1159,
+          "previous_website_count": 1159
+        },
+        "Conway": {
+          "database_rows": 1706,
+          "curves": 1706,
+          "paved": 11,
+          "unpaved": 1695,
+          "previous_website_count": 1706
+        },
+        "Craighead": {
+          "database_rows": 1785,
+          "curves": 1785,
+          "paved": 1360,
+          "unpaved": 425,
+          "previous_website_count": 1785
+        },
+        "Crawford": {
+          "database_rows": 3991,
+          "curves": 3626,
+          "paved": 0,
+          "unpaved": 3626,
+          "previous_website_count": 3626
+        },
+        "Crittenden": {
+          "database_rows": 440,
+          "curves": 440,
+          "paved": 253,
+          "unpaved": 187,
+          "previous_website_count": 440
+        },
+        "Cross": {
+          "database_rows": 1237,
+          "curves": 1237,
+          "paved": 403,
+          "unpaved": 834,
+          "previous_website_count": 1237
+        },
+        "Dallas": {
+          "database_rows": 179,
+          "curves": 179,
+          "paved": 68,
+          "unpaved": 111,
+          "previous_website_count": 179
+        },
+        "Desha": {
+          "database_rows": 436,
+          "curves": 436,
+          "paved": 180,
+          "unpaved": 256,
+          "previous_website_count": 436
+        },
+        "Drew": {
+          "database_rows": 511,
+          "curves": 511,
+          "paved": 298,
+          "unpaved": 213,
+          "previous_website_count": 511
+        },
+        "Faulkner": {
+          "database_rows": 3132,
+          "curves": 3132,
+          "paved": 2004,
+          "unpaved": 1128,
+          "previous_website_count": 3132
+        },
+        "Franklin": {
+          "database_rows": 1329,
+          "curves": 1329,
+          "paved": 416,
+          "unpaved": 913,
+          "previous_website_count": 1329
+        },
+        "Fulton": {
+          "database_rows": 2965,
+          "curves": 2965,
+          "paved": 611,
+          "unpaved": 2354,
+          "previous_website_count": 2965
+        },
+        "Garland": {
+          "database_rows": 9443,
+          "curves": 9443,
+          "paved": 1,
+          "unpaved": 9442,
+          "previous_website_count": 9443
+        },
+        "Grant": {
+          "database_rows": 703,
+          "curves": 703,
+          "paved": 485,
+          "unpaved": 218,
+          "previous_website_count": 703
+        },
+        "Greene": {
+          "database_rows": 1350,
+          "curves": 1350,
+          "paved": 211,
+          "unpaved": 1139,
+          "previous_website_count": 1350
+        },
+        "Hempstead": {
+          "database_rows": 732,
+          "curves": 732,
+          "paved": 225,
+          "unpaved": 507,
+          "previous_website_count": 732
+        },
+        "Hot Spring": {
+          "database_rows": 1885,
+          "curves": 1885,
+          "paved": 945,
+          "unpaved": 940,
+          "previous_website_count": 1885
+        },
+        "Howard": {
+          "database_rows": 1323,
+          "curves": 1323,
+          "paved": 397,
+          "unpaved": 926,
+          "previous_website_count": 1323
+        },
+        "Independence": {
+          "database_rows": 2692,
+          "curves": 2692,
+          "paved": 1361,
+          "unpaved": 1331,
+          "previous_website_count": 2692
+        },
+        "Izard": {
+          "database_rows": 4333,
+          "curves": 2857,
+          "paved": 0,
+          "unpaved": 2857,
+          "previous_website_count": 2857
+        },
+        "Jackson": {
+          "database_rows": 718,
+          "curves": 718,
+          "paved": 213,
+          "unpaved": 505,
+          "previous_website_count": 718
+        },
+        "Jefferson": {
+          "database_rows": 948,
+          "curves": 948,
+          "paved": 682,
+          "unpaved": 266,
+          "previous_website_count": 948
+        },
+        "Johnson": {
+          "database_rows": 1197,
+          "curves": 1197,
+          "paved": 359,
+          "unpaved": 838,
+          "previous_website_count": 1197
+        },
+        "Lafayette": {
+          "database_rows": 316,
+          "curves": 316,
+          "paved": 178,
+          "unpaved": 138,
+          "previous_website_count": 316
+        },
+        "Lawrence": {
+          "database_rows": 386,
+          "curves": 386,
+          "paved": 156,
+          "unpaved": 230,
+          "previous_website_count": 386
+        },
+        "Lee": {
+          "database_rows": 756,
+          "curves": 756,
+          "paved": 96,
+          "unpaved": 660,
+          "previous_website_count": 756
+        },
+        "Lincoln": {
+          "database_rows": 276,
+          "curves": 276,
+          "paved": 144,
+          "unpaved": 132,
+          "previous_website_count": 276
+        },
+        "Little River": {
+          "database_rows": 393,
+          "curves": 393,
+          "paved": 111,
+          "unpaved": 282,
+          "previous_website_count": 393
+        },
+        "Logan": {
+          "database_rows": 647,
+          "curves": 647,
+          "paved": 274,
+          "unpaved": 373,
+          "previous_website_count": 647
+        },
+        "Lonoke": {
+          "database_rows": 930,
+          "curves": 930,
+          "paved": 668,
+          "unpaved": 262,
+          "previous_website_count": 930
+        },
+        "Madison": {
+          "database_rows": 3638,
+          "curves": 3638,
+          "paved": 233,
+          "unpaved": 3405,
+          "previous_website_count": 3638
+        },
+        "Marion": {
+          "database_rows": 3847,
+          "curves": 3847,
+          "paved": 860,
+          "unpaved": 2987,
+          "previous_website_count": 3847
+        },
+        "Miller": {
+          "database_rows": 797,
+          "curves": 778,
+          "paved": 428,
+          "unpaved": 350,
+          "previous_website_count": 797
+        },
+        "Mississippi": {
+          "database_rows": 874,
+          "curves": 874,
+          "paved": 444,
+          "unpaved": 430,
+          "previous_website_count": 874
+        },
+        "Monroe": {
+          "database_rows": 167,
+          "curves": 167,
+          "paved": 41,
+          "unpaved": 126,
+          "previous_website_count": 167
+        },
+        "Montgomery": {
+          "database_rows": 4540,
+          "curves": 4540,
+          "paved": 645,
+          "unpaved": 3895,
+          "previous_website_count": 4540
+        },
+        "Nevada": {
+          "database_rows": 789,
+          "curves": 789,
+          "paved": 144,
+          "unpaved": 645,
+          "previous_website_count": 789
+        },
+        "Newton": {
+          "database_rows": 3918,
+          "curves": 3918,
+          "paved": 632,
+          "unpaved": 3286,
+          "previous_website_count": 3918
+        },
+        "Ouachita": {
+          "database_rows": 1025,
+          "curves": 1025,
+          "paved": 594,
+          "unpaved": 431,
+          "previous_website_count": 1025
+        },
+        "Perry": {
+          "database_rows": 1671,
+          "curves": 1671,
+          "paved": 393,
+          "unpaved": 1278,
+          "previous_website_count": 1671
+        },
+        "Phillips": {
+          "database_rows": 822,
+          "curves": 822,
+          "paved": 347,
+          "unpaved": 475,
+          "previous_website_count": 822
+        },
+        "Pike": {
+          "database_rows": 4022,
+          "curves": 4022,
+          "paved": 83,
+          "unpaved": 3939,
+          "previous_website_count": 4022
+        },
+        "Poinsett": {
+          "database_rows": 1052,
+          "curves": 1052,
+          "paved": 330,
+          "unpaved": 722,
+          "previous_website_count": 1052
+        },
+        "Polk": {
+          "database_rows": 4270,
+          "curves": 4270,
+          "paved": 734,
+          "unpaved": 3536,
+          "previous_website_count": 4270
+        },
+        "Pope": {
+          "database_rows": 3663,
+          "curves": 828,
+          "paved": 3,
+          "unpaved": 825,
+          "previous_website_count": 828
+        },
+        "Prairie": {
+          "database_rows": 422,
+          "curves": 422,
+          "paved": 82,
+          "unpaved": 340,
+          "previous_website_count": 422
+        },
+        "Pulaski": {
+          "database_rows": 7553,
+          "curves": 7553,
+          "paved": 4675,
+          "unpaved": 2878,
+          "previous_website_count": 7553
+        },
+        "Randolph": {
+          "database_rows": 2308,
+          "curves": 2308,
+          "paved": 378,
+          "unpaved": 1930,
+          "previous_website_count": 2308
+        },
+        "Saline": {
+          "database_rows": 5203,
+          "curves": 5203,
+          "paved": 4623,
+          "unpaved": 580,
+          "previous_website_count": 5203
+        },
+        "Scott": {
+          "database_rows": 3611,
+          "curves": 3611,
+          "paved": 215,
+          "unpaved": 3396,
+          "previous_website_count": 3611
+        },
+        "Searcy": {
+          "database_rows": 2746,
+          "curves": 2746,
+          "paved": 470,
+          "unpaved": 2276,
+          "previous_website_count": 2746
+        },
+        "Sebastian": {
+          "database_rows": 1775,
+          "curves": 1775,
+          "paved": 1315,
+          "unpaved": 460,
+          "previous_website_count": 1775
+        },
+        "Sevier": {
+          "database_rows": 668,
+          "curves": 668,
+          "paved": 215,
+          "unpaved": 453,
+          "previous_website_count": 668
+        },
+        "Sharp": {
+          "database_rows": 3968,
+          "curves": 3968,
+          "paved": 1362,
+          "unpaved": 2606,
+          "previous_website_count": 3968
+        },
+        "St. Francis": {
+          "database_rows": 1184,
+          "curves": 1184,
+          "paved": 644,
+          "unpaved": 540,
+          "previous_website_count": 1184
+        },
+        "Stone": {
+          "database_rows": 3536,
+          "curves": 3536,
+          "paved": 469,
+          "unpaved": 3067,
+          "previous_website_count": 3536
+        },
+        "Union": {
+          "database_rows": 1932,
+          "curves": 1932,
+          "paved": 665,
+          "unpaved": 1267,
+          "previous_website_count": 1932
+        },
+        "Van Buren": {
+          "database_rows": 4091,
+          "curves": 4091,
+          "paved": 1234,
+          "unpaved": 2857,
+          "previous_website_count": 4091
+        },
+        "Washington": {
+          "database_rows": 8194,
+          "curves": 4902,
+          "paved": 3162,
+          "unpaved": 1740,
+          "previous_website_count": 4902
+        },
+        "White": {
+          "database_rows": 2390,
+          "curves": 2390,
+          "paved": 1205,
+          "unpaved": 1185,
+          "previous_website_count": 2390
+        },
+        "Woodruff": {
+          "database_rows": 532,
+          "curves": 532,
+          "paved": 107,
+          "unpaved": 425,
+          "previous_website_count": 532
+        },
+        "Yell": {
+          "database_rows": 3399,
+          "curves": 3399,
+          "paved": 0,
+          "unpaved": 3399,
+          "previous_website_count": 3399
+        }
+      }
+    }
+  },
+  "total": {
+    "curves": 6810279,
+    "states_with_counts": 51,
+    "states_total": 51,
+    "states_in_app_pack": 51,
+    "surface_known": {
+      "states": 1,
+      "curves": 153309,
+      "paved": 48723,
+      "unpaved": 104586
+    },
+    "counties_with_counts": 3144,
+    "database_rows": 168357
+  }
+}

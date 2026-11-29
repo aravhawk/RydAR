@@ -32,6 +32,10 @@ struct DriveScreenSnapshot {
     var cameraRunning = false
     /// The last fix is past the Arkansas line, where there is no curve data.
     var outsideArkansas = false
+    /// Whether warnings can run right now. A lost GPS signal or no road data pauses them.
+    var warningAvailability: WarningAvailability = .on
+    /// The notice the driver was last told, while it still applies.
+    var noticeLine: String? = nil
 }
 
 struct TripCurvePass: Identifiable {
@@ -65,9 +69,9 @@ struct TimingContextSummary: Identifiable {
     }
     var message: String {
         if surface == .unpaved && radiusBand(feet: representativeRadiusFeet) == "under-150" {
-            return "You tend to brake late on tight gravel. Warnings will come earlier."
+            return String(localized: "You tend to brake late on tight gravel. Warnings will come earlier.")
         }
-        return "You tend to brake late here. Warnings will come earlier."
+        return String(localized: "You tend to brake late here. Warnings will come earlier.")
     }
 
     /// What the Review screen actually prints. Radius band is not part of it,
@@ -90,9 +94,15 @@ struct EarlierPromptCard: Identifiable, Equatable {
     var curveCount: Int
     var id: String { reviewAdviceKey(message: message, surface: surface, night: night) }
     var caption: String {
-        let base = "\(surface.rawValue.capitalized) road, \(night ? "night" : "day")"
+        let base: String
+        switch (surface, night) {
+        case (.paved, false): base = String(localized: "Paved road, day")
+        case (.paved, true): base = String(localized: "Paved road, night")
+        case (.unpaved, false): base = String(localized: "Unpaved road, day")
+        case (.unpaved, true): base = String(localized: "Unpaved road, night")
+        }
         guard curveCount > 1 else { return base }
-        return "\(base) · \(curveCount) curves"
+        return String(localized: "\(base) · \(curveCount) curves")
     }
 }
 
@@ -149,21 +159,40 @@ final class TripScreenBridge: ObservableObject {
     @Published var debrief = TripScreenDebrief()
     @Published var uploadConfigured = false
     @Published var timingNote = ""
+    /// Shown on the drive screen when a spoken alert could not be heard. Cleared after a short time.
+    @Published var alertBanner: String?
+    /// Set when the phone is hot or in Low Power Mode and the camera check is paused.
+    @Published var powerNotice: String?
+    /// True once the trip has been parked for a long time, so the drive screen can ask whether to end it.
+    @Published var askEndTrip = false
     /// The live camera for the drive screen thumbnail. Nil whenever the camera is not running.
     @Published var cameraPreview: AVCaptureSession?
     @Published private(set) var driverMode: DriverMode?
+    /// The newest warning the banner shows. Cleared when the banner times out or a new trip starts.
+    @Published var alert: WarningAlert?
+
+    init() {
+        WarningAlertRelay.shared.handler = { [weak self] alert in
+            MainActor.assumeIsolated { self?.alert = alert }
+        }
+    }
 
     var onStart: ((DriverMode, Bool) -> Void)?
     var onPause: ((Bool) -> Void)?
     var onFinish: (() -> Void)?
     var onUploadPreference: ((Bool) -> Void)?
     var onDeleteAllData: (() throws -> Void)?
+    var onResetPersonalization: (() throws -> Void)?
     var isConnected: Bool { onStart != nil && onPause != nil && onFinish != nil }
 
     func start(mode: DriverMode, uploadOptIn: Bool) {
         driverMode = mode
+        alert = nil
+        WarningAlertRelay.shared.audioOnlyTrip = mode == .under18
         drive = DriveScreenSnapshot()
         debrief = TripScreenDebrief()
+        alertBanner = nil
+        askEndTrip = false
         onStart?(mode, uploadOptIn)
     }
 
@@ -173,6 +202,10 @@ final class TripScreenBridge: ObservableObject {
     }
 
     func finish() { onFinish?() }
+
+    func resetPersonalization() throws {
+        try onResetPersonalization?()
+    }
 
     func deleteAllData() throws {
         if isConnected && onDeleteAllData == nil {

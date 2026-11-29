@@ -370,6 +370,9 @@ case "sample":
     try text.write(toFile: out, atomically: true, encoding: .utf8)
     print("wrote \(min(count, rows.count)) of \(rows.count) warnable-by-SQL curves to \(out)")
 
+case "personalize":
+    try runPersonalizationEval(options: cli.options, gpxPaths: cli.positional)
+
 case "gpx":
     let stores = try openStores(cli.options)
     let speeds = (cli.options["speeds"] ?? "6,10,15,20,25").split(separator: ",").compactMap { Double($0) }
@@ -507,6 +510,12 @@ case "bench":
         timed(&byID) { _ = store.curve(id: sample.id) }
     }
     result["curve_by_id"] = summary(us(byID))
+    var seenByID: [Double] = []
+    for sample in samples.prefix(100) {
+        _ = store.curves(nearLatitude: sample.lat, longitude: sample.lon, radiusMeters: 550)
+        timed(&seenByID) { _ = store.curve(id: sample.id) }
+    }
+    result["curve_by_id_after_the_curve_was_seen"] = summary(us(seenByID))
     var warm: [Double] = []
     timed(&warm) { store.warmSearchIndex() }
     result["id_and_search_index_build_ms"] = warm[0] / 1000

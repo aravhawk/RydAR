@@ -18,6 +18,12 @@ public struct SHA256 {
 
     public init() {}
 
+    public static func hash(data: Data) -> [UInt8] {
+        var sha = SHA256()
+        sha.update(data: data)
+        return sha.finalize()
+    }
+
     public mutating func update(data: Data) {
         length += UInt64(data.count)
         buffer.append(contentsOf: data)

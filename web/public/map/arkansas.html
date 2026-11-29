@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- seo:head:start -->
+  <title>Arkansas Curve Map: Every Curve by County | RydAR</title>
+  <meta name="description" content="A free interactive map of 153,309 curves on Arkansas roads in all 75 counties, with a suggested speed for each. Search a road or pick a county.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="application-name" content="RydAR">
+  <meta name="apple-mobile-web-app-title" content="RydAR">
+  <meta name="theme-color" content="#062e38">
+  <meta name="apple-itunes-app" content="app-id=6827042655">
+  <meta name="geo.region" content="US-AR">
+  <link rel="canonical" href="https://rydar.org/map/arkansas">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RydAR">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Arkansas Curve Map: Every Curve by County | RydAR">
+  <meta property="og:description" content="A free interactive map of 153,309 curves on Arkansas roads in all 75 counties, with a suggested speed for each. Search a road or pick a county.">
+  <meta property="og:url" content="https://rydar.org/map/arkansas">
+  <meta property="og:image" content="https://rydar.org/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RydAR: Safe Driving, with the RydAR logo beside a bending road.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Arkansas Curve Map: Every Curve by County | RydAR">
+  <meta name="twitter:description" content="A free interactive map of 153,309 curves on Arkansas roads in all 75 counties, with a suggested speed for each. Search a road or pick a county.">
+  <meta name="twitter:image" content="https://rydar.org/og-image.png">
+  <meta name="twitter:image:alt" content="RydAR: Safe Driving, with the RydAR logo beside a bending road.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://rydar.org/#org","name":"RydAR","alternateName":["Rydar","RydAR: Safe Driving","RydAR Curve Map","RydAR app"],"url":"https://rydar.org/","logo":{"@type":"ImageObject","url":"https://rydar.org/apple-touch-icon.png","width":180,"height":180},"image":{"@type":"ImageObject","url":"https://rydar.org/apple-touch-icon.png","width":180,"height":180},"slogan":"Safe Driving","sameAs":["https://github.com/aravhawk/RydAR","https://apps.apple.com/us/app/rydar-safe-driving/id6827042655"],"description":"RydAR makes a free U.S. curve map and an iPhone app that speaks a suggested speed before tight curves."},{"@type":"WebSite","@id":"https://rydar.org/#website","name":"RydAR","alternateName":["Rydar","RydAR: Safe Driving","RydAR Curve Map","RydAR app"],"url":"https://rydar.org/","description":"RydAR maps 6,810,279 curves on roads across the United States, each with a suggested speed. Find curvy roads by state, or get spoken curve warnings on iPhone.","inLanguage":"en-US","publisher":{"@id":"https://rydar.org/#org"}},{"@type":"WebPage","@id":"https://rydar.org/map/arkansas#webpage","url":"https://rydar.org/map/arkansas","name":"Arkansas Curve Map: Every Curve by County | RydAR","description":"A free interactive map of 153,309 curves on Arkansas roads in all 75 counties, with a suggested speed for each. Search a road or pick a county.","inLanguage":"en-US","isPartOf":{"@id":"https://rydar.org/#website"},"publisher":{"@id":"https://rydar.org/#org"},"about":{"@id":"https://rydar.org/#org"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rydar.org/og-image.png","width":1200,"height":630},"breadcrumb":{"@id":"https://rydar.org/map/arkansas#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://rydar.org/map/arkansas#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"RydAR","item":"https://rydar.org/"},{"@type":"ListItem","position":2,"name":"States","item":"https://rydar.org/states"},{"@type":"ListItem","position":3,"name":"Arkansas","item":"https://rydar.org/states/arkansas"},{"@type":"ListItem","position":4,"name":"Arkansas curve map","item":"https://rydar.org/map/arkansas"}]},{"@type":"WebApplication","@id":"https://rydar.org/#map","name":"RydAR Arkansas Curve Map","url":"https://rydar.org/map/arkansas","applicationCategory":"TravelApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Free map of 153,309 curves on Arkansas roads in all 75 counties, with road surfaces and a suggested speed for each.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":{"@type":"ImageObject","url":"https://rydar.org/og-image.png","width":1200,"height":630},"publisher":{"@id":"https://rydar.org/#org"},"isPartOf":{"@id":"https://rydar.org/#website"},"spatialCoverage":{"@type":"State","name":"Arkansas","containedInPlace":{"@type":"Country","name":"United States"}}}]}</script>
+  <!-- seo:head:end -->
+  <meta name="rydar-data-base" content="/data">
+  <script>
+    (() => {
+      localStorage.removeItem("rydar.theme");
+      document.documentElement.dataset.theme =
+        matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    })();
+    window.rydarHere = new Promise((resolve) => {
+      if (!navigator.geolocation) {
+        resolve(null);
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lng: pos.coords.longitude, lat: pos.coords.latitude }),
+        () => resolve(null),
+        { enableHighAccuracy: true, maximumAge: 60000, timeout: 10000 }
+      );
+    });
+    const dataBase = document.querySelector('meta[name="rydar-data-base"]')?.content.replace(/\/$/, "") || "/data";
+    window.rydarFiles = [
+      "arkansas-counties.geojson",
+      "curves-arkansas-1.geojson",
+      "curves-arkansas-2.geojson",
+      "curves-arkansas-3.geojson",
+      "curves-arkansas-4.geojson",
+    ].map(async (name) => {
+      for (const base of new Set([dataBase, "/data"])) {
+        try {
+          const res = await fetch(`${base}/${name}`, { priority: name.includes("counties") ? "high" : "low" });
+          if (res.ok) return res.arrayBuffer();
+        } catch {}
+      }
+      throw new Error(`${name}: could not load from ${dataBase} or the site`);
+    });
+  </script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/vendor/maplibre-gl/maplibre-gl.css">
+  <link rel="stylesheet" href="/map.css">
+</head>
+<body>
+  <aside aria-label="Map controls and notes">
+    <header class="brand">
+      <div class="title-row">
+        <img class="mark" src="/logo.svg" width="40" height="40" alt="">
+        <h1>RydAR</h1>
+      </div>
+      <p class="small muted">Arkansas curve map &amp; iPhone curve warnings</p>
+      <a class="get-app" href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+        <span class="txt"><strong>Get the iPhone app</strong><small>Free on the App Store</small></span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+      </a>
+    </header>
+
+    <section aria-labelledby="where-h">
+      <h2 id="where-h">Where</h2>
+      <label class="field" for="county">County</label>
+      <select id="county">
+        <option value="">All of Arkansas</option>
+      </select>
+    </section>
+
+    <section aria-labelledby="show-h">
+      <h2 id="show-h">Show</h2>
+      <fieldset>
+        <legend>Road surface</legend>
+        <label class="check"><input type="checkbox" name="surface" value="paved" checked><span class="swatch paved"></span>Paved</label>
+        <label class="check"><input type="checkbox" name="surface" value="unpaved" checked><span class="swatch unpaved"></span>Unpaved</label>
+      </fieldset>
+      <p class="small muted">Loops, ramps and corners under 50 ft are left out.</p>
+      <p class="count" id="count" role="status" aria-live="polite">Loading the map</p>
+    </section>
+
+    <section aria-labelledby="find-h">
+      <h2 id="find-h">Find a road</h2>
+      <label class="small muted" for="find">Road name</label>
+      <input id="find" type="search" autocomplete="off" placeholder="For example, Old Wire">
+      <ul class="results" id="results"></ul>
+    </section>
+
+    <nav class="more" aria-label="More about RydAR">
+      <a href="/states">All states</a>
+      <a href="/states/arkansas#counties">Counties</a>
+      <a href="/iphone-app">iPhone app</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/curve-speed-calculator">Speed calculator</a>
+      <a href="/data-and-privacy">Privacy</a>
+    </nav>
+    <noscript><p class="small muted note">The map needs JavaScript.</p></noscript>
+  </aside>
+
+  <main id="map" aria-label="Map of Arkansas curves">
+    <p class="map-hint" id="hint">Click a county, then click a curve.</p>
+  </main>
+
+  <script type="module">
+    import { Map as MapLibreMap, NavigationControl, GeolocateControl, ScaleControl, AttributionControl, Popup, LngLatBounds }
+      from "/vendor/maplibre-gl/maplibre-gl.mjs";
+
+    const FLAG_TEXT = {
+      sparse_vertices_gt25m: "Widely spaced points on this bend.",
+      closed_loop: "Closed loop, such as a cul-de-sac or subdivision loop.",
+      lt50ft_corner_or_hairpin: "Corner tighter than 50 ft radius.",
+      ramp_circle_connector: "Ramp, circle, or connector.",
+    };
+    const CURVE_FILES = ["curves-arkansas-1.geojson", "curves-arkansas-2.geojson", "curves-arkansas-3.geojson", "curves-arkansas-4.geojson"];
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const state = {
+      surfaces: new Set(["paved", "unpaved"]),
+      county: "",
+    };
+    let features = [];
+    let countyFeatures = [];
+    const stats = {};
+    let statsCounty = "";
+    let selectedId = null;
+    let selectedFeature = null;
+    let popup = null;
+    let replacingPopup = false;
+
+    const POSITRON_STYLE = "https://tiles.openfreemap.org/styles/positron";
+    const LIBERTY_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+    const MAP_STYLES = {
+      light: POSITRON_STYLE,
+      dark: "https://tiles.openfreemap.org/styles/dark",
+    };
+    let countyGeo = null;
+    const pointParts = [];
+    const lineParts = [];
+    let partsLoaded = 0;
+    const tally = { paved: 0, unpaved: 0, county: new globalThis.Map() };
+    let acceptOverlays = false;
+    let styleToken = 0;
+    const activeTheme = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+
+    // County pages link here as /?county=Name. A linked county wins over the visitor's location.
+    const linkedCounty = new URLSearchParams(location.search).get("county") || "";
+    const quickPlace = linkedCounty ? undefined : await Promise.race([
+      window.rydarHere,
+      new Promise((resolve) => setTimeout(() => resolve(undefined), 400)),
+    ]);
+    let openedOnUser = Boolean(quickPlace || linkedCounty);
+    const map = new MapLibreMap({
+      container: "map",
+      style: MAP_STYLES[activeTheme()],
+      ...(quickPlace
+        ? { center: [quickPlace.lng, quickPlace.lat], zoom: 13 }
+        : { bounds: [[-94.8, 33.0], [-89.6, 36.6]], fitBoundsOptions: { padding: mapPadding(), duration: 0 } }),
+      attributionControl: false,
+      dragRotate: false,
+      touchPitch: false,
+      fadeDuration: 0,
+    });
+    function openOnUser(place) {
+      if (!place || openedOnUser) return;
+      openedOnUser = true;
+      if (state.county) chooseCounty("", false);
+      map.easeTo({
+        center: [place.lng, place.lat],
+        zoom: 13,
+        duration: reduceMotion ? 0 : 450,
+        padding: mapPadding(),
+      });
+      map.once("moveend", () => maybeLoadLines());
+    }
+    if (!quickPlace) window.rydarHere.then(openOnUser);
+    let basemapSwapped = false;
+    map.on("error", (event) => {
+      if (basemapSwapped || event?.error?.url !== POSITRON_STYLE) return;
+      basemapSwapped = true;
+      acceptOverlays = false;
+      MAP_STYLES.light = LIBERTY_STYLE;
+      map.setStyle(LIBERTY_STYLE);
+      map.once("style.load", () => {
+        acceptOverlays = true;
+        requestAnimationFrame(collapseAttribution);
+        if (countyGeo || partsLoaded) redrawOverlays();
+      });
+    });
+    map.addControl(new NavigationControl({ showCompass: false }), "top-right");
+    const resetButton = document.createElement("button");
+    resetButton.type = "button";
+    resetButton.className = "maplibregl-ctrl-reset";
+    resetButton.setAttribute("aria-label", "Reset the map");
+    resetButton.addEventListener("click", resetMap);
+    map.getContainer().querySelector(".maplibregl-ctrl-top-right .maplibregl-ctrl-group").appendChild(resetButton);
+    const geolocate = new GeolocateControl({
+      positionOptions: { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 },
+      trackUserLocation: true,
+      showAccuracyCircle: false,
+      showUserLocation: true,
+      fitBoundsOptions: { maxZoom: 13, duration: reduceMotion ? 0 : 450, padding: mapPadding() },
+    });
+    geolocate.on("geolocate", () => {
+      if (state.county) chooseCounty("", false);
+      maybeLoadLines();
+    });
+    map.addControl(geolocate, "top-right");
+    map.addControl(new ScaleControl({ unit: "imperial" }), "bottom-right");
+    map.addControl(new AttributionControl({
+      compact: true,
+      customAttribution: "Arkansas GIS Office · U.S. Census Bureau",
+    }), "bottom-right");
+    map.touchZoomRotate.disableRotation();
+    function collapseAttribution() {
+      document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+    }
+    const mapReady = new Promise((resolve) => map.once("load", () => {
+      if (!basemapSwapped && styleToken === 0) acceptOverlays = true;
+      requestAnimationFrame(collapseAttribution);
+      if (openedOnUser) maybeLoadLines();
+      if (navigator.permissions?.query) {
+        navigator.permissions.query({ name: "geolocation" }).then((status) => {
+          if (status.state === "granted") geolocate.trigger().catch(() => {});
+        }).catch(() => {});
+      }
+      resolve();
+    }));
+
+    const countEl = document.getElementById("count");
+    const countySelect = document.getElementById("county");
+    const hintEl = document.getElementById("hint");
+
+    function setStatus(text) {
+      countEl.textContent = text;
+    }
+
+    function boundsOf(feature) {
+      const bounds = new LngLatBounds();
+      const walk = (coords) => {
+        if (typeof coords[0] === "number") bounds.extend(coords);
+        else coords.forEach(walk);
+      };
+      walk(feature.geometry.coordinates);
+      return bounds;
+    }
+
+    function mapPadding() {
+      const narrow = matchMedia("(max-width: 760px)").matches;
+      const sheet = document.querySelector("aside");
+      return narrow
+        ? { top: 64, right: 16, bottom: Math.min(sheet?.offsetHeight ?? 280, window.innerHeight * 0.48) + 12, left: 16 }
+        : { top: 24, right: 24, bottom: 28, left: (sheet?.offsetWidth ?? 368) + 36 };
+    }
+
+    function frame(bounds, maxZoom, duration) {
+      map.fitBounds(bounds, {
+        padding: mapPadding(),
+        maxZoom,
+        duration: duration ?? (reduceMotion ? 0 : 450),
+      });
+    }
+
+    function resetMap() {
+      if (popup) popup.remove();
+      if (selectedId) setSelected(selectedId, false);
+      selectedId = null;
+      selectedFeature = null;
+      if (!countyFeatures.length) {
+        frame(new LngLatBounds([-94.8, 33.0], [-89.6, 36.6]), 8, 0);
+        return;
+      }
+      chooseCounty("", true);
+    }
+
+    function curveFilter() {
+      if (!state.surfaces.size) return ["==", ["get", "id"], ""];
+      const parts = [["in", ["get", "surface"], ["literal", [...state.surfaces]]]];
+      if (state.county) parts.push(["==", ["get", "county"], state.county]);
+      return ["all", ...parts];
+    }
+
+    function yieldFrame() {
+      return new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      });
+    }
+
+    function firstCurveLayerId() {
+      for (let i = 0; i < pointParts.length; i += 1) {
+        if (map.getLayer(`curves-clusters-${i}`)) return `curves-clusters-${i}`;
+        if (map.getLayer(`curves-dots-${i}`)) return `curves-dots-${i}`;
+        if (map.getLayer(`curves-line-${i}`)) return `curves-line-${i}`;
+      }
+      return undefined;
+    }
+
+    function curveLayerIds() {
+      const zoom = map.getZoom();
+      const ids = [];
+      for (let i = 0; i < pointParts.length; i += 1) {
+        if (zoom >= 12 && map.getLayer(`curves-line-${i}`)) ids.push(`curves-line-${i}`);
+        if (zoom < 13 && map.getLayer(`curves-dots-${i}`)) ids.push(`curves-dots-${i}`);
+      }
+      return ids;
+    }
+
+    function clusterLayerIds() {
+      const ids = [];
+      for (let i = 0; i < pointParts.length; i += 1) {
+        if (map.getLayer(`curves-clusters-${i}`)) ids.push(`curves-clusters-${i}`);
+      }
+      return ids;
+    }
+
+    function curveColor() {
+      return [
+        "case",
+        ["boolean", ["feature-state", "selected"], false], activeTheme() === "dark" ? "#f2f2f7" : "#15252d",
+        ["==", ["get", "surface"], "unpaved"], "#c47a2b",
+        "#30b0c7",
+      ];
+    }
+
+    function circleRadius() {
+      if (state.county) return ["interpolate", ["linear"], ["zoom"], 0, 6, 8, 7, 11, 9];
+      return ["interpolate", ["linear"], ["zoom"], 0, 4, 8, 4, 11, 6.5];
+    }
+
+    function filteredPoints(list) {
+      if (!list) return [];
+      if (!state.county && state.surfaces.size === 2) return list;
+      const out = [];
+      for (let i = 0; i < list.length; i += 1) if (matches(list[i])) out.push(list[i]);
+      return out;
+    }
+
+    function rememberSelection(sourceId) {
+      if (selectedId && map.getSource(sourceId)) {
+        map.setFeatureState({ source: sourceId, id: selectedId }, { selected: true });
+      }
+    }
+
+    function mountPoints(index) {
+      if (!acceptOverlays || !pointParts[index]) return;
+      const dotId = `curves-dots-${index}`;
+      const clusterId = `curves-clusters-${index}`;
+      const countId = `curves-count-${index}`;
+      for (const id of [countId, clusterId, dotId]) if (map.getLayer(id)) map.removeLayer(id);
+      if (map.getSource(dotId)) map.removeSource(dotId);
+      map.addSource(dotId, {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: filteredPoints(pointParts[index]) },
+        promoteId: "id",
+        cluster: true,
+        clusterRadius: 48,
+        clusterMaxZoom: 11,
+      });
+      map.addLayer({
+        id: clusterId,
+        type: "circle",
+        source: dotId,
+        filter: ["has", "point_count"],
+        paint: {
+          "circle-color": "#30b0c7",
+          "circle-opacity": 0.9,
+          "circle-radius": ["step", ["get", "point_count"], 11, 40, 15, 150, 19],
+        },
+      });
+      map.addLayer({
+        id: countId,
+        type: "symbol",
+        source: dotId,
+        filter: ["has", "point_count"],
+        layout: {
+          "text-field": ["get", "point_count_abbreviated"],
+          "text-size": 11,
+          "text-font": ["Noto Sans Regular"],
+        },
+        paint: { "text-color": "#ffffff" },
+      });
+      map.addLayer({
+        id: dotId,
+        type: "circle",
+        source: dotId,
+        filter: ["!", ["has", "point_count"]],
+        maxzoom: 13,
+        paint: {
+          "circle-radius": circleRadius(),
+          "circle-color": curveColor(),
+          "circle-opacity": ["interpolate", ["linear"], ["zoom"], 12, 0.95, 12.9, 0],
+        },
+      });
+      rememberSelection(dotId);
+    }
+
+    function mountLines(index) {
+      if (!acceptOverlays || !lineParts[index]) return;
+      const lineId = `curves-line-${index}`;
+      if (map.getLayer(lineId)) map.removeLayer(lineId);
+      if (map.getSource(lineId)) map.removeSource(lineId);
+      map.addSource(lineId, {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: lineParts[index] },
+        promoteId: "id",
+      });
+      map.addLayer({
+        id: lineId,
+        type: "line",
+        source: lineId,
+        minzoom: 12,
+        filter: curveFilter(),
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": curveColor(),
+          "line-width": ["interpolate", ["linear"], ["zoom"], 12, 2.4, 15, 6],
+          "line-opacity": 0.95,
+        },
+      });
+      rememberSelection(lineId);
+    }
+
+    function addTally(props) {
+      if (props.surface !== "paved" && props.surface !== "unpaved") return;
+      tally[props.surface] += 1;
+      let row = tally.county.get(props.county);
+      if (!row) {
+        row = { paved: 0, unpaved: 0 };
+        tally.county.set(props.county, row);
+      }
+      row[props.surface] += 1;
+    }
+
+    function addPointPart(index, list) {
+      pointParts[index] = list;
+      for (let i = 0; i < list.length; i += 1) {
+        features.push(list[i]);
+        addTally(list[i].properties);
+      }
+      partsLoaded += 1;
+      mountPoints(index);
+      if (map.getZoom() >= 12) maybeLoadLines();
+    }
+
+    function applyFilters() {
+      const filter = curveFilter();
+      const radius = circleRadius();
+      for (let i = 0; i < pointParts.length; i += 1) {
+        const lineId = `curves-line-${i}`;
+        const dotId = `curves-dots-${i}`;
+        const source = map.getSource(dotId);
+        if (source && pointParts[i]) {
+          source.setData({ type: "FeatureCollection", features: filteredPoints(pointParts[i]) });
+          rememberSelection(dotId);
+        }
+        if (map.getLayer(dotId)) map.setPaintProperty(dotId, "circle-radius", radius);
+        if (map.getLayer(lineId)) map.setFilter(lineId, filter);
+      }
+      if (popup && selectedFeature && !matches(selectedFeature)) popup.remove();
+      updateCount();
+      runSearch();
+    }
+
+    function matches(f) {
+      const p = f.properties;
+      if (!state.surfaces.has(p.surface)) return false;
+      if (state.county && p.county !== state.county) return false;
+      return true;
+    }
+
+    function updateCount() {
+      if (!state.surfaces.size) {
+        setStatus("Turn a surface back on.");
+        return;
+      }
+      if (!partsLoaded) return;
+      let shown = 0;
+      if (!state.county) {
+        if (state.surfaces.has("paved")) shown += tally.paved;
+        if (state.surfaces.has("unpaved")) shown += tally.unpaved;
+      } else {
+        const row = tally.county.get(state.county);
+        if (row) {
+          if (state.surfaces.has("paved")) shown += row.paved;
+          if (state.surfaces.has("unpaved")) shown += row.unpaved;
+        }
+      }
+      const where = state.county ? `${state.county} County` : "Arkansas";
+      const base = `Showing ${shown.toLocaleString()} curves in ${where}`;
+      setStatus(partsLoaded < CURVE_FILES.length ? `${base}. Loading more.` : base);
+    }
+
+    function addCounties(geojson, refit = true) {
+      countyGeo = geojson;
+      countyFeatures = geojson.features;
+      if (countySelect.options.length < 2) {
+        for (const feature of countyFeatures) {
+          const option = document.createElement("option");
+          option.value = feature.properties.county;
+          option.textContent = `${feature.properties.county} County`;
+          countySelect.appendChild(option);
+        }
+      }
+      if (!acceptOverlays) return;
+      if (map.getLayer("counties-fill")) map.removeLayer("counties-fill");
+      if (map.getLayer("counties-line")) map.removeLayer("counties-line");
+      if (map.getSource("counties")) map.removeSource("counties");
+      map.addSource("counties", { type: "geojson", data: geojson, promoteId: "county" });
+      const addCountyLayer = (layer) => {
+        const before = firstCurveLayerId();
+        if (before) map.addLayer(layer, before);
+        else map.addLayer(layer);
+      };
+      addCountyLayer({
+        id: "counties-fill",
+        type: "fill",
+        source: "counties",
+        paint: {
+          "fill-color": "#30b0c7",
+          "fill-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 0.14, 0.01],
+        },
+      });
+      addCountyLayer({
+        id: "counties-line",
+        type: "line",
+        source: "counties",
+        paint: {
+          "line-color": ["case", ["boolean", ["feature-state", "selected"], false], "#30b0c7", activeTheme() === "dark" ? "#8aa0a8" : "#5e6e76"],
+          "line-width": ["case", ["boolean", ["feature-state", "selected"], false], 2.4, 1.1],
+        },
+      });
+      if (state.county) map.setFeatureState({ source: "counties", id: state.county }, { selected: true });
+      if (!refit) return;
+      const bounds = new LngLatBounds();
+      for (const feature of countyFeatures) bounds.extend(boundsOf(feature));
+      map.resize();
+      frame(bounds, 8, 0);
+    }
+
+    function redrawOverlays() {
+      if (countyGeo) addCounties(countyGeo, false);
+      for (let i = 0; i < pointParts.length; i += 1) {
+        if (pointParts[i]) mountPoints(i);
+        if (lineParts[i]) mountLines(i);
+      }
+      if (popup && selectedFeature && !matches(selectedFeature)) popup.remove();
+      updateCount();
+      runSearch();
+    }
+
+    function useTheme(theme) {
+      if (theme === activeTheme()) return;
+      document.documentElement.dataset.theme = theme;
+      const token = ++styleToken;
+      acceptOverlays = false;
+      map.setStyle(MAP_STYLES[theme]);
+      map.once("style.load", () => {
+        if (token !== styleToken) return;
+        acceptOverlays = true;
+        requestAnimationFrame(collapseAttribution);
+        redrawOverlays();
+      });
+    }
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (event) => {
+      useTheme(event.matches ? "dark" : "light");
+    });
+
+    const curveWorker = new Worker("/curve-worker.js");
+    const workerWait = new globalThis.Map();
+    curveWorker.onmessage = (event) => {
+      const message = event.data;
+      const done = workerWait.get(`${message.kind}:${message.index}`);
+      if (!done) return;
+      workerWait.delete(`${message.kind}:${message.index}`);
+      done.resolve(message);
+    };
+    curveWorker.onerror = () => {
+      for (const waiting of workerWait.values()) waiting.reject(new Error("Curve worker failed"));
+      workerWait.clear();
+    };
+    function askWorker(kind, index, buffer) {
+      return new Promise((resolve, reject) => {
+        workerWait.set(`${kind}:${index}`, { resolve, reject });
+        if (buffer) curveWorker.postMessage({ kind, index, buffer }, [buffer]);
+        else curveWorker.postMessage({ kind, index });
+      });
+    }
+
+    let linesLoading = false;
+    async function loadLines() {
+      if (linesLoading || map.getZoom() < 12) return;
+      linesLoading = true;
+      try {
+        for (let i = 0; i < CURVE_FILES.length; i += 1) {
+          if (lineParts[i] || !pointParts[i]) continue;
+          const message = await askWorker("lines", i);
+          const coords = message.coords || [];
+          const lines = [];
+          const points = pointParts[i];
+          for (let n = 0; n < points.length && n < coords.length; n += 1) {
+            lines.push({
+              type: "Feature",
+              properties: points[n].properties,
+              geometry: { type: "LineString", coordinates: coords[n] },
+            });
+          }
+          lineParts[i] = lines;
+          await yieldFrame();
+          mountLines(i);
+        }
+      } finally {
+        linesLoading = false;
+      }
+    }
+    function maybeLoadLines() {
+      if (map.getZoom() >= 12) loadLines();
+    }
+
+    async function loadMap() {
+      const files = window.rydarFiles;
+      await mapReady;
+      await yieldFrame();
+      const countyBuffer = await files[0];
+      addCounties(JSON.parse(new TextDecoder().decode(countyBuffer)));
+      if (linkedCounty && countyFeatures.some((f) => f.properties.county === linkedCounty)) {
+        chooseCounty(linkedCounty, true);
+      }
+      if (!partsLoaded) setStatus("County lines are up. Loading curves.");
+      for (let i = 1; i < files.length; i += 1) {
+        const buffer = await files[i];
+        files[i] = null;
+        const message = await askWorker("curves", i - 1, buffer);
+        await yieldFrame();
+        addPointPart(i - 1, message.features);
+        updateCount();
+      }
+    }
+
+    function screeningMPH(radiusFeet, superelevation, friction) {
+      const inside = 15 * radiusFeet * (superelevation + friction);
+      return inside > 0 ? Math.sqrt(inside) : 0;
+    }
+
+    function screeningRangeText(radiusFeet, surface) {
+      const radius = Number(radiusFeet);
+      if (!Number.isFinite(radius) || radius <= 0) return null;
+      const friction = surface === "paved" ? 0.15 : 0.1;
+      const low = screeningMPH(radius, -0.02, friction);
+      const high = screeningMPH(radius, 0.02, friction);
+      return {
+        speed: `Suggested speed ${Math.floor(low)}\u2013${Math.floor(high)} mph`,
+      };
+    }
+
+    function flagList(flags) {
+      return flags ? flags.split(";").map((f) => FLAG_TEXT[f] || f) : [];
+    }
+
+    function popupContent(p) {
+      const root = document.createElement("div");
+      const add = (tag, text, cls) => {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        if (cls) el.className = cls;
+        root.appendChild(el);
+        return el;
+      };
+      add("h3", p.road || "Unnamed road");
+      add("p", `${p.county} County, ${p.surface} road`);
+      add("p", `${p.radius_ft} ft radius · ${p.deflection_deg}° turn`);
+      const range = screeningRangeText(p.radius_ft, p.surface);
+      if (range) add("p", range.speed);
+      for (const text of flagList(p.flags)) add("p", text, "muted");
+      const s = stats[p.id];
+      if (s) add("p", `${s.n} passes · ${s.hours} different hours`, "stats");
+      return root;
+    }
+
+    function select(feature, lngLat) {
+      const p = feature.properties;
+      if (selectedId && selectedId !== p.id) setSelected(selectedId, false);
+      selectedId = p.id;
+      selectedFeature = feature;
+      setSelected(p.id, true);
+      if (popup) {
+        replacingPopup = true;
+        popup.remove();
+        replacingPopup = false;
+      }
+      popup = new Popup({ closeButton: true, maxWidth: "20rem", focusAfterOpen: false })
+        .setLngLat(lngLat)
+        .setDOMContent(popupContent(p))
+        .addTo(map);
+      popup.on("close", () => {
+        if (replacingPopup) return;
+        if (selectedId) setSelected(selectedId, false);
+        selectedId = null;
+        selectedFeature = null;
+      });
+    }
+
+    function setSelected(id, on) {
+      for (let i = 0; i < pointParts.length; i += 1) {
+        const lineId = `curves-line-${i}`;
+        const dotId = `curves-dots-${i}`;
+        if (map.getSource(lineId)) map.setFeatureState({ source: lineId, id }, { selected: on });
+        if (map.getSource(dotId)) map.setFeatureState({ source: dotId, id }, { selected: on });
+      }
+    }
+
+    function chooseCounty(name, refit) {
+      if (state.county && map.getSource("counties")) {
+        map.setFeatureState({ source: "counties", id: state.county }, { selected: false });
+      }
+      state.county = name;
+      countySelect.value = name;
+      hintEl.hidden = Boolean(name);
+      if (name && map.getSource("counties")) {
+        map.setFeatureState({ source: "counties", id: name }, { selected: true });
+        const feature = countyFeatures.find((f) => f.properties.county === name);
+        if (refit && feature) frame(boundsOf(feature), 11);
+        loadStats(name);
+      } else if (refit && countyFeatures.length) {
+        const bounds = new LngLatBounds();
+        for (const feature of countyFeatures) bounds.extend(boundsOf(feature));
+        frame(bounds, 8);
+        clearStats();
+      }
+      applyFilters();
+    }
+
+    function clearStats() {
+      statsCounty = "";
+      for (const key of Object.keys(stats)) delete stats[key];
+    }
+
+    async function loadStats(county) {
+      const token = county;
+      statsCounty = county;
+      for (const key of Object.keys(stats)) delete stats[key];
+      try {
+        const res = await fetch(`/api/export/${encodeURIComponent(county.toLowerCase())}.csv`);
+        if (!res.ok || statsCounty !== token) return;
+        const lines = (await res.text()).trim().split("\n").slice(1);
+        if (statsCounty !== token) return;
+        for (const line of lines) {
+          if (!line) continue;
+          const [id, n, hours] = line.split(",");
+          stats[id] = { n: Number(n), hours: Number(hours) };
+        }
+      } catch {
+        // Pass counts are optional. The map still works without them.
+      }
+    }
+
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => map.resize(), 150);
+    });
+
+    map.on("zoomend", maybeLoadLines);
+    map.on("click", (e) => {
+      const box = [[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]];
+      const clusters = clusterLayerIds();
+      if (clusters.length) {
+        const grouped = map.queryRenderedFeatures(box, { layers: clusters });
+        if (grouped.length && grouped[0].properties.cluster_id != null) {
+          const hit = grouped[0];
+          map.getSource(hit.source).getClusterExpansionZoom(hit.properties.cluster_id, (err, zoom) => {
+            if (err) return;
+            map.easeTo({ center: hit.geometry.coordinates, zoom, duration: reduceMotion ? 0 : 400 });
+          });
+          return;
+        }
+      }
+      const layers = curveLayerIds();
+      if (layers.length) {
+        const hits = map.queryRenderedFeatures(box, { layers });
+        if (hits.length && hits[0].properties.cluster_id == null) {
+          select(hits[0], e.lngLat);
+          return;
+        }
+      }
+      if (!map.getLayer("counties-fill")) return;
+      const counties = map.queryRenderedFeatures(e.point, { layers: ["counties-fill"] });
+      if (counties.length) {
+        const name = counties[0].properties.county;
+        chooseCounty(name, name !== state.county);
+      }
+    });
+    let hoverQueued = false;
+    let hoverPoint = null;
+    map.on("mousemove", (e) => {
+      hoverPoint = e.point;
+      if (hoverQueued) return;
+      hoverQueued = true;
+      requestAnimationFrame(() => {
+        hoverQueued = false;
+        const point = hoverPoint;
+        if (!point) return;
+        const box = [[point.x - 6, point.y - 6], [point.x + 6, point.y + 6]];
+        const layers = clusterLayerIds().concat(curveLayerIds());
+        let hot = layers.length > 0 && map.queryRenderedFeatures(box, { layers }).length > 0;
+        if (!hot && map.getLayer("counties-fill") && map.queryRenderedFeatures(point, { layers: ["counties-fill"] }).length) hot = true;
+        map.getCanvas().style.cursor = hot ? "pointer" : "";
+      });
+    });
+
+    countySelect.addEventListener("change", () => chooseCounty(countySelect.value, true));
+    document.querySelectorAll('input[name="surface"]').forEach((el) =>
+      el.addEventListener("change", () => {
+        el.checked ? state.surfaces.add(el.value) : state.surfaces.delete(el.value);
+        applyFilters();
+      }));
+    const findInput = document.getElementById("find");
+    const resultsEl = document.getElementById("results");
+    function runSearch() {
+      const q = findInput.value.trim().toLowerCase();
+      resultsEl.replaceChildren();
+      if (q.length < 2 || !features.length) return;
+      const found = [];
+      for (const f of features) {
+        if (matches(f) && String(f.properties.road || "").toLowerCase().includes(q)) found.push(f);
+      }
+      const shown = topRoads(found, 8);
+      const li0 = document.createElement("li");
+      li0.className = "small muted";
+      const scope = state.county ? ` in ${state.county} County` : "";
+      li0.textContent = found.length
+        ? `${found.length.toLocaleString()} match${found.length === 1 ? "" : "es"}${scope}${found.length > 8 ? ", first 8 shown" : ""}`
+        : `No matching road${scope}.`;
+      resultsEl.appendChild(li0);
+      for (const f of shown) {
+        const li = document.createElement("li");
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = f.properties.road || "Unnamed road";
+        const meta = document.createElement("span");
+        meta.className = "meta";
+        meta.textContent = `${f.properties.county} County, ${f.properties.surface}, ${f.properties.radius_ft} ft radius`;
+        b.appendChild(meta);
+        b.addEventListener("click", () => goTo(f));
+        li.appendChild(b);
+        resultsEl.appendChild(li);
+      }
+    }
+    function roadOrder(a, b) {
+      return String(a.properties.road).localeCompare(String(b.properties.road))
+        || String(a.properties.id).localeCompare(String(b.properties.id));
+    }
+
+    function topRoads(found, limit) {
+      const best = [];
+      for (const feature of found) {
+        let index = best.findIndex((item) => roadOrder(feature, item) < 0);
+        if (index === -1) {
+          if (best.length < limit) best.push(feature);
+        } else {
+          best.splice(index, 0, feature);
+          if (best.length > limit) best.pop();
+        }
+      }
+      return best;
+    }
+
+    let searchTimer = 0;
+    findInput.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(runSearch, 150);
+    });
+
+    function pointOf(f) {
+      const geometry = f.geometry;
+      if (!geometry) return null;
+      if (geometry.type === "Point") return geometry.coordinates;
+      const coords = geometry.coordinates;
+      if (!coords || !coords.length) return null;
+      return coords[Math.floor(coords.length / 2)];
+    }
+
+    function goTo(f) {
+      const at = pointOf(f);
+      if (!at) return;
+      if (state.county !== f.properties.county) chooseCounty(f.properties.county, false);
+      frame(new LngLatBounds([at[0] - 0.01, at[1] - 0.01], [at[0] + 0.01, at[1] + 0.01]), 16);
+      maybeLoadLines();
+      select(f, at);
+    }
+
+    loadMap().catch((err) => {
+      console.error(err);
+      setStatus("Could not load the map. Reload the page.");
+    });
+  </script>
+</body>
+</html>

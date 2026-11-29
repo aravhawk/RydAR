@@ -42,7 +42,7 @@ final class StatePackController: ObservableObject {
 
     /// Fetches the manifest. Without a configured URL, or with the flag off, it does nothing.
     func refresh() async {
-        guard MultiStateFlag.isEnabled(defaults), let store else { return }
+        guard MultiStateFlag.isEnabled(defaults), !OfflineUSFlag.isActive(defaults), let store else { return }
         installed = store.installed()
         guard manifestURL != nil else { return }
         do {

@@ -84,6 +84,7 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
     }
 
     func start() {
+        DashOrientationTracker.shared.begin()
         if thermal() {
             publish(.unconfirmed, material: nil, friction: nil, uneven: nil)
             return
@@ -94,6 +95,7 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
     }
 
     func stop() {
+        DashOrientationTracker.shared.end()
         queue.async { [weak self] in
             guard let self else { return }
             self.running = false
@@ -234,9 +236,10 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
     }
 
     private func roadBuffer(from pixelBuffer: CVPixelBuffer) -> CVPixelBuffer? {
-        // Buffers arrive in the sensor's landscape orientation. `.right` makes them upright portrait,
-        // so the lower-center crop is the road under the car. Do not also rotate the capture connection.
-        let oriented = CIImage(cvPixelBuffer: pixelBuffer).oriented(.right)
+        // Buffers arrive in the sensor's landscape orientation. The tracked pose turns them upright
+        // (`.right` in portrait), so the lower-center crop is the road under the car.
+        // Do not also rotate the capture connection.
+        let oriented = CIImage(cvPixelBuffer: pixelBuffer).oriented(DashOrientationTracker.shared.orientation)
         let crop = DashCrop.road(in: oriented.extent)
         let image = oriented.cropped(to: crop).transformed(by: CGAffineTransform(translationX: -crop.minX, y: -crop.minY))
         let width = Int(crop.width.rounded())

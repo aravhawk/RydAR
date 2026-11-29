@@ -9,6 +9,12 @@ enum OfflineUSFlag {
     static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: defaultsKey) as? Bool ?? defaultEnabled
     }
+
+    /// On and a readable file is in the bundle (its header and outlines parse): every state is already in the app, so state packs, their prompts and their
+    /// downloads stay out of the way and the copy is US-wide. This is the one question the rest of the app asks.
+    static func isActive(_ defaults: UserDefaults = .standard) -> Bool {
+        isEnabled(defaults) && RydUStore.bundledCoverage != nil
+    }
 }
 
 /// Reads us.rydu. It answers the same CurveStore calls as SQLiteCurveStore from one memory-mapped file:
@@ -133,6 +139,11 @@ final class RydUStore: CurveStore {
     private let nameStreamFirstBlock: [Int]
     private let cache = NSCache<NSNumber, DecodedBlock>()
     private let lock = NSLock()
+    /// Which block each curve of a decoded block lives in, so curve(id:) for a curve the app has just seen (a map tap, a
+    /// debrief row, a pass from this trip) decodes one block instead of scanning the county. Keyed by group, zone and index.
+    private var blockOfCurve: [UInt64: Int32] = [:]
+    private var memoizedBlocks = Set<Int>()
+    private let blockOfCurveLimit = 400_000
     private var wordStreams: [Int: [String]] = [:]
     private var nameStreams: [Int: [(words: [Int], firstBlock: Int)]] = [:]
     private var lowerWords: [String]?
@@ -302,14 +313,27 @@ final class RydUStore: CurveStore {
     /// The outlines of covered places stored in the file.
     func coverage() -> CoverageRegion? { layout.coverage(in: data) }
 
-    /// Finds a curve by id. Ids are not in map order, so this decodes the blocks whose county range holds the id's county
-    /// and stops at the first hit. The blocks it decodes stay cached.
+    private static func curveKey(group: Int, zone: Int, index: Int) -> UInt64 {
+        UInt64(group) << 48 | UInt64(zone & 0xFF) << 40 | UInt64(index & 0xFF_FFFF_FFFF)
+    }
+
+    /// Finds a curve by id. A curve in a block this store has decoded is found through blockOfCurve with one block decode
+    /// (none when the block is still cached). Any other id is not in map order, so the blocks whose county range holds
+    /// the id's county are decoded until the first hit (the blocks stay cached). A precise id locator would take about
+    /// 0.75 bytes per curve (5 MB for the US); see docs/OFFLINE_US.md.
     func curve(id: String) -> Curve? {
         let parts = id.split(separator: "-", omittingEmptySubsequences: false)
         guard parts.count == 3, let zone = Int(parts[1]), let index = Int(parts[2]), zone >= 0, index >= 0 else { return nil }
         let prefix = String(parts[0])
         let wanted = Set(groups.indices.filter { groups[$0].prefix == prefix })
         guard let lowest = wanted.min(), let highest = wanted.max() else { return nil }
+        for g in wanted {
+            lock.lock()
+            let known = blockOfCurve[Self.curveKey(group: g, zone: zone, index: index)]
+            lock.unlock()
+            guard let known, let hit = decoded(Int(known)).curves.first(where: { $0.group == g && $0.zone == zone && $0.index == index }) else { continue }
+            return makeCurve(hit, includeCoordinates: true)
+        }
         for b in 0..<layout.blocks where Int(blockMinGroup[b]) <= highest && Int(blockMaxGroup[b]) >= lowest {
             let block = decoded(b)
             if let hit = block.curves.first(where: { wanted.contains($0.group) && $0.zone == zone && $0.index == index }) {
@@ -352,7 +376,10 @@ final class RydUStore: CurveStore {
     // MARK: Blocks
 
     private func decoded(_ block: Int) -> DecodedBlock {
-        if let hit = cache.object(forKey: NSNumber(value: block)) { return hit }
+        if let hit = cache.object(forKey: NSNumber(value: block)) {
+            remember(block, curves: hit.curves)
+            return hit
+        }
         let section = layout.sections[7]
         let curves: [RydUCurve] = data.withUnsafeBytes { raw in
             let base = raw.bindMemory(to: UInt8.self)
@@ -372,7 +399,21 @@ final class RydUStore: CurveStore {
         }
         let result = DecodedBlock(curves: curves)
         cache.setObject(result, forKey: NSNumber(value: block))
+        remember(block, curves: curves)
         return result
+    }
+
+    /// Records where the curves of a decoded block are, once per block until the table is reset at its size limit.
+    private func remember(_ block: Int, curves: [RydUCurve]) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !memoizedBlocks.contains(block) else { return }
+        if blockOfCurve.count + curves.count > blockOfCurveLimit {
+            blockOfCurve.removeAll(keepingCapacity: true)
+            memoizedBlocks.removeAll(keepingCapacity: true)
+        }
+        memoizedBlocks.insert(block)
+        for c in curves { blockOfCurve[Self.curveKey(group: c.group, zone: c.zone, index: c.index)] = Int32(block) }
     }
 
     private func collect(minLatitude: Double, maxLatitude: Double, minLongitude: Double, maxLongitude: Double, limit: Int, includeCoordinates: Bool) -> [Curve] {

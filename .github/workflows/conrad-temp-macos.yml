@@ -97,6 +97,18 @@ jobs:
             cat build/summary.json || true
           fi
 
+      - name: Platform CPU lines (WS16)
+        if: always()
+        run: grep -h "RYDAR-PERF" build/xcodebuild.log || echo "no RYDAR-PERF lines"
+
+      - name: Upload study e2e CSVs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-e2e-csv
+          path: build/study-e2e/*.csv
+          if-no-files-found: error
+
       - name: Upload xcresult
         if: always()
         uses: actions/upload-artifact@v4
@@ -106,6 +118,29 @@ jobs:
             build/RydAR.xcresult
             build/summary.json
           if-no-files-found: ignore
+
+  study-e2e:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'conrad/')
+    name: Study e2e (app CSV to analysis)
+    needs: ios
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy matplotlib
+      - uses: actions/download-artifact@v4
+        with:
+          name: study-e2e-csv
+          path: build/study-e2e
+      - name: Analyze the CSVs the iOS test exported
+        run: python tools/study/check_e2e.py build/study-e2e --plots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: study-e2e-report
+          path: build/study-e2e/report
 
   python:
     if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'conrad/')
@@ -151,3 +186,43 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: npm test
+
+  web-audit:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'conrad/')
+    name: Web audit (Lighthouse + axe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            web/audit/package-lock.json
+      - name: Build the static site
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+      - name: Install the audit tools
+        working-directory: web/audit
+        run: npm ci
+      - name: Audit information pages, asserting zero axe violations and scores of 95 or more
+        working-directory: web/audit
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node audit.mjs --assert --label static --out ../../audit-results --pages /states,/states/arkansas,/states/arkansas/benton-county,/states/texas,/how-it-works,/curve-speed-calculator,/iphone-app,/data-and-privacy
+      - name: Audit home and map pages, reported only because they load tiles and large files
+        working-directory: web/audit
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node audit.mjs --label map --out ../../audit-results --pages /,/map/arkansas || true
+      - name: Upload audit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-audit
+          path: audit-results
+          if-no-files-found: ignore

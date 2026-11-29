@@ -190,7 +190,7 @@ final class StatePackTests: XCTestCase {
         XCTAssertEqual(AppCoverage.current(defaults: defaults, packs: store)?.rings.count, CoverageRegion.bundled?.rings.count)
         XCTAssertFalse(AppCoverage.current(defaults: defaults, packs: store)?.covers(latitude: 35.47, longitude: -97.52) ?? false)
         XCTAssertEqual(CoverageCopy.outsideHeadline(defaults), "Outside Arkansas")
-        XCTAssertEqual(CoverageCopy.homeExplanation(defaults), "RydAR covers Arkansas roads. More states are coming soon.")
+        XCTAssertEqual(CoverageCopy.homeExplanation(defaults), "RydAR only has curve data for Arkansas right now. No warnings will play here.")
     }
 
     func testFlagOnAddsInstalledStatesAndStillRefusesElsewhere() throws {

@@ -60,7 +60,7 @@ def equal(folder, prefix):
 equality = {"rydu_exact_radius": equal("equal2", "us_exact") or equal("equal", "us_exact"), "rydu_0.01ft_radius": equal("equal", "us")}
 bench = {name: load(f"bench/{name}.json") for name in ("old", "us", "us_exact")}
 wanted = ("open_ms", "near_550m_first_pass", "near_550m_second_pass", "viewport_0.05deg_limit400_with_coordinates", "viewport_0.3deg_limit800_points_only",
-          "curve_by_id", "search_roads_limit8", "rss_kb_before_open", "rss_kb_after_open", "rss_kb_after_queries", "rss_kb_peak_hwm", "id_and_search_index_build_ms")
+          "curve_by_id", "curve_by_id_after_the_curve_was_seen", "search_roads_limit8", "rss_kb_before_open", "rss_kb_after_open", "rss_kb_after_queries", "rss_kb_peak_hwm", "id_and_search_index_build_ms")
 latency = {k: {w: v for w, v in d.items() if w in wanted} for k, d in bench.items()}
 ci = [l for l in (W / "ci_measure.txt").read_text().splitlines() if l.startswith("RYDU-MEASURE ")] if (W / "ci_measure.txt").exists() else []
 
@@ -162,13 +162,13 @@ w("")
 w("| measurement | SQLite reference | RYDU 0.01 ft | RYDU exact |")
 w("|---|---|---|---|")
 def us(d, key, stat): return f"{d[key][stat]/1000:.2f}"
-for key, label in (("near_550m_first_pass", "near 550 m, cold (ms)"), ("near_550m_second_pass", "near 550 m, warm (ms)"), ("viewport_0.05deg_limit400_with_coordinates", "viewport 0.05 deg (ms)"), ("viewport_0.3deg_limit800_points_only", "viewport 0.3 deg (ms)"), ("curve_by_id", "curve(id:) (ms)"), ("search_roads_limit8", "road search (ms)")):
+for key, label in (("near_550m_first_pass", "near 550 m, cold (ms)"), ("near_550m_second_pass", "near 550 m, warm (ms)"), ("viewport_0.05deg_limit400_with_coordinates", "viewport 0.05 deg (ms)"), ("viewport_0.3deg_limit800_points_only", "viewport 0.3 deg (ms)"), ("curve_by_id", "curve(id:), id never seen this session (ms)"), ("curve_by_id_after_the_curve_was_seen", "curve(id:) after the curve came back from a map or near query (ms)"), ("search_roads_limit8", "road search (ms)")):
     w(f"| {label}, p50 / p95 | " + " | ".join(f"{us(latency[v], key, 'p50_us')} / {us(latency[v], key, 'p95_us')}" for v in ("old", "us", "us_exact")) + " |")
 w("| open (ms) | " + " | ".join(f"{latency[v]['open_ms']:.2f}" for v in ("old", "us", "us_exact")) + " |")
 w("| RSS after open (MB) | " + " | ".join(f"{latency[v]['rss_kb_after_open']/1024:.0f}" for v in ("old", "us", "us_exact")) + " |")
 w("| RSS after the queries (MB) | " + " | ".join(f"{latency[v]['rss_kb_after_queries']/1024:.0f}" for v in ("old", "us", "us_exact")) + " |")
 w("")
-w("The driving path (near 550 m) is as fast as SQLite; map viewports are faster; §curve(id:)§ and road search are slower (see §docs/OFFLINE_US.md§, known limits). The SQLite RSS counts its page cache; the RYDU RSS counts decoded blocks and the memory mapped pages touched.")
+w("The driving path (near 550 m) is as fast as SQLite; map viewports are faster. §curve(id:)§ for a curve the app has just seen (a map tap, a debrief row, a pass of this trip) is a table lookup plus one cached block, well under 5 ms; for an id never seen it scans the county blocks (see §docs/OFFLINE_US.md§, known limits). Road search is slower. The SQLite RSS counts its page cache; the RYDU RSS counts decoded blocks and the memory mapped pages touched.")
 w("")
 if ci:
     w("### macOS CI (iOS Simulator, Delaware, 13,334 curves)")

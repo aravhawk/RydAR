@@ -103,6 +103,24 @@ final class RydUStoreTests: XCTestCase {
         }
     }
 
+    func testCurveByIDReturnsTheSameCurveBeforeAndAfterTheBlockWasSeen() throws {
+        let reader = try store(RydUFixtures.mini)
+        let lines = expectedLines()
+        let cold = try lines.map { try XCTUnwrap(reader.curve(id: $0.id), $0.id) }
+        let fresh = try store(RydUFixtures.mini)
+        for line in lines {
+            _ = fresh.curves(nearLatitude: Double(line.y[0]) / 1e5, longitude: Double(line.x[0]) / 1e5, radiusMeters: 400)
+        }
+        for (line, before) in zip(lines, cold) {
+            let after = try XCTUnwrap(fresh.curve(id: line.id), line.id)
+            XCTAssertEqual(after.id, before.id)
+            XCTAssertEqual(after.radiusFeet, before.radiusFeet)
+            XCTAssertEqual(after.coordinates.count, before.coordinates.count)
+            XCTAssertEqual(after.roadName, before.roadName)
+        }
+        XCTAssertNil(fresh.curve(id: "11001-18-99999999"))
+    }
+
     func testSpokenAdvisoriesFromTheStoredRadiusEqualThoseFromTheSourceRadius() throws {
         let reader = try store(RydUFixtures.mini)
         for line in expectedLines() {

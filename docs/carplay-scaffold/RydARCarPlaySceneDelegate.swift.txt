@@ -1,0 +1,53 @@
+// NOT COMPILED. This file is a plan in code form and lives outside every Xcode target.
+// It needs the CarPlay entitlement from Apple, an entry in RydAR.entitlements, and a
+// CPTemplateApplicationSceneSessionRoleApplication scene in Info.plist before it can move into ios/RydAR.
+// See docs/CARPLAY.md. Written against the CarPlay framework API without compiling it here.
+
+import CarPlay
+import Combine
+
+final class RydARCarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
+    private var interfaceController: CPInterfaceController?
+    private var bridge: TripScreenBridge?
+    private var cancellable: AnyCancellable?
+    private let nextCurve = CPInformationTemplate(title: "Next curve", layout: .leading, items: [], actions: [])
+
+    func templateApplicationScene(
+        _ scene: CPTemplateApplicationScene,
+        didConnect interfaceController: CPInterfaceController
+    ) {
+        self.interfaceController = interfaceController
+        interfaceController.setRootTemplate(nextCurve, animated: false, completion: nil)
+        // The app owns one TripScreenBridge. Hand it to the scene delegate the way the main scene gets it.
+        // bridge = AppModel.shared.bridge
+        cancellable = bridge?.$drive.receive(on: DispatchQueue.main).sink { [weak self] drive in
+            self?.refresh(drive)
+        }
+    }
+
+    func templateApplicationScene(
+        _ scene: CPTemplateApplicationScene,
+        didDisconnectInterfaceController interfaceController: CPInterfaceController
+    ) {
+        cancellable = nil
+        self.interfaceController = nil
+    }
+
+    private func refresh(_ drive: DriveScreenSnapshot) {
+        guard !drive.isPaused, let curve = drive.nextCurve, let meters = drive.distanceMeters else {
+            nextCurve.items = [CPInformationItem(title: "No curve ahead", detail: nil)]
+            return
+        }
+        nextCurve.items = [
+            CPInformationItem(title: curve.roadName.isEmpty ? "Curve ahead" : curve.roadName, detail: distanceText(meters: meters)),
+            CPInformationItem(title: "Suggested speed", detail: drive.advisoryNotice),
+        ]
+        if drive.advisoryWarning == true {
+            let dismiss = CPAlertAction(title: "OK", style: .default) { [weak self] _ in
+                self?.interfaceController?.dismissTemplate(animated: true, completion: nil)
+            }
+            let alert = CPAlertTemplate(titleVariants: [drive.advisoryNotice ?? "Curve ahead"], actions: [dismiss])
+            interfaceController?.presentTemplate(alert, animated: true, completion: nil)
+        }
+    }
+}

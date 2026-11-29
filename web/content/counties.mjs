@@ -1,6 +1,8 @@
-// Builds the per-county pages from the shipped curve files, so every number on them is the map's own data.
+// Builds the per-county pages. Curve counts come from content/stats.json (generated from the shipped database);
+// road tables come from the public curve files, and the build stops if those files disagree with the counts.
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { arkansas } from './stats.mjs';
 
 const dataDir = fileURLToPath(new URL('../public/data/', import.meta.url));
 const CURVE_FILES = [1, 2, 3, 4].map((n) => `curves-arkansas-${n}.geojson`);
@@ -15,8 +17,8 @@ export const speedRange = (radiusFeet, surface) => {
 export const speedText = (radiusFeet, surface) => speedRange(radiusFeet, surface).join('–') + ' mph';
 
 export const slug = (county) => `${county.toLowerCase().replaceAll('.', '').replaceAll(' ', '-')}-county`;
-export const countyPath = (county) => `/arkansas-curve-map/${slug(county)}`;
-export const mapLink = (county) => `/?county=${encodeURIComponent(county)}`;
+export const countyPath = (county) => `/states/arkansas/${slug(county)}`;
+export const mapLink = (county) => `/map/arkansas?county=${encodeURIComponent(county)}`;
 const fmt = (n) => n.toLocaleString('en-US');
 
 // Driveways and placeholder names say nothing useful about a public road.
@@ -100,15 +102,19 @@ async function load() {
     }
   }
   const counties = [...byCounty.values()];
+  for (const county of counties) {
+    const stat = arkansas.counties[county.name];
+    if (!stat) throw new Error(`stats.json has no counts for ${county.name} County`);
+    for (const key of ['total', 'paved', 'unpaved']) {
+      const expected = stat[key === 'total' ? 'curves' : key];
+      if (county[key] !== expected) throw new Error(`${county.name} County: public map files hold ${county[key]} ${key} curves, stats.json says ${expected}. Run python3 tools/stats/generate_stats.py --sync-public-map`);
+    }
+  }
   const ranked = [...counties].sort((a, b) => b.total - a.total);
   ranked.forEach((county, index) => { county.rank = index + 1; });
   const near = neighbors(countyGeo);
-  const statewide = {
-    total: counties.reduce((sum, c) => sum + c.total, 0),
-    paved: counties.reduce((sum, c) => sum + c.paved, 0),
-    unpaved: counties.reduce((sum, c) => sum + c.unpaved, 0),
-    counties: counties.length,
-  };
+  const statewide = { total: arkansas.curves, paved: arkansas.paved, unpaved: arkansas.unpaved, counties: counties.length };
+  if (counties.length !== arkansas.county_count) throw new Error(`Public map has ${counties.length} counties, stats.json says ${arkansas.county_count}`);
   return { counties, near, statewide, byCounty };
 }
 
@@ -179,7 +185,7 @@ export function countyPages() {
     }
     blocks.push({ type: 'note', text: 'Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.' });
     return {
-      kind: 'county', county: name,
+      kind: 'county', county: name, art: 'county', heroCurve: sharpest[0]?.id,
       path: countyPath(name),
       title: `Curvy Roads in ${full}, AR: Curve Map | RydAR`,
       description: surfaceKnown
@@ -188,7 +194,7 @@ export function countyPages() {
       heading: `Curvy roads in ${full}`,
       card: { title: `${full}.`, sub: `${fmt(county.total)} mapped curves` },
       label: full,
-      parents: [['/arkansas-curve-map', 'Arkansas curve map']],
+      parents: [['/states', 'States'], ['/states/arkansas', 'Arkansas']],
       intro: `${fmt(county.total)} mapped bends on ${full}, Arkansas roads, each with a suggested speed.${surfaceKnown ? ` ${share}% are on unpaved roads.` : ''}`,
       action: [`Open ${full} on the map`, mapLink(name)],
       blocks,

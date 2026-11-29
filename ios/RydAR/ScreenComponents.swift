@@ -57,7 +57,7 @@ struct RydarCard<Content: View>: View {
 struct RydarEyebrow: View {
     var text: String
     var body: some View {
-        Text(text)
+        Text(localizedText(text))
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.secondary)
             .textCase(nil)
@@ -69,7 +69,7 @@ struct ScreeningRangeLabel: View {
     @AppStorage(UnitSystem.key) private var units = UnitSystem.imperial.rawValue
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("\(displaySpeed(mph: range.low, down: true))–\(displaySpeed(mph: range.high, down: true)) \(UnitSystem.current.speedUnit)")
+            Text(verbatim: "\(displaySpeed(mph: range.low, down: true))–\(displaySpeed(mph: range.high, down: true)) \(UnitSystem.current.speedUnit)")
                 .font(.title2.bold().monospacedDigit())
             Text("Suggested speed")
                 .font(.subheadline)
@@ -88,9 +88,9 @@ struct SurfaceBadge: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Label(fused.0 == .paved ? "Paved" : "Unpaved", systemImage: "road.lanes")
+            Label(LocalizedStringKey(fused.0 == .paved ? "Paved" : "Unpaved"), systemImage: "road.lanes")
                 .font(.subheadline.weight(.semibold))
-            Text(source)
+            Text(LocalizedStringKey(source))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -112,14 +112,16 @@ struct SurfaceBadge: View {
 extension DriverMode {
     var screenTitle: String {
         switch self {
-        case .adult: return "Driver"
-        case .under18: return "Teen driver"
+        case .adult: return String(localized: "Driver")
+        case .under18: return String(localized: "Teen driver")
+        case .passenger: return PassengerCopy.title
         }
     }
     var screenDetail: String {
         switch self {
-        case .adult: return "Drive screen, camera, and spoken warnings."
-        case .under18: return "Spoken warnings only. No screen or camera."
+        case .adult: return String(localized: "Drive screen, camera, and spoken warnings.")
+        case .under18: return String(localized: "Spoken warnings only. No screen or camera.")
+        case .passenger: return PassengerCopy.detail
         }
     }
 }
@@ -297,11 +299,11 @@ struct DashCameraCard: View {
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Label(status, systemImage: "camera")
+                Label(localizedText(status), systemImage: "camera")
                     .font(.subheadline.weight(.semibold))
                     .symbolRenderingMode(.monochrome)
                 if live {
-                    Label(liveRoadLabel(camera: camera), systemImage: "road.lanes")
+                    Label(localizedText(liveRoadLabel(camera: camera)), systemImage: "road.lanes")
                         .font(.title3.weight(.bold))
                         .accessibilityIdentifier("liveRoadSurface")
                 }

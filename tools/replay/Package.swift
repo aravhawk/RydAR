@@ -36,5 +36,10 @@ let package = Package(
             dependencies: ["RydAR"],
             path: "Tests/CompactCurveStoreTests"
         ),
+        .testTarget(
+            name: "PlatformTests",
+            dependencies: ["RydAR"],
+            path: "Tests/PlatformTests"
+        ),
     ]
 )
