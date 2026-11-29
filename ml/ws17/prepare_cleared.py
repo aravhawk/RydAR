@@ -116,6 +116,13 @@ def seasons(work: Path) -> list[dict]:
     return rows
 
 
+def locate(base: Path, slug: str, marker: str) -> Path:
+    for candidate in (base / slug, *base.glob(f"*/{slug}"), *base.glob(f"*/*/{slug}")):
+        if (candidate / marker).exists():
+            return candidate
+    raise SystemExit(f"dataset {slug} not found under {base}: {sorted(str(p) for p in base.glob('*'))[:20]}")
+
+
 def cycling(root: Path) -> list[dict]:
     rows = []
     for folder, material in (("gravel", "unpaved"), ("pavement", "paved")):
@@ -154,8 +161,8 @@ def main() -> int:
     sources = {
         "rtkq": lambda: rtkq(args.work),
         "seasons": lambda: seasons(args.work),
-        "cycling": lambda: cycling(args.kaggle_input / "cycling-images"),
-        "wadverse": lambda: wadverse(args.kaggle_input / "weather-adverse-road-defect-semantic-segmentation"),
+        "cycling": lambda: cycling(locate(args.kaggle_input, "cycling-images", "gravel")),
+        "wadverse": lambda: wadverse(locate(args.kaggle_input, "weather-adverse-road-defect-semantic-segmentation", "final_dataset")),
     }
     report = {}
     for name, build in sources.items():
