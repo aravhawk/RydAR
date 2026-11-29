@@ -1,0 +1,66 @@
+{
+ "state": "VT",
+ "name": "Vermont",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "Vermont Road Centerline (TransRoad_RDS), VTrans 'ALL ROADS' layer",
+  "publisher": "Vermont Agency of Transportation (VTrans), steward since 2004 (originally VCGI)",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=1dee5cb935894f9abe1b8e7ccec1253e",
+  "endpoint_url": "https://maps.vtrans.vermont.gov/arcgis/rest/services/Master/General/FeatureServer/39",
+  "format": "ArcGIS FeatureServer layer (polyline)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly, groupByFieldsForStatistics)"
+  },
+  "license": {
+   "stated": false,
+   "text": "No licence grant. Item licenseInfo is a disclaimer only: 'For reference use only. Data does not represent a legal description of VTrans' assets. Disclaimer: Users must assume responsibility in determining the usability of this data for their purposes... neither the State of Vermont nor any of it's employees make any warranty...'",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/1dee5cb935894f9abe1b8e7ccec1253e?f=json"
+  },
+  "bulk_download": "maxRecordCount 4000 with resultOffset pagination (about 20 requests for the whole state).",
+  "feature_count": 78946,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Publisher: 'contains all town and state highways, as well as many private roads... revised the layer to match \"Official\" highway mileage.' AOTCLASS counts: Town Highway Class 3 33,114, Class 2 9,681, Class 4 4,414, Class 1 1,585; State Highway 5,573; US Highway 1,918; Private Road 15,506 (filter AOTCLASS 8, 10 driveway, 7 legal trail)."
+  },
+  "vertex_density": {
+   "median_spacing_m": 16.7,
+   "vertices_per_km": 44.5,
+   "sample_km": 128.2,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "SURFACETYPE",
+   "values": "Coded domain: 1 Paved 38,283; 2 Gravel 19,826; 3 Soil or graded and drained earth 5,022; 5 Unimproved/Primitive 1,243; 6 Impassable or untravelled 2,072; 9 Unknown 12,500. On town highway classes 3-4: Paved 15,704, Gravel 14,882, Soil 4,446, Impassable 1,766, Unimproved 730 (no unknowns)."
+  },
+  "fields": {
+   "name": "PRIMARYNAME / RDFLNAME",
+   "class": "AOTCLASS (town highway class 1-4, state, US, interstate, private ...); FUNCL (functional class)",
+   "speed_limit": "SPEEDLIMIT",
+   "oneway": "ONEWAY",
+   "other": "RTNAME/RTNUMBER, TWN_LR/ETE_LR (LRS), NHS, Ownership, Facility_Type, ROADCLOSED, CERTYEAR, ARCMILES/AOTMILES"
+  },
+  "updated": "Service exposes no lastEditDate; item modified 1641308198000 (2022-01-04); the layer carries MAPYEAR/CERTYEAR per segment."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy of the VTrans network; HPMS local surface is ~0% in Vermont, so OSM is the surface fallback."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "VTrans REST (maps.vtrans.vermont.gov/arcgis/rest/services: Master/General layer list, HWY and Layers folders) and ArcGIS Online search 'VTrans curves' (only a consultant roadway-departure risk-factor project layer). No curve radius/superelevation layer found."
+ },
+ "recommendation": "Use the VTrans ALL ROADS layer with SURFACETYPE (paved/gravel/soil coded on every town highway), dropping AOTCLASS 8/10 private roads and driveways; OSM for anything missing. Clarify reuse terms with VTrans since no licence is stated.",
+ "extra_sources": [
+  {
+   "name": "VT Data - E911 Road Centerlines (EmergencyE911_RDS, VCGI)",
+   "url": "https://services1.arcgis.com/BkFxaEFNwHqX3tAw/arcgis/rest/services/FS_VCGI_OPENDATA_Emergency_RDS_line_SP_v1/FeatureServer/0",
+   "http_status": 200,
+   "note": "69,436 features, no surface field. Item description: 'THIS DATASET IS DEPRECATED... replaced with ... VT E911 Road Centerlines (RCL)' (NENA NG9-1-1 schema) and was 'SCHEDULED TO BE REMOVED ON SEPTEMBER 8, 2026' but still answered on 2026-11-29."
+  }
+ ],
+ "notes": "Vertex density is high (44.5/km). AOTCLASS mixes directional carriageway codes (11-16, 21-25, 31-35, 41-47, 51-54); keep them. Licence not stated, only a disclaimer."
+}

@@ -1,0 +1,75 @@
+{
+ "state": "WY",
+ "name": "Wyoming",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "WYDOT Roadway Names (routes derived from the WYDOT Enterprise LRS, state/county/city roads)",
+  "publisher": "Wyoming Department of Transportation (WYDOT) GIS",
+  "landing_url": "https://gis.wyoroad.info/data/",
+  "endpoint_url": "https://gis.wyoroad.info/data/WYDOT_Roadway_Names_SHP_20230119a.zip",
+  "format": "Zipped shapefile (WYDOT_Roadway_Names.shp/.dbf/.shp.xml)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "HEAD (content-length 64182674, Last-Modified 2025-04-30) and httpzip.py range-read listing; .dbf and .shp.xml extracted and parsed"
+  },
+  "license": {
+   "stated": false,
+   "text": "No licence grant. Metadata useLimit: 'The user assumes the entire risk related to its use of this data. WYDOT is providing this data \"as is,\" and WYDOT disclaims any and all warranties... In no event will WYDOT be liable to you or to any third party for any direct, indirect, incidental, consequential, special or exemplary damages or lost profit resulting from any use or misuse of this data.'",
+   "source_url": "https://gis.wyoroad.info/data/WYDOT_Roadway_Names_SHP_20230119a.zip (WYDOT_Roadway_Names.shp.xml)"
+  },
+  "bulk_download": "Single 64,182,674-byte zip (shp 95 MB uncompressed, dbf 23 MB). No WYDOT ArcGIS REST service found (gis.wyoroad.info/arcgis and /server return 404); a 2022 copy is hosted by Wyoming Game and Fish (see extra_sources).",
+  "feature_count": 42604,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Metadata abstract: 'Derived linear feature class of state, county and city roads in Wyoming.' NAME_ADMIN counts from the .dbf: CITY 19,892, COUNTY 19,810, STATE 2,902; NAME_CATEG: NAME 31,800, CR-NUMBER 7,452, RP-NAME 1,620, HW-NUMBER 888. Federal (BLM/USFS) roads are not included."
+  },
+  "vertex_density": {
+   "median_spacing_m": 26.4,
+   "vertices_per_km": 26,
+   "sample_km": 537.7,
+   "method": "arcgis_probe.py on the WGFD-hosted 2022 copy (same schema, 16,922 features), 300 features at offsets 0, n/2, n-100; the zip itself was not downloaded (over 50 MB)"
+  },
+  "surface": null,
+  "fields": {
+   "name": "FULL_NAME (PREFIX_TYP/PREFIX_DIR/BASENAME/SUFFIX_TYP/SUFFIX_DIR)",
+   "class": "NAME_ADMIN (STATE/COUNTY/CITY); NAME_CATEG",
+   "speed_limit": null,
+   "oneway": null,
+   "other": "LRS_ROUTE, F_MILEPOST, T_MILEPOST (ELRS), NAME_TYPE_ (OFFICIAL/ALIAS), PRECEDENCE, CITY_COUNT"
+  },
+  "updated": "File name dated 2023-01-19; server Last-Modified 2025-04-30."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain all-public-roads geometry; HPMS local surface is ~0% in Wyoming, so OSM is the surface source."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "gis.wyoroad.info/data/ directory (5 files: districts, ELRS, ELRS mileposts, roadway names, roadway-name mileposts), ArcGIS Online searches 'WYDOT roads', 'owner:WYDOT*', web search. No curve data."
+ },
+ "recommendation": "Use WYDOT Roadway Names (LRS-derived state/county/city roads) for geometry and ownership, with OSM for surface; HPMS as public-domain fallback; the USGS CC0 Wyoming Roads 2015 dataset may supply surface-like classes on rural roads if its attribute classes are confirmed.",
+ "extra_sources": [
+  {
+   "name": "WYDOT_Roadway_Names (Wyoming Game and Fish hosted copy, 2022)",
+   "url": "https://services6.arcgis.com/cWzdqIyxbijuhPLw/arcgis/rest/services/WYDOT_Roadway_Names/FeatureServer/0",
+   "http_status": 200,
+   "note": "16,922 features (fewer than the 42,604-record WYDOT file), lastEditDate 2022-08-26; third-party host."
+  },
+  {
+   "name": "WYDOT ELRS shapefile",
+   "url": "https://gis.wyoroad.info/data/WYDOT_ELRS_SHP_20230119a.zip",
+   "http_status": 200,
+   "note": "23 MB per directory listing; ELRS route geometry."
+  },
+  {
+   "name": "USGS Wyoming Roads (Updated to 2015 Aerial Photography)",
+   "url": "https://www.usgs.gov/data/wyoming-roads-updated-2015-aerial-photography",
+   "http_status": 200,
+   "note": "USGS page states Rights 'CC0 1.0 Universal', 397,603 km 'within seven attribute classes' (DOI 10.5066/P94L6MTZ). ScienceBase item (https://www.sciencebase.gov/catalog/item/6495f730d34ef77fcb01e6ff) returned 403 Cloudflare challenge, so the classes and files are unverified."
+  }
+ ],
+ "notes": "Tier B: state, county and city roads but no surface. No WYDOT REST endpoint; the authoritative product is a file. Wyoming's statewide NG911 road centerline (WY NG911 GIS Data Model 2023) is still being migrated (hosted.wygisc.org dashboard) and no public statewide layer was found."
+}

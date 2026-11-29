@@ -1,0 +1,72 @@
+{
+ "state": "NJ",
+ "name": "New Jersey",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "Road Centerlines of NJ (NG9-1-1, Tran_road)",
+  "publisher": "NJ Office of Information Technology, Office of GIS (NJOGIS), with NJDOT Bureau of Transportation Data and Safety, NJOETS and the 21 counties",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=fc3d0a95921b4026b386643eef5ff088",
+  "endpoint_url": "https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Tran_road/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (hosted, query enabled); item also links statewide FGDB and SHP downloads",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly, groupByFieldsForStatistics (arcgis_probe.py)"
+  },
+  "license": {
+   "stated": true,
+   "text": "\"Acknowledgement of the service provider, NJ Office of Information Technology, Office of GIS (NJOGIS), is requested for maps, data or other products derived from this service. ... The data and metadata are provided 'as is.' No warranty of any kind ...\" (disclaimer plus attribution request; no explicit reuse licence).",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/fc3d0a95921b4026b386643eef5ff088?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 489,277 features, about 245 requests. The item description links a statewide FGDB and SHP download (links not resolved here). Same data as MapServer https://maps.nj.gov/arcgis/rest/services/Framework/Transportation/MapServer/14 (489,140 features, maxRecordCount 1000).",
+  "feature_count": 489277,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "JURISDICTN by feature count: M (municipal) 326,687, C (county) 61,384, P (private) 48,724, S (state) 43,715, HA (highway authority) 5,685, F 1,303, O 1,779. Publisher: comprehensive statewide NG9-1-1 road database built with NJDOT and the counties; NJDOT's own LRS covers 'over 39,000 miles' of public roads."
+  },
+  "vertex_density": {
+   "median_spacing_m": 0,
+   "vertices_per_km": 157.3,
+   "sample_km": 42.1,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100; median spacing 0.0 m means more than half of consecutive vertex pairs in the sample are duplicates (likely densified/duplicated vertices), so treat vertices_per_km as inflated and dedupe before use."
+  },
+  "surface": {
+   "field": "SURFACETYP",
+   "values": "NENA coded domain: I Improved 483,818 features (97.8% of Shape__Length), UNK Unknown 4,760 (1.6%), U Unimproved 692 (0.6%), null 7. Improved vs unimproved only, not paved type."
+  },
+  "fields": {
+   "name": "PRIMENAME (ST_NAME + affixes)",
+   "class": "ROADCLASS (MTFCC S1100/S1200/S1400/S1630 ...), STNAMETYPE",
+   "speed_limit": "SPEEDLIMIT",
+   "oneway": "ONEWAY",
+   "other": "JURISDICTN, SRI (NJDOT LRS route id where matched), SHLD_TYPE/SHLD_NUM, address ranges, ESN/MSAG, STATUSTYP, ACCESSSTYP"
+  },
+  "updated": "Service lastEditDate 1790185391674 epoch ms (2026-09-23); item modified 1790192172000."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain copy of the NJDOT Roadway Network LRS; OSM fills private and new roads."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "NJDOT GIS Data page (dot.nj.gov/transportation/refdata/gis/data.shtm: milepost dataset and NJ Roadway Network only), NJDOT ArcGIS Online items (owner NJDOTGIS), maps.nj.gov Framework/Transportation; HPMS curves_a..f only on sample sections."
+ },
+ "recommendation": "Use NJOGIS NG911 Road Centerlines (all roads incl. municipal/county/private, SURFACETYP improved/unimproved) as primary; NJDOT Roadway Network/HPMS for LRS keys and OSM for detailed surface type.",
+ "extra_sources": [
+  {
+   "name": "NJDOT Roadway Network (official LRS, HPMS submission)",
+   "url": "https://services.arcgis.com/HggmsDF7UJsNN1FK/arcgis/rest/services/NJDOT_Roadway_Network/FeatureServer/0",
+   "http_status": 200,
+   "note": "106,232 route features, geometry + SRI/MP only, no surface. File downloads (FGDB 34.9 MB, SHP 44.8 MB, Dec 2025) are listed on https://dot.nj.gov/transportation/refdata/gis/data.shtm but their hrefs could not be extracted from the page HTML, so sizes are as stated by NJDOT, not HEAD-checked."
+  },
+  {
+   "name": "Road Centerlines of NJ - Next Gen 911 (MapServer)",
+   "url": "https://maps.nj.gov/arcgis/rest/services/Framework/Transportation/MapServer/14",
+   "http_status": 200,
+   "note": "Same data, 489,140 features."
+  }
+ ],
+ "notes": "SURFACETYP is dominated by 'I' and may be a default on many segments; the 692 'U' segments are the only explicit unpaved flags. ROADCLASS uses Census MTFCC codes rather than NENA words."
+}

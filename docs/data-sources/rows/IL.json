@@ -1,0 +1,82 @@
+{
+ "state": "IL",
+ "name": "Illinois",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "Illinois Highway System File (IHIS/IRIS roadway inventory, HWY2025 statewide shapefile)",
+  "publisher": "Illinois Department of Transportation (IDOT), Office of Planning and Programming",
+  "landing_url": "https://apps1.dot.illinois.gov/gist2/",
+  "endpoint_url": "https://apps1.dot.illinois.gov/gist2/gisdata/all2025.zip",
+  "format": "Zipped shapefile (HWY2025 highways, plus RRX2025 rail crossings and STR2025 structures), NAD83 StatePlane Illinois West (US ft)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "HEAD (content-length 96,228,082, last-modified 2026-04-21) and remote zip listing / streamed DBF read via tools/httpzip.py"
+  },
+  "license": {
+   "stated": true,
+   "text": "Metadata Use_Constraints: \"Reproduction or redistribution of copyrighted digital data sets or products derived therefrom outside of licensees' organization or entity is expressly forbidden. The only exception is redistribution to consultants working for the licensee ... None of these data shall be electronically duplicated on magnetic or optical media for use by others, in whole or in part, without permission of IDOT Office of Planning and Programming.\" Access_Constraints: none. (By contrast IDOT's ArcGIS Online items, e.g. Roads2017, carry licenseInfo 'Creative Commons Attribution-ShareAlike 2.0 Generic License'.)",
+   "source_url": "https://apps1.dot.illinois.gov/gist2/gisdata/hwy_metadat.txt"
+  },
+  "bulk_download": "Single statewide zip, 96,228,082 bytes (HWY2025.shp 168 MB, HWY2025.dbf 711 MB uncompressed); years 2000-2025 at https://apps1.dot.illinois.gov/gist2/gisdata/all<YEAR>.zip (2024: 117,572,387 bytes). County/district clips via the GIST2 page.",
+  "feature_count": 588740,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Metadata abstract: 'Information is collected for all public highways as defined in Illinois Compiled Statutes (605 ILCS 5/2-202).' HWY2025.dbf JUR_TYPE counts: 4 municipality 276,553; 9 township/road district 147,114; 1 IDOT 101,707; 3 county 46,664; 7 private/toll 7,766; 8 adj. township 6,534; 2 other state 1,715; 5 federal 509; 6 adj. county 178. FC 7 (local) = 385,083 of 588,740 records."
+  },
+  "vertex_density": {
+   "median_spacing_m": 36,
+   "vertices_per_km": 16.5,
+   "sample_km": 1501.7,
+   "method": "tools/shp sampling of the first 3,000 HWY2025.shp records streamed from the zip (planar distance in state-plane feet x 0.3048006); arcgis_probe.py not applicable to a shapefile"
+  },
+  "surface": {
+   "field": "SURF_TYP",
+   "values": "IRIS Item 18 numeric codes (stored as double): unpaved 010 unimproved (1,451), 020 graded and drained (4,881), 100/110 soil-surfaced (1,975/117), 200/210 gravel or stone (44,320/158); paved 300 bituminous surface-treated (161,091), 400/410 mixed bituminous (11,556/4,446), 500-565 bituminous / bituminous concrete (500: 89,461, 550: 46,354, 560: 9,040, others <300), 600-650 bituminous over PCC (600: 88,091, 610: 25,408, 620: 16,754, 630: 11,817, 640: 4,886, 650: 4,354, 625: 2,491), 700-792 Portland cement concrete (700: 15,020, 710: 10,647, 730: 5,972, 720: 5,517, 725: 2,837, 740: 2,072), 800 brick/block/other (16,844); 0 (33). Codes 0xx-2xx = unpaved."
+  },
+  "fields": {
+   "name": "ROAD_NAME",
+   "class": "FC (Illinois functional class 1-7), JUR_TYPE (jurisdiction)",
+   "speed_limit": "SP_LIM",
+   "oneway": "OP_1_2_WAY",
+   "other": "INVENTORY/BEG_STA/END_STA (IRIS LRS key), SURF_WTH, SURF_YR, LNS, LN_WTH, MED_TYP, shoulder types/widths, AADT, IRI_*, CRS_*, HPMS_SECT, URBAN, COUNTY_NAM, MUNI, TWP"
+  },
+  "updated": "Content year 2025; HWY2025.shp.xml ModDate 2026-03-10; zip last-modified 2026-04-21 (2024 edition metadata: content date 2024, published 2025-02-28)."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy of IDOT's ARNOLD; HPMS local miles carry ~0% surface_type in IL, so use it only for geometry if the IDOT redistribution terms are a blocker."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "gis1.dot.illinois.gov REST root and folders (AdministrativeData, GAI, ...), ArcGIS Online search 'owner:IDOTAdmin curve' (0 hits) and 'Illinois horizontal curves' (only a storymap); HWY2025 has no curvature field. HPMS curves_a..f exist only on sample sections."
+ },
+ "recommendation": "Use the IDOT statewide HWY shapefile (all public highways, SURF_TYP on every record) as primary, subject to clearing IDOT's redistribution terms for derived products; HPMS/OSM for gap fill and private roads.",
+ "extra_sources": [
+  {
+   "name": "IDOT Roads 2017 hosted feature service (AGOL item 2a7f6cd54049470f9e7b6cc980387ea4, CC-BY-SA-2.0)",
+   "url": "https://services2.arcgis.com/aIrBD8yn1TDTEXoz/arcgis/rest/services/Roads2017/FeatureServer/0",
+   "http_status": 200,
+   "note": "563,163 features, same IRIS schema but 2017 content; the only IDOT all-roads copy with an explicit open (CC BY-SA 2.0) license."
+  },
+  {
+   "name": "IDOT Illinois Jurisdiction MapServer",
+   "url": "https://gis1.dot.illinois.gov/arcgis/rest/services/AdministrativeData/Jurisdiction/MapServer/0",
+   "http_status": 200,
+   "note": "592,315 features, current all-roads geometry but only INVENTORY, JUR_*, MUNI, ROAD_NAME fields (no surface)."
+  },
+  {
+   "name": "IDOT HWY2024 statewide zip",
+   "url": "https://apps1.dot.illinois.gov/gist2/gisdata/all2024.zip",
+   "http_status": 200,
+   "note": "117,572,387 bytes; prior year."
+  }
+ ],
+ "notes": "Surface codes decoded from the IRIS Roadway Information & Procedure Manual (https://public.powerdms.com/IDOT/documents/2013644, Item 18); JUR_TYPE from Item 12. The shapefile metadata's Use_Constraints read as a restrictive licence (no redistribution outside the licensee), which conflicts with the CC BY-SA 2.0 label on IDOT's ArcGIS Online items; get IDOT OPP confirmation before shipping derived tiles. Records are IRIS segments (short, split at every attribute change), so merge by INVENTORY for routing."
+}

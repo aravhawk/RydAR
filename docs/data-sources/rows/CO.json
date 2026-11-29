@@ -1,0 +1,88 @@
+{
+ "state": "CO",
+ "name": "Colorado",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "CDOT Local Roads + Major Roads + Highways (CDOT open data, statewide)",
+  "publisher": "Colorado Department of Transportation (CDOT), Division of Transportation Development",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=f031695aeaeb42a0b86e4887108d03c8",
+  "endpoint_url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/14",
+  "format": "ArcGIS Enterprise FeatureServer layer (query enabled), native SR NAD83 / UTM 13N",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly and groupByFieldsForStatistics, arcgis_probe.py"
+  },
+  "license": {
+   "stated": true,
+   "text": "\"This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 Generic License.\" Item description adds: \"There are no restrictions and legal prerequisites for using the data set. The State of Colorado assumes no liability relating to the completeness, correctness, or fitness for use of this data.\"",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/f031695aeaeb42a0b86e4887108d03c8?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination. Local Roads 183,137 features (92 requests); Major Roads (layer 17) 43,464; Highways (layer 7) 81,592. CDOT open data Hub items offer file exports.",
+  "feature_count": 183137,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Local Roads item: 'Polyline (linear) geographic dataset representing public roads under local jurisdiction that are functionally classified as local', coverage 'Statewide', updated annually (last 2025). Major Roads item: 'public roads under local jurisdiction that are functionally classified as arterials or collectors'. Highways covers the state system. GOVLEVEL on Local Roads: 2 (county) 64,609 features / ~47,000 mi, 4 (city) 113,726 / ~14,500 mi, 64 (federal/USFS) 3,568, others small; total ~67,400 SEG_LENGTH miles vs HPMS 2024 CO local miles 63,519."
+  },
+  "vertex_density": {
+   "median_spacing_m": 9.6,
+   "vertices_per_km": 33.9,
+   "sample_km": 87.9,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100 (Local Roads)"
+  },
+  "surface": {
+   "field": "SURF_TYPE (with SURFNAME, SURFWD)",
+   "values": "Local Roads: Paved 134,539 features (~21,100 mi), Gravel 30,757 (~28,800 mi), Bladed 17,664 (~17,500 mi), null 177. Major Roads: Paved 39,391, Gravel 3,773, Bladed 300. Highways use PRISURF: 1 Asphalt 75,201, 3 Concrete 6,340, 2 Asphalt over Concrete 18, 5 Unpaved (OnSystem) 24, 16 Soil/Gravel/Stone 9."
+  },
+  "fields": {
+   "name": "ROUTENAME",
+   "class": "FUNCCLASSID, ADMINCLASS (Local Service, Arterial Service, Open non-HUTF Eligible, Primitive/Non-maintained, Proposed, Toll Road)",
+   "speed_limit": null,
+   "oneway": "SEGMDIR / OPERATION",
+   "other": "GOVLEVEL (owner level), FIPSCOUNTY, LRSROUTE, THRULNQTY, THRULNWD, AADT, IRI, PSI; Highways layer has SPEEDLIM"
+  },
+  "updated": "Item: last update 2025, annual; item modified 2026-11-09"
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy; HPMS 2024 has no CO local surface (0 of 63,519 local miles), so CDOT's layers are the surface source and OSM fills private roads."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "CDOT open_data_sde FeatureServer (35 layers): 'Highways: Geometrics' (layer 12, 62,399 features) has lanes/shoulders/median/surface but no curve radius or superelevation; ArcGIS Online search of owner ColoradoDOT_GIS. HPMS curves_a..f cover 2,082 CO miles (sample panel only)."
+ },
+ "recommendation": "Use CDOT Local Roads + Major Roads (SURF_TYPE Paved/Gravel/Bladed) + Highways (PRISURF) as the statewide authoritative all-public-roads source, with OSM only for private roads.",
+ "extra_sources": [
+  {
+   "name": "CDOT Major Roads",
+   "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/17",
+   "http_status": 200,
+   "note": "43,464 local-jurisdiction arterials/collectors, same schema incl. SURF_TYPE."
+  },
+  {
+   "name": "CDOT Highways",
+   "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/7",
+   "http_status": 200,
+   "note": "81,592 state highway segments with PRISURF, SPEEDLIM, THRULNQTY."
+  },
+  {
+   "name": "CDOT Highways: Geometrics",
+   "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/12",
+   "http_status": 200,
+   "note": "Cross-section geometrics on state highways; no curve data."
+  },
+  {
+   "name": "CDOT Routes (LRS)",
+   "url": "https://services.arcgis.com/yzB9WM8W0BO3Ql7d/arcgis/rest/services/Routes_gdb/FeatureServer",
+   "http_status": null,
+   "note": "Found via search; not probed."
+  }
+ ],
+ "notes": "Three layers must be unioned for full coverage (Local Roads, Major Roads, Highways; Ramps 28 and Frontage Roads 4 optional). Layer IDs in open_data_sde have gaps and may be renumbered. Lengths are from SEG_LENGTH (miles). CC BY-SA 4.0 is share-alike: derived road data redistributed must carry the same license."
+}

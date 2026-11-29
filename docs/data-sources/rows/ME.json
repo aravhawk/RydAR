@@ -1,0 +1,76 @@
+{
+ "state": "ME",
+ "name": "Maine",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "MaineDOT Public Roads (METRANS LRS basemap)",
+  "publisher": "Maine Department of Transportation, Results and Information Office",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=1a3a6436cc054eb3947d8cb36b039daa",
+  "endpoint_url": "https://gis.maine.gov/mapservices/rest/services/dot/MaineDOT_OpenData/MapServer/52",
+  "format": "ArcGIS MapServer layer (query enabled; no FeatureServer extension)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly) plus groupByFieldsForStatistics on jurisdictn"
+  },
+  "license": {
+   "stated": false,
+   "text": "No license. Item licenseInfo is a disclaimer only: \"the (MEDOT) Maine Department of Transportation expressly disclaims responsibility for damages or liability that may arise from use of this data.\"",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/1a3a6436cc054eb3947d8cb36b039daa?f=json"
+  },
+  "bulk_download": "maxRecordCount 1000 with resultOffset pagination; 100,799 features, so about 101 requests.",
+  "feature_count": 100799,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Item description: 'Represents public road centerlines in the state of Maine', built from MaineDOT's METRANS LRS basemap. jurisdictn counts: Townway 52,298; State hwy 26,849; State aid 17,719; Other 1,295; Toll hwy 1,036; Tnwy summer 935; Tnwy winter 642; Seas pkwy 25."
+  },
+  "vertex_density": {
+   "median_spacing_m": 32.9,
+   "vertices_per_km": 25.4,
+   "sample_km": 118.2,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "surfc_type",
+   "values": "Text classes, populated on all 100,799 features: Flexible 90,614; Unimproved 5,691; Gravel 4,335; High rigid 108; Water 24; Other 23; Port cement comp 4. Unpaved = Unimproved, Gravel."
+  },
+  "fields": {
+   "name": "strtname (prirtename for primary route)",
+   "class": "fedfunccls, jurisdictn, priority",
+   "speed_limit": "speed_lim (speedsrc = source)",
+   "oneway": null,
+   "other": "link_id, segment_id, prim_bmp/prim_emp (LRS), num_lanes, faadt, nhs_status, townname, cntyname, offic_miles"
+  },
+  "updated": "Service exposes no lastEditDate; item modified 2026-09-24 and described as 'updated regularly through a service'."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + Maine E911 roads + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "HPMS is public domain but carries ~0% surface on Maine local miles; NG911/E911 roads (Maine GeoLibrary) give official names; OSM for private camp roads."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "MaineDOT_OpenData MapServer layer list (19 layers: no curves); ArcGIS Online search 'Maine curves MaineDOT' (only an 'HSM Rural Segments Example' item with no URL)."
+ },
+ "recommendation": "Use MaineDOT Public Roads (all public roads incl. townways, surfc_type on every segment) as primary; HPMS/OSM for gap fill and private roads.",
+ "extra_sources": [
+  {
+   "name": "Maine Roads - DOT (older host alias)",
+   "url": "https://gis.maine.gov/arcgis/rest/services/dot/MaineDOT_OpenData/MapServer/52",
+   "http_status": null,
+   "note": "AGOL item 19acaaf8e5fe45ef944202721c355c61 points at this older path; not probed."
+  },
+  {
+   "name": "Maine E911 Roads (third-party AGOL copy)",
+   "url": "https://services6.arcgis.com/HvbabY0grzgZwGW1/arcgis/rest/services/Maine_E911_Roads/FeatureServer",
+   "http_status": null,
+   "note": "Owner jonathanrobinson1, not the publisher; the authoritative E911 roads are on the Maine GeoLibrary. Not probed."
+  }
+ ],
+ "notes": "MapServer only (FeatureServer/52 returns 'Server object extension featureserver not found'). Out-statistics with SUM on offic_miles returned 400 'Unable to complete operation', so mileage totals were not measured. The 24 'Water' surface rows were not inspected (likely ferry links; exclude from driving)."
+}
