@@ -9,6 +9,7 @@ polyline (both treated as continuous lines, sampled every 0.25 m), plus vertex-w
 import argparse
 import json
 import math
+import multiprocessing as mp
 import os
 import sys
 
@@ -59,18 +60,21 @@ def main():
     a = ap.parse_args()
     pack = rydc.read_pack(a.pack)
     decoded = {c["id"]: c for c in pack.curves()}
-    haus, mean_d, lens, pieces = [], [], [], []
+    haus, mean_d, pieces = [], [], []
     missing = 0
+    jobs = []
     for rec in records(a.sqlite, a.limit):
         c = decoded.get(rec["id"])
         if c is None:
             if rydc.can_warn(rec):
                 missing += 1
             continue
-        h, m = hausdorff(rec["coordinates"], c["coordinates"])
-        haus.append(h)
-        mean_d.append(m)
+        jobs.append((rec["coordinates"], c["coordinates"]))
         pieces.append(len(c["pieces"]))
+    with mp.Pool(os.cpu_count() or 1) as pool:
+        for h, m in pool.starmap(hausdorff, jobs, chunksize=512):
+            haus.append(h)
+            mean_d.append(m)
     haus = np.array(haus)
     mean_d = np.array(mean_d)
     res = {

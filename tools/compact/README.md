@@ -61,6 +61,8 @@ Curve record (tile order, sorted by group, a, b):
 4. `bits(10)` start heading (compass, 360/1024 deg), `bits(1)` paved, `bits(16)` radius, `bits(9)` deflection, `bits(8)` marker fraction.
 5. `eg(pieces-1)`, then per piece `eg(length/0.25 m, 3)`, `zz(turn/0.1 deg, 3)`.
 
+A piece of length 0 is a corner: it turns the heading by the stored angle and moves nothing. The encoder emits corner + straight only where no tangent-continuous arc reaches a source vertex within tolerance (kinked source lines).
+
 Geometry: each piece is a circular arc starting at the running position and heading, with the
 given length and total turn (turn 0 is a straight). The decoder emits a vertex every
 `round(length/5)` equal steps, which lands on the source's 5 m vertices. Local metres use
@@ -77,7 +79,7 @@ then test the decoded bounding box exactly.
 
 SQLite adds a rowid, a record header, a page-fill overhead and the B-tree for every row; a
 per-row BLOB design needs a second index table for tiles. The custom file is one mmap-able
-blob, needs no SQLite on the read path, and the Swift reader is about 400 lines. The size
+blob, needs no SQLite on the read path, and the Swift reader is one file (CompactCurveStore.swift). The size
 numbers are in docs/results/ws1-compact-format.md.
 
 ## Tests

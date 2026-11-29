@@ -59,6 +59,17 @@ class RoundTrip(unittest.TestCase):
             for (lo, la), (lo2, la2) in zip(rec["coordinates"], c["coordinates"]):
                 self.assertLess(math.hypot((lo - lo2) * ls, (la - la2) * rydc.M_PER_DEG_LAT), 0.8)
 
+    def test_kinked_line_uses_corners_and_stays_in_tolerance(self):
+        coords = [[-94.0 + i * 5e-5 * (1 if i < 6 else 0.3), 36.0 + (0 if i < 6 else (i - 5) * 4.5e-5)] for i in range(12)]
+        rec = arc_record("005-3-0", 36.0, -94.0, 90, 40)
+        rec["coordinates"] = coords
+        rec["lat"], rec["lon"] = coords[4][1], coords[4][0]
+        with tempfile.TemporaryDirectory() as d:
+            stats = rydc.build_pack([rec], os.path.join(d, "k.rydc"), workers=1)
+            got = list(rydc.read_pack(os.path.join(d, "k.rydc")).curves())[0]
+        self.assertTrue(any(length == 0 for length, _ in got["pieces"]))
+        self.assertEqual(stats["fit_err_over_tol"], 0)
+
     def test_radius_signature_preserved(self):
         for r in (50.0, 99.995, 149.999, 150.0, 285.37, 594.21):
             code, ok = rydc.quantize_radius(r)
