@@ -92,6 +92,14 @@ jobs:
             cat build/summary.json || true
           fi
 
+      - name: Upload study e2e CSVs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-e2e-csv
+          path: build/study-e2e/*.csv
+          if-no-files-found: error
+
       - name: Upload xcresult
         if: always()
         uses: actions/upload-artifact@v4
@@ -101,6 +109,29 @@ jobs:
             build/RydAR.xcresult
             build/summary.json
           if-no-files-found: ignore
+
+  study-e2e:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'conrad/')
+    name: Study e2e (app CSV to analysis)
+    needs: ios
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy matplotlib
+      - uses: actions/download-artifact@v4
+        with:
+          name: study-e2e-csv
+          path: build/study-e2e
+      - name: Analyze the CSVs the iOS test exported
+        run: python tools/study/check_e2e.py build/study-e2e --plots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: study-e2e-report
+          path: build/study-e2e/report
 
   python:
     if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'conrad/')

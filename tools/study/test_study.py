@@ -16,6 +16,9 @@ import analyze_study as an  # noqa: E402
 import assignment  # noqa: E402
 import power_analysis as pa  # noqa: E402
 import synth_study as syn  # noqa: E402
+import check_e2e  # noqa: E402
+
+E2E_FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "e2e")
 
 SWIFT_ROW = (
     'p1,t1,"a,""b""",muted,randomized,18446744073709551615,adult,2026-11-28T18:00:00Z,1,'
@@ -143,3 +146,28 @@ def test_muted_only_data_reports_an_error_not_a_crash(tmp_path):
     paths = syn.write(drivers, truth, str(tmp_path / "in"))
     report = an.run(paths, str(tmp_path / "out"), "", boot=20, perms=10, plots=False)
     assert "error" in report["results"]["entry_over_advisory_warned"]
+
+
+def test_app_csv_to_analysis_chain_on_fixtures_exported_by_the_real_pipeline(tmp_path, capsys):
+    # driver_*.csv are written by StudyEndToEndTests (real TripEngine, haden-rd.gpx, simulated driver who slows
+    # 2 m/s after a warning). CI on macOS regenerates and re-checks them with the same script.
+    assert check_e2e.main([E2E_FIXTURES, "--out", str(tmp_path / "report")]) == 0
+    assert "OK" in capsys.readouterr().out
+    results = json.loads((tmp_path / "report" / "study_results.json").read_text())
+    warned = results["results"]["entry_over_advisory_warned"]
+    assert warned["n_drivers"] == 4 and warned["n_on"] == warned["n_muted"] == 64
+    assert abs(warned["within_curve_effect"] + 4.47) < 1.0
+
+
+def test_check_e2e_rejects_a_muted_pass_without_a_counterfactual_warning_point(tmp_path):
+    import shutil
+    for name in os.listdir(E2E_FIXTURES):
+        shutil.copy(os.path.join(E2E_FIXTURES, name), tmp_path / name)
+    victim = tmp_path / "driver_00.csv"
+    lines = victim.read_text().splitlines()
+    cells = lines[5].split(",")
+    cells[an.COLUMNS.index("warning_triggered")] = "0"
+    cells[an.COLUMNS.index("warning_distance_m")] = ""
+    lines[5] = ",".join(cells)
+    victim.write_text("\n".join(lines) + "\n")
+    assert check_e2e.main([str(tmp_path), "--out", str(tmp_path / "report")]) == 1

@@ -38,6 +38,15 @@ Finding: the trip-clustered interval is too narrow when drivers respond differen
 
 One example run, injected -3 mph, seed 1: within-curve estimate -3.41 mph, driver-clustered 95% CI [-4.06, -2.76], 1436 passes. Report and plots: [ws6-synthetic-example/](ws6-synthetic-example/study_report.md), labeled synthetic.
 
+## 2b. End to end: app to CSV to analysis
+
+`ios/RydARTests/StudyEndToEndTests.swift` drives the real TripEngine (matcher, speech boundary, pass log, study recorder, store, CSV export) along the repo's GPX fixtures with the bundled curve database:
+
+- Old Wire Rd (`fixtures/old-wire-approach.gpx`), one trip warnings on and one muted: the shared sentence is spoken only when on, muted speaks nothing and plays no haptic, the CSV has the app's exact header and four rows (the route also takes in curve 007-2-4), muted passes carry `warning_triggered=1` and the same warning distance as the on pass, and the ordinary pass log still records the muted pass.
+- Haden Rd (`fixtures/haden-rd.gpx`, four curves): four simulated drivers, eight randomized trips each, and a simulated driver who eases off 2.0 m/s for 18 s after hearing a warning (a closed loop through the app's own speech output; muted trips never trigger it). The CSVs go to `build/study-e2e/`.
+- `python3 tools/study/check_e2e.py build/study-e2e` validates those files against the app's contract and runs `analyze_study.py` on them. In the Linux run it estimated `-4.31` mph (driver-clustered 95% CI [-5.25, -3.36], 128 passes, 4 drivers) against an injected 4.47 mph. This checks the pipeline, not a study result. The Linux-exported CSVs are committed in `tools/study/fixtures/e2e/`, so `python3 -m pytest tools/study -q` (14 tests) covers the chain without a Mac. In CI the macOS job uploads its own CSVs and a `study-e2e` job analyzes them.
+- Finding: in the Haden run the counterfactual warning distance differs between arms (for example 144 m on versus 196 m muted on the first curve) because the existing personalization learns "late" from muted passes and moves the warning earlier. The balance table reports it. Freezing personalization during study trips is a follow-up.
+
 ## 3. Power
 
 `python3 tools/study/power_analysis.py --sims 200 --out docs/results/ws6-power.json`. Residual sd 3.90 mph and intra-trip correlation 0.066 come from a large simulated draw. They are consequences of assumed variance components in tools/study/synth_study.py, not measurements. The full grid, with a closed-form cross-check, is in the protocol (section 7) and ws6-power.json. Rerun it with variance estimated from the first five real drivers.

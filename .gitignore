@@ -17,3 +17,6 @@ ml/runs/
 *.pt
 
 data/raw/
+
+# Study e2e artifacts (written by StudyEndToEndTests)
+build/study-e2e/

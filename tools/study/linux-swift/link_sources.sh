@@ -7,3 +7,4 @@ for f in Screening SurfaceFusion Curve OnsetNet Tread PassLog SQLiteCurveStore D
   ln -sf "$repo/ios/RydAR/$f.swift" "$here/Sources/RydAR/$f.swift"
 done
 ln -sf "$repo/ios/RydARTests/StudyTests.swift" "$here/Tests/RydARTests/StudyTests.swift"
+ln -sf "$repo/ios/RydARTests/StudyEndToEndTests.swift" "$here/Tests/RydARTests/StudyEndToEndTests.swift"
