@@ -11,7 +11,7 @@ RES = ROOT / "docs" / "results"
 J = RES / "ws2-radius-accuracy.json"
 M = RES / "ws2-radius-accuracy.md"
 NAMES = {"rmin": "old: min Menger radius (shipped)", "plateau": "new: arc-section circle fit", "lal": "new: line-arc-line fit (fit)",
-         "fit_guarded": "new: guarded fit (fit_guarded)", "fit_guarded": "new: guarded, production rules (fit_guarded)",
+         "fit_guarded": "new: guarded, production rules (fit_guarded)",
          "fit_guarded_tuned": "new: guarded, tuned thresholds only"}
 ORDER = ("rmin", "plateau", "lal", "fit_guarded", "fit_guarded_tuned")
 
@@ -59,12 +59,13 @@ def real_table(title, d):
 def main():
     j = json.loads(J.read_text())
     s, o, cmds = j["sensitivity"], j["outliers"], j["commands"]
-    r, rs, osm, nz = j.get("real_data"), j.get("real_data_stratified"), j.get("osm_validation"), j.get("nz_cas_validation")
+    rs, osm, nz = j.get("real_data_stratified"), j.get("osm_validation"), j.get("nz_cas_validation")
+    rf_ = j.get("real_data_full")
     tune = json.loads((RES / "ws2-guard-tuning.json").read_text()) if (RES / "ws2-guard-tuning.json").exists() else None
     g = s["grid"]
     L = ["# WS2: radius accuracy and advisory-sign validation", "",
          "Every number below is copied from `ws2-radius-accuracy.json` (and `ws2-guard-tuning.json`) by `tools/tests/render_ws2_report.py`; the command that produced each section is listed at the end. "
-         "Three estimators are compared: `rmin` (shipped), `fit` (line-arc-line fit, unguarded) and `fit_guarded` (the fit passed through guards, section 3).", ""]
+         "Three estimators are compared: `rmin` (shipped), `fit` (line-arc-line fit, unguarded) and `fit_guarded` (the fit passed through the production guard, section 3).", ""]
     L += ["## 1. Synthetic sensitivity sweep (ground truth known)", "",
           f"Grid: radii {g['radii']} m, deflection {g['sweeps']} deg, vertex spacing {g['spacings']} m, noise sigma {g['noises']} m (iid Gaussian on x and y, seeded), "
           f"shapes {g['shapes']} (clothoid = clothoid-arc-clothoid with 60 m or R/2 spirals), {g['trials']} trials per noisy cell, 80 m of tangent each side. "
@@ -87,36 +88,38 @@ def main():
     L.append("")
     if tune:
         c = tune["chosen"]
+        c = tune["chosen"]
         L += ["## 3. The guarded estimator", "",
               "`fit_guarded` takes the line-arc-line fit and the shipped rmin radius for the same stretch and returns the fit unless a guard trips. "
-              "Guards: fall back to rmin when the fit is degenerate, when its RMS residual exceeds the limit, when it has too few vertices or too small a sweep, or when rmin is below a small-radius floor; "
-              "otherwise clamp the radius to [ratio_lo, ratio_hi] times rmin (a cap on how far any curve's speed can move) and never exceed 600 ft (the builder's detection limit, at most about 34 mph spoken on paved road).", "",
-              f"Thresholds were chosen by grid search ({len(tune['search_space']['ratio_lo']) * len(tune['search_space']['ratio_hi']) * len(tune['search_space']['max_rms_m']) * len(tune['search_space']['min_sweep_deg']) * len(tune['search_space']['min_points']) * len(tune['search_space']['min_rmin_m'])} combinations) on a separate seeded split "
+              "Production rules (added by decision, direction explained): (a) if the shipped rmin radius or the fitted radius is under 50 m, keep rmin, because in the sweep the fit is worse than rmin below 50 m; "
+              "(b) if the fit is more than 2.5 times rmin, treat it as an outlier jump and keep rmin rather than clamping. Both fall back to the lower-radius, lower-speed side, so the rules can only cancel a raise, never add one. "
+              "Tuned rules: fall back to rmin when the fit is degenerate, its RMS residual is too high, or it has too few vertices; clamp the radius to [ratio_lo, ratio_hi] times rmin; never exceed 600 ft (the builder's detection limit, at most about 34 mph spoken on paved road).", "",
+              f"The tuned thresholds were chosen by grid search ({len(tune['search_space']['ratio_lo']) * len(tune['search_space']['ratio_hi']) * len(tune['search_space']['max_rms_m']) * len(tune['search_space']['min_sweep_deg']) * len(tune['search_space']['min_points']) * len(tune['search_space']['min_rmin_m'])} combinations) on a separate seeded split "
               f"({tune['trials']} detected trials; radii {tune['grid']['radii']}, deflections {tune['grid']['sweeps']}, spacings {tune['grid']['spacings']}, noise {tune['grid']['noises']}), none of whose values appear in the reported grid in section 1. "
               "Objective: mean absolute spoken-speed error. Chosen: " + ", ".join(f"{k} = {v:g}" for k, v in c.items()) + ". "
-              f"On the tuning split itself the speed MAE is rmin {tune['tune_split_speed_mae_mph']['rmin']:.2f}, fit {tune['tune_split_speed_mae_mph']['fit']:.2f}, fit_guarded {tune['tune_split_speed_mae_mph']['fit_guarded']:.2f} mph "
-              "(those numbers are in-sample and are not the results). `fit_guarded_cons` is the same with ratio_hi = 1.5, evaluated alongside because the tuned ratio_hi is the loosest value in the search space.",
-              "", "Note that the tuned ratio_lo = 1.0 makes the guard one-sided: it can raise a spoken speed relative to rmin but never lower it. That follows from rmin being biased low on the synthetic sweep, and it is the less conservative direction, so it is a decision for a human, not a given.", ""]
-    if r:
+              f"On the tuning split itself the speed MAE is rmin {tune['tune_split_speed_mae_mph']['rmin']:.2f}, fit {tune['tune_split_speed_mae_mph']['fit']:.2f}, tuned guard {tune['tune_split_speed_mae_mph']['fit_guarded']:.2f} mph "
+              "(in-sample, not the results). `fit_guarded` is the tuned thresholds plus the two production rules (ratio_hi lowered to 2.5, small-radius floor 50 m); `fit_guarded_tuned` is the tuned thresholds alone, evaluated alongside. The 50 m and 2.5x values were set by decision, not tuned.",
+              "", "The tuned ratio_lo = 1.0 makes the guard one-sided: relative to the shipped rmin it can raise a spoken speed but never lower it. That follows from rmin being biased low on the synthetic sweep. Raising speeds is the less conservative direction, so it is a decision for a human, not a given.", ""]
+    if rf_:
         L += ["## 4. Real data: curves in `ios/RydAR/curves.sqlite`", "",
               "No ground truth exists for these curves, so this shows how much the estimators disagree with the shipped radius and how often the spoken speed changes, not which is right. "
               "The database stores only the detected stretch (below 600 ft), resampled every 5 m and rounded to about 1 m, so the fit sees no tangent lead-in here; "
               "building with `--radius-method fit_guarded` gives it 60 m of line each side.", ""]
-        L += ["### Unguarded fit, all curves", "",
-              f"Curves in database: {r['curves_in_db']}. Evaluated: {r['curves_evaluated']}. Fit usable: {r['fit_ok']} (failed or degenerate: {r['fit_failed_or_degenerate']}).", "", "| Statistic | Value |", "|---|---|"]
-        q = r["radius_ratio_fit_over_old"]
-        L += [f"| radius ratio fit/old, p05 / p25 / median / p75 / p95 | {q['p05']:.2f} / {q['p25']:.2f} / {q['median']:.2f} / {q['p75']:.2f} / {q['p95']:.2f} |",
-              f"| fit radius larger than old | {r['fit_larger_pct']:.1f}% |",
-              f"| spoken speed changes | {r['spoken_speed_changed']} of {r['fit_ok']} ({r['spoken_speed_changed_pct']:.1f}%): {r['spoken_speed_raised']} raised, {r['spoken_speed_lowered']} lowered |",
-              f"| spoken speed change mph, mean / median / p05 / p95 / max raise / max drop | {r['spoken_speed_change_mph']['mean']:+.2f} / {r['spoken_speed_change_mph']['median']:+.0f} / {r['spoken_speed_change_mph']['p05']:+.0f} / {r['spoken_speed_change_mph']['p95']:+.0f} / {r['spoken_speed_change_mph']['max_raise']:+d} / {r['spoken_speed_change_mph']['max_drop']:+d} |",
-              f"| curves with fit radius more than 2.5x larger | {r['radius_histogram_ratio']['2.5-1000000000.0']} |", ""]
+    if rf_:
+        L += ["### Unguarded vs guarded, all curves", "",
+              f"All {rf_['curves_evaluated']} curves, {rf_['usable']} with a usable result. Speed columns are changes versus the shipped spoken speed.", "",
+              "| Estimator | n | radius ratio median (p05-p95) | ratio min / max | spoken speed changed | raised / lowered | mean change mph | max raise / max drop mph | changed by >=5 / >=10 mph | max spoken speed new vs old |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
+        for k, name in (("fit", "fit (unguarded)"), ("fit_guarded", "fit_guarded (production)"), ("fit_guarded_tuned", "fit_guarded_tuned")):
+            L += real_table(name, rf_[k])
+        L += ["", "Why the production guard stepped in (count of curves): " + ", ".join(f"{k} {v}" for k, v in sorted(rf_["guard_reasons"].items(), key=lambda kv: -kv[1])) + ".", ""]
     if rs:
         L += ["### Unguarded vs guarded, stratified sample", "",
-              f"Sample: {rs['sampling']}; {rs['curves_evaluated']} curves drawn from {rs['curves_in_db']}, {rs['usable']} with a usable result (the full 168k re-run was skipped to spare the shared 2 CPUs; the unguarded row here can be compared with the full run above to see the sample is representative). "
+              f"Sample: {rs['sampling']}; {rs['curves_evaluated']} curves drawn from {rs['curves_in_db']}, {rs['usable']} with a usable result (the full-database run above covers every curve; the sample is a cross-check, and its unguarded row can be compared with the full run). "
               "Speed columns are changes versus the shipped spoken speed.", "",
               "| Estimator | n | radius ratio median (p05-p95) | ratio min / max | spoken speed changed | raised / lowered | mean change mph | max raise / max drop mph | changed by >=5 / >=10 mph | max spoken speed new vs old |",
               "|---|---|---|---|---|---|---|---|---|---|"]
-        for k, name in (("fit", "fit (unguarded)"), ("fit_guarded", "fit_guarded"), ("fit_guarded_cons", "fit_guarded_cons")):
+        for k, name in (("fit", "fit (unguarded)"), ("fit_guarded", "fit_guarded (production)"), ("fit_guarded_tuned", "fit_guarded_tuned")):
             L += real_table(name, rs[k])
         L += ["", "Why the guard stepped in (fit_guarded, count of curves): " + ", ".join(f"{k} {v}" for k, v in sorted(rs["guard_reasons"].items(), key=lambda kv: -kv[1])) + ".", ""]
     if nz:
@@ -132,7 +135,7 @@ def main():
                 continue
             L += [f"### {title}", "", "| Method | n | mean error mph | median error mph | MAE mph | p95 abs mph | within 5 mph % | within 10 mph % | RydAR below posted % | Pearson r | MAE reduction vs rmin, mph (95% CI) |",
                   "|---|---|---|---|---|---|---|---|---|---|---|"]
-            for k in ("rmin", "fit", "fit_guarded", "fit_guarded_cons"):
+            for k in ("rmin", "fit", "fit_guarded", "fit_guarded_tuned"):
                 m = nz[scope][k]
                 red = m.get("mae_reduction_vs_rmin_mph")
                 L.append(f"| {k} | {m['n']} | {m['mean_signed_error_mph']:+.1f} | {m['median_signed_error_mph']:+.1f} | {m['mean_abs_error_mph']:.1f} | {m['p95_abs_error_mph']:.1f} | {m['within_5_mph_pct']:.0f} | {m['within_10_mph_pct']:.0f} | "
@@ -167,20 +170,27 @@ def main():
           f"* The plateau-only stage is not usable alone (MAPE {s['methods']['plateau']['mape_pct']:.1f}%); it initialises the line-arc-line fit. RANSAC trimming made no difference in the outlier experiment, so no claim is made for it.",
           ]
     if rs:
-        gq, ga, gc = rs["fit_guarded"], rs["fit"], rs["fit_guarded_cons"]
+        gq, ga, gc = rs["fit_guarded"], rs["fit"], rs["fit_guarded_tuned"]
         L.append(f"* On {rs['curves_evaluated']} stratified real curves the unguarded fit changes {ga['spoken_speed_changed_pct']:.0f}% of spoken speeds with a largest raise of {ga['spoken_speed_change_mph']['max_raise']:+d} mph; "
                  f"fit_guarded changes {gq['spoken_speed_changed_pct']:.0f}% (all in one direction: {gq['spoken_speed_raised']} raised, {gq['spoken_speed_lowered']} lowered), largest raise {gq['spoken_speed_change_mph']['max_raise']:+d} mph, "
-                 f"radius ratio never above {gq['radius_ratio_new_over_old']['max']:.2f}, highest spoken speed {gq['max_spoken_speed_new_mph']} mph (shipped {gq['max_spoken_speed_old_mph']}); the conservative variant's largest raise is {gc['spoken_speed_change_mph']['max_raise']:+d} mph.")
+                 f"radius ratio never above {gq['radius_ratio_new_over_old']['max']:.2f}, highest spoken speed {gq['max_spoken_speed_new_mph']} mph (shipped {gq['max_spoken_speed_old_mph']}); the tuned-only variant's largest raise is {gc['spoken_speed_change_mph']['max_raise']:+d} mph.")
+    if rf_:
+        fq, fa, fc = rf_["fit_guarded"], rf_["fit"], rf_["fit_guarded_tuned"]
+        L.append(f"* On the full database ({rf_['curves_evaluated']} curves, {rf_['usable']} usable) the unguarded fit changes {fa['spoken_speed_changed_pct']:.0f}% of spoken speeds (raised {fa['spoken_speed_raised']}, lowered {fa['spoken_speed_lowered']}, largest raise {fa['spoken_speed_change_mph']['max_raise']:+d} mph, highest spoken speed {fa['max_spoken_speed_new_mph']} mph against {fa['max_spoken_speed_old_mph']} shipped). "
+                 f"fit_guarded changes {fq['spoken_speed_changed']} ({fq['spoken_speed_changed_pct']:.1f}%): {fq['spoken_speed_raised']} raised, {fq['spoken_speed_lowered']} lowered, largest raise {fq['spoken_speed_change_mph']['max_raise']:+d} mph, {fq['spoken_speed_changed_by_5mph_or_more']} by 5 mph or more, "
+                 f"radius ratio to rmin at most {fq['radius_ratio_new_over_old']['max']:.3f}, highest spoken speed {fq['max_spoken_speed_new_mph']} mph (shipped {fq['max_spoken_speed_old_mph']}). The tuned-only variant changes {fc['spoken_speed_changed_pct']:.1f}% with a largest raise of {fc['spoken_speed_change_mph']['max_raise']:+d} mph.")
     if nz:
         a_ = nz["all"]
         L.append(f"* Against real posted advisories (NZ, {a_['rmin']['n']} sites) every method sits well below the sign: mean error rmin {a_['rmin']['mean_signed_error_mph']:+.1f}, fit {a_['fit']['mean_signed_error_mph']:+.1f}, fit_guarded {a_['fit_guarded']['mean_signed_error_mph']:+.1f} mph. "
                  f"The fit methods are closer than rmin (MAE {a_['rmin']['mean_abs_error_mph']:.1f} to {a_['fit']['mean_abs_error_mph']:.1f} / {a_['fit_guarded']['mean_abs_error_mph']:.1f}; paired reduction for fit_guarded {a_['fit_guarded']['mae_reduction_vs_rmin_mph']['mean']:.2f} mph, 95% CI {a_['fit_guarded']['mae_reduction_vs_rmin_mph']['ci95_low']:.2f} to {a_['fit_guarded']['mae_reduction_vs_rmin_mph']['ci95_high']:.2f}), "
                  "but a large offset remains for every method. RydAR's formula (adverse superelevation e = -0.02, wet-pavement friction 0.15) is deliberately conservative relative to ball-bank advisory speeds, which probably explains much of it; this check cannot separate formula conservatism from radius error.")
-    L += ["* The builder default is unchanged (rmin). `--radius-method fit_guarded` is available for evaluation; because the tuned guard only raises speeds, a human should decide whether that direction is acceptable before any shipped data uses it.",
+    L += ["* The builder default is unchanged (rmin). `--radius-method fit_guarded` is available for evaluation; because the guard only raises speeds, a human should decide whether that direction is acceptable before any shipped data uses it.",
           "* No Arkansas field validation exists yet; the OSM Arkansas nodes match too few curves, and the NZ result is a different country, road authority and geometry source (OSM rather than state GIS).",
           "* Kaggle datasets searched, and why only one was used: see `ws2-kaggle-search.md`.", ""]
     L += ["## Reproduce", ""]
     for k, v in cmds.items():
+        if k == "real_data":
+            continue
         L.append(f"* {k}: `{v['command']}` (took {v['seconds']} s)")
     L += ["* guard_tuning: `python3 tools/tests/guard_tuning.py` (writes ws2-guard-tuning.json)",
           "", "Environment: python3 with numpy, pytest, Pillow, pandas, pyproj, shapely, geopandas (builder import). Tests: `python3 -m pytest tools/tests -q`.", ""]

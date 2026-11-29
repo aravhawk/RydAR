@@ -2,9 +2,11 @@
  "chosen": {
   "max_radius_m": 182.88,
   "max_rms_m": 3.0,
+  "min_fit_radius_m": 0.0,
   "min_points": 4,
   "min_rmin_m": 0.0,
   "min_sweep_deg": 0.0,
+  "outlier_ratio": Infinity,
   "ratio_hi": 3.0,
   "ratio_lo": 1.0
  },
@@ -42,7 +44,7 @@
   ],
   "trials": 6
  },
- "in_code_defaults_match": false,
+ "in_code_defaults_match": true,
  "search_space": {
   "max_rms_m": [
    1.0,
@@ -81,7 +83,7 @@
    1.0
   ]
  },
- "seconds": 129,
+ "seconds": 148,
  "split": "tune",
  "trials": 2437,
  "tune_split_speed_bias_mph": {
