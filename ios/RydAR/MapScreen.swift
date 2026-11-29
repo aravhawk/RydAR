@@ -284,7 +284,7 @@ struct MapScreen: View {
         guard !Task.isCancelled else { return }
         counties = loaded
         await Task.detached(priority: .utility) {
-            (store as? SQLiteCurveStore)?.warmSearchIndex()
+            store.warmSearchIndex()
         }.value
     }
 
