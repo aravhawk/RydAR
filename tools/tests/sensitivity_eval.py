@@ -44,8 +44,7 @@ FULL = dict(radii=[15, 25, 40, 60, 100, 150, 250, 400, 600], sweeps=[30, 60, 90,
 QUICK = dict(radii=[40, 100, 250], sweeps=[60, 120], spacings=[10, 40], noises=[0.0, 1.0], shapes=["arc", "clothoid"], trials=4)
 TUNE = dict(radii=[20, 35, 50, 80, 120, 200, 300, 500], sweeps=[45, 75, 120], spacings=[7, 15, 30], noises=[0.0, 0.7, 1.5, 2.5],
             shapes=["arc", "clothoid"], trials=6)
-METHODS = ["rmin", "plateau", "lal", "fit_guarded", "fit_guarded_cons"]
-CONS = dataclasses.replace(rf.GUARD, ratio_hi=1.5)
+METHODS = ["rmin", "plateau", "lal", "fit_guarded", "fit_guarded_tuned"]
 RAW_METHODS = ["rmin", "plateau", "lal"]
 
 
@@ -150,7 +149,7 @@ def summarize(recs):
     detected = [r for r in recs if r["rmin"] is not None]
     for r in detected:
         r["fit_guarded"] = guarded(r)
-        r["fit_guarded_cons"] = guarded(r, CONS)
+        r["fit_guarded_tuned"] = guarded(r, rf.GUARD_TUNED)
     out = dict(trials=len(recs), detected=len(detected), detect_rate=len(detected) / max(len(recs), 1), methods={}, slices={})
     def agg(sub):
         return {m: p95_fix(metrics([(r["R"], r[m]) for r in sub if r[m] is not None])) for m in METHODS}

@@ -48,7 +48,7 @@ FT = rf.FT
 OVERPASS = "https://overpass-api.de/api/interpreter"
 UA = "rydar-advisory-validation/0.1 (https://github.com/aravhawk/rydar)"
 HIGHWAYS = "motorway|trunk|primary|secondary|tertiary|unclassified|residential|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link"
-CONS = dataclasses.replace(rf.GUARD, ratio_hi=1.5)
+TUNED = rf.GUARD_TUNED
 KMH_PER_MPH = 1.609344
 TO_NZTM = Transformer.from_crs(4326, 2193, always_xy=True)
 FROM_NZTM = Transformer.from_crs(2193, 4326, always_xy=True)
@@ -193,11 +193,11 @@ def main(argv=None):
         f = c["fit"]
         bad = "fit_degenerate_used_profile_radius" in f.flags or "lal_radius_capped" in f.flags
         g, why = rf.guard_radius(f.radius_m, c["rmin_m"], f.rms_m, f.n_points, f.sweep_deg, bad)
-        gc, _ = rf.guard_radius(f.radius_m, c["rmin_m"], f.rms_m, f.n_points, f.sweep_deg, bad, CONS)
+        gc, _ = rf.guard_radius(f.radius_m, c["rmin_m"], f.rms_m, f.n_points, f.sweep_deg, bad, TUNED)
         spd = lambda r_m: rf.advisory_speed_mph(r_m / FT, surface)  # noqa: E731
         rows.append(dict(x=site.X, y=site.Y, road=site.crashLocation1, surface=surface, posted_kmh=site.advisorySpeed, posted_mph=posted,
-                         match=st, rmin_m=c["rmin_m"], fit_m=f.radius_m, guarded_m=g, guard_reason=why, guarded_cons_m=gc,
-                         rydar_rmin_mph=spd(c["rmin_m"]), rydar_fit_mph=spd(f.radius_m), rydar_guarded_mph=spd(g), rydar_guarded_cons_mph=spd(gc)))
+                         match=st, rmin_m=c["rmin_m"], fit_m=f.radius_m, guarded_m=g, guard_reason=why, guarded_tuned_m=gc,
+                         rydar_rmin_mph=spd(c["rmin_m"]), rydar_fit_mph=spd(f.radius_m), rydar_guarded_mph=spd(g), rydar_guarded_tuned_mph=spd(gc)))
     df = pd.DataFrame(rows)
     out = dict(source="NZTA Crash Analysis System via Kaggle maryamrahmani/crash-analysis-system-cas-data-new-zealand (CC BY 4.0); geometry OpenStreetMap (ODbL)",
                cas_rows_with_advisory_open_road_no_intersection=n_adv, distinct_sites_after_150m_dedup=n_dedup, sites_sampled=len(sites), seed=a.seed,
@@ -207,12 +207,12 @@ def main(argv=None):
             if not len(sub):
                 continue
             res = {}
-            for name, col in (("rmin", "rydar_rmin_mph"), ("fit", "rydar_fit_mph"), ("fit_guarded", "rydar_guarded_mph"), ("fit_guarded_cons", "rydar_guarded_cons_mph")):
+            for name, col in (("rmin", "rydar_rmin_mph"), ("fit", "rydar_fit_mph"), ("fit_guarded", "rydar_guarded_mph"), ("fit_guarded_tuned", "rydar_guarded_tuned_mph")):
                 res[name] = metrics(sub[col] - sub.posted_mph)
                 res[name]["pearson_r_with_posted"] = float(np.corrcoef(sub[col], sub.posted_mph)[0, 1]) if sub[col].std() > 0 else None
             rng = np.random.default_rng(0)
             base = np.abs(sub.rydar_rmin_mph - sub.posted_mph).to_numpy()
-            for name, col in (("fit", "rydar_fit_mph"), ("fit_guarded", "rydar_guarded_mph"), ("fit_guarded_cons", "rydar_guarded_cons_mph")):
+            for name, col in (("fit", "rydar_fit_mph"), ("fit_guarded", "rydar_guarded_mph"), ("fit_guarded_tuned", "rydar_guarded_tuned_mph")):
                 gain = base - np.abs(sub[col] - sub.posted_mph).to_numpy()
                 boots = [gain[rng.integers(0, len(gain), len(gain))].mean() for _ in range(2000)]
                 res[name]["mae_reduction_vs_rmin_mph"] = dict(mean=float(gain.mean()), ci95_low=float(np.percentile(boots, 2.5)), ci95_high=float(np.percentile(boots, 97.5)),

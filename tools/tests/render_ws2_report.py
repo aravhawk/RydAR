@@ -11,8 +11,9 @@ RES = ROOT / "docs" / "results"
 J = RES / "ws2-radius-accuracy.json"
 M = RES / "ws2-radius-accuracy.md"
 NAMES = {"rmin": "old: min Menger radius (shipped)", "plateau": "new: arc-section circle fit", "lal": "new: line-arc-line fit (fit)",
-         "fit_guarded": "new: guarded fit (fit_guarded)", "fit_guarded_cons": "new: guarded, ratio cap 1.5 (conservative)"}
-ORDER = ("rmin", "plateau", "lal", "fit_guarded", "fit_guarded_cons")
+         "fit_guarded": "new: guarded fit (fit_guarded)", "fit_guarded": "new: guarded, production rules (fit_guarded)",
+         "fit_guarded_tuned": "new: guarded, tuned thresholds only"}
+ORDER = ("rmin", "plateau", "lal", "fit_guarded", "fit_guarded_tuned")
 
 
 def f(x, nd=1, sign=False):

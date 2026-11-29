@@ -264,6 +264,27 @@ def test_guard_ceiling_is_600_ft_and_never_exceeds_it_for_a_detectable_curve():
     assert rf.advisory_speed_mph(r / FT, "paved") <= 34
 
 
+def test_production_guard_keeps_rmin_under_50_m_and_rejects_jumps_over_2_5x():
+    P = rf.GUARD_PRODUCTION
+    assert rf.GUARD is P
+    assert rf.guard_radius(30, 40, 1.0, 20, 60, False, P) == (40.0, "fallback_small_radius")
+    assert rf.guard_radius(40, 60, 1.0, 20, 60, False, P) == (60.0, "fallback_small_fit_radius")
+    assert rf.guard_radius(200, 60, 1.0, 20, 60, False, P) == (60.0, "fallback_outlier_jump")
+    assert rf.guard_radius(150, 60, 1.0, 20, 60, False, P) == (150.0, "fit")
+    assert rf.guard_radius(151, 60, 1.0, 20, 60, False, P)[1] == "fallback_outlier_jump"
+    assert rf.guard_radius(80, 100, 1.0, 20, 60, False, P) == (100.0, "clamped_lo")
+
+
+def test_production_guard_never_lowers_or_more_than_2_5x_raises_a_speed():
+    rng = np.random.default_rng(5)
+    for _ in range(500):
+        rmin = float(rng.uniform(10, 180))
+        fit = float(rng.uniform(5, 600))
+        r, _ = rf.guard_radius(fit, rmin, 1.0, 20, 60, False, rf.GUARD_PRODUCTION)
+        assert rmin - 1e-9 <= r <= 2.5 * rmin + 1e-9
+        assert rf.advisory_speed_mph(r / FT, "paved") >= rf.advisory_speed_mph(rmin / FT, "paved")
+
+
 def test_guard_no_rmin_means_no_answer():
     assert rf.guard_radius(100, None, 1.0, 20, 60)[0] is None
 
@@ -275,7 +296,8 @@ def test_guard_defaults_are_the_tuned_values_from_the_separate_split():
     path = Path(__file__).resolve().parents[2] / "docs/results/ws2-guard-tuning.json"
     if not path.exists():
         pytest.skip("tuning result not present")
-    assert json.loads(path.read_text())["chosen"] == dict(rf.GUARD.__dict__)
+    chosen = json.loads(path.read_text())["chosen"]
+    assert chosen == {k: getattr(rf.GUARD_TUNED, k) for k in chosen}
 
 
 def test_fit_guarded_end_to_end_stays_between_rmin_and_the_ratio_cap():

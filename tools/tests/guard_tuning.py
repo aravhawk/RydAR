@@ -65,7 +65,7 @@ def main():
                                             fit_guarded=best[0][0]),
                tune_split_speed_bias_mph=dict(rmin=float(np.mean(v_rmin - v_true)), fit=float(np.mean(v_fit - v_true)), fit_guarded=float(np.mean(v - v_true))),
                seconds=round(time.time() - t0), command="python3 tools/tests/guard_tuning.py",
-               in_code_defaults_match=dict(rf.GUARD.__dict__) == dict(p.__dict__))
+               in_code_defaults_match=dict(rf.GUARD_TUNED.__dict__) == dict(p.__dict__))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, indent=1, sort_keys=True))
     print(json.dumps(res, indent=1))

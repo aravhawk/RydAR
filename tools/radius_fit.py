@@ -24,6 +24,7 @@ ios/RydAR/Screening.swift exactly (line numbers in the docstrings).
 from __future__ import annotations
 
 import math
+import dataclasses
 from dataclasses import dataclass, field
 from functools import lru_cache
 from itertools import combinations_with_replacement
@@ -609,6 +610,10 @@ class GuardParams:
     min_rmin_m:         below this rmin radius the fit was worse than rmin in the sweep (corners, ramps); fall back.
     max_radius_m:       ceiling, the builder's own 600 ft detection limit, so a curve is never made gentler than the
                         curves the app is built to flag (at most about 34 mph on paved road).
+    min_fit_radius_m:   a fit below this radius is not trusted (the sweep shows the fit is worse than rmin for R < 50 m);
+                        fall back to rmin.
+    outlier_ratio:      a fit more than this many times rmin is treated as an outlier jump and rejected, not clamped:
+                        fall back to rmin, the lower-speed side.
     """
 
     ratio_lo: float = 1.0
@@ -618,20 +623,33 @@ class GuardParams:
     min_points: int = 4
     min_rmin_m: float = 0.0
     max_radius_m: float = 600 * FT
+    min_fit_radius_m: float = 0.0
+    outlier_ratio: float = math.inf
 
 
-GUARD = GuardParams()
+GUARD_TUNED = GuardParams()
+"""The thresholds the separate-split grid search chose, with no extra rules (see guard_tuning.py)."""
+
+GUARD_PRODUCTION = dataclasses.replace(GUARD_TUNED, min_rmin_m=50.0, min_fit_radius_m=50.0, outlier_ratio=2.5, ratio_hi=2.5)
+"""Tuned thresholds plus the two production rules added by decision: under 50 m radius (shipped or fitted) keep rmin,
+and a fit more than 2.5x rmin is rejected to rmin. Both fall back to the lower-radius, lower-speed side."""
+
+GUARD = GUARD_PRODUCTION
 
 
 def guard_radius(fit_radius_m, rmin_m, rms_m, n_points, sweep_deg, degenerate=False, p: GuardParams = GUARD):
     """Pure function of the fit's outputs. Returns (radius_m, reason); reason is "fit", "clamped_lo", "clamped_hi",
-    "capped_max_radius" or "fallback_<why>" (radius is then rmin_m)."""
+    "capped_max_radius" or "fallback_<why>" (radius is then rmin_m). Default p is GUARD_PRODUCTION."""
     if rmin_m is None or not np.isfinite(rmin_m) or rmin_m <= 0:
         return None, "fallback_no_rmin"
     if degenerate or fit_radius_m is None or not np.isfinite(fit_radius_m):
         return rmin_m, "fallback_degenerate"
     if rmin_m < p.min_rmin_m:
         return rmin_m, "fallback_small_radius"
+    if fit_radius_m < p.min_fit_radius_m:
+        return rmin_m, "fallback_small_fit_radius"
+    if fit_radius_m > p.outlier_ratio * rmin_m:
+        return rmin_m, "fallback_outlier_jump"
     if not np.isfinite(rms_m) or rms_m > p.max_rms_m:
         return rmin_m, "fallback_residual"
     if n_points < p.min_points:

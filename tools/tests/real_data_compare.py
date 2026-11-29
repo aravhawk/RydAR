@@ -36,7 +36,7 @@ import radius_fit as rf  # noqa: E402
 from sensitivity_eval import merge_json  # noqa: E402
 
 FT = rf.FT
-CONS = dataclasses.replace(rf.GUARD, ratio_hi=1.5)
+TUNED = rf.GUARD_TUNED
 
 
 def to_local_m(coords):
@@ -56,7 +56,7 @@ def work(row):
         return cid, surface, radius_ft, None, None, None, None
     bad = "fit_degenerate_used_profile_radius" in f.flags or "lal_radius_capped" in f.flags
     g, why = rf.guard_radius(f.radius_m, rmin_m, f.rms_m, f.n_points, f.sweep_deg, bad, rf.GUARD)
-    gc, _ = rf.guard_radius(f.radius_m, rmin_m, f.rms_m, f.n_points, f.sweep_deg, bad, CONS)
+    gc, _ = rf.guard_radius(f.radius_m, rmin_m, f.rms_m, f.n_points, f.sweep_deg, bad, TUNED)
     return cid, surface, radius_ft, (None if bad else f.radius_ft), g / FT, gc / FT, why
 
 
@@ -102,6 +102,7 @@ def main():
     ap.add_argument("db")
     ap.add_argument("--sample", type=int, default=0)
     ap.add_argument("--stratified", type=int, default=0)
+    ap.add_argument("--full", action="store_true", help="all curves, with fit, fit_guarded and fit_guarded_tuned (section real_data_full)")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--procs", type=int, default=1)
     ap.add_argument("--no-write", action="store_true")
@@ -137,20 +138,20 @@ def main():
     surf = [rf.road_surface(r[1]) for r in ok]
     w = None if weight_by_id is None else np.array([weight_by_id[r[0]] for r in ok])
     common = dict(curves_in_db=total, curves_evaluated=len(rows), usable=len(ok), unusable=len(rows) - len(ok))
-    if a.stratified:
+    if a.stratified or a.full:
         fit_ok = [r for r in ok if r[3] is not None]
         old_f = np.array([r[2] for r in fit_ok])
         surf_f = [rf.road_surface(r[1]) for r in fit_ok]
-        w_f = np.array([weight_by_id[r[0]] for r in fit_ok])
+        w_f = None if weight_by_id is None else np.array([weight_by_id[r[0]] for r in fit_ok])
         reasons = {}
         for r in ok:
             reasons[r[6]] = reasons.get(r[6], 0) + 1
-        out = dict(common, sampling=f"stratified by decile of shipped radius_ft, {a.stratified // 10} per decile, seed {a.seed}",
+        out = dict(common, sampling=(f"stratified by decile of shipped radius_ft, {a.stratified // 10} per decile, seed {a.seed}" if a.stratified else "all curves"),
                    fit=stats(old_f, np.array([r[3] for r in fit_ok]), surf_f, w_f),
                    fit_guarded=stats(old, np.array([r[4] for r in ok]), surf, w),
-                   fit_guarded_cons=stats(old, np.array([r[5] for r in ok]), surf, w),
+                   fit_guarded_tuned=stats(old, np.array([r[5] for r in ok]), surf, w),
                    guard_reasons=reasons)
-        section = "real_data_stratified"
+        section = "real_data_stratified" if a.stratified else "real_data_full"
     else:
         fit_ok = [r for r in ok if r[3] is not None]
         o = np.array([r[2] for r in fit_ok])
@@ -166,7 +167,7 @@ def main():
         section = "real_data"
     print(json.dumps(out, indent=1))
     if not a.no_write:
-        cmd = "python3 tools/tests/real_data_compare.py ios/RydAR/curves.sqlite" + (f" --stratified {a.stratified} --seed {a.seed}" if a.stratified else (f" --sample {a.sample} --seed {a.seed}" if a.sample else ""))
+        cmd = "python3 tools/tests/real_data_compare.py ios/RydAR/curves.sqlite" + (f" --stratified {a.stratified} --seed {a.seed}" if a.stratified else (" --full" if a.full else f" --sample {a.sample} --seed {a.seed}" if a.sample else ""))
         merge_json(section, out, dict(command=cmd, seconds=round(time.time() - t0)))
 
 
