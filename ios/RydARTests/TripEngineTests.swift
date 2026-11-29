@@ -1,5 +1,6 @@
 import CoreLocation
 import AVFoundation
+import CoreLocation
 import UIKit
 import XCTest
 @testable import RydAR
