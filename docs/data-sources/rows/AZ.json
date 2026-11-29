@@ -1,7 +1,7 @@
 {
  "state": "AZ",
  "name": "Arizona",
- "tier": "A",
+ "tier": "B",
  "status": "verified",
  "primary": {
   "name": "ADOT 2025 HPMS Roadway Data: AllRoadsNetwork_2025 + TravelSurfaceType_2025 events",
@@ -78,5 +78,5 @@
    "note": "Listed in AZGeo search; not probed."
   }
  ],
- "notes": "SHAPE__Length is in Web Mercator metres, so the mile figures above overstate true length by about 1/cos(33°) ≈ 1.19. Surface is an LRS event layer: either use its own polylines directly or overlay on AllRoadsNetwork_2025 by RouteId + FromMeasure/ToMeasure. Ownership includes PRI-Private (unrestricted to Public) and OAG-Owners Association - Gated roads; filter with layer 33 if only public roads are wanted. License is a disclaimer, not an explicit reuse grant."
+ "notes": "SHAPE__Length is in Web Mercator metres, so the mile figures above overstate true length by about 1/cos(33°) ≈ 1.19. Surface is an LRS event layer: either use its own polylines directly or overlay on AllRoadsNetwork_2025 by RouteId + FromMeasure/ToMeasure. Ownership includes PRI-Private (unrestricted to Public) and OAG-Owners Association - Gated roads; filter with layer 33 if only public roads are wanted. License is a disclaimer, not an explicit reuse grant. Tier set to B by the parent reviewer: surface (TravelSurfaceType_2025) covers only about half of the All Roads Network mileage, below the AR-level bar."
 }

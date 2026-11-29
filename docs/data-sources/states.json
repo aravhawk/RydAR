@@ -641,7 +641,7 @@
   {
    "state": "AZ",
    "name": "Arizona",
-   "tier": "A",
+   "tier": "B",
    "status": "verified",
    "primary": {
     "name": "ADOT 2025 HPMS Roadway Data: AllRoadsNetwork_2025 + TravelSurfaceType_2025 events",
@@ -718,7 +718,7 @@
      "note": "Listed in AZGeo search; not probed."
     }
    ],
-   "notes": "SHAPE__Length is in Web Mercator metres, so the mile figures above overstate true length by about 1/cos(33°) ≈ 1.19. Surface is an LRS event layer: either use its own polylines directly or overlay on AllRoadsNetwork_2025 by RouteId + FromMeasure/ToMeasure. Ownership includes PRI-Private (unrestricted to Public) and OAG-Owners Association - Gated roads; filter with layer 33 if only public roads are wanted. License is a disclaimer, not an explicit reuse grant."
+   "notes": "SHAPE__Length is in Web Mercator metres, so the mile figures above overstate true length by about 1/cos(33°) ≈ 1.19. Surface is an LRS event layer: either use its own polylines directly or overlay on AllRoadsNetwork_2025 by RouteId + FromMeasure/ToMeasure. Ownership includes PRI-Private (unrestricted to Public) and OAG-Owners Association - Gated roads; filter with layer 33 if only public roads are wanted. License is a disclaimer, not an explicit reuse grant. Tier set to B by the parent reviewer: surface (TravelSurfaceType_2025) covers only about half of the All Roads Network mileage, below the AR-level bar."
   },
   {
    "state": "AR",
@@ -2250,7 +2250,85 @@
   },
   {
    "state": "MI",
-   "status": "pending"
+   "name": "Michigan",
+   "tier": "A",
+   "status": "verified",
+   "primary": {
+    "name": "MDOT MIRE FDE Data: MDOT_RH_20XX (Roads & Highways all-roads network with MIRE surface type)",
+    "publisher": "Michigan Department of Transportation (MDOT)",
+    "landing_url": "https://www.arcgis.com/home/item.html?id=e6b6869fdb8148309f6e35b3d5ae38aa",
+    "endpoint_url": "https://services2.arcgis.com/67lKNkQ2TO1I3lhR/arcgis/rest/services/MIRE_FDE_Data/FeatureServer/2",
+    "format": "ArcGIS FeatureServer layer (hosted)",
+    "endpoint_check": {
+     "http_status": 200,
+     "checked": "2026-11-29",
+     "method": "arcgis_probe.py (GET ?f=json, returnCountOnly) plus groupByFieldsForStatistics on MIRESurfaceType, Ownership, SurfTypeSourceType (sum of CalcMile)"
+    },
+    "license": {
+     "stated": false,
+     "text": "No license. Item licenseInfo is MDOT's website disclaimer: \"The information contained in this site is provided as a public service to the citizens of Michigan and to the internet community ... neither MDOT, the State of Michigan nor any agency thereof ... make any warranty, express or implied ...\"",
+     "source_url": "https://www.arcgis.com/sharing/rest/content/items/e6b6869fdb8148309f6e35b3d5ae38aa?f=json"
+    },
+    "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 708,231 features, so about 355 requests.",
+    "feature_count": 708231,
+    "coverage": {
+     "all_public_roads": true,
+     "evidence": "Ownership (records / CalcMile): 2 county highway agency 281,616 / 89,202; 4 municipal 237,176 / 21,582; 1 state 61,809 / 13,149; 64 US Forest Service 2,771 / 1,486; null 124,489 / 24,194 (uncertified/other); total ~149,800 mi incl. non-public. LegalSystem codes 0-9 also present (Act 51 legal system)."
+    },
+    "vertex_density": {
+     "median_spacing_m": 13.1,
+     "vertices_per_km": 20.2,
+     "sample_km": 71.8,
+     "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+    },
+    "surface": {
+     "field": "MIRESurfaceType",
+     "values": "HPMS codes (records / miles): 2 bituminous 450,097 / 77,827; 1 unpaved 102,402 / 45,628; 3 JPCP 88,174 / 9,071; 7 AC over JCP 19,637 / 3,470; 6 AC over AC 13,153 / 3,013; 4 JRCP 2,414 / 353; 11 other 1,051 / 253; 9, 8, 5 <400; null 30,755 / 9,927. On county + municipal roads (110,784 mi) only 10 mi are null; unpaved there 38,464 mi. SurfTypeSourceType: Derived 71,211 mi, Field Collected 61,877 mi, Estimated 6,671 mi."
+    },
+    "fields": {
+     "name": "FENAME (with FEDIRP/FETYPE/FEDIRS; alternates FENAME2/3)",
+     "class": "NFC (national functional class), Ownership, LegalSystem, FCC",
+     "speed_limit": null,
+     "oneway": "TravelDirection",
+     "other": "PR, BMP, EMP (MGF LRS), MIREThroughLanes, MedianType, AccessControl, AADT, Nhs, FedAid, COUNTYL/R, RU, CalcMile"
+    },
+    "updated": "lastEditDate 1786134096778 (2026-08-07); item modified 2026-08-10."
+   },
+   "fallback": {
+    "name": "Michigan Geographic Framework All Roads (v17a) + HPMS 2024 + OSM",
+    "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+    "reason": "MGF All Roads is the State's explicit no-restriction public record (geometry/names, no surface); HPMS is public domain but has ~0% local surface in Michigan; OSM for private roads."
+   },
+   "curve_inventory": {
+    "available": false,
+    "name": null,
+    "url": null,
+    "fields": null,
+    "coverage": null,
+    "where_looked": "ArcGIS Online 'Michigan curves MDOT' (0 hits) and owner MDOT_GIS items; mdotgis.state.mi.us REST root (folders listed, MIRE folder empty to anonymous users). The MIRE FDE service only carries surface type and through lanes."
+   },
+   "recommendation": "Use MDOT's MIRE FDE MDOT_RH_20XX layer (all county/municipal/state roads, MIRESurfaceType nearly complete on local roads) as primary; MGF All Roads and OSM for names, private roads and gap fill.",
+   "extra_sources": [
+    {
+     "name": "Michigan Geographic Framework All Roads (v17a), DTMB Center for Shared Solutions",
+     "url": "https://gisagocss.state.mi.us/arcgis/rest/services/OpenData/michigan_geographic_framework/MapServer/20",
+     "http_status": 200,
+     "note": "Item 5fddb53b929b4b729b8d4282b4d23ade licenseInfo: 'This dataset is a public record and ... there are no restrictions on the use, reproduction, or distribution of this dataset.' Fields include NFC, LEGALSYSTEM, PR/BMP/EMP; no surface."
+    },
+    {
+     "name": "MDOT MIRE Surface Type Coverage (2022 ORE file)",
+     "url": "https://services2.arcgis.com/67lKNkQ2TO1I3lhR/arcgis/rest/services/MIRE_Surface_Type_Coverage/FeatureServer/0",
+     "http_status": 200,
+     "note": "546,600 features, lastEditDate 2022-07-27; SurfaceTyp 0 (not coded) on 66,004 mi, so superseded by MDOT_RH_20XX."
+    },
+    {
+     "name": "MDOT Roads And Highways 2026 (READ), DNR-owned copy",
+     "url": "https://services2.arcgis.com/67lKNkQ2TO1I3lhR/arcgis/rest/services/MDOT_RH_2026/FeatureServer",
+     "http_status": 200,
+     "note": "Single layer 'MDOT RH 2026' published by a DNR account; not probed further."
+    }
+   ],
+   "notes": "Surface values on many local roads are 'Derived' or 'Estimated' rather than field collected (SurfTypeSourceType), so treat them as good but not survey-grade. No speed limit field. Ownership null (~24,000 mi) likely covers non-certified/private roads; filter if only public roads are wanted."
   },
   {
    "state": "MN",
