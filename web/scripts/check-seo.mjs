@@ -3,7 +3,7 @@ import { access, readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { home, pages, mapPages, site } from '../content/pages.mjs';
 import { countyPages } from '../content/counties.mjs';
-import { statePages, statesIndexPage } from '../content/states.mjs';
+import { statePages, statesIndexPage, countyRows } from '../content/states.mjs';
 import { stats, arkansas, states, fmt } from '../content/stats.mjs';
 import { appStoreCopy } from '../content/app-store.mjs';
 
@@ -245,6 +245,11 @@ for (const state of states) {
   if (state.curves === null) continue;
   assert.equal(statValue(html, 'mapped curves'), fmt(state.curves), `${state.path}: mapped curves`);
   assert(page.description.startsWith(`${fmt(state.curves)} mapped curves`), `${state.path}: description should open with ${fmt(state.curves)} mapped curves`);
+  if (state.status !== 'database' && state.counties) {
+    for (const row of countyRows(state)) {
+      assert(html.includes(`<th scope="row">${row.label}</th><td class="num">${fmt(row.curves)}</td>`), `${state.path}: county row ${row.label}`);
+    }
+  }
   if (state.paved !== null) {
     assert.equal(statValue(html, 'on paved roads'), fmt(state.paved), `${state.path}: paved`);
     assert.equal(statValue(html, 'unpaved or unrecorded'), fmt(state.unpaved), `${state.path}: unpaved`);

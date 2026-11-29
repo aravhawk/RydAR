@@ -214,7 +214,7 @@ const block = (item) => {
   }
   if (item.type === 'table') {
     const cell = (index) => (item.numeric?.includes(index) ? ' class="num"' : '');
-    return `<section class="card data">
+    return `<section class="card data"${item.id ? ` id="${item.id}"` : ''}>
       <h2>${item.title}</h2>${item.text ? `<p>${item.text}</p>` : ''}
       <div class="scroll" role="region" aria-label="${escape(item.title)}" tabindex="0"><table>
         <thead><tr>${item.head.map((head, i) => `<th scope="col"${cell(i)}>${head}</th>`).join('')}</tr></thead>
