@@ -3,8 +3,8 @@ import SwiftUI
 /// What the drive screen says when something other than the road needs the rider's attention:
 /// a spoken alert that could not be heard, a paused camera check, a trip left parked.
 enum DriveNoticeText {
-    static let parkedTitle = "This trip has been parked for 30 minutes. Warnings are still on."
-    static let parkedAction = "End trip"
+    static let parkedTitle = String(localized: "This trip has been parked for 30 minutes. Warnings are still on.")
+    static let parkedAction = String(localized: "End trip")
 }
 
 struct DriveNotices: View {

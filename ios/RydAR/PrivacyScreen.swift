@@ -17,25 +17,25 @@ struct PrivacyScreen: View {
     var body: some View {
         List {
             Section {
-                Text(uploadOptIn ? "Sharing anonymous curve data is on." : "Sharing anonymous curve data is off.")
+                Text(LocalizedStringKey(uploadOptIn ? "Sharing anonymous curve data is on." : "Sharing anonymous curve data is off."))
                     .font(.headline)
                     .accessibilityIdentifier("privacySharingState")
             } footer: {
                 Text("You can change this in Settings at any time. It starts off.")
             }
             Section("What stays on this iPhone") {
-                Text(PrivacyCopy.staysOnThisPhone)
+                Text(localizedText(PrivacyCopy.staysOnThisPhone))
             }
             Section("What sharing sends") {
-                Text(PrivacyCopy.whatSharingSends)
-                Text(PrivacyCopy.teenTrips)
+                Text(localizedText(PrivacyCopy.whatSharingSends))
+                Text(localizedText(PrivacyCopy.teenTrips))
             }
             Section("What Reset all data does") {
-                Text(PrivacyCopy.resetRemoves)
+                Text(localizedText(PrivacyCopy.resetRemoves))
             }
             Section("What cannot be deleted") {
-                Text(PrivacyCopy.alreadyShared)
-                Text(PrivacyCopy.serverKeys)
+                Text(localizedText(PrivacyCopy.alreadyShared))
+                Text(localizedText(PrivacyCopy.serverKeys))
             }
             Section {
                 Link("Read the full privacy policy", destination: RydarLinks.privacyPolicy)

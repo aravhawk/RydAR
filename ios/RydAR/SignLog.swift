@@ -169,8 +169,8 @@ struct SignLogScreen: View {
     private let store = SignLogStore.shared
 
     private var accuracyText: String {
-        guard let location = locator.location, location.horizontalAccuracy >= 0 else { return "Finding your location" }
-        return "Location good to \(Int(location.horizontalAccuracy.rounded())) m"
+        guard let location = locator.location, location.horizontalAccuracy >= 0 else { return String(localized: "Finding your location") }
+        return String(localized: "Location good to \(Int(location.horizontalAccuracy.rounded())) m")
     }
 
     var body: some View {
@@ -182,13 +182,13 @@ struct SignLogScreen: View {
             }
             Section {
                 Picker("Posted advisory", selection: $advisory) {
-                    ForEach(Array(stride(from: 5, through: 70, by: 5)), id: \.self) { Text("\($0) mph").tag($0) }
+                    ForEach(Array(stride(from: 5, through: 70, by: 5)), id: \.self) { Text(verbatim: "\($0) mph").tag($0) }
                 }
                 .accessibilityIdentifier("signAdvisory")
                 TextField("Notes (optional)", text: $notes, axis: .vertical)
                     .accessibilityIdentifier("signNotes")
                 LabeledContent("Location", value: accuracyText)
-                LabeledContent("Heading", value: locator.heading.map { "\(Int($0.rounded()))°" } ?? "Not available")
+                LabeledContent("Heading", value: locator.heading.map { "\(Int($0.rounded()))°" } ?? String(localized: "Not available"))
                 Button("Log this sign", action: logSign)
                     .accessibilityIdentifier("logSign")
                 if let message {
@@ -203,7 +203,7 @@ struct SignLogScreen: View {
                 }
                 ForEach(entries.sorted { $0.loggedAt > $1.loggedAt }) { entry in
                     VStack(alignment: .leading) {
-                        Text("\(entry.advisoryMPH) mph")
+                        Text(verbatim: "\(entry.advisoryMPH) mph")
                             .font(.headline)
                         Text(String(format: "%.5f, %.5f", entry.latitude, entry.longitude))
                             .font(.caption)
@@ -241,7 +241,7 @@ struct SignLogScreen: View {
 
     private func logSign() {
         guard let location = locator.location else {
-            message = "Waiting for a location."
+            message = String(localized: "Waiting for a location.")
             return
         }
         switch SignLogCSV.entry(
@@ -255,12 +255,12 @@ struct SignLogScreen: View {
         case .success(let entry):
             entries.append(entry)
             notes = ""
-            message = "Logged \(entry.advisoryMPH) mph."
+            message = String(localized: "Logged \(entry.advisoryMPH) mph.")
             persist()
         case .failure(.locationNotPrecise):
-            message = "Location is not precise enough yet. Wait a few seconds in the open."
+            message = String(localized: "Location is not precise enough yet. Wait a few seconds in the open.")
         case .failure(.advisoryOutOfRange):
-            message = "Pick the number on the plaque."
+            message = String(localized: "Pick the number on the plaque.")
         }
     }
 
@@ -268,7 +268,7 @@ struct SignLogScreen: View {
         do {
             try store.save(entries)
         } catch {
-            message = "Could not save this entry."
+            message = String(localized: "Could not save this entry.")
         }
         refreshExport()
     }

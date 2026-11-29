@@ -183,7 +183,7 @@ final class AlertAudioSession {
         guard session.outputVolume < Self.quietVolume else { return nil }
         switch route {
         case .builtIn, .headphones:
-            return "Phone volume is low. Spoken warnings may be hard to hear."
+            return String(localized: "Phone volume is low. Spoken warnings may be hard to hear.")
         case .bluetooth, .carPlay, .airPlay:
             return nil
         }

@@ -36,7 +36,7 @@ enum AppCoverage {
 enum CoverageCopy {
     /// Map label for "every county we have".
     static func allRegions(_ defaults: UserDefaults = .standard) -> String {
-        MultiStateFlag.isEnabled(defaults) ? "All coverage" : "All of Arkansas"
+        MultiStateFlag.isEnabled(defaults) ? String(localized: "All coverage") : String(localized: "All of Arkansas")
     }
 
     /// Settings > About > Road data.
@@ -45,13 +45,13 @@ enum CoverageCopy {
     }
 
     static func outsideHeadline(_ defaults: UserDefaults = .standard) -> String {
-        MultiStateFlag.isEnabled(defaults) ? "Outside coverage" : "Outside Arkansas"
+        MultiStateFlag.isEnabled(defaults) ? String(localized: "Outside coverage") : String(localized: "Outside Arkansas")
     }
 
     static func homeExplanation(_ defaults: UserDefaults = .standard) -> String {
         MultiStateFlag.isEnabled(defaults)
-            ? "RydAR doesn't have curve data for this area yet. No warnings will play here."
-            : "RydAR only has curve data for Arkansas right now. No warnings will play here."
+            ? String(localized: "RydAR doesn't have curve data for this area yet. No warnings will play here.")
+            : String(localized: "RydAR only has curve data for Arkansas right now. No warnings will play here.")
     }
 }
 

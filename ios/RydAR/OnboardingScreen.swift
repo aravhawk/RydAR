@@ -28,6 +28,8 @@ struct OnboardingScreen: View {
     @State private var shareCurves = false
     /// The rider's camera choice, made here before any trip opens the camera.
     @State private var cameraCheck = true
+    @AppStorage(UnitSystem.key) private var units = UnitSystem.imperial.rawValue
+    @AppStorage(UnitSystem.distanceKey) private var distanceUnits = ""
     @Environment(\.openURL) private var openURL
     @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 48
 
@@ -64,6 +66,26 @@ struct OnboardingScreen: View {
 
             Section {
                 locationRow
+            }
+
+            Section {
+                Picker("Speed units", selection: Binding(
+                    get: { units },
+                    set: {
+                        units = $0
+                        distanceUnits = ""
+                    }
+                )) {
+                    Text("mph").tag(UnitSystem.imperial.rawValue)
+                    Text("km/h").tag(UnitSystem.metric.rawValue)
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("onboardingUnits")
+            } header: {
+                Text("Units")
+                    .textCase(nil)
+            } footer: {
+                Text("Chosen for your region. \(UnitDefaults.summary(speedRaw: units, distanceRaw: distanceUnits)) Change it anytime in Settings.")
             }
 
             Section {
@@ -147,9 +169,9 @@ struct OnboardingScreen: View {
 /// One onboarding fact: an accent symbol beside a title and its explanation.
 private struct OnboardingRow: View {
     var symbol: String
-    var title: String
-    var detail: String
-    var footnote: String? = nil
+    var title: LocalizedStringKey
+    var detail: LocalizedStringKey
+    var footnote: LocalizedStringKey? = nil
     @ScaledMetric(relativeTo: .headline) private var symbolWidth: CGFloat = 32
 
     var body: some View {
@@ -188,7 +210,7 @@ struct TreadChoiceButton: View {
         } label: {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(choice.rawValue)
+                    Text(LocalizedStringKey(choice.rawValue))
                         .font(.headline)
                         .foregroundStyle(.primary)
                     Text(choice.detail)

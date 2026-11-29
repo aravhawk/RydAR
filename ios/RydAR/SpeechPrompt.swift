@@ -102,7 +102,7 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
             guard self.audio.activate(alert: true) else {
                 DispatchQueue.main.async { [weak self] in
                     guard let self, generation == self.playbackGeneration else { return }
-                    self.fallBackFromAudio(line: spoken, reason: "Audio unavailable.")
+                    self.fallBackFromAudio(line: spoken, reason: String(localized: "Audio unavailable."))
                 }
                 return
             }
@@ -119,8 +119,8 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
         }
     }
 
-    /// Warning text is English. Prefer the user's English locale, or US English
-    /// when the device uses another language.
+    /// Warning text is English or Spanish. Prefer the user's own locale in those languages,
+    /// or US English when the device uses another language.
     static func resolvedVoice(
         languageCode: String = AVSpeechSynthesisVoice.currentLanguageCode()
     ) -> AVSpeechSynthesisVoice? {
@@ -162,7 +162,7 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
             guard let self else { return }
             guard self.audio.activate(alert: alert) else {
                 DispatchQueue.main.async { [weak self] in
-                    self?.fallBackFromAudio(line: nil, reason: "Audio unavailable. Warnings will vibrate and show on screen.")
+                    self?.fallBackFromAudio(line: nil, reason: String(localized: "Audio unavailable. Warnings will vibrate and show on screen."))
                 }
                 return
             }
@@ -200,7 +200,7 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
     func handle(_ event: AudioSessionEvent) {
         let recovery = AudioRecovery.after(event, holding: holding, speaking: synthesizer.isSpeaking)
         if recovery.alertLost {
-            fallBackFromAudio(line: lastLine, reason: "Audio interrupted.")
+            fallBackFromAudio(line: lastLine, reason: String(localized: "Audio interrupted."))
         }
         guard recovery.reactivate else { return }
         let generation = playbackGeneration
@@ -208,7 +208,7 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
             guard let self, generation == self.playbackGeneration else { return }
             if !self.audio.activate(alert: false) {
                 DispatchQueue.main.async { [weak self] in
-                    self?.fallBackFromAudio(line: nil, reason: "Audio unavailable. Warnings will vibrate and show on screen.")
+                    self?.fallBackFromAudio(line: nil, reason: String(localized: "Audio unavailable. Warnings will vibrate and show on screen."))
                 }
             }
         }
@@ -216,10 +216,13 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
 }
 
 enum SpeechVoicePicker {
+    /// The warning text is English or Spanish. A device in either language keeps its own regional voice.
+    /// Any other language hears English, since there is no translated warning to read.
     static func warningLanguage(for languageCode: String) -> String {
         let normalized = languageCode.replacingOccurrences(of: "_", with: "-")
         let family = normalized.split(separator: "-").first?.lowercased()
-        return family == "en" ? normalized : "en-US"
+        if family == "en" || family == "es" { return normalized }
+        return "en-US"
     }
 
     static func rank(_ quality: AVSpeechSynthesisVoiceQuality) -> Int {

@@ -91,47 +91,47 @@ enum MountCheck {
         case .portraitUpright:
             return MountAssessment(
                 orientation: orientation, cameraPitchDegrees: pitch, verdict: .ready,
-                headline: "Mount looks good",
-                detail: "Upright in portrait with the camera facing the road. The camera check can read the surface from here."
+                headline: String(localized: "Mount looks good"),
+                detail: String(localized: "Upright in portrait with the camera facing the road. The camera check can read the surface from here.")
             )
         case .portraitUpsideDown:
             return MountAssessment(
                 orientation: orientation, cameraPitchDegrees: pitch, verdict: .warningsOnly,
-                headline: "Phone is upside down",
-                detail: "Turn it right side up, with the top of the screen up. The camera check reads the road wrongly upside down."
+                headline: String(localized: "Phone is upside down"),
+                detail: String(localized: "Turn it right side up, with the top of the screen up. The camera check reads the road wrongly upside down.")
             )
         case .landscapeLeftEdgeDown, .landscapeRightEdgeDown:
             return MountAssessment(
                 orientation: orientation, cameraPitchDegrees: pitch, verdict: .warningsOnly,
-                headline: "Phone is sideways",
-                detail: "RydAR runs in portrait. In landscape, curve warnings still work, but the camera check looks at the wrong part of the picture. Turn the camera check off or mount the phone in portrait."
+                headline: String(localized: "Phone is sideways"),
+                detail: String(localized: "RydAR runs in portrait. In landscape, curve warnings still work, but the camera check looks at the wrong part of the picture. Turn the camera check off or mount the phone in portrait.")
             )
         case .rotated:
             return MountAssessment(
                 orientation: orientation, cameraPitchDegrees: pitch, verdict: .warningsOnly,
-                headline: "Phone is tilted to one side",
-                detail: "Straighten it so the screen is level left to right. A slanted picture makes the camera check read the wrong strip of road."
+                headline: String(localized: "Phone is tilted to one side"),
+                detail: String(localized: "Straighten it so the screen is level left to right. A slanted picture makes the camera check read the wrong strip of road.")
             )
         case .flat:
             return MountAssessment(
                 orientation: orientation, cameraPitchDegrees: pitch, verdict: .warningsOnly,
-                headline: "Phone is lying flat",
-                detail: "On a seat or in a lap the camera sees the floor or the roof. Curve warnings still work. For the camera check, put the phone upright in a mount with the camera facing the road."
+                headline: String(localized: "Phone is lying flat"),
+                detail: String(localized: "On a seat or in a lap the camera sees the floor or the roof. Curve warnings still work. For the camera check, put the phone upright in a mount with the camera facing the road.")
             )
         case .leaning:
             let up = (pitch ?? 0) < pitchRangeDegrees.lowerBound
             return MountAssessment(
                 orientation: orientation, cameraPitchDegrees: pitch, verdict: .warningsOnly,
-                headline: up ? "Camera points too high" : "Camera points too low",
+                headline: up ? String(localized: "Camera points too high") : String(localized: "Camera points too low"),
                 detail: up
-                    ? "Tilt the top of the phone toward the road until the camera sees the pavement, not the sky."
-                    : "Raise the phone so the camera sees the road ahead, not the dashboard. Keep it within about 25 degrees of upright."
+                    ? String(localized: "Tilt the top of the phone toward the road until the camera sees the pavement, not the sky.")
+                    : String(localized: "Raise the phone so the camera sees the road ahead, not the dashboard. Keep it within about 25 degrees of upright.")
             )
         case .unknown:
             return MountAssessment(
                 orientation: orientation, cameraPitchDegrees: nil, verdict: .warningsOnly,
-                headline: "Checking the mount",
-                detail: "Hold the phone steady for a moment."
+                headline: String(localized: "Checking the mount"),
+                detail: String(localized: "Hold the phone steady for a moment.")
             )
         }
     }
@@ -199,7 +199,7 @@ struct MountGuideScreen: View {
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(sensor.assessment.cameraCheckReady ? RydarTheme.accent : RydarTheme.warningText)
                         .accessibilityIdentifier("mountHeadline")
-                        Text(sensor.sensorAvailable ? sensor.assessment.detail : "This iPhone has no motion sensor, so the mount cannot be checked.")
+                        Text(sensor.sensorAvailable ? sensor.assessment.detail : String(localized: "This iPhone has no motion sensor, so the mount cannot be checked."))
                             .font(.subheadline)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("mountDetail")

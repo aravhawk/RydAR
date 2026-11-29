@@ -44,11 +44,11 @@ enum TripReadiness: Equatable {
     var explanation: String {
         switch self {
         case .needsPermission, .locationOff:
-            return "Trips need your location to find the curves ahead."
+            return String(localized: "Trips need your location to find the curves ahead.")
         case .needsPrecise:
-            return "Trips need Precise Location to match the curve you're approaching."
+            return String(localized: "Trips need Precise Location to match the curve you're approaching.")
         case .locating:
-            return "Finding your location…"
+            return String(localized: "Finding your location…")
         case .outsideArkansas:
             return CoverageCopy.homeExplanation()
         case .ready:

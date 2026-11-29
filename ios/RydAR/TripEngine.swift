@@ -1003,7 +1003,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         TripEngine(
             store: try BundledCurveStore.open(),
             passLog: try PassLog(databaseURL: BundledCurves.prepareUserData()),
-            speech: SpeechPrompt(),
+            speech: StyledPrompt(inner: SpeechPrompt()),
             studyStore: StudyBuild.isAvailable ? StudyStore.shared : nil
         )
     }
@@ -1258,8 +1258,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     func timingNote() -> String {
         let roads = (try? passLog.curvesWithEarlierPrompt()) ?? 0
         guard roads > 0 else { return "" }
-        let noun = roads == 1 ? "road" : "roads"
-        return "Warnings come earlier on \(roads) \(noun) where you tend to brake late."
+        return String(localized: "Warnings come earlier on \(roads) roads where you tend to brake late.")
     }
 
     /// Reads this trip's rows before the caller clears the trip id.

@@ -737,7 +737,8 @@ final class TripEngineTests: XCTestCase {
 
     func testEnglishWarningsKeepAnEnglishVoiceOnNonEnglishDevices() {
         XCTAssertEqual(SpeechVoicePicker.warningLanguage(for: "fr-FR"), "en-US")
-        XCTAssertEqual(SpeechVoicePicker.warningLanguage(for: "es-MX"), "en-US")
+        XCTAssertEqual(SpeechVoicePicker.warningLanguage(for: "es-MX"), "es-MX")
+        XCTAssertEqual(SpeechVoicePicker.warningLanguage(for: "pt-BR"), "en-US")
         XCTAssertEqual(SpeechVoicePicker.warningLanguage(for: "en_GB"), "en-GB")
     }
 

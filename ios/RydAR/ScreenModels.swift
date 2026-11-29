@@ -65,9 +65,9 @@ struct TimingContextSummary: Identifiable {
     }
     var message: String {
         if surface == .unpaved && radiusBand(feet: representativeRadiusFeet) == "under-150" {
-            return "You tend to brake late on tight gravel. Warnings will come earlier."
+            return String(localized: "You tend to brake late on tight gravel. Warnings will come earlier.")
         }
-        return "You tend to brake late here. Warnings will come earlier."
+        return String(localized: "You tend to brake late here. Warnings will come earlier.")
     }
 
     /// What the Review screen actually prints. Radius band is not part of it,
@@ -90,9 +90,15 @@ struct EarlierPromptCard: Identifiable, Equatable {
     var curveCount: Int
     var id: String { reviewAdviceKey(message: message, surface: surface, night: night) }
     var caption: String {
-        let base = "\(surface.rawValue.capitalized) road, \(night ? "night" : "day")"
+        let base: String
+        switch (surface, night) {
+        case (.paved, false): base = String(localized: "Paved road, day")
+        case (.paved, true): base = String(localized: "Paved road, night")
+        case (.unpaved, false): base = String(localized: "Unpaved road, day")
+        case (.unpaved, true): base = String(localized: "Unpaved road, night")
+        }
         guard curveCount > 1 else { return base }
-        return "\(base) · \(curveCount) curves"
+        return String(localized: "\(base) · \(curveCount) curves")
     }
 }
 
@@ -158,6 +164,14 @@ final class TripScreenBridge: ObservableObject {
     /// The live camera for the drive screen thumbnail. Nil whenever the camera is not running.
     @Published var cameraPreview: AVCaptureSession?
     @Published private(set) var driverMode: DriverMode?
+    /// The newest warning the banner shows. Cleared when the banner times out or a new trip starts.
+    @Published var alert: WarningAlert?
+
+    init() {
+        WarningAlertRelay.shared.handler = { [weak self] alert in
+            MainActor.assumeIsolated { self?.alert = alert }
+        }
+    }
 
     var onStart: ((DriverMode, Bool) -> Void)?
     var onPause: ((Bool) -> Void)?
@@ -169,6 +183,8 @@ final class TripScreenBridge: ObservableObject {
 
     func start(mode: DriverMode, uploadOptIn: Bool) {
         driverMode = mode
+        alert = nil
+        WarningAlertRelay.shared.audioOnlyTrip = mode == .under18
         drive = DriveScreenSnapshot()
         debrief = TripScreenDebrief()
         alertBanner = nil

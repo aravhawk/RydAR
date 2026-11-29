@@ -19,7 +19,7 @@ struct ReportCurveSheet: View {
                 Section {
                     Picker("What is wrong", selection: $kind) {
                         ForEach(CurveReportKind.allCases) { option in
-                            Text(option.label).tag(option)
+                            Text(localizedText(option.label)).tag(option)
                         }
                     }
                     .accessibilityIdentifier("reportKind")
@@ -36,7 +36,7 @@ struct ReportCurveSheet: View {
                     Text("Saved on this iPhone only. Do not put your name or home address in the note. Nothing is sent unless you email or share your reports from Settings.")
                 }
                 if let errorText {
-                    Text(errorText)
+                    Text(localizedText(errorText))
                         .foregroundStyle(.red)
                         .accessibilityIdentifier("reportError")
                 }
@@ -60,9 +60,9 @@ struct ReportCurveSheet: View {
             try CurveReportStore.shared.add(kind: kind, curveID: curveText, note: note, appVersion: PassUpload.appVersion)
             onDone()
         } catch CurveReportError.badCurveID {
-            errorText = "That is not a RydAR curve ID. Leave it empty if you do not have one."
+            errorText = String(localized: "That is not a RydAR curve ID. Leave it empty if you do not have one.")
         } catch {
-            errorText = "Add a curve ID or a short note."
+            errorText = String(localized: "Add a curve ID or a short note.")
         }
     }
 }
@@ -95,7 +95,7 @@ struct RoadReportsScreen: View {
                 Button("Report a wrong or missing curve") { showNew = true }
                     .accessibilityIdentifier("newRoadReport")
             } footer: {
-                Text(RoadDataFreshness.roadsChangeNote)
+                Text(localizedText(RoadDataFreshness.roadsChangeNote))
             }
 
             Section {
@@ -105,8 +105,8 @@ struct RoadReportsScreen: View {
                 }
                 ForEach(reports) { report in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(report.kind.label).font(.subheadline.weight(.semibold))
-                        Text("\(report.curveID.map { "Curve \($0)" } ?? "No curve ID") · \(report.createdOn)")
+                        Text(localizedText(report.kind.label)).font(.subheadline.weight(.semibold))
+                        Text(verbatim: "\(report.curveID.map { String(localized: "Curve \($0)") } ?? String(localized: "No curve ID")) · \(report.createdOn)")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                         if !report.note.isEmpty {

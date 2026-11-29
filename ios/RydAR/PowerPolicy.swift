@@ -54,11 +54,12 @@ struct PowerPlan: Equatable {
     static func plan(for conditions: PowerConditions) -> PowerPlan {
         let hot = conditions.thermal >= .serious
         if hot || conditions.lowPowerMode {
-            let reason = hot ? "the phone is hot" : "Low Power Mode is on"
             return PowerPlan(
                 cameraAllowed: false,
                 hudMinIntervalSeconds: 2,
-                notice: "Camera check paused because \(reason). Curve warnings stay on."
+                notice: hot
+                    ? String(localized: "Camera check paused because the phone is hot. Curve warnings stay on.")
+                    : String(localized: "Camera check paused because Low Power Mode is on. Curve warnings stay on.")
             )
         }
         if conditions.thermal == .fair {

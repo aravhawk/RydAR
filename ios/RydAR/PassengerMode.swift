@@ -7,13 +7,13 @@ import Foundation
 /// AppStorage key, the gate never starts with it selected, and the next trip asks again.
 /// Choosing Driver or Teen driver is unchanged and always the safe way to get warnings.
 enum PassengerCopy {
-    static let title = "I'm a passenger"
-    static let detail = "Someone else is driving. No spoken warnings or vibration, nothing saved or shared. Shows the curve ahead."
-    static let eyebrow = "Passenger view · no sound"
-    static let gateSection = "Not driving"
-    static let startLabel = "Start passenger view"
-    static let driverStartLabel = "Start this trip"
-    static let warning = "Choose Driver if you are driving. Passenger view never speaks or vibrates."
+    static let title = String(localized: "I'm a passenger")
+    static let detail = String(localized: "Someone else is driving. No spoken warnings or vibration, nothing saved or shared. Shows the curve ahead.")
+    static let eyebrow = String(localized: "Passenger view · no sound")
+    static let gateSection = String(localized: "Not driving")
+    static let startLabel = String(localized: "Start passenger view")
+    static let driverStartLabel = String(localized: "Start this trip")
+    static let warning = String(localized: "Choose Driver if you are driving. Passenger view never speaks or vibrates.")
 }
 
 /// What the driver gate allows. Kept apart from the view so tests can check it.

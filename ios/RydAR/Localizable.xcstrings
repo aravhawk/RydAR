@@ -1,0 +1,4387 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ County": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condado de %@"
+          }
+        }
+      }
+    },
+    "%@ radius · %.0f° turn": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radio de %@ · giro de %.0f°"
+          }
+        }
+      }
+    },
+    "%@ · %lld curves": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld curvas"
+          }
+        }
+      }
+    },
+    "%@, downloaded once, then it works offline.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, se descarga una vez y luego funciona sin conexión."
+          }
+        }
+      }
+    },
+    "%@, radius %@, suggested speed %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, radio %@, velocidad sugerida %@"
+          }
+        }
+      }
+    },
+    "%@: road data date not recorded.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: no se registró la fecha de los datos de carreteras."
+          }
+        }
+      }
+    },
+    "%@: road data from %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: datos de carreteras del %@."
+          }
+        }
+      }
+    },
+    "%lld curves": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld curve"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld curves"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld curva"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld curvas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld curves over the suggested speed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld curve over the suggested speed"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld curves over the suggested speed"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld curva sobre la velocidad sugerida"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld curvas sobre la velocidad sugerida"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "2/32 or less": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2/32 o menos"
+          }
+        }
+      }
+    },
+    "4 to 6 digits. Keep it where your teen will not find it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De 4 a 6 dígitos. Guárdalo donde tu adolescente no lo encuentre."
+          }
+        }
+      }
+    },
+    "A banner on the drive screen, no voice. With the screen off, or in another app, it vibrates instead.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un aviso en la pantalla de conducción, sin voz. Con la pantalla apagada, o en otra app, vibra en su lugar."
+          }
+        }
+      }
+    },
+    "A curve with no warning": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una curva sin advertencia"
+          }
+        }
+      }
+    },
+    "A heads-up before a tight curve.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un aviso antes de una curva cerrada."
+          }
+        }
+      }
+    },
+    "A parent can set a passcode that keeps this iPhone on Teen driver mode. With it on, only Teen driver is offered at the start of a trip. Driver needs the passcode for that one trip, and so does turning the lock off or using Reset all data. The passcode and everything about this lock stay on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un padre o madre puede definir un código que mantiene este iPhone en modo Conductor adolescente. Con él activado, al iniciar un viaje solo se ofrece Conductor adolescente. Conductor necesita el código para ese viaje, igual que desactivar el bloqueo o usar Restablecer todos los datos. El código y todo sobre este bloqueo se quedan en este iPhone."
+          }
+        }
+      }
+    },
+    "A state is downloaded once and works offline. Deleting it frees the space.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un estado se descarga una vez y funciona sin conexión. Eliminarlo libera el espacio."
+          }
+        }
+      }
+    },
+    "About": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acerca de"
+          }
+        }
+      }
+    },
+    "About 10/32": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprox. 10/32"
+          }
+        }
+      }
+    },
+    "About 4/32": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprox. 4/32"
+          }
+        }
+      }
+    },
+    "About 6/32": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprox. 6/32"
+          }
+        }
+      }
+    },
+    "Adapt warnings to my driving": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaptar las advertencias a mi forma de conducir"
+          }
+        }
+      }
+    },
+    "Add a curve ID or a short note.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agrega un ID de curva o una nota breve."
+          }
+        }
+      }
+    },
+    "After a trip, sends the curve, direction, speed, and hour. Never your name or route.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de un viaje, envía la curva, la dirección, la velocidad y la hora. Nunca tu nombre ni tu ruta."
+          }
+        }
+      }
+    },
+    "After a trip, sends the curve, direction, speed, and hour. Never your name or route. Change it anytime in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de un viaje, envía la curva, la dirección, la velocidad y la hora. Nunca tu nombre ni tu ruta. Puedes cambiarlo cuando quieras en Ajustes."
+          }
+        }
+      }
+    },
+    "All coverage": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toda la cobertura"
+          }
+        }
+      }
+    },
+    "All of Arkansas": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo Arkansas"
+          }
+        }
+      }
+    },
+    "Allow location": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir ubicación"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apariencia"
+          }
+        }
+      }
+    },
+    "Appearance, units, warning style, and tires go back to their defaults. Your sharing and camera choices, and your trips, stay.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La apariencia, las unidades, el estilo de advertencia y los neumáticos vuelven a sus valores predeterminados. Se conservan tus opciones de compartir y de cámara, y tus viajes."
+          }
+        }
+      }
+    },
+    "Arkansas": {
+      "extractionState": "manual",
+      "shouldTranslate": false,
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arkansas"
+          }
+        }
+      }
+    },
+    "Arkansas: built into RydAR on %@. The source's own date was not recorded.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arkansas: incluido en RydAR el %@. No se registró la fecha de la propia fuente."
+          }
+        }
+      }
+    },
+    "Arkansas: built into this version of RydAR.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arkansas: incluido en esta versión de RydAR."
+          }
+        }
+      }
+    },
+    "Arkansas: road data from %@, built into this version of RydAR.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arkansas: datos de carreteras del %@, incluidos en esta versión de RydAR."
+          }
+        }
+      }
+    },
+    "At the bars": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En los indicadores"
+          }
+        }
+      }
+    },
+    "Camera check": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión con cámara"
+          }
+        }
+      }
+    },
+    "Camera check is off": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión con cámara desactivada"
+          }
+        }
+      }
+    },
+    "Camera check is off.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La revisión con cámara está desactivada."
+          }
+        }
+      }
+    },
+    "Camera check is on": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión con cámara activada"
+          }
+        }
+      }
+    },
+    "Camera check is on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La revisión con cámara está activada."
+          }
+        }
+      }
+    },
+    "Camera off": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara desactivada"
+          }
+        }
+      }
+    },
+    "Camera on": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara activada"
+          }
+        }
+      }
+    },
+    "Camera sees gravel": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cámara ve grava"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "Change passcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar código"
+          }
+        }
+      }
+    },
+    "Check for new road data": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar datos de carreteras nuevos"
+          }
+        }
+      }
+    },
+    "Check the tires": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa los neumáticos"
+          }
+        }
+      }
+    },
+    "Chosen for your region. %@ Change it anytime in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegido según tu región. %@ Puedes cambiarlo cuando quieras en Ajustes."
+          }
+        }
+      }
+    },
+    "Clear road search": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar la búsqueda de carretera"
+          }
+        }
+      }
+    },
+    "Close curve details": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar detalles de la curva"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        }
+      }
+    },
+    "Could not finish resetting data": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo terminar de restablecer los datos"
+          }
+        }
+      }
+    },
+    "Counts only: no places, roads, routes, or times. The teen decides whether to share it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo conteos: sin lugares, carreteras, rutas ni horas. El adolescente decide si lo comparte."
+          }
+        }
+      }
+    },
+    "Current passcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código actual"
+          }
+        }
+      }
+    },
+    "Curve": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curva"
+          }
+        }
+      }
+    },
+    "Curve %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curva %@"
+          }
+        }
+      }
+    },
+    "Curve ID (optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID de la curva (opcional)"
+          }
+        }
+      }
+    },
+    "Curve ahead": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curva adelante"
+          }
+        }
+      }
+    },
+    "Curve on %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curva en %@"
+          }
+        }
+      }
+    },
+    "Curves passed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curvas recorridas"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oscuro"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
+        }
+      }
+    },
+    "Delete %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar %@"
+          }
+        }
+      }
+    },
+    "Delete all reports": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar todos los reportes"
+          }
+        }
+      }
+    },
+    "Direction unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección desconocida"
+          }
+        }
+      }
+    },
+    "Distance unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia desconocida"
+          }
+        }
+      }
+    },
+    "Distances": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancias"
+          }
+        }
+      }
+    },
+    "Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        }
+      }
+    },
+    "Download %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargar %@"
+          }
+        }
+      }
+    },
+    "Download · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargar · %@"
+          }
+        }
+      }
+    },
+    "Drive screen, camera, and spoken warnings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pantalla de conducción, cámara y advertencias habladas."
+          }
+        }
+      }
+    },
+    "Driver": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conductor"
+          }
+        }
+      }
+    },
+    "During a trip, the camera spots gravel on roads listed as paved. Mount the phone facing the road. Frames are checked on this iPhone and never saved. Change it anytime in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durante un viaje, la cámara detecta grava en carreteras registradas como pavimentadas. Coloca el teléfono mirando hacia la carretera. Las imágenes se revisan en este iPhone y nunca se guardan. Puedes cambiarlo cuando quieras en Ajustes."
+          }
+        }
+      }
+    },
+    "Earlier versions of RydAR had sharing anonymous curve data turned on for you. It is now off until you choose. Trips in teen driver mode are never shared. You can change this anytime in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las versiones anteriores de RydAR tenían activado por ti el compartir datos anónimos de curvas. Ahora está desactivado hasta que elijas. Los viajes en modo conductor adolescente nunca se comparten. Puedes cambiarlo cuando quieras en Ajustes."
+          }
+        }
+      }
+    },
+    "Email my reports to RydAR": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar mis reportes por correo a RydAR"
+          }
+        }
+      }
+    },
+    "Email opens your mail app addressed to %@. If you have no mail app, use Share.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El correo abre tu app de correo dirigida a %@. Si no tienes una app de correo, usa Compartir."
+          }
+        }
+      }
+    },
+    "Enter the current passcode, then the new one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe el código actual y luego el nuevo."
+          }
+        }
+      }
+    },
+    "Enter the parent passcode.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe el código parental."
+          }
+        }
+      }
+    },
+    "Enter the parent passcode. This unlocks Driver for this trip only.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe el código parental. Esto desbloquea Conductor solo para este viaje."
+          }
+        }
+      }
+    },
+    "Eyes on the road": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ojos en la carretera"
+          }
+        }
+      }
+    },
+    "Feet and miles": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pies y millas"
+          }
+        }
+      }
+    },
+    "Finding your location…": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscando tu ubicación…"
+          }
+        }
+      }
+    },
+    "For example: “%@”": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por ejemplo: “%@”"
+          }
+        }
+      }
+    },
+    "From road records": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De registros de carreteras"
+          }
+        }
+      }
+    },
+    "GPS ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS listo"
+          }
+        }
+      }
+    },
+    "GPS speed is shaky. Using %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La velocidad GPS es inestable. Usando %@."
+          }
+        }
+      }
+    },
+    "Halfway": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A la mitad"
+          }
+        }
+      }
+    },
+    "High-contrast drive screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pantalla de conducción de alto contraste"
+          }
+        }
+      }
+    },
+    "I'm parked · end trip": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estoy estacionado · terminar viaje"
+          }
+        }
+      }
+    },
+    "Included": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluido"
+          }
+        }
+      }
+    },
+    "It's been about 1,000 miles. How do your tires look?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Han pasado unas 1,000 millas. ¿Cómo se ven tus neumáticos?"
+          }
+        }
+      }
+    },
+    "Keep RydAR open while you drive. It vibrates twice, then speaks over Maps and music.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén RydAR abierto mientras conduces. Vibra dos veces y luego habla por encima de Mapas y la música."
+          }
+        }
+      }
+    },
+    "Keep sharing off": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener desactivado"
+          }
+        }
+      }
+    },
+    "Kilometers per hour and feet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilómetros por hora y pies."
+          }
+        }
+      }
+    },
+    "Kilometers per hour and meters.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilómetros por hora y metros."
+          }
+        }
+      }
+    },
+    "Learns on this iPhone how early you tend to brake, and warns earlier if you brake late. It can only make warnings earlier or more cautious, never later. Nothing leaves your iPhone. Changes apply from the next trip.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprende en este iPhone con cuánta anticipación sueles frenar, y avisa antes si frenas tarde. Solo puede adelantar las advertencias o hacerlas más prudentes, nunca retrasarlas. Nada sale de tu iPhone. Los cambios se aplican desde el próximo viaje."
+          }
+        }
+      }
+    },
+    "Light": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claro"
+          }
+        }
+      }
+    },
+    "Listening": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escuchando"
+          }
+        }
+      }
+    },
+    "Location is off": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ubicación está desactivada"
+          }
+        }
+      }
+    },
+    "Location is off. Search or pick a county.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ubicación está desactivada. Busca o elige un condado."
+          }
+        }
+      }
+    },
+    "Location is on": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ubicación está activada"
+          }
+        }
+      }
+    },
+    "Location isn't precise enough": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ubicación no es lo bastante precisa"
+          }
+        }
+      }
+    },
+    "Low": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poca"
+          }
+        }
+      }
+    },
+    "Low tread. Speed advice is lower.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poca banda de rodamiento. El consejo de velocidad es menor."
+          }
+        }
+      }
+    },
+    "Low tread. Speed advice will be lower.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poca banda de rodamiento. El consejo de velocidad será menor."
+          }
+        }
+      }
+    },
+    "Map": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa"
+          }
+        }
+      }
+    },
+    "Meters and kilometers": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metros y kilómetros"
+          }
+        }
+      }
+    },
+    "Miles per hour and feet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Millas por hora y pies."
+          }
+        }
+      }
+    },
+    "Miles per hour and meters.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Millas por hora y metros."
+          }
+        }
+      }
+    },
+    "Mount the phone with the camera facing the road, or turn it off.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coloca el teléfono con la cámara hacia la carretera, o desactívala."
+          }
+        }
+      }
+    },
+    "Mount the phone with the camera facing the road, or turn this off. It spots gravel on roads listed as paved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coloca el teléfono con la cámara hacia la carretera, o desactiva esto. Detecta grava en carreteras registradas como pavimentadas."
+          }
+        }
+      }
+    },
+    "My week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi semana"
+          }
+        }
+      }
+    },
+    "New": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevos"
+          }
+        }
+      }
+    },
+    "New passcode (4 to 6 digits)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código nuevo (de 4 a 6 dígitos)"
+          }
+        }
+      }
+    },
+    "Next curve": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima curva"
+          }
+        }
+      }
+    },
+    "Next curve in %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima curva en %@"
+          }
+        }
+      }
+    },
+    "No GPS signal. Warnings paused.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin señal GPS. Advertencias en pausa."
+          }
+        }
+      }
+    },
+    "No curve ID": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin ID de curva"
+          }
+        }
+      }
+    },
+    "No curve ahead": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin curva adelante"
+          }
+        }
+      }
+    },
+    "No curve data": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin datos de curvas"
+          }
+        }
+      }
+    },
+    "No curves here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay curvas aquí."
+          }
+        }
+      }
+    },
+    "No curves over the suggested speed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna curva por encima de la velocidad sugerida"
+          }
+        }
+      }
+    },
+    "No curves to share.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay curvas para compartir."
+          }
+        }
+      }
+    },
+    "No spoken warnings on this trip.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin advertencias habladas en este viaje."
+          }
+        }
+      }
+    },
+    "No summary yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay resumen."
+          }
+        }
+      }
+    },
+    "Not sure": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No estoy seguro"
+          }
+        }
+      }
+    },
+    "Nothing recorded": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada registrado"
+          }
+        }
+      }
+    },
+    "Nothing saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay nada guardado."
+          }
+        }
+      }
+    },
+    "OK": {
+      "extractionState": "manual",
+      "shouldTranslate": false,
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Off unless you turn it on. After a trip, sends the curve, direction, speed, and hour. Never your name or route. Trips in teen driver mode are never shared.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivado salvo que lo actives. Después de un viaje, envía la curva, la dirección, la velocidad y la hora. Nunca tu nombre ni tu ruta. Los viajes en modo conductor adolescente nunca se comparten."
+          }
+        }
+      }
+    },
+    "Off unless you turn it on. If you do, a trip sends the curve, direction, speed, and hour after it ends. Never your name or route. Trips in teen driver mode are never shared. Change it anytime in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivado salvo que lo actives. Si lo activas, un viaje envía la curva, la dirección, la velocidad y la hora cuando termina. Nunca tu nombre ni tu ruta. Los viajes en modo conductor adolescente nunca se comparten. Puedes cambiarlo cuando quieras en Ajustes."
+          }
+        }
+      }
+    },
+    "On": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado"
+          }
+        }
+      }
+    },
+    "On this iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En este iPhone"
+          }
+        }
+      }
+    },
+    "Only if you turn on Share anonymous curve data, and never from a Teen driver trip: after an adult trip, the curve ID, the direction, your speed, the hour of day, and the app version, signed by a key that Apple vouches for. No name, no route, no GPS points, no start or end time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo si activas Compartir datos anónimos de curvas, y nunca desde un viaje de Conductor adolescente: después de un viaje de adulto, el ID de la curva, la dirección, tu velocidad, la hora del día y la versión de la app, firmados con una clave que Apple respalda. Sin nombre, sin ruta, sin puntos GPS, sin hora de inicio ni de fin."
+          }
+        }
+      }
+    },
+    "Outside Arkansas": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuera de Arkansas"
+          }
+        }
+      }
+    },
+    "Outside coverage": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuera de la cobertura"
+          }
+        }
+      }
+    },
+    "Over the suggested speed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por encima de la velocidad sugerida"
+          }
+        }
+      }
+    },
+    "Parent lock (optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueo parental (opcional)"
+          }
+        }
+      }
+    },
+    "Parent passcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código parental"
+          }
+        }
+      }
+    },
+    "Parent: unlock Driver for this trip": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Padre o madre: desbloquear Conductor para este viaje"
+          }
+        }
+      }
+    },
+    "Parked.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estacionado."
+          }
+        }
+      }
+    },
+    "Passes you already shared carry no name or device ID. They are counters on the server, so RydAR cannot find the ones that came from you and cannot delete them one by one. Turning sharing off stops all further collection.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los pases que ya compartiste no llevan nombre ni ID de dispositivo. Son contadores en el servidor, así que RydAR no puede encontrar los que vinieron de ti ni eliminarlos uno por uno. Desactivar compartir detiene toda recopilación posterior."
+          }
+        }
+      }
+    },
+    "Pause": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausar"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pausa"
+          }
+        }
+      }
+    },
+    "Paved": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pavimentada"
+          }
+        }
+      }
+    },
+    "Paved road": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carretera pavimentada"
+          }
+        }
+      }
+    },
+    "Paved road, day": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carretera pavimentada, de día"
+          }
+        }
+      }
+    },
+    "Paved road, night": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carretera pavimentada, de noche"
+          }
+        }
+      }
+    },
+    "Personalization": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalización"
+          }
+        }
+      }
+    },
+    "Precise location is off": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ubicación precisa está desactivada"
+          }
+        }
+      }
+    },
+    "Privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad"
+          }
+        }
+      }
+    },
+    "Privacy and safety": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad y seguridad"
+          }
+        }
+      }
+    },
+    "Privacy and your data": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad y tus datos"
+          }
+        }
+      }
+    },
+    "Privacy policy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
+          }
+        }
+      }
+    },
+    "Put the phone away.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda el teléfono."
+          }
+        }
+      }
+    },
+    "Quiet": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silencio"
+          }
+        }
+      }
+    },
+    "Quit and reopen the app. If it keeps happening, reinstall it. Nothing is being recorded and no warnings will play.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cierra y vuelve a abrir la app. Si sigue pasando, reinstálala. No se está registrando nada y no sonarán advertencias."
+          }
+        }
+      }
+    },
+    "Read the full privacy policy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer la política de privacidad completa"
+          }
+        }
+      }
+    },
+    "Reading road…": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyendo la carretera…"
+          }
+        }
+      }
+    },
+    "Records and camera agree": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los registros y la cámara coinciden"
+          }
+        }
+      }
+    },
+    "Records say gravel; kept cautious": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los registros indican grava; se mantiene la cautela"
+          }
+        }
+      }
+    },
+    "Repeat new passcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repite el código nuevo"
+          }
+        }
+      }
+    },
+    "Replace them before driving.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámbialos antes de conducir."
+          }
+        }
+      }
+    },
+    "Replace your tires before driving.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia tus neumáticos antes de conducir."
+          }
+        }
+      }
+    },
+    "Report a curve": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar una curva"
+          }
+        }
+      }
+    },
+    "Report a problem with this curve": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar un problema con esta curva"
+          }
+        }
+      }
+    },
+    "Report a wrong or missing curve": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar una curva incorrecta o faltante"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer"
+          }
+        }
+      }
+    },
+    "Reset all data": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer todos los datos"
+          }
+        }
+      }
+    },
+    "Reset all data deletes your trips and passes, what RydAR learned about your braking, passes waiting to be shared, the key that signs shared passes, your road reports, the teen lock, and your tire, sharing, and camera choices. RydAR then starts over. Road data stays, because it is not about you.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer todos los datos elimina tus viajes y pases, lo que RydAR aprendió sobre tu frenado, los pases en espera de ser compartidos, la clave que firma los pases compartidos, tus reportes de carreteras, el bloqueo para adolescentes y tus opciones de neumáticos, compartir y cámara. Después RydAR vuelve a empezar. Los datos de carreteras se conservan porque no tratan de ti."
+          }
+        }
+      }
+    },
+    "Reset all data?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Restablecer todos los datos?"
+          }
+        }
+      }
+    },
+    "Reset all settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer todos los ajustes"
+          }
+        }
+      }
+    },
+    "Reset all settings keeps your trips. Reset all data deletes trips and history and starts RydAR over. Road data stays.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer todos los ajustes conserva tus viajes. Restablecer todos los datos elimina los viajes y el historial y reinicia RydAR. Los datos de carreteras se conservan."
+          }
+        }
+      }
+    },
+    "Reset all settings keeps your trips. Reset all data deletes trips, history, what RydAR learned, road reports, and the signing key, and starts RydAR over. Road data stays. See Privacy and your data for what cannot be deleted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer todos los ajustes conserva tus viajes. Restablecer todos los datos elimina los viajes, el historial, lo que RydAR aprendió, los reportes de carreteras y la clave de firma, y reinicia RydAR. Los datos de carreteras se conservan. Consulta Privacidad y tus datos para saber qué no se puede eliminar."
+          }
+        }
+      }
+    },
+    "Reset all settings?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Restablecer todos los ajustes?"
+          }
+        }
+      }
+    },
+    "Reset the map": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer el mapa"
+          }
+        }
+      }
+    },
+    "Reset what RydAR learned": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer lo que RydAR aprendió"
+          }
+        }
+      }
+    },
+    "Reset what RydAR learned?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Restablecer lo que RydAR aprendió?"
+          }
+        }
+      }
+    },
+    "Resume": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanudar"
+          }
+        }
+      }
+    },
+    "Review": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen"
+          }
+        }
+      }
+    },
+    "Road changed (construction, closed, new road)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carretera cambió (obras, cierre, carretera nueva)"
+          }
+        }
+      }
+    },
+    "Road data": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos de carreteras"
+          }
+        }
+      }
+    },
+    "Road data for %@ is available.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay datos de carreteras disponibles para %@."
+          }
+        }
+      }
+    },
+    "Road name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre de la carretera"
+          }
+        }
+      }
+    },
+    "Road reports": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportes de carreteras"
+          }
+        }
+      }
+    },
+    "RydAR": {
+      "extractionState": "manual",
+      "shouldTranslate": false,
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR"
+          }
+        }
+      }
+    },
+    "RydAR assumes a wet road. It uses a grip of %@ for this surface. That is a cautious estimate, not a measurement.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR supone una carretera mojada. Usa un agarre de %@ para esta superficie. Es una estimación prudente, no una medición."
+          }
+        }
+      }
+    },
+    "RydAR can't open its curve data.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR no puede abrir sus datos de curvas."
+          }
+        }
+      }
+    },
+    "RydAR covers Arkansas roads. More states are coming soon.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR cubre las carreteras de Arkansas. Pronto habrá más estados."
+          }
+        }
+      }
+    },
+    "RydAR does not track where anyone drives, does not show a parent a map, a trip list, or live location, does not send anything to a parent, and does not upload teen trips. The summary below is made on this iPhone and leaves only if the teen taps Share.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR no rastrea dónde conduce nadie, no muestra a un padre o madre un mapa, una lista de viajes ni la ubicación en vivo, no envía nada a un padre o madre y no sube viajes de adolescentes. El resumen de abajo se hace en este iPhone y solo sale si el adolescente toca Compartir."
+          }
+        }
+      }
+    },
+    "RydAR doesn't have curve data for this area yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR aún no tiene datos de curvas para esta zona."
+          }
+        }
+      }
+    },
+    "RydAR doesn't have curve data for this area yet. No warnings will play here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR aún no tiene datos de curvas para esta zona. Aquí no sonarán advertencias."
+          }
+        }
+      }
+    },
+    "RydAR forgets how early you tend to brake. Your trips stay, and warnings go back to the standard timing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR olvida con cuánta anticipación sueles frenar. Tus viajes se conservan y las advertencias vuelven al momento estándar."
+          }
+        }
+      }
+    },
+    "RydAR never sends these by itself. Email or share them only if you want to.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR nunca los envía por sí solo. Envíalos por correo o compártelos solo si quieres."
+          }
+        }
+      }
+    },
+    "RydAR only has curve data for Arkansas right now. No warnings will play here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por ahora RydAR solo tiene datos de curvas de Arkansas. Aquí no sonarán advertencias."
+          }
+        }
+      }
+    },
+    "RydAR still decides when to warn. This only changes how a warning reaches you, and at least one way always stays on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR sigue decidiendo cuándo avisar. Esto solo cambia cómo te llega una advertencia, y siempre queda activada al menos una forma."
+          }
+        }
+      }
+    },
+    "RydAR's roads are a saved snapshot. It does not know about construction, closures, detours, or new or re-aligned roads, so a curve can differ from what RydAR says. Drive for what you see.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las carreteras de RydAR son una instantánea guardada. No conoce obras, cierres, desvíos ni carreteras nuevas o realineadas, así que una curva puede ser distinta de lo que dice RydAR. Conduce según lo que ves."
+          }
+        }
+      }
+    },
+    "Same as speed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Igual que la velocidad"
+          }
+        }
+      }
+    },
+    "Save": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
+          }
+        }
+      }
+    },
+    "Saved on this iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado en este iPhone"
+          }
+        }
+      }
+    },
+    "Saved on this iPhone only. Do not put your name or home address in the note. Nothing is sent unless you email or share your reports from Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se guarda solo en este iPhone. No pongas tu nombre ni tu dirección en la nota. No se envía nada a menos que envíes por correo o compartas tus reportes desde Ajustes."
+          }
+        }
+      }
+    },
+    "Saved on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado en este iPhone."
+          }
+        }
+      }
+    },
+    "Screen only": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo pantalla"
+          }
+        }
+      }
+    },
+    "Set a parent passcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Definir un código parental"
+          }
+        }
+      }
+    },
+    "Set up before you drive and leave the phone alone while moving. Warnings are advice from road records, not a guarantee. Posted signs, the road, and the weather come first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configúralo antes de conducir y no uses el teléfono mientras te mueves. Las advertencias son consejos basados en registros de carreteras, no una garantía. Las señales, la carretera y el clima van primero."
+          }
+        }
+      }
+    },
+    "Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        }
+      }
+    },
+    "Share anonymous curve data": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir datos anónimos de curvas"
+          }
+        }
+      }
+    },
+    "Share my reports…": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir mis reportes…"
+          }
+        }
+      }
+    },
+    "Share my week…": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir mi semana…"
+          }
+        }
+      }
+    },
+    "Shared anonymously.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartido de forma anónima."
+          }
+        }
+      }
+    },
+    "Sharing anonymous curve data": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir datos anónimos de curvas"
+          }
+        }
+      }
+    },
+    "Sharing anonymous curve data is off.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir datos anónimos de curvas está desactivado."
+          }
+        }
+      }
+    },
+    "Sharing anonymous curve data is on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir datos anónimos de curvas está activado."
+          }
+        }
+      }
+    },
+    "Sharing is your choice": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir es tu decisión"
+          }
+        }
+      }
+    },
+    "Shown as a dashed line with diamond markers.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se muestra como una línea discontinua con marcadores en rombo."
+          }
+        }
+      }
+    },
+    "Shown as a solid line with round markers.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se muestra como una línea continua con marcadores redondos."
+          }
+        }
+      }
+    },
+    "Sound off": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonido desactivado"
+          }
+        }
+      }
+    },
+    "Sound on": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonido activado"
+          }
+        }
+      }
+    },
+    "Speed advice": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consejo de velocidad"
+          }
+        }
+      }
+    },
+    "Speed units": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unidades de velocidad"
+          }
+        }
+      }
+    },
+    "Speed unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad desconocida"
+          }
+        }
+      }
+    },
+    "Spoken warnings": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advertencias habladas"
+          }
+        }
+      }
+    },
+    "Spoken warnings only. No screen or camera.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo advertencias habladas. Sin pantalla ni cámara."
+          }
+        }
+      }
+    },
+    "Standing still": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detenido"
+          }
+        }
+      }
+    },
+    "Start anyway": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar de todos modos"
+          }
+        }
+      }
+    },
+    "Start this trip": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar este viaje"
+          }
+        }
+      }
+    },
+    "Start trip": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar viaje"
+          }
+        }
+      }
+    },
+    "Start trip, finding your location": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar viaje, buscando tu ubicación"
+          }
+        }
+      }
+    },
+    "Stops warnings until you resume.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detiene las advertencias hasta que reanudes."
+          }
+        }
+      }
+    },
+    "Storage used": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almacenamiento usado"
+          }
+        }
+      }
+    },
+    "Suggested range %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rango sugerido %@"
+          }
+        }
+      }
+    },
+    "Suggested speed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad sugerida"
+          }
+        }
+      }
+    },
+    "Suggested speed too high": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad sugerida demasiado alta"
+          }
+        }
+      }
+    },
+    "Suggested speed too low": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad sugerida demasiado baja"
+          }
+        }
+      }
+    },
+    "Suggested speed: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad sugerida: %@"
+          }
+        }
+      }
+    },
+    "System": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistema"
+          }
+        }
+      }
+    },
+    "Teen driver": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conductor adolescente"
+          }
+        }
+      }
+    },
+    "Teen driver and parents": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conductor adolescente y padres"
+          }
+        }
+      }
+    },
+    "Teen driver mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo conductor adolescente"
+          }
+        }
+      }
+    },
+    "Teen driver mode speaks the same curve warnings, with two buzzes before each one, no camera, and a screen that can sleep.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modo Conductor adolescente dice las mismas advertencias de curvas, con dos vibraciones antes de cada una, sin cámara y con una pantalla que puede apagarse."
+          }
+        }
+      }
+    },
+    "That is not a RydAR curve ID. Leave it empty if you do not have one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese no es un ID de curva de RydAR. Déjalo vacío si no tienes uno."
+          }
+        }
+      }
+    },
+    "The curve has a radius of %@. The tighter the curve, the slower the safe speed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La curva tiene un radio de %@. Cuanto más cerrada es la curva, más baja es la velocidad segura."
+          }
+        }
+      }
+    },
+    "The parent lock is on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El bloqueo parental está activado."
+          }
+        }
+      }
+    },
+    "The range allows for the road tilting 2 percent either way. The spoken speed is the low end of the range, rounded down.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El rango contempla una inclinación de la carretera del 2 por ciento hacia cualquier lado. La velocidad hablada es el extremo inferior del rango, redondeado hacia abajo."
+          }
+        }
+      }
+    },
+    "The road is listed as paved, but the camera saw gravel, so RydAR used the unpaved numbers.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carretera figura como pavimentada, pero la cámara vio grava, así que RydAR usó los valores de carretera sin pavimentar."
+          }
+        }
+      }
+    },
+    "The road is recorded as paved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carretera figura como pavimentada."
+          }
+        }
+      }
+    },
+    "The road is recorded as unpaved, so RydAR allows for less grip.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carretera figura como sin pavimentar, así que RydAR considera menos agarre."
+          }
+        }
+      }
+    },
+    "The server also holds a hash of the signing key and its public key, with a replay counter. Those records are deleted after 180 days without use, and sooner is not possible per person because they are not linked to you.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor también guarda un hash de la clave de firma y su clave pública, con un contador contra repeticiones. Esos registros se eliminan tras 180 días sin uso, y antes no es posible por persona porque no están vinculados a ti."
+          }
+        }
+      }
+    },
+    "The two new passcodes do not match.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los dos códigos nuevos no coinciden."
+          }
+        }
+      }
+    },
+    "This build has no road data server set, so only the states already on this phone are available.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta versión no tiene un servidor de datos de carreteras configurado, así que solo están disponibles los estados que ya están en este teléfono."
+          }
+        }
+      }
+    },
+    "This is a guide from road records. It is not a posted speed limit. Signs, the road, and the weather come first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es una guía basada en registros de carreteras. No es un límite de velocidad señalizado. Las señales, la carretera y el clima van primero."
+          }
+        }
+      }
+    },
+    "This is a speed bump, not a lock-box. Deleting the app removes it, so a parent who needs more can also use Screen Time to stop app deletion. If you forget the passcode, delete and reinstall RydAR, which also erases its data on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto es un freno de velocidad, no una caja fuerte. Eliminar la app lo quita, así que un padre o madre que necesite más también puede usar Tiempo en pantalla para impedir que se eliminen apps. Si olvidas el código, elimina y reinstala RydAR, lo que también borra sus datos en este iPhone."
+          }
+        }
+      }
+    },
+    "This trip only.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo este viaje."
+          }
+        }
+      }
+    },
+    "Tire tread": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Banda de rodamiento"
+          }
+        }
+      }
+    },
+    "Too many wrong tries. Try again in %lld minutes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Too many wrong tries. Try again in %lld minute."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Too many wrong tries. Try again in %lld minutes."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Demasiados intentos fallidos. Vuelve a intentarlo en %lld minuto."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Demasiados intentos fallidos. Vuelve a intentarlo en %lld minutos."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Trip did not start": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El viaje no se inició"
+          }
+        }
+      }
+    },
+    "Trip paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viaje en pausa"
+          }
+        }
+      }
+    },
+    "Trips": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viajes"
+          }
+        }
+      }
+    },
+    "Trips and history are deleted for good. RydAR starts over.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los viajes y el historial se eliminan definitivamente. RydAR vuelve a empezar."
+          }
+        }
+      }
+    },
+    "Trips in Teen driver mode are never shared, whatever the switch says. Their data stays on this iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los viajes en modo Conductor adolescente nunca se comparten, sin importar el interruptor. Sus datos se quedan en este iPhone."
+          }
+        }
+      }
+    },
+    "Trips need Precise Location to match the curve you're approaching.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los viajes necesitan Ubicación precisa para identificar la curva a la que te acercas."
+          }
+        }
+      }
+    },
+    "Trips need your location to find the curves ahead.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los viajes necesitan tu ubicación para encontrar las curvas que vienen."
+          }
+        }
+      }
+    },
+    "Trips, history, what RydAR learned, road reports, the teen lock, and the key that signs shared passes are deleted for good. RydAR starts over. Road data stays. Passes already shared carry no name or device ID, so they cannot be found and deleted one by one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los viajes, el historial, lo que RydAR aprendió, los reportes de carreteras, el bloqueo para adolescentes y la clave que firma los pases compartidos se eliminan definitivamente. RydAR vuelve a empezar. Los datos de carreteras se conservan. Los pases ya compartidos no llevan nombre ni ID de dispositivo, así que no se pueden encontrar y eliminar uno por uno."
+          }
+        }
+      }
+    },
+    "Turn it on only with the phone mounted and the camera facing the road.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actívala solo con el teléfono montado y la cámara hacia la carretera."
+          }
+        }
+      }
+    },
+    "Turn off the parent lock": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar el bloqueo parental"
+          }
+        }
+      }
+    },
+    "Turn on Precise Location": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa la Ubicación precisa"
+          }
+        }
+      }
+    },
+    "Turn on location in Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa la ubicación en Ajustes"
+          }
+        }
+      }
+    },
+    "Turn on paved or unpaved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa pavimentadas o sin pavimentar."
+          }
+        }
+      }
+    },
+    "Turn sharing on": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar compartir"
+          }
+        }
+      }
+    },
+    "Two vibrations and a banner, no voice. For a loud cabin or a helmet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dos vibraciones y un aviso, sin voz. Para una cabina ruidosa o un casco."
+          }
+        }
+      }
+    },
+    "Two vibrations, then a spoken warning. This is the standard.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dos vibraciones y luego una advertencia hablada. Es lo estándar."
+          }
+        }
+      }
+    },
+    "Units": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unidades"
+          }
+        }
+      }
+    },
+    "Unlock Driver": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear Conductor"
+          }
+        }
+      }
+    },
+    "Unnamed road": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carretera sin nombre"
+          }
+        }
+      }
+    },
+    "Unpaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin pavimentar"
+          }
+        }
+      }
+    },
+    "Unpaved road": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carretera sin pavimentar"
+          }
+        }
+      }
+    },
+    "Unpaved road, day": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carretera sin pavimentar, de día"
+          }
+        }
+      }
+    },
+    "Unpaved road, night": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carretera sin pavimentar, de noche"
+          }
+        }
+      }
+    },
+    "Uploads are off.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las cargas están desactivadas."
+          }
+        }
+      }
+    },
+    "Use 4 to 6 digits.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa de 4 a 6 dígitos."
+          }
+        }
+      }
+    },
+    "Use metric": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar sistema métrico"
+          }
+        }
+      }
+    },
+    "Use standard advice": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar el consejo estándar"
+          }
+        }
+      }
+    },
+    "Use the camera check": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar la revisión con cámara"
+          }
+        }
+      }
+    },
+    "Using road records": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usando registros de carreteras"
+          }
+        }
+      }
+    },
+    "Version": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión"
+          }
+        }
+      }
+    },
+    "Vibration only": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo vibración"
+          }
+        }
+      }
+    },
+    "Voice and vibration": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz y vibración"
+          }
+        }
+      }
+    },
+    "Voice, vibration, and screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz, vibración y pantalla"
+          }
+        }
+      }
+    },
+    "Voice, vibration, and the banner together.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz, vibración y el aviso a la vez."
+          }
+        }
+      }
+    },
+    "Waiting for location": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando la ubicación"
+          }
+        }
+      }
+    },
+    "Warned for a curve that isn't there": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisó de una curva que no existe"
+          }
+        }
+      }
+    },
+    "Warning style": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estilo de advertencia"
+          }
+        }
+      }
+    },
+    "Warnings": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advertencias"
+          }
+        }
+      }
+    },
+    "Warnings are on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las advertencias están activadas."
+          }
+        }
+      }
+    },
+    "Warnings come earlier on %lld roads where you tend to brake late.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Warnings come earlier on %lld road where you tend to brake late."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Warnings come earlier on %lld roads where you tend to brake late."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Las advertencias llegan antes en %lld carretera donde sueles frenar tarde."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Las advertencias llegan antes en %lld carreteras donde sueles frenar tarde."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Warnings paused.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advertencias en pausa."
+          }
+        }
+      }
+    },
+    "Warnings start again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las advertencias vuelven a activarse."
+          }
+        }
+      }
+    },
+    "Warnings will come earlier": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las advertencias llegarán antes"
+          }
+        }
+      }
+    },
+    "Watching for curves.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atento a las curvas."
+          }
+        }
+      }
+    },
+    "What Reset all data does": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que hace Restablecer todos los datos"
+          }
+        }
+      }
+    },
+    "What cannot be deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que no se puede eliminar"
+          }
+        }
+      }
+    },
+    "What did you see? (optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué viste? (opcional)"
+          }
+        }
+      }
+    },
+    "What is wrong": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué está mal"
+          }
+        }
+      }
+    },
+    "What sharing sends": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que envía compartir"
+          }
+        }
+      }
+    },
+    "What stays on this iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que se queda en este iPhone"
+          }
+        }
+      }
+    },
+    "Who's driving?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Quién conduce?"
+          }
+        }
+      }
+    },
+    "Why this speed?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Por qué esta velocidad?"
+          }
+        }
+      }
+    },
+    "Wrong passcode.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código incorrecto."
+          }
+        }
+      }
+    },
+    "Wrong passcode. %lld tries left.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Wrong passcode. %lld try left."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Wrong passcode. %lld tries left."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Código incorrecto. Queda %lld intento."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Código incorrecto. Quedan %lld intentos."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "You": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tú"
+          }
+        }
+      }
+    },
+    "You can change this in Settings at any time. It starts off.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes cambiarlo en Ajustes en cualquier momento. Empieza desactivado."
+          }
+        }
+      }
+    },
+    "You said your tires are worn, so the grip is lowered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dijiste que tus neumáticos están desgastados, así que el agarre se reduce."
+          }
+        }
+      }
+    },
+    "You tend to brake late here. Warnings will come earlier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sueles frenar tarde aquí. Las advertencias llegarán antes."
+          }
+        }
+      }
+    },
+    "You tend to brake late on tight gravel. Warnings will come earlier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sueles frenar tarde en grava con curvas cerradas. Las advertencias llegarán antes."
+          }
+        }
+      }
+    },
+    "You went %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iba a %@"
+          }
+        }
+      }
+    },
+    "Your location": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu ubicación"
+          }
+        }
+      }
+    },
+    "Your tires are worn out. Replace them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus neumáticos están gastados. Cámbialos."
+          }
+        }
+      }
+    },
+    "Your trips, the curves you passed and how fast, what RydAR learned about when you tend to brake, road reports you wrote, and the teen lock if you set one. None of it has your name, and none of it leaves this iPhone unless you share it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus viajes, las curvas que recorriste y a qué velocidad, lo que RydAR aprendió sobre cuándo sueles frenar, los reportes de carreteras que escribiste y el bloqueo para adolescentes si lo definiste. Nada de esto lleva tu nombre y nada sale de este iPhone a menos que lo compartas."
+          }
+        }
+      }
+    },
+    "Zoom in, or search.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acércate o busca."
+          }
+        }
+      }
+    },
+    "km/h": {
+      "extractionState": "manual",
+      "shouldTranslate": false,
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "km/h"
+          }
+        }
+      }
+    },
+    "mph": {
+      "extractionState": "manual",
+      "shouldTranslate": false,
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mph"
+          }
+        }
+      }
+    },
+    "now": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ahora"
+          }
+        }
+      }
+    },
+    "rydar.org": {
+      "extractionState": "manual",
+      "shouldTranslate": false,
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rydar.org"
+          }
+        }
+      }
+    },
+    "© OpenStreetMap contributors": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© colaboradores de OpenStreetMap"
+          }
+        }
+      }
+    },
+    "—": {
+      "extractionState": "manual",
+      "shouldTranslate": false,
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "—"
+          }
+        }
+      }
+    },
+    "Phone volume is low. Spoken warnings may be hard to hear.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El volumen del teléfono está bajo. Puede costar oír los avisos hablados."
+          }
+        }
+      }
+    },
+    "This trip has been parked for 30 minutes. Warnings are still on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este viaje lleva 30 minutos detenido. Las advertencias siguen activas."
+          }
+        }
+      }
+    },
+    "End trip": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminar viaje"
+          }
+        }
+      }
+    },
+    "A good mount": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un buen soporte"
+          }
+        }
+      }
+    },
+    "1. Put the phone in a mount on the dash or windshield, upright in portrait.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Pon el teléfono en un soporte en el tablero o el parabrisas, vertical."
+          }
+        }
+      }
+    },
+    "2. Point the back camera at the road ahead, not the hood or the sky.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Apunta la cámara trasera a la carretera de adelante, no al cofre ni al cielo."
+          }
+        }
+      }
+    },
+    "3. Keep the screen level left to right. Check again here before you drive.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Mantén la pantalla nivelada de izquierda a derecha. Vuelve a revisar aquí antes de manejar."
+          }
+        }
+      }
+    },
+    "Curve warnings use GPS and work in any position. Only the camera surface check needs an upright, forward-facing mount. If you cannot mount the phone that way, turn the camera check off in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las advertencias de curvas usan el GPS y funcionan en cualquier posición. Solo la revisión de superficie con la cámara necesita un soporte vertical que mire hacia adelante. Si no puedes montar el teléfono así, desactiva la revisión con cámara en Ajustes."
+          }
+        }
+      }
+    },
+    "Check the mount": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar el soporte"
+          }
+        }
+      }
+    },
+    "Mount looks good": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El soporte se ve bien"
+          }
+        }
+      }
+    },
+    "Upright in portrait with the camera facing the road. The camera check can read the surface from here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertical, con la cámara hacia la carretera. La revisión con cámara puede leer la superficie desde aquí."
+          }
+        }
+      }
+    },
+    "Phone is upside down": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El teléfono está al revés"
+          }
+        }
+      }
+    },
+    "Turn it right side up, with the top of the screen up. The camera check reads the road wrongly upside down.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dale la vuelta, con la parte superior de la pantalla hacia arriba. La revisión con cámara lee mal la carretera al revés."
+          }
+        }
+      }
+    },
+    "Phone is sideways": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El teléfono está de lado"
+          }
+        }
+      }
+    },
+    "RydAR runs in portrait. In landscape, curve warnings still work, but the camera check looks at the wrong part of the picture. Turn the camera check off or mount the phone in portrait.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR funciona en vertical. En horizontal las advertencias de curvas siguen funcionando, pero la revisión con cámara mira la parte equivocada de la imagen. Desactiva la revisión con cámara o monta el teléfono en vertical."
+          }
+        }
+      }
+    },
+    "Phone is tilted to one side": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El teléfono está inclinado hacia un lado"
+          }
+        }
+      }
+    },
+    "Straighten it so the screen is level left to right. A slanted picture makes the camera check read the wrong strip of road.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enderézalo para que la pantalla quede nivelada de izquierda a derecha. Una imagen ladeada hace que la revisión con cámara lea la franja equivocada de la carretera."
+          }
+        }
+      }
+    },
+    "Phone is lying flat": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El teléfono está acostado"
+          }
+        }
+      }
+    },
+    "On a seat or in a lap the camera sees the floor or the roof. Curve warnings still work. For the camera check, put the phone upright in a mount with the camera facing the road.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En un asiento o en el regazo, la cámara ve el piso o el techo. Las advertencias de curvas siguen funcionando. Para la revisión con cámara, pon el teléfono vertical en un soporte con la cámara hacia la carretera."
+          }
+        }
+      }
+    },
+    "Camera points too high": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cámara apunta demasiado alto"
+          }
+        }
+      }
+    },
+    "Camera points too low": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cámara apunta demasiado bajo"
+          }
+        }
+      }
+    },
+    "Tilt the top of the phone toward the road until the camera sees the pavement, not the sky.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclina la parte superior del teléfono hacia la carretera hasta que la cámara vea el pavimento, no el cielo."
+          }
+        }
+      }
+    },
+    "Raise the phone so the camera sees the road ahead, not the dashboard. Keep it within about 25 degrees of upright.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levanta el teléfono para que la cámara vea la carretera de adelante, no el tablero. Mantenlo a menos de unos 25 grados de la vertical."
+          }
+        }
+      }
+    },
+    "Checking the mount": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisando el soporte"
+          }
+        }
+      }
+    },
+    "Hold the phone steady for a moment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostén el teléfono firme un momento."
+          }
+        }
+      }
+    },
+    "This iPhone has no motion sensor, so the mount cannot be checked.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este iPhone no tiene sensor de movimiento, así que no se puede revisar el soporte."
+          }
+        }
+      }
+    },
+    "I'm a passenger": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soy pasajero"
+          }
+        }
+      }
+    },
+    "Someone else is driving. No spoken warnings or vibration, nothing saved or shared. Shows the curve ahead.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra persona conduce. Sin avisos hablados ni vibración, no se guarda ni se comparte nada. Muestra la curva que viene."
+          }
+        }
+      }
+    },
+    "Passenger view · no sound": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista de pasajero · sin sonido"
+          }
+        }
+      }
+    },
+    "Not driving": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No conduzco"
+          }
+        }
+      }
+    },
+    "Start passenger view": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar vista de pasajero"
+          }
+        }
+      }
+    },
+    "Choose Driver if you are driving. Passenger view never speaks or vibrates.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige Conductor si vas conduciendo. La vista de pasajero nunca habla ni vibra."
+          }
+        }
+      }
+    },
+    "Camera check paused because the phone is hot. Curve warnings stay on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión con cámara en pausa porque el teléfono está caliente. Las advertencias de curvas siguen activas."
+          }
+        }
+      }
+    },
+    "Camera check paused because Low Power Mode is on. Curve warnings stay on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión con cámara en pausa porque el modo de bajo consumo está activado. Las advertencias de curvas siguen activas."
+          }
+        }
+      }
+    },
+    "Field validation": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Validación en campo"
+          }
+        }
+      }
+    },
+    "For volunteers checking RydAR's suggested speeds against real curve signs. Stays on this iPhone unless you share the file.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para voluntarios que comparan las velocidades sugeridas de RydAR con letreros de curva reales. Se queda en este iPhone a menos que compartas el archivo."
+          }
+        }
+      }
+    },
+    "Log a posted advisory sign": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar un letrero de velocidad sugerida"
+          }
+        }
+      }
+    },
+    "Stand on the shoulder or in a pull-off, within about 20 m of the sign, and face the direction the road runs toward the curve. Never stop in a travel lane. Entries stay on this iPhone until you share them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Párate en el acotamiento o en un apartadero, a unos 20 m del letrero, mirando en la dirección en que la carretera va hacia la curva. Nunca te detengas en un carril de circulación. Los registros se quedan en este iPhone hasta que los compartas."
+          }
+        }
+      }
+    },
+    "Posted advisory": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad indicada"
+          }
+        }
+      }
+    },
+    "Notes (optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notas (opcional)"
+          }
+        }
+      }
+    },
+    "Location": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubicación"
+          }
+        }
+      }
+    },
+    "Heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rumbo"
+          }
+        }
+      }
+    },
+    "Log this sign": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar este letrero"
+          }
+        }
+      }
+    },
+    "New sign": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letrero nuevo"
+          }
+        }
+      }
+    },
+    "No signs logged yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay letreros registrados."
+          }
+        }
+      }
+    },
+    "Logged (%lld)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrados (%lld)"
+          }
+        }
+      }
+    },
+    "Export CSV": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar CSV"
+          }
+        }
+      }
+    },
+    "The CSV has the columns tools/advisory_validation/validate.py reads. Nothing is uploaded by RydAR.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El CSV tiene las columnas que lee tools/advisory_validation/validate.py. RydAR no sube nada."
+          }
+        }
+      }
+    },
+    "Log a posted sign": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar un letrero"
+          }
+        }
+      }
+    },
+    "Finding your location": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscando tu ubicación"
+          }
+        }
+      }
+    },
+    "Location good to %lld m": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubicación con precisión de %lld m"
+          }
+        }
+      }
+    },
+    "Not available": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No disponible"
+          }
+        }
+      }
+    },
+    "Waiting for a location.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando una ubicación."
+          }
+        }
+      }
+    },
+    "Logged %lld mph.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrado: %lld mph."
+          }
+        }
+      }
+    },
+    "Location is not precise enough yet. Wait a few seconds in the open.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ubicación aún no es lo bastante precisa. Espera unos segundos al aire libre."
+          }
+        }
+      }
+    },
+    "Pick the number on the plaque.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige el número de la placa."
+          }
+        }
+      }
+    },
+    "Could not save this entry.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar este registro."
+          }
+        }
+      }
+    },
+    "Audio unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio no disponible."
+          }
+        }
+      }
+    },
+    "Audio unavailable. Warnings will vibrate and show on screen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio no disponible. Las advertencias vibrarán y se mostrarán en pantalla."
+          }
+        }
+      }
+    },
+    "Audio interrupted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio interrumpido."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

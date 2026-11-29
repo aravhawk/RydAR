@@ -12,11 +12,11 @@ enum TreadChoice: String, CaseIterable, Identifiable {
 
     var detail: String {
         switch self {
-        case .fresh: return "About 10/32"
-        case .half: return "About 6/32"
-        case .low: return "About 4/32"
-        case .bars: return "2/32 or less"
-        case .unsure: return "Use standard advice"
+        case .fresh: return String(localized: "About 10/32")
+        case .half: return String(localized: "About 6/32")
+        case .low: return String(localized: "About 4/32")
+        case .bars: return String(localized: "2/32 or less")
+        case .unsure: return String(localized: "Use standard advice")
         }
     }
 

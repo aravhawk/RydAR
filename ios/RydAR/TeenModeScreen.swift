@@ -28,7 +28,7 @@ struct PasscodeSheet: View {
             Form {
                 Section {
                     if purpose != .create {
-                        SecureField(purpose == .change ? "Current passcode" : "Parent passcode", text: $current)
+                        SecureField(LocalizedStringKey(purpose == .change ? "Current passcode" : "Parent passcode"), text: $current)
                             .keyboardType(.numberPad)
                             .accessibilityIdentifier("passcodeCurrent")
                     }
@@ -41,15 +41,15 @@ struct PasscodeSheet: View {
                             .accessibilityIdentifier("passcodeAgain")
                     }
                 } footer: {
-                    Text(message)
+                    Text(localizedText(message))
                 }
                 if let errorText {
-                    Text(errorText)
+                    Text(localizedText(errorText))
                         .foregroundStyle(.red)
                         .accessibilityIdentifier("passcodeError")
                 }
             }
-            .navigationTitle(title)
+            .navigationTitle(localizedText(title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -65,7 +65,7 @@ struct PasscodeSheet: View {
 
     private func submit() {
         if purpose != .verify && fresh != again {
-            errorText = "The two new passcodes do not match."
+            errorText = String(localized: "The two new passcodes do not match.")
             return
         }
         if let problem = onSubmit(current, fresh) {
@@ -82,10 +82,10 @@ enum TeenLockMessages {
         case .accepted:
             return nil
         case .wrong(let left):
-            return left > 0 ? "Wrong passcode. \(left) \(left == 1 ? "try" : "tries") left." : "Wrong passcode."
+            return left > 0 ? String(localized: "Wrong passcode. \(left) tries left.") : String(localized: "Wrong passcode.")
         case .lockedOut(let until):
             let minutes = max(1, Int((until.timeIntervalSince(now) / 60).rounded(.up)))
-            return "Too many wrong tries. Try again in \(minutes) \(minutes == 1 ? "minute" : "minutes")."
+            return String(localized: "Too many wrong tries. Try again in \(minutes) minutes.")
         }
     }
 }
@@ -103,8 +103,8 @@ struct TeenModeScreen: View {
     var body: some View {
         List {
             Section {
-                Text(TeenCopy.intro)
-                Text(TeenCopy.neverDoes)
+                Text(localizedText(TeenCopy.intro))
+                Text(localizedText(TeenCopy.neverDoes))
             } header: {
                 Text("Teen driver mode").textCase(nil)
             }
@@ -125,12 +125,12 @@ struct TeenModeScreen: View {
             } header: {
                 Text("My week").textCase(nil)
             } footer: {
-                Text(TeenCopy.weekFooter)
+                Text(localizedText(TeenCopy.weekFooter))
             }
 
             Section {
-                Text(TeenCopy.lockConsent)
-                Text(TeenCopy.lockLimits)
+                Text(localizedText(TeenCopy.lockConsent))
+                Text(localizedText(TeenCopy.lockLimits))
                 if lockOn {
                     Text("The parent lock is on.")
                         .font(.headline)
@@ -162,7 +162,7 @@ struct TeenModeScreen: View {
                         lockOn = true
                         return nil
                     } catch {
-                        return "Use 4 to 6 digits."
+                        return String(localized: "Use 4 to 6 digits.")
                     }
                 }, onDone: { sheet = nil })
             case .change:
@@ -172,7 +172,7 @@ struct TeenModeScreen: View {
                         try TeenLock().setPasscode(new)
                         return nil
                     } catch {
-                        return "Use 4 to 6 digits."
+                        return String(localized: "Use 4 to 6 digits.")
                     }
                 }, onDone: { sheet = nil })
             case .turnOff:

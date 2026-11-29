@@ -36,3 +36,8 @@ enum LiveTripDebrief {
         TripScreenDebrief()
     }
 }
+
+// Linux Foundation has no String(localized:); the app's English text is the key.
+extension String {
+    init(localized value: String) { self = value }
+}
