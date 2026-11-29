@@ -21,13 +21,13 @@ final class SignLogTests: XCTestCase {
         )
     }
 
-    private var goldenEntries: [PostedSignEntry] {
+    private lazy var goldenEntries: [PostedSignEntry] = {
         [
             sign(35.980727, -94.201054, 40, heading: nil, notes: "sign says \"WINDING ROAD\" too", minute: 2),
             sign(35.847435, -94.455221, 35, heading: 271.2, notes: "", minute: 0),
             sign(35.770748, -94.431796, 30, heading: 130.4, notes: "after the bridge, gravel shoulder", minute: 1),
         ]
-    }
+    }()
 
     func testTheHeaderMatchesTheValidationTemplate() {
         XCTAssertEqual(SignLogCSV.header, "lat,lon,advisory_mph,photo_filename,heading,notes")
