@@ -71,33 +71,41 @@ class NationalCounts(unittest.TestCase):
 
         self.root = Path(tempfile.mkdtemp())
         (self.root / "data").mkdir()
-        (self.root / "docs/results").mkdir(parents=True)
-        report = {"generated_utc": "x", "states": [
-            {"code": "TX", "curves_app_eligible": 7, "extract_last_modified": "Sat, 28 Nov 2026 01:28:48 GMT"},
-            {"code": "AL", "curves_app_eligible": 5},
-        ]}
         manifest = {"version": 1, "generated": "2026-11-29", "packs": [
-            {"code": "AL", "curves": 9, "sha256": "ab", "bytes": 3, "source_extract_date": "2026-11-28",
-             "counties": {"Baldwin": {"curves": 4, "paved": 1}, "Mobile": 5}},
+            {"code": "AL", "curves": 9, "sha256": "ab", "bytes": 3, "source_extract_date": "2026-11-28"},
+            {"code": "VA", "curves": 7, "source_extract_date": "2026-11-28"},
             {"code": "ZZ", "curves": 1},
         ]}
-        (self.root / "docs/results/ws3-nationwide.json").write_text(json.dumps(report))
+        counties = {"generated": "2026-11-29", "states": {
+            "AL": {"curves": 9, "counties": [{"fips": "01001", "name": "Autauga", "curves": 4}, {"fips": "01003", "name": "Baldwin", "curves": 5}]},
+        }}
         (self.root / "data/state-manifest.json").write_text(json.dumps(manifest))
+        (self.root / "data/county-counts.json").write_text(json.dumps(counties))
 
-    def test_manifest_beats_report_and_unknown_codes_are_ignored(self):
+    def test_manifest_counts_with_fips_keyed_counties(self):
         from national import load_external, state_entry
 
         records, provenance = load_external(self.root)
-        self.assertEqual(records["AL"]["curves"], 9)
-        self.assertEqual(records["TX"]["status"], "built")
-        self.assertEqual(records["TX"]["source_date"], "2026-11-28")
         self.assertNotIn("ZZ", records)
-        self.assertEqual(set(provenance), {"report", "manifest"})
+        self.assertEqual(set(provenance), {"manifest", "county_counts"})
         al = state_entry("AL", records["AL"], None)
-        self.assertEqual(al["county_count"], 2)
-        self.assertEqual(al["counties"]["Baldwin"], {"curves": 4, "paved": 1, "unpaved": 3})
-        self.assertIsNone(al["counties"]["Mobile"]["paved"])
+        self.assertEqual((al["curves"], al["county_count"], al["status"]), (9, 2, "pack"))
+        self.assertEqual(al["counties"]["01003"], {"name": "Baldwin", "curves": 5})
         self.assertIsNone(al["paved"])
+        va = state_entry("VA", records["VA"], None)
+        self.assertEqual((va["curves"], va["counties"], va["county_count"]), (7, None, None))
+
+    def test_counties_that_do_not_sum_to_the_state_stop_the_run(self):
+        import json
+        from national import load_external
+
+        path = self.root / "data/county-counts.json"
+        data = json.loads(path.read_text())
+        data["states"]["AL"]["counties"][0]["curves"] = 3
+        data["states"]["AL"]["curves"] = 9
+        path.write_text(json.dumps(data))
+        with self.assertRaises(SystemExit):
+            load_external(self.root)
 
     def test_a_state_with_no_data_has_no_number(self):
         from national import state_entry

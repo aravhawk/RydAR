@@ -71,9 +71,9 @@ Per-county curve totals sum to the statewide total across 75 counties. 1 county 
 
 ## United States
 
-6,810,279 curves in 51 of 51 states and DC (43 with an installable state pack or the bundled database). Arkansas is counted from the Arkansas GIS Office centerlines in the shipped database; every other state from OpenStreetMap through the nationwide pipeline (`tools/osm/`). The two sources do not find the same bends: Arkansas counted from OpenStreetMap with the same app filter gives 77,144 curves, against 153,309 from the GIS file. Counts are therefore comparable between OpenStreetMap states, not between Arkansas and the rest.
+6,810,279 curves in 51 of 51 states and DC (51 with an installable state pack or the bundled database). Arkansas is counted from the Arkansas GIS Office centerlines in the shipped database; every other state from OpenStreetMap through the nationwide pipeline (`tools/osm/`), with per-county counts from `data/county-counts.json` (Census 2023 county boundaries). The two sources do not find the same bends: Arkansas counted from OpenStreetMap with the same app filter gives 77,144 curves, against 153,309 from the GIS file. Counts are therefore comparable between OpenStreetMap states, not between Arkansas and the rest.
 
-Inputs: `docs/results/ws3-nationwide.json` sha256 `89558e7cfc5f…`, `data/state-manifest.json` sha256 `a8e237cb4afe…`.
+Inputs: `data/county-counts.json` sha256 `7becde25e431…`, `data/state-manifest.json` sha256 `f2d5d90e214d…`.
 
 | State | Curves | Source | Status |
 | --- | ---: | --- | --- |
@@ -81,7 +81,7 @@ Inputs: `docs/results/ws3-nationwide.json` sha256 `89558e7cfc5f…`, `data/state
 | Alaska (AK) | 19,651 | OpenStreetMap via Geofabrik | pack |
 | Arizona (AZ) | 145,376 | OpenStreetMap via Geofabrik | pack |
 | Arkansas (AR) | 153,309 | Arkansas GIS Office road centerlines | database |
-| California (CA) | 853,576 | OpenStreetMap via Geofabrik | built |
+| California (CA) | 853,576 | OpenStreetMap via Geofabrik | pack |
 | Colorado (CO) | 169,566 | OpenStreetMap via Geofabrik | pack |
 | Connecticut (CT) | 46,323 | OpenStreetMap via Geofabrik | pack |
 | Delaware (DE) | 13,334 | OpenStreetMap via Geofabrik | pack |
@@ -89,12 +89,12 @@ Inputs: `docs/results/ws3-nationwide.json` sha256 `89558e7cfc5f…`, `data/state
 | Florida (FL) | 177,989 | OpenStreetMap via Geofabrik | pack |
 | Georgia (GA) | 175,638 | OpenStreetMap via Geofabrik | pack |
 | Hawaii (HI) | 16,546 | OpenStreetMap via Geofabrik | pack |
-| Idaho (ID) | 312,104 | OpenStreetMap via Geofabrik | built |
+| Idaho (ID) | 312,104 | OpenStreetMap via Geofabrik | pack |
 | Illinois (IL) | 100,109 | OpenStreetMap via Geofabrik | pack |
 | Indiana (IN) | 81,242 | OpenStreetMap via Geofabrik | pack |
 | Iowa (IA) | 39,154 | OpenStreetMap via Geofabrik | pack |
 | Kansas (KS) | 49,740 | OpenStreetMap via Geofabrik | pack |
-| Kentucky (KY) | 220,933 | OpenStreetMap via Geofabrik | built |
+| Kentucky (KY) | 220,933 | OpenStreetMap via Geofabrik | pack |
 | Louisiana (LA) | 51,943 | OpenStreetMap via Geofabrik | pack |
 | Maine (ME) | 48,759 | OpenStreetMap via Geofabrik | pack |
 | Maryland (MD) | 85,269 | OpenStreetMap via Geofabrik | pack |
@@ -110,21 +110,21 @@ Inputs: `docs/results/ws3-nationwide.json` sha256 `89558e7cfc5f…`, `data/state
 | New Jersey (NJ) | 68,116 | OpenStreetMap via Geofabrik | pack |
 | New Mexico (NM) | 90,229 | OpenStreetMap via Geofabrik | pack |
 | New York (NY) | 139,953 | OpenStreetMap via Geofabrik | pack |
-| North Carolina (NC) | 293,839 | OpenStreetMap via Geofabrik | built |
+| North Carolina (NC) | 293,839 | OpenStreetMap via Geofabrik | pack |
 | North Dakota (ND) | 76,151 | OpenStreetMap via Geofabrik | pack |
 | Ohio (OH) | 149,639 | OpenStreetMap via Geofabrik | pack |
 | Oklahoma (OK) | 73,795 | OpenStreetMap via Geofabrik | pack |
-| Oregon (OR) | 280,154 | OpenStreetMap via Geofabrik | built |
+| Oregon (OR) | 280,154 | OpenStreetMap via Geofabrik | pack |
 | Pennsylvania (PA) | 216,440 | OpenStreetMap via Geofabrik | pack |
 | Rhode Island (RI) | 12,088 | OpenStreetMap via Geofabrik | pack |
 | South Carolina (SC) | 104,721 | OpenStreetMap via Geofabrik | pack |
 | South Dakota (SD) | 25,825 | OpenStreetMap via Geofabrik | pack |
 | Tennessee (TN) | 100,989 | OpenStreetMap via Geofabrik | pack |
-| Texas (TX) | 295,472 | OpenStreetMap via Geofabrik | built |
+| Texas (TX) | 295,472 | OpenStreetMap via Geofabrik | pack |
 | Utah (UT) | 105,808 | OpenStreetMap via Geofabrik | pack |
 | Vermont (VT) | 45,099 | OpenStreetMap via Geofabrik | pack |
-| Virginia (VA) | 535,382 | OpenStreetMap via Geofabrik | built |
-| Washington (WA) | 231,143 | OpenStreetMap via Geofabrik | built |
+| Virginia (VA) | 535,382 | OpenStreetMap via Geofabrik | pack |
+| Washington (WA) | 231,143 | OpenStreetMap via Geofabrik | pack |
 | West Virginia (WV) | 74,363 | OpenStreetMap via Geofabrik | pack |
 | Wisconsin (WI) | 91,187 | OpenStreetMap via Geofabrik | pack |
 | Wyoming (WY) | 82,979 | OpenStreetMap via Geofabrik | pack |

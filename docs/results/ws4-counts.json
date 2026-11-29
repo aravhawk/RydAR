@@ -184,10 +184,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='AL'][0])\""
     },
     {
+      "id": "AL.counties_with_curves",
+      "description": "Alabama counties with at least one curve, from data/county-counts.json",
+      "value": 67,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['AL']['counties']))\""
+    },
+    {
       "id": "AK.curves",
       "description": "Alaska curves from data/state-manifest.json",
       "value": 19651,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='AK'][0])\""
+    },
+    {
+      "id": "AK.counties_with_curves",
+      "description": "Alaska counties with at least one curve, from data/county-counts.json",
+      "value": 30,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['AK']['counties']))\""
     },
     {
       "id": "AZ.curves",
@@ -196,10 +208,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='AZ'][0])\""
     },
     {
+      "id": "AZ.counties_with_curves",
+      "description": "Arizona counties with at least one curve, from data/county-counts.json",
+      "value": 15,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['AZ']['counties']))\""
+    },
+    {
       "id": "CA.curves",
-      "description": "California curves from docs/results/ws3-nationwide.json",
+      "description": "California curves from data/state-manifest.json",
       "value": 853576,
-      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='CA'][0])\""
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='CA'][0])\""
+    },
+    {
+      "id": "CA.counties_with_curves",
+      "description": "California counties with at least one curve, from data/county-counts.json",
+      "value": 58,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['CA']['counties']))\""
     },
     {
       "id": "CO.curves",
@@ -208,10 +232,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='CO'][0])\""
     },
     {
+      "id": "CO.counties_with_curves",
+      "description": "Colorado counties with at least one curve, from data/county-counts.json",
+      "value": 64,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['CO']['counties']))\""
+    },
+    {
       "id": "CT.curves",
       "description": "Connecticut curves from data/state-manifest.json",
       "value": 46323,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='CT'][0])\""
+    },
+    {
+      "id": "CT.counties_with_curves",
+      "description": "Connecticut counties with at least one curve, from data/county-counts.json",
+      "value": 9,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['CT']['counties']))\""
     },
     {
       "id": "DE.curves",
@@ -220,10 +256,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='DE'][0])\""
     },
     {
+      "id": "DE.counties_with_curves",
+      "description": "Delaware counties with at least one curve, from data/county-counts.json",
+      "value": 3,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['DE']['counties']))\""
+    },
+    {
       "id": "DC.curves",
       "description": "District of Columbia curves from data/state-manifest.json",
       "value": 1360,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='DC'][0])\""
+    },
+    {
+      "id": "DC.counties_with_curves",
+      "description": "District of Columbia counties with at least one curve, from data/county-counts.json",
+      "value": 1,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['DC']['counties']))\""
     },
     {
       "id": "FL.curves",
@@ -232,10 +280,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='FL'][0])\""
     },
     {
+      "id": "FL.counties_with_curves",
+      "description": "Florida counties with at least one curve, from data/county-counts.json",
+      "value": 67,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['FL']['counties']))\""
+    },
+    {
       "id": "GA.curves",
       "description": "Georgia curves from data/state-manifest.json",
       "value": 175638,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='GA'][0])\""
+    },
+    {
+      "id": "GA.counties_with_curves",
+      "description": "Georgia counties with at least one curve, from data/county-counts.json",
+      "value": 159,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['GA']['counties']))\""
     },
     {
       "id": "HI.curves",
@@ -244,10 +304,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='HI'][0])\""
     },
     {
+      "id": "HI.counties_with_curves",
+      "description": "Hawaii counties with at least one curve, from data/county-counts.json",
+      "value": 5,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['HI']['counties']))\""
+    },
+    {
       "id": "ID.curves",
-      "description": "Idaho curves from docs/results/ws3-nationwide.json",
+      "description": "Idaho curves from data/state-manifest.json",
       "value": 312104,
-      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='ID'][0])\""
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='ID'][0])\""
+    },
+    {
+      "id": "ID.counties_with_curves",
+      "description": "Idaho counties with at least one curve, from data/county-counts.json",
+      "value": 44,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['ID']['counties']))\""
     },
     {
       "id": "IL.curves",
@@ -256,10 +328,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='IL'][0])\""
     },
     {
+      "id": "IL.counties_with_curves",
+      "description": "Illinois counties with at least one curve, from data/county-counts.json",
+      "value": 102,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['IL']['counties']))\""
+    },
+    {
       "id": "IN.curves",
       "description": "Indiana curves from data/state-manifest.json",
       "value": 81242,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='IN'][0])\""
+    },
+    {
+      "id": "IN.counties_with_curves",
+      "description": "Indiana counties with at least one curve, from data/county-counts.json",
+      "value": 92,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['IN']['counties']))\""
     },
     {
       "id": "IA.curves",
@@ -268,16 +352,34 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='IA'][0])\""
     },
     {
+      "id": "IA.counties_with_curves",
+      "description": "Iowa counties with at least one curve, from data/county-counts.json",
+      "value": 99,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['IA']['counties']))\""
+    },
+    {
       "id": "KS.curves",
       "description": "Kansas curves from data/state-manifest.json",
       "value": 49740,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='KS'][0])\""
     },
     {
+      "id": "KS.counties_with_curves",
+      "description": "Kansas counties with at least one curve, from data/county-counts.json",
+      "value": 105,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['KS']['counties']))\""
+    },
+    {
       "id": "KY.curves",
-      "description": "Kentucky curves from docs/results/ws3-nationwide.json",
+      "description": "Kentucky curves from data/state-manifest.json",
       "value": 220933,
-      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='KY'][0])\""
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='KY'][0])\""
+    },
+    {
+      "id": "KY.counties_with_curves",
+      "description": "Kentucky counties with at least one curve, from data/county-counts.json",
+      "value": 120,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['KY']['counties']))\""
     },
     {
       "id": "LA.curves",
@@ -286,10 +388,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='LA'][0])\""
     },
     {
+      "id": "LA.counties_with_curves",
+      "description": "Louisiana counties with at least one curve, from data/county-counts.json",
+      "value": 64,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['LA']['counties']))\""
+    },
+    {
       "id": "ME.curves",
       "description": "Maine curves from data/state-manifest.json",
       "value": 48759,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='ME'][0])\""
+    },
+    {
+      "id": "ME.counties_with_curves",
+      "description": "Maine counties with at least one curve, from data/county-counts.json",
+      "value": 16,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['ME']['counties']))\""
     },
     {
       "id": "MD.curves",
@@ -298,10 +412,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MD'][0])\""
     },
     {
+      "id": "MD.counties_with_curves",
+      "description": "Maryland counties with at least one curve, from data/county-counts.json",
+      "value": 24,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['MD']['counties']))\""
+    },
+    {
       "id": "MA.curves",
       "description": "Massachusetts curves from data/state-manifest.json",
       "value": 99955,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MA'][0])\""
+    },
+    {
+      "id": "MA.counties_with_curves",
+      "description": "Massachusetts counties with at least one curve, from data/county-counts.json",
+      "value": 14,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['MA']['counties']))\""
     },
     {
       "id": "MI.curves",
@@ -310,10 +436,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MI'][0])\""
     },
     {
+      "id": "MI.counties_with_curves",
+      "description": "Michigan counties with at least one curve, from data/county-counts.json",
+      "value": 83,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['MI']['counties']))\""
+    },
+    {
       "id": "MN.curves",
       "description": "Minnesota curves from data/state-manifest.json",
       "value": 71760,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MN'][0])\""
+    },
+    {
+      "id": "MN.counties_with_curves",
+      "description": "Minnesota counties with at least one curve, from data/county-counts.json",
+      "value": 87,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['MN']['counties']))\""
     },
     {
       "id": "MS.curves",
@@ -322,10 +460,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MS'][0])\""
     },
     {
+      "id": "MS.counties_with_curves",
+      "description": "Mississippi counties with at least one curve, from data/county-counts.json",
+      "value": 82,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['MS']['counties']))\""
+    },
+    {
       "id": "MO.curves",
       "description": "Missouri curves from data/state-manifest.json",
       "value": 150073,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MO'][0])\""
+    },
+    {
+      "id": "MO.counties_with_curves",
+      "description": "Missouri counties with at least one curve, from data/county-counts.json",
+      "value": 115,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['MO']['counties']))\""
     },
     {
       "id": "MT.curves",
@@ -334,10 +484,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='MT'][0])\""
     },
     {
+      "id": "MT.counties_with_curves",
+      "description": "Montana counties with at least one curve, from data/county-counts.json",
+      "value": 56,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['MT']['counties']))\""
+    },
+    {
       "id": "NE.curves",
       "description": "Nebraska curves from data/state-manifest.json",
       "value": 32240,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NE'][0])\""
+    },
+    {
+      "id": "NE.counties_with_curves",
+      "description": "Nebraska counties with at least one curve, from data/county-counts.json",
+      "value": 93,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['NE']['counties']))\""
     },
     {
       "id": "NV.curves",
@@ -346,10 +508,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NV'][0])\""
     },
     {
+      "id": "NV.counties_with_curves",
+      "description": "Nevada counties with at least one curve, from data/county-counts.json",
+      "value": 17,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['NV']['counties']))\""
+    },
+    {
       "id": "NH.curves",
       "description": "New Hampshire curves from data/state-manifest.json",
       "value": 54190,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NH'][0])\""
+    },
+    {
+      "id": "NH.counties_with_curves",
+      "description": "New Hampshire counties with at least one curve, from data/county-counts.json",
+      "value": 10,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['NH']['counties']))\""
     },
     {
       "id": "NJ.curves",
@@ -358,10 +532,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NJ'][0])\""
     },
     {
+      "id": "NJ.counties_with_curves",
+      "description": "New Jersey counties with at least one curve, from data/county-counts.json",
+      "value": 21,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['NJ']['counties']))\""
+    },
+    {
       "id": "NM.curves",
       "description": "New Mexico curves from data/state-manifest.json",
       "value": 90229,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NM'][0])\""
+    },
+    {
+      "id": "NM.counties_with_curves",
+      "description": "New Mexico counties with at least one curve, from data/county-counts.json",
+      "value": 33,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['NM']['counties']))\""
     },
     {
       "id": "NY.curves",
@@ -370,10 +556,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NY'][0])\""
     },
     {
+      "id": "NY.counties_with_curves",
+      "description": "New York counties with at least one curve, from data/county-counts.json",
+      "value": 62,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['NY']['counties']))\""
+    },
+    {
       "id": "NC.curves",
-      "description": "North Carolina curves from docs/results/ws3-nationwide.json",
+      "description": "North Carolina curves from data/state-manifest.json",
       "value": 293839,
-      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='NC'][0])\""
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='NC'][0])\""
+    },
+    {
+      "id": "NC.counties_with_curves",
+      "description": "North Carolina counties with at least one curve, from data/county-counts.json",
+      "value": 100,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['NC']['counties']))\""
     },
     {
       "id": "ND.curves",
@@ -382,10 +580,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='ND'][0])\""
     },
     {
+      "id": "ND.counties_with_curves",
+      "description": "North Dakota counties with at least one curve, from data/county-counts.json",
+      "value": 53,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['ND']['counties']))\""
+    },
+    {
       "id": "OH.curves",
       "description": "Ohio curves from data/state-manifest.json",
       "value": 149639,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='OH'][0])\""
+    },
+    {
+      "id": "OH.counties_with_curves",
+      "description": "Ohio counties with at least one curve, from data/county-counts.json",
+      "value": 88,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['OH']['counties']))\""
     },
     {
       "id": "OK.curves",
@@ -394,10 +604,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='OK'][0])\""
     },
     {
+      "id": "OK.counties_with_curves",
+      "description": "Oklahoma counties with at least one curve, from data/county-counts.json",
+      "value": 77,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['OK']['counties']))\""
+    },
+    {
       "id": "OR.curves",
-      "description": "Oregon curves from docs/results/ws3-nationwide.json",
+      "description": "Oregon curves from data/state-manifest.json",
       "value": 280154,
-      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='OR'][0])\""
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='OR'][0])\""
+    },
+    {
+      "id": "OR.counties_with_curves",
+      "description": "Oregon counties with at least one curve, from data/county-counts.json",
+      "value": 36,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['OR']['counties']))\""
     },
     {
       "id": "PA.curves",
@@ -406,10 +628,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='PA'][0])\""
     },
     {
+      "id": "PA.counties_with_curves",
+      "description": "Pennsylvania counties with at least one curve, from data/county-counts.json",
+      "value": 67,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['PA']['counties']))\""
+    },
+    {
       "id": "RI.curves",
       "description": "Rhode Island curves from data/state-manifest.json",
       "value": 12088,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='RI'][0])\""
+    },
+    {
+      "id": "RI.counties_with_curves",
+      "description": "Rhode Island counties with at least one curve, from data/county-counts.json",
+      "value": 5,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['RI']['counties']))\""
     },
     {
       "id": "SC.curves",
@@ -418,10 +652,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='SC'][0])\""
     },
     {
+      "id": "SC.counties_with_curves",
+      "description": "South Carolina counties with at least one curve, from data/county-counts.json",
+      "value": 46,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['SC']['counties']))\""
+    },
+    {
       "id": "SD.curves",
       "description": "South Dakota curves from data/state-manifest.json",
       "value": 25825,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='SD'][0])\""
+    },
+    {
+      "id": "SD.counties_with_curves",
+      "description": "South Dakota counties with at least one curve, from data/county-counts.json",
+      "value": 66,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['SD']['counties']))\""
     },
     {
       "id": "TN.curves",
@@ -430,10 +676,22 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='TN'][0])\""
     },
     {
+      "id": "TN.counties_with_curves",
+      "description": "Tennessee counties with at least one curve, from data/county-counts.json",
+      "value": 95,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['TN']['counties']))\""
+    },
+    {
       "id": "TX.curves",
-      "description": "Texas curves from docs/results/ws3-nationwide.json",
+      "description": "Texas curves from data/state-manifest.json",
       "value": 295472,
-      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='TX'][0])\""
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='TX'][0])\""
+    },
+    {
+      "id": "TX.counties_with_curves",
+      "description": "Texas counties with at least one curve, from data/county-counts.json",
+      "value": 254,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['TX']['counties']))\""
     },
     {
       "id": "UT.curves",
@@ -442,22 +700,46 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='UT'][0])\""
     },
     {
+      "id": "UT.counties_with_curves",
+      "description": "Utah counties with at least one curve, from data/county-counts.json",
+      "value": 29,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['UT']['counties']))\""
+    },
+    {
       "id": "VT.curves",
       "description": "Vermont curves from data/state-manifest.json",
       "value": 45099,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='VT'][0])\""
     },
     {
+      "id": "VT.counties_with_curves",
+      "description": "Vermont counties with at least one curve, from data/county-counts.json",
+      "value": 14,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['VT']['counties']))\""
+    },
+    {
       "id": "VA.curves",
-      "description": "Virginia curves from docs/results/ws3-nationwide.json",
+      "description": "Virginia curves from data/state-manifest.json",
       "value": 535382,
-      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='VA'][0])\""
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='VA'][0])\""
+    },
+    {
+      "id": "VA.counties_with_curves",
+      "description": "Virginia counties with at least one curve, from data/county-counts.json",
+      "value": 133,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['VA']['counties']))\""
     },
     {
       "id": "WA.curves",
-      "description": "Washington curves from docs/results/ws3-nationwide.json",
+      "description": "Washington curves from data/state-manifest.json",
       "value": 231143,
-      "command": "python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('docs/results/ws3-nationwide.json'))['states'] if s['code']=='WA'][0])\""
+      "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='WA'][0])\""
+    },
+    {
+      "id": "WA.counties_with_curves",
+      "description": "Washington counties with at least one curve, from data/county-counts.json",
+      "value": 39,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['WA']['counties']))\""
     },
     {
       "id": "WV.curves",
@@ -466,16 +748,34 @@
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='WV'][0])\""
     },
     {
+      "id": "WV.counties_with_curves",
+      "description": "West Virginia counties with at least one curve, from data/county-counts.json",
+      "value": 55,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['WV']['counties']))\""
+    },
+    {
       "id": "WI.curves",
       "description": "Wisconsin curves from data/state-manifest.json",
       "value": 91187,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='WI'][0])\""
     },
     {
+      "id": "WI.counties_with_curves",
+      "description": "Wisconsin counties with at least one curve, from data/county-counts.json",
+      "value": 72,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['WI']['counties']))\""
+    },
+    {
       "id": "WY.curves",
       "description": "Wyoming curves from data/state-manifest.json",
       "value": 82979,
       "command": "python3 -c \"import json;print([p['curves'] for p in json.load(open('data/state-manifest.json'))['packs'] if p['code']=='WY'][0])\""
+    },
+    {
+      "id": "WY.counties_with_curves",
+      "description": "Wyoming counties with at least one curve, from data/county-counts.json",
+      "value": 23,
+      "command": "python3 -c \"import json;print(len(json.load(open('data/county-counts.json'))['states']['WY']['counties']))\""
     },
     {
       "id": "national.curves",
@@ -1190,14 +1490,14 @@
     "curves": 6810279,
     "states_with_counts": 51,
     "states_total": 51,
-    "states_in_app_pack": 43,
+    "states_in_app_pack": 51,
     "surface_known": {
       "states": 1,
       "curves": 153309,
       "paved": 48723,
       "unpaved": 104586
     },
-    "counties_with_counts": 75,
+    "counties_with_counts": 3144,
     "database_rows": 168357
   }
 }

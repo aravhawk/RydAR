@@ -274,12 +274,16 @@ def build_results(states: list[dict], stats: dict) -> dict:
     for code, entry in stats["states"].items():
         if entry["status"] == "database" or entry["curves"] is None:
             continue
-        origin = stats["generated_from"]["manifest" if entry["status"] == "pack" else "report"]["path"]
-        if entry["status"] == "pack":
-            command = f"python3 -c \"import json;print([p['curves'] for p in json.load(open('{origin}'))['packs'] if p['code']=='{code}'][0])\""
-        else:
-            command = f"python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('{origin}'))['states'] if s['code']=='{code}'][0])\""
+        origin = stats["generated_from"]["manifest"]["path"]
+        command = f"python3 -c \"import json;print([p['curves'] for p in json.load(open('{origin}'))['packs'] if p['code']=='{code}'][0])\""
         results["measured"].append({"id": f"{code}.curves", "description": f"{entry['name']} curves from {origin}", "value": entry["curves"], "command": command})
+        if entry["counties"]:
+            county_origin = stats["generated_from"]["county_counts"]["path"]
+            results["measured"].append({
+                "id": f"{code}.counties_with_curves", "description": f"{entry['name']} counties with at least one curve, from {county_origin}",
+                "value": entry["county_count"],
+                "command": f"python3 -c \"import json;print(len(json.load(open('{county_origin}'))['states']['{code}']['counties']))\"",
+            })
     results["measured"].append({"id": "national.curves", "description": "Sum of every state's curves", "value": stats["total"]["curves"], "command": f"python3 -c \"import json;print(json.load(open('web/content/stats.json'))['total']['curves'])\""})
     results["total"] = stats["total"]
     return results
@@ -381,12 +385,12 @@ def national_markdown(stats: dict) -> list[str]:
         f"{n(total['curves'])} curves in {total['states_with_counts']} of {total['states_total']} states and DC "
         f"({total['states_in_app_pack']} with an installable state pack or the bundled database). "
         "Arkansas is counted from the Arkansas GIS Office centerlines in the shipped database; every other state from "
-        "OpenStreetMap through the nationwide pipeline (§tools/osm/§). The two sources do not find the same bends: "
+        "OpenStreetMap through the nationwide pipeline (§tools/osm/§), with per-county counts from §data/county-counts.json§ (Census 2023 county boundaries). The two sources do not find the same bends: "
         "Arkansas counted from OpenStreetMap with the same app filter gives "
         f"{n(stats['states']['AR'].get('openstreetmap_curves_same_filter') or 0)} curves, against {n(stats['states']['AR']['curves'])} from the GIS file. "
         "Counts are therefore comparable between OpenStreetMap states, not between Arkansas and the rest.",
         "",
-        "Inputs: " + ", ".join(f"§{v['path']}§ sha256 §{v['sha256'][:12]}…§" for k, v in sources.items() if k in ("manifest", "report")) + ".",
+        "Inputs: " + ", ".join(f"§{v['path']}§ sha256 §{v['sha256'][:12]}…§" for k, v in sources.items() if k in ("manifest", "county_counts")) + ".",
         "",
         "| State | Curves | Source | Status |",
         "| --- | ---: | --- | --- |",

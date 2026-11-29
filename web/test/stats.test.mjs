@@ -36,7 +36,7 @@ test('stats.json was generated from the inputs in the repository', async () => {
   for (const [name, hash] of Object.entries(from.AR.public_map_sha256)) {
     assert.equal(await sha256(`${root}web/public/data/${name}`), hash, `${name} changed: rerun python3 tools/stats/generate_stats.py`);
   }
-  for (const key of ['manifest', 'report']) {
+  for (const key of ['manifest', 'county_counts']) {
     if (from[key]) assert.equal(await sha256(`${root}${from[key].path}`), from[key].sha256, `${from[key].path} changed: rerun python3 tools/stats/generate_stats.py`);
   }
 });
