@@ -76,7 +76,7 @@ func readExports(_ directory: String) -> Source {
                 let deflection = int(field())
                 let marker = int(field())
                 let exactField = field()
-                let exactBits: UInt64 = exactField.0 < exactField.1 ? Double(string(exactField))!.bitPattern : 0
+                let exactBits: UInt64 = exactField.0 < exactField.1 && (radius == 0 || exactRadiusMode) ? Double(string(exactField))!.bitPattern : 0
                 let key = fips + "\t" + county
                 var g = groupIndex[key]
                 if g == nil { g = Int32(rawGroups.count); groupIndex[key] = g; rawGroups.append((fips, county)) }
@@ -270,6 +270,9 @@ func coverageBlob(_ path: String?) -> [UInt8] {
     return w.finish()
 }
 
+let args = CommandLine.arguments
+let exactRadiusMode = args.contains("--exact-radius")
+
 func build(exportDir: String, outPath: String, blockSize: Int, statsPath: String?, coveragePath: String?, verify: Bool) {
     let started = Date()
     let source = readExports(exportDir)
@@ -331,6 +334,7 @@ func build(exportDir: String, outPath: String, blockSize: Int, statsPath: String
     print("\(chains.count) chains, \(blocks.count) blocks, \(names.count) unique names")
 
     var params = RydUParams.defaults
+    params.exactRadius = exactRadiusMode
     params.weights = trainWeights(source, cosines: params.cosQ)
 
     func encodeAll(params: RydUParams, collect: Bool, trackCosts: Bool) -> (streams: [[UInt8]], counts: [UInt32], costs: [Double]) {
@@ -512,7 +516,7 @@ func build(exportDir: String, outPath: String, blockSize: Int, statsPath: String
     let coverage = coverageBlob(coveragePath)
     let sections = [paramsBlob, groupsBlob, wordIndexBlob, wordData, nameIndexBlob, nameData, dirBlob, dataBlob, coverage]
     var header: [UInt8] = Array("RYDU".utf8)
-    header += [1, 0]
+    header += [1, exactRadiusMode ? 1 : 0]
     header += le16(blockSize)
     header += le32(source.count)
     header += le32(blocks.count)
@@ -570,7 +574,6 @@ func build(exportDir: String, outPath: String, blockSize: Int, statsPath: String
     }
 }
 
-let args = CommandLine.arguments
 func option(_ name: String) -> String? { args.firstIndex(of: name).flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
 switch args.count > 1 ? args[1] : "" {
 case "build":

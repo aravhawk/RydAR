@@ -14,6 +14,7 @@ final class RydUStoreTests: XCTestCase {
         var paved: Bool
         var radiusCode: Int
         var radiusExact: Double?
+        var exactRadius: Double
         var deflection: Int
         var x: [Int]
         var y: [Int]
@@ -25,7 +26,7 @@ final class RydUStoreTests: XCTestCase {
             let numbers = f[11].split(separator: " ").compactMap { Int($0) }
             return Line(
                 id: "\(f[0])-\(f[1])-\(f[2])", county: f[4], name: f[5], paved: f[6] == "1", radiusCode: Int(f[7])!,
-                radiusExact: f[10].isEmpty ? nil : Double(f[10]), deflection: Int(f[8])!,
+                radiusExact: Int(f[7])! == 0 ? Double(f[10]) : nil, exactRadius: Double(f[10])!, deflection: Int(f[8])!,
                 x: stride(from: 0, to: numbers.count, by: 2).map { numbers[$0] },
                 y: stride(from: 1, to: numbers.count, by: 2).map { numbers[$0] }
             )
@@ -86,6 +87,20 @@ final class RydUStoreTests: XCTestCase {
         }
         XCTAssertNil(reader.curve(id: "11001-18-99999999"))
         XCTAssertNil(reader.curve(id: "not an id"))
+    }
+
+    func testExactRadiusFileReturnsEveryRadiusBitForBit() throws {
+        let reader = try store(RydUFixtures.miniExactRadius)
+        let plain = try store(RydUFixtures.mini)
+        for line in expectedLines() {
+            let curve = try XCTUnwrap(reader.curve(id: line.id), line.id)
+            XCTAssertEqual(curve.radiusFeet.bitPattern, line.exactRadius.bitPattern, line.id)
+            let coded = try XCTUnwrap(plain.curve(id: line.id), line.id)
+            XCTAssertEqual(curve.coordinates.count, coded.coordinates.count)
+            XCTAssertEqual(curve.roadName, coded.roadName)
+            XCTAssertEqual(curve.deflectionDegrees, coded.deflectionDegrees)
+            XCTAssertLessThan(abs(curve.radiusFeet - coded.radiusFeet), 0.0100001)
+        }
     }
 
     func testSpokenAdvisoriesFromTheStoredRadiusEqualThoseFromTheSourceRadius() throws {

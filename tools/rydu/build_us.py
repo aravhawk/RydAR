@@ -52,6 +52,7 @@ def main() -> None:
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     parser.add_argument("--builder", type=Path, help="prebuilt rydu-build binary (default: swift build in tools/replay)")
     parser.add_argument("--no-verify", action="store_true")
+    parser.add_argument("--exact-radius", action="store_true", help="store every radius as the exact double of the records (about 6.7 bytes more per curve); default stores the 0.01 ft code that keeps every spoken output")
     args = parser.parse_args()
 
     states = sorted(s.upper() for s in args.states) if args.states else sorted(
@@ -79,6 +80,8 @@ def main() -> None:
                "--stats", str(args.out) + ".stats.json"]
     if args.coverage.exists():
         command += ["--coverage", str(args.coverage)]
+    if args.exact_radius:
+        command.append("--exact-radius")
     if not args.no_verify:
         command.append("--verify")
     subprocess.run(command, check=True)

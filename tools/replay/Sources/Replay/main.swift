@@ -555,6 +555,7 @@ case "equal":
     var mismatch: [String: Int] = [:]
     var examples: [String] = []
     var maxRadiusDelta = 0.0
+    var radiusBitDifferences = 0
     func bump(_ key: String, _ id: String) { mismatch[key, default: 0] += 1; if examples.count < 10 { examples.append("\(key) \(id)") } }
     for (id, a) in oldAll {
         guard let b = newAll[id] else { bump("missing_in_new", id); continue }
@@ -564,11 +565,12 @@ case "equal":
         if a.surface != b.surface { bump("surface_bit", id) }
         if radiusSignature(a.radiusFeet) != radiusSignature(b.radiusFeet) { bump("radius_signature", id) }
         maxRadiusDelta = max(maxRadiusDelta, abs(a.radiusFeet - b.radiusFeet))
+        if a.radiusFeet.bitPattern != b.radiusFeet.bitPattern { radiusBitDifferences += 1 }
         if String(format: "%.0f", a.deflectionDegrees) != String(format: "%.0f", b.deflectionDegrees) { bump("deflection_label", id) }
     }
     for id in newAll.keys where oldAll[id] == nil { bump("extra_in_new", id) }
     var result: [String: Any] = ["old_curves": oldAll.count, "new_curves": newAll.count, "mismatches": mismatch,
-                                 "max_radius_delta_ft": maxRadiusDelta, "examples": examples]
+                                 "max_radius_delta_ft": maxRadiusDelta, "radius_bit_differences": radiusBitDifferences, "examples": examples]
     result["all_identical"] = mismatch.isEmpty
     try writeJSON(result, to: cli.options["out"])
 

@@ -63,7 +63,7 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(fields[:6], ["05007", "15", "1234", "77", "Benton", "N Old Wire Rd"])
         self.assertEqual(fields[6], "0")
         self.assertEqual(int(fields[7]), 21137)
-        self.assertEqual(fields[10], "")
+        self.assertEqual(float(fields[10]), 211.37)
         numbers = [int(v) for v in fields[11].split()]
         self.assertEqual(numbers, [v for lon, lat in LINE for v in (round(lon * 1e5), round(lat * 1e5))])
         self.assertEqual(numbers[0], -9412345)
@@ -79,7 +79,7 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(unfixable[7], "0")
         self.assertEqual(float(unfixable[10]), 385.498702524539)
         self.assertEqual(normal[7], "15000")
-        self.assertEqual(normal[10], "")
+        self.assertEqual(float(normal[10]), 150.0)
         for radius in (50.0, 83.333, 120.5, 299.99, 300.01, 599.999):
             code, exact = rydc.quantize_radius(radius)
             if exact:

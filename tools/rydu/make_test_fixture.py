@@ -20,8 +20,10 @@ sys.path.insert(0, str(HERE))
 import export_records  # noqa: E402
 
 
-def build(builder: Path, export_dir: Path, out: Path, block: int, coverage: Path | None) -> bytes:
+def build(builder: Path, export_dir: Path, out: Path, block: int, coverage: Path | None, exact_radius: bool = False) -> bytes:
     command = [str(builder), "build", "--export", str(export_dir), "--out", str(out), "--block", str(block), "--verify"]
+    if exact_radius:
+        command.append("--exact-radius")
     if coverage:
         command += ["--coverage", str(coverage)]
     subprocess.run(command, check=True, capture_output=True)
@@ -52,6 +54,7 @@ def main() -> None:
     manifest["packs"] = [p for p in manifest["packs"] if p["code"] in ("DC", "RI")]
     (work / "mini-coverage.json").write_text(json.dumps(manifest))
     mini = build(args.builder, work / "mini", work / "mini.rydu", 8, work / "mini-coverage.json")
+    mini_exact = build(args.builder, work / "mini", work / "mini-exact.rydu", 8, work / "mini-coverage.json", exact_radius=True)
     delaware = build(args.builder, work / "delaware", work / "delaware.rydu", 64, None)
 
     expected = "\n".join(l for _, l in lines)
@@ -62,6 +65,7 @@ def main() -> None:
         f"/// mini: {len(mini)} bytes, 40 curves of DC and RI. delaware: {len(delaware)} bytes, all {13334} Delaware curves.",
         "enum RydUFixtures {",
         "    static var mini: Data { Data(base64Encoded: miniBase64)! }",
+        "    static var miniExactRadius: Data { Data(base64Encoded: miniExactRadiusBase64)! }",
         "    static var delaware: Data { Data(base64Encoded: delawareBase64)! }",
         "",
         "    /// The export lines (tools/rydu/export_records.py) the mini file was built from, in file order within each state.",
@@ -71,12 +75,14 @@ def main() -> None:
         "",
         f'    static let miniBase64 = "{base64.b64encode(mini).decode()}"',
         "",
+        f'    static let miniExactRadiusBase64 = "{base64.b64encode(mini_exact).decode()}"',
+        "",
         f'    static let delawareBase64 = "{base64.b64encode(delaware).decode()}"',
         "}",
         "",
     ]
     (ROOT / "ios" / "RydARTests" / "RydUFixtures.swift").write_text("\n".join(swift), encoding="utf-8")
-    print("mini", len(mini), "delaware", len(delaware))
+    print("mini", len(mini), "mini exact radius", len(mini_exact), "delaware", len(delaware))
 
 
 if __name__ == "__main__":

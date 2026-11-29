@@ -243,6 +243,8 @@ struct RydUParams {
     var weights: [Int32]
     /// cos(latitude) in Q12 for 0 to 90 degrees.
     var cosQ: [Int32]
+    /// Set from the file header: every curve then carries its radius as the exact double (the code plus a bit-pattern delta).
+    var exactRadius = false
 
     static let maxSteps = 8
     static let cosCount = 91
@@ -367,6 +369,7 @@ struct RydUCurve: Equatable {
     var radius = 0
     /// The radius as a double's bit pattern, used only when radius is 0 (no 0.01 ft code keeps every spoken output).
     var radiusBits: UInt64 = 0
+    static let radiusUnit = 0.01
     var deflection = 0
     var marker = 0
     /// Longitude and latitude in 1e-5 degrees.
@@ -525,6 +528,23 @@ final class RydUBlockCoder {
                 bitsValue = bitsValue << 1 | UInt64(io.bypass(enc ? Int((c.radiusBits >> UInt64(shift)) & 1) : 0))
             }
             c.radiusBits = bitsValue
+        } else if params.exactRadius {
+            let base = (Double(c.radius) * RydUCurve.radiusUnit).bitPattern
+            let delta = enc ? Int64(bitPattern: c.radiusBits &- base) : 0
+            let zigzag = UInt64(bitPattern: (delta << 1) ^ (delta >> 63))
+            let length = enc ? UInt64.bitWidth - zigzag.leadingZeroBitCount : 0
+            var codedLength = 0
+            for shift in stride(from: 6, through: 0, by: -1) {
+                codedLength = codedLength << 1 | io.bypass(enc ? (length >> shift) & 1 : 0)
+            }
+            var magnitude: UInt64 = codedLength == 0 ? 0 : 1
+            if codedLength > 1 {
+                for shift in stride(from: codedLength - 2, through: 0, by: -1) {
+                    magnitude = magnitude << 1 | UInt64(io.bypass(enc ? Int((zigzag >> UInt64(shift)) & 1) : 0))
+                }
+            }
+            let signedDelta = Int64(bitPattern: magnitude >> 1) ^ -Int64(bitPattern: magnitude & 1)
+            c.radiusBits = base &+ UInt64(bitPattern: signedDelta)
         }
         at(.deflection)
         let radiusBucket = c.radius < 10_000 ? 0 : (c.radius < 20_000 ? 1 : (c.radius < 30_000 ? 2 : 3))

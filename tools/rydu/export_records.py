@@ -16,8 +16,8 @@ not geometry, using the same functions the RYDC builder uses (tools/compact/rydc
 Line format (tab separated), after the header line "RYDU-EXPORT 1":
   fips  zone  index  chain  county  name  paved  radius_code  deflection  marker  radius_exact  x0 y0 x1 y1 ...
 x is longitude and y is latitude, both in 1e-5 degrees. fips is the id prefix (county FIPS), zone and index
-radius_exact is empty unless no 0.01 ft code keeps every spoken advisory, band and label (about 1 curve in 50,000): then radius_code is 0 and the
-radius is the exact double. x, y, zone and index are integers; zone and index are the two integers of the curve id ("<fips>-<zone>-<index>"), chain groups curves of one road
+radius_exact is always the exact double. The builder uses it when radius_code is 0 (no 0.01 ft code keeps every spoken advisory, band
+and label, about 1 curve in 50,000) and, with --exact-radius, for every curve. x, y, zone and index are integers; zone and index are the two integers of the curve id ("<fips>-<zone>-<index>"), chain groups curves of one road
 (consecutive curves of a chain are stored together). A source with no chain notion writes a unique chain per curve.
 """
 
@@ -73,7 +73,7 @@ def export(records_path: Path, out_path: Path) -> dict:
             out.write("\t".join((
                 fips, zone, index, chain, county or "", name,
                 "1" if rydc.road_surface_paved(surface or "") else "0",
-                str(rcode), str(max(0, min(511, int(round(defl or 0))))), str(marker), "" if exact else repr(float(radius)), flat)) + "\n")
+                str(rcode), str(max(0, min(511, int(round(defl or 0))))), str(marker), repr(float(radius)), flat)) + "\n")
             kept += 1
     return {"kept": kept, "dropped": dropped, "radius_signature_not_preservable": radius_inexact}
 

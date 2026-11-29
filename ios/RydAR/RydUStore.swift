@@ -63,13 +63,15 @@ final class RydUStore: CurveStore {
         var dictionaryWords = 0
         var namesPerStream = 0
         var wordsPerStream = 0
+        var exactRadius = false
         var sections: [(offset: Int, length: Int)] = []
 
         init?(data: Data) {
             guard data.count >= Self.headerSize else { return nil }
             let ok: Bool = data.withUnsafeBytes { raw in
                 let b = raw.bindMemory(to: UInt8.self)
-                guard Array(b[0..<4]) == Self.magic, b[4] == Self.version else { return false }
+                guard Array(b[0..<4]) == Self.magic, b[4] == Self.version, b[5] <= 1 else { return false }
+                exactRadius = b[5] == 1
                 func u32(_ at: Int) -> Int { Int(b[at]) | Int(b[at + 1]) << 8 | Int(b[at + 2]) << 16 | Int(b[at + 3]) << 24 }
                 curves = u32(8)
                 blocks = u32(12)
@@ -192,7 +194,9 @@ final class RydUStore: CurveStore {
             return (RydUParams(priors: priors, weights: weights, cosQ: cosines), groups)
         }
         guard let parsed else { throw CurveDatabaseError.invalidCurveFile }
-        params = parsed.0
+        var parsedParams = parsed.0
+        parsedParams.exactRadius = layout.exactRadius
+        params = parsedParams
         groups = parsed.1
 
         var offsets = [Int](repeating: 0, count: layout.blocks + 1)
@@ -414,7 +418,7 @@ final class RydUStore: CurveStore {
             county: group.county,
             roadName: nameString(record.name),
             surface: record.paved == 1 ? .paved : .unpaved,
-            radiusFeet: record.radius == 0 ? Double(bitPattern: record.radiusBits) : Double(record.radius) * 0.01,
+            radiusFeet: record.radius == 0 || params.exactRadius ? Double(bitPattern: record.radiusBits) : Double(record.radius) * 0.01,
             deflectionDegrees: Double(record.deflection),
             qualityFlags: "",
             roadClass: "",
