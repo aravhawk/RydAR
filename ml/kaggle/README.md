@@ -33,7 +33,7 @@ kaggle kernels status YOUR_USER/rydar-surface-train
 kaggle kernels output YOUR_USER/rydar-surface-train -p ml/runs/kaggle
 ```
 
-A 10-minute pipeline check (tiny caps, 1 epoch; the 6 GB download still happens): `python3 ml/kaggle/build_script.py --out /tmp/quick.py --run-args=--quick`.
+The committed rydar_train_kaggle.py is rebuilt from the current sources; the 8-epoch run used the same code before the optional --train-cap/--val-cap/--test-cap flags were added to run_all.py. A 10-minute pipeline check (tiny caps, 1 epoch; the 6 GB download still happens): `python3 ml/kaggle/build_script.py --out /tmp/quick.py --run-args=--quick`.
 
 Everything is seeded (`--seed 17` for sampling, splits, and training). GPU training is not bit-for-bit repeatable, so a rerun lands near, not on, the same numbers. There is one training seed per experiment; the confidence intervals are over days and sequences, not over seeds.
 
@@ -45,4 +45,6 @@ Everything is seeded (`--seed 17` for sampling, splits, and training). GPU train
 | RTK | https://data.mendeley.com/datasets/hssswvmjwf (v1, 101,609,702 bytes); license CC BY 4.0 |
 | Backbone | `mobilenetv4_conv_small.e2400_r224_in1k` from timm (Hugging Face), ImageNet weights |
 | Software (Kaggle image on 2026-11-28) | Python 3.13, torch 2.11.0+cu130, timm 1.0.30, numpy 2.1.3, Pillow 13.0.0; exact values for each run are in `run_info.json` |
-| Kaggle kernels used | https://www.kaggle.com/code/aravhawk/rydar-surface-quick and the full run linked in docs/results/ws5-surface-model.md |
+| Kaggle kernels | 8-epoch run: https://www.kaggle.com/code/aravhawk/rydar-surface-train (T4, 107 min, results in docs/results/ws5-surface-model-8ep.md). 20-epoch run: https://www.kaggle.com/code/aravhawk/rydar-surface-train-20ep (built with --run-args=--epochs 20). Both kernels are private to the account that ran them; rebuild and run your own copy with the steps above. |
+| Time (8-epoch run) | data prep 583 s (download is the slow part), e1 936 s, e2 1860 s (CPU-bound augmentation), e3 2106 s, e4 401 s; total 6,460 s |
+| Mendeley downloads | A request to the Mendeley file URL without a Range header can return a 395-byte JSON error instead of the file, and ranges are sometimes refused too; prepare_data.py downloads in 256 MB ranges with retries |

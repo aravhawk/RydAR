@@ -59,6 +59,7 @@ def main() -> int:
     result = {
         "label": "Research-only RSCD training on a Kaggle T4. Not Arkansas. Not for shipping (RSCD is research-only).",
         "kernel": args.kernel, "run_info": info, "data_report": data,
+        "majority_baseline": {s: {h: (lambda c: max(v for k, v in c.items() if k not in ("labeled", "masked")) / c["labeled"] if c and c.get("labeled") else None)(((data.get(s) or {}).get("heads") or {}).get(h)) for h in HEADS} for s in ("rscd_test_days", "rscd_testseq", "rtk_all", "rtk_heldout")},
         "evals": {n: {s: {"frames": r["frames"], "groups": r["groups"], "overall": r["overall"], "by_condition": r.get("by_condition")}
                       for s, r in sets.items()} for n, sets in evals.items()},
         "train_history": {n: [{k: e[k] for k in ("epoch", "loss", "seconds_elapsed")} | {"validation": e.get("validation", {}).get("all")}
@@ -90,15 +91,24 @@ def main() -> int:
     first_epochs = next((m["args"]["epochs"] for m in train.values() if m), None)
     L += [f"Training: epochs {first_epochs} (e4: RTK is tiny, more epochs), Adam 1e-3, cosine, fp16, batch 128. Checkpoint = best epoch on day-held-out validation (e4: last epoch).", ""]
 
+    def majority(set_name: str, head: str):
+        """Accuracy of always guessing the most common class, from data_report.json label counts."""
+        counts = (data.get(set_name) or {}).get("heads", {}).get(head)
+        if not counts or not counts.get("labeled"):
+            return None
+        classes = [v for k, v in counts.items() if k not in ("labeled", "masked")]
+        return max(classes) / counts["labeled"]
+
     def table(set_name: str, title: str, note: str, models=NAMES, heads=HEADS):
         rows = [(n, evals[n][set_name]) for n in models if n in evals and set_name in evals[n]]
         if not rows:
             return
-        L.extend([f"## {title}", "", note, "", "| Model | Head | n | Accuracy [95% CI] | Macro-F1 [95% CI] | ECE [95% CI] |", "|---|---|---|---|---|---|"])
+        L.extend([f"## {title}", "", note, "", "| Model | Head | n | Accuracy [95% CI] | Always-majority-class accuracy | Macro-F1 [95% CI] | ECE [95% CI] |", "|---|---|---|---|---|---|---|"])
         for n, rep in rows:
             for h in (heads if n != "e4_rtk_only_strong" else ("material",)):
                 head = rep["overall"][h]
-                L.append(f"| {NAMES[n]} | {h} | {head.get('n', 0)} | {cell(head, 'accuracy')} | {cell(head, 'macro_f1')} | {cell(head, 'ece')} |")
+                base = majority(set_name, h)
+                L.append(f"| {NAMES[n]} | {h} | {head.get('n', 0)} | {cell(head, 'accuracy')} | {'n/a' if base is None else f'{base:.3f}'} | {cell(head, 'macro_f1')} | {cell(head, 'ece')} |")
         L.append("")
 
     table("rscd_test_days", "A. Held-out RSCD days", "Whole capture days never used for training or checkpoint choice. Same country, cars, and cameras as training. CIs resample days.")

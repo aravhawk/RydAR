@@ -56,6 +56,9 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument("--device", default="cuda", help="cuda on Kaggle; cpu only for a local dry run")
+    parser.add_argument("--train-cap", type=int, default=3500, help="max RSCD train images per class")
+    parser.add_argument("--val-cap", type=int, default=300)
+    parser.add_argument("--test-cap", type=int, default=500)
     parser.add_argument("--quick", action="store_true", help="tiny caps and 1 epoch, to check the pipeline")
     parser.add_argument("--only", default="", help="comma-separated experiment names to run")
     args = parser.parse_args()
@@ -63,7 +66,8 @@ def main() -> int:
     out, work = args.out, args.work
     out.mkdir(parents=True, exist_ok=True)
     manifests = work / "manifests"
-    caps = ["--train-cap", "60", "--val-cap", "20", "--test-cap", "20"] if args.quick else []
+    caps = ["--train-cap", "60", "--val-cap", "20", "--test-cap", "20"] if args.quick else [
+        "--train-cap", str(args.train_cap), "--val-cap", str(args.val_cap), "--test-cap", str(args.test_cap)]
     started = time.time()
 
     if not (work / "data_report.json").exists() or args.quick:
