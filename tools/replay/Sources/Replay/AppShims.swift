@@ -36,3 +36,9 @@ enum LiveTripDebrief {
         TripScreenDebrief()
     }
 }
+
+func localizedText(_ key: String) -> String { key }
+
+extension String {
+    init(localized key: String) { self = key }
+}

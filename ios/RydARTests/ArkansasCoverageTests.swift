@@ -71,7 +71,7 @@ final class ArkansasCoverageTests: XCTestCase {
         XCTAssertTrue(TripReadiness.ready.canStart)
         XCTAssertFalse(TripReadiness.outsideArkansas.canStart)
         XCTAssertEqual(TripReadiness.outsideArkansas.explanation,
-                       "RydAR covers Arkansas roads. More states are coming soon.")
+                       "RydAR only has curve data for Arkansas right now. No warnings will play here.")
     }
 
     func testDriveReadoutSaysOutsideArkansasWithoutACurve() {

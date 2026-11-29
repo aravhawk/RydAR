@@ -25,9 +25,11 @@ struct OnboardingScreen: View {
     @StateObject private var permissions = ScreenPermissions()
     @State private var tread: TreadChoice?
     /// The rider's sharing choice, made here before any trip can send a pass.
-    @State private var shareCurves = true
+    @State private var shareCurves = false
     /// The rider's camera choice, made here before any trip opens the camera.
     @State private var cameraCheck = true
+    @AppStorage(UnitSystem.key) private var units = UnitSystem.imperial.rawValue
+    @AppStorage(UnitSystem.distanceKey) private var distanceUnits = ""
     @Environment(\.openURL) private var openURL
     @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 48
 
@@ -67,6 +69,26 @@ struct OnboardingScreen: View {
             }
 
             Section {
+                Picker("Speed units", selection: Binding(
+                    get: { units },
+                    set: {
+                        units = $0
+                        distanceUnits = ""
+                    }
+                )) {
+                    Text("mph").tag(UnitSystem.imperial.rawValue)
+                    Text("km/h").tag(UnitSystem.metric.rawValue)
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("onboardingUnits")
+            } header: {
+                Text("Units")
+                    .textCase(nil)
+            } footer: {
+                Text("Chosen for your region. \(UnitDefaults.summary(speedRaw: units, distanceRaw: distanceUnits)) Change it anytime in Settings.")
+            }
+
+            Section {
                 OnboardingRow(symbol: "camera.fill",
                               title: "Camera check",
                               detail: "During a trip, the camera spots gravel on roads listed as paved. Mount the phone facing the road. Frames are checked on this iPhone and never saved. Change it anytime in Settings.")
@@ -77,7 +99,7 @@ struct OnboardingScreen: View {
             Section {
                 OnboardingRow(symbol: "lock.shield.fill",
                               title: "Sharing anonymous curve data",
-                              detail: "After a trip, sends the curve, direction, speed, and hour. Never your name or route. Change it anytime in Settings.")
+                              detail: "Off unless you turn it on. If you do, a trip sends the curve, direction, speed, and hour after it ends. Never your name or route. Trips in teen driver mode are never shared. Change it anytime in Settings.")
                 Toggle("Share anonymous curve data", isOn: $shareCurves)
                     .accessibilityIdentifier("onboardingUpload")
                 Link("Privacy policy", destination: RydarLinks.privacyPolicy)
@@ -109,7 +131,7 @@ struct OnboardingScreen: View {
             Button {
                 if let tread { TreadStore.save(tread) }
                 DashPreference.isOn = cameraCheck
-                UserDefaults.standard.set(shareCurves, forKey: "rydar.uploadOptIn")
+                UserDefaults.standard.set(shareCurves, forKey: UploadConsent.optInKey)
                 onContinue()
             } label: {
                 Text("Continue")
@@ -149,9 +171,9 @@ struct OnboardingScreen: View {
 /// One onboarding fact: an accent symbol beside a title and its explanation.
 private struct OnboardingRow: View {
     var symbol: String
-    var title: String
-    var detail: String
-    var footnote: String? = nil
+    var title: LocalizedStringKey
+    var detail: LocalizedStringKey
+    var footnote: LocalizedStringKey? = nil
     @ScaledMetric(relativeTo: .headline) private var symbolWidth: CGFloat = 32
 
     var body: some View {
@@ -190,7 +212,7 @@ struct TreadChoiceButton: View {
         } label: {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(choice.rawValue)
+                    Text(LocalizedStringKey(choice.rawValue))
                         .font(.headline)
                         .foregroundStyle(.primary)
                     Text(choice.detail)
@@ -256,7 +278,11 @@ struct DriverGateScreen: View {
     /// content's own height is measured and used as the detent.
     @State private var contentHeight: CGFloat = 360
 
-    private let choices: [DriverMode] = [.adult, .under18]
+    @State private var unlockedForThisTrip = false
+
+    private var choices: [DriverMode] {
+        TeenLock().availableModes(unlockedForThisTrip: unlockedForThisTrip)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -277,6 +303,10 @@ struct DriverGateScreen: View {
                 }
             }
             .rydarSheetRows()
+
+            if TeenLock().isOn && !unlockedForThisTrip {
+                TeenGateUnlock { unlockedForThisTrip = true }
+            }
 
             Button {
                 if let selection { onStart(selection) }

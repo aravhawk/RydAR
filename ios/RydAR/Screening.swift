@@ -231,7 +231,7 @@ func safeInt(_ value: Double) -> Int {
 }
 
 /// A distance in meters that is safe to format: never negative, never NaN or infinite.
-private func shownMeters(_ meters: Double) -> Double {
+func shownMeters(_ meters: Double) -> Double {
     meters.isFinite ? max(0, meters) : 0
 }
 
@@ -241,9 +241,15 @@ enum UnitSystem: String, CaseIterable {
     case imperial, metric
 
     static let key = "rydar.units"
+    /// Distances can follow a different unit than speed, as in the UK. Empty or unset means they follow speed.
+    static let distanceKey = "rydar.distanceUnits"
 
     static var current: UnitSystem {
         UserDefaults.standard.string(forKey: key).flatMap(UnitSystem.init(rawValue:)) ?? .imperial
+    }
+
+    static var currentDistance: UnitSystem {
+        UserDefaults.standard.string(forKey: distanceKey).flatMap(UnitSystem.init(rawValue:)) ?? current
     }
 
     var speedUnit: String { self == .imperial ? "mph" : "km/h" }
@@ -264,21 +270,21 @@ func speedText(mph: Double, down: Bool = false) -> String {
 
 /// A curve radius for the map, from feet.
 func radiusText(feet: Double) -> String {
-    if UnitSystem.current == .imperial { return String(format: "%.0f ft", feet) }
+    if UnitSystem.currentDistance == .imperial { return String(format: "%.0f ft", feet) }
     return String(format: "%.0f m", feet / feetPerMeter)
 }
 
 func spokenCurveWarning(advisoryMPH: Int) -> String {
-    "Slow to \(speedText(mph: Double(advisoryMPH), down: true)) for the curve ahead."
+    SpokenCopy.current.curveWarning(advisoryMPH: advisoryMPH)
 }
 
 /// A sentence for settings and onboarding. A real warning uses the curve's own speed.
-let spokenWarningExample = spokenCurveWarning(advisoryMPH: 25)
+var spokenWarningExample: String { spokenCurveWarning(advisoryMPH: 25) }
 
 /// Distance for the drive screen: feet up close, tenths of a mile beyond 1,000 ft.
 /// Metric shows meters up close and tenths of a kilometer beyond 1,000 m.
 func distanceText(meters: Double) -> String {
-    if UnitSystem.current == .metric {
+    if UnitSystem.currentDistance == .metric {
         let m = shownMeters(meters)
         if m < 1000 { return "\(safeInt((m / 10).rounded()) * 10) m" }
         return String(format: "%.1f km", m / 1000)
@@ -324,42 +330,18 @@ enum CurveAlerts {
         guard stretch.count >= 2, let end = stretch.last else {
             return spokenCurveWarning(advisoryMPH: limit)
         }
-        let distance = stretchDistancePhrase(meters: end.distanceMeters)
-        if counted {
-            return "\(stretch.count) curves ahead over the next \(distance), keep it under \(speedText(mph: Double(limit), down: true))."
-        }
-        return "Curves ahead for the next \(distance), keep it under \(speedText(mph: Double(limit), down: true))."
+        return SpokenCopy.current.groupedWarning(
+            limitMPH: limit, endMeters: end.distanceMeters, count: counted ? stretch.count : nil)
     }
 
     static func displayNotice(stretch: [CurveApproach], overAdvisory: Bool, counted: Bool = false) -> String {
         if overAdvisory { return spokenLine(stretch: stretch, counted: counted) }
         let limit = stretch.map(\.advisoryMPH).min() ?? 0
-        if stretch.count >= 2 { return "Keep it under \(speedText(mph: Double(limit), down: true))" }
-        return "Suggested speed: \(speedText(mph: Double(limit), down: true))"
+        if stretch.count >= 2 { return SpokenCopy.current.groupedNotice(limitMPH: limit) }
+        return SpokenCopy.current.suggestedNotice(limitMPH: limit)
     }
 }
 
 func stretchDistancePhrase(meters: Double) -> String {
-    if UnitSystem.current == .metric {
-        let m = shownMeters(meters)
-        if m < 900 { return "\(max(100, safeInt((m / 50).rounded()) * 50)) meters" }
-        let km = (m / 100).rounded() / 10
-        if abs(km - 1) < 0.05 { return "kilometer" }
-        if abs(km - km.rounded()) < 0.001 { return "\(safeInt(km.rounded())) kilometers" }
-        return String(format: "%.1f kilometers", km)
-    }
-    let miles = shownMeters(meters) / 1609.344
-    if miles >= 0.4 && miles < 0.65 { return "half mile" }
-    if miles >= 0.18 && miles < 0.4 { return "quarter mile" }
-    if miles < 0.18 {
-        let feet = shownMeters(meters) * 3.28084
-        let rounded = max(100, safeInt((feet / 50).rounded()) * 50)
-        return "\(rounded) feet"
-    }
-    let tenths = (miles * 10).rounded() / 10
-    if abs(tenths - 1) < 0.05 { return "mile" }
-    if abs(tenths - tenths.rounded()) < 0.001 {
-        return "\(safeInt(tenths.rounded())) miles"
-    }
-    return String(format: "%.1f miles", tenths)
+    SpokenCopy.current.distancePhrase(meters: meters)
 }

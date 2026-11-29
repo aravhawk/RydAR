@@ -116,8 +116,8 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
         }
     }
 
-    /// Warning text is English. Prefer the user's English locale, or US English
-    /// when the device uses another language.
+    /// Warning text is English or Spanish. Prefer the user's own locale in those languages,
+    /// or US English when the device uses another language.
     static func resolvedVoice(
         languageCode: String = AVSpeechSynthesisVoice.currentLanguageCode()
     ) -> AVSpeechSynthesisVoice? {
@@ -180,10 +180,13 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
 }
 
 enum SpeechVoicePicker {
+    /// The warning text is English or Spanish. A device in either language keeps its own regional voice.
+    /// Any other language hears English, since there is no translated warning to read.
     static func warningLanguage(for languageCode: String) -> String {
         let normalized = languageCode.replacingOccurrences(of: "_", with: "-")
         let family = normalized.split(separator: "-").first?.lowercased()
-        return family == "en" ? normalized : "en-US"
+        if family == "en" || family == "es" { return normalized }
+        return "en-US"
     }
 
     static func rank(_ quality: AVSpeechSynthesisVoiceQuality) -> Int {

@@ -12,10 +12,10 @@ private struct ChoiceRow: View {
         Button(action: action) {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
+                    Text(localizedText(title))
                         .font(.body.weight(.semibold))
                         .foregroundStyle(.primary)
-                    Text(detail)
+                    Text(localizedText(detail))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -55,7 +55,7 @@ struct VehicleProfileSection: View {
             Text("Vehicle")
                 .textCase(nil)
         } footer: {
-            Text(VehicleProfile(rawValue: raw)?.footer ?? "")
+            Text(localizedText(VehicleProfile(rawValue: raw)?.footer ?? ""))
         }
     }
 }

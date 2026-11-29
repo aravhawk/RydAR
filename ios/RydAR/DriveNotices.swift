@@ -11,10 +11,10 @@ enum DriveNotice: Equatable {
     /// who just got protection back is not talked at.
     var spokenLine: String? {
         switch self {
-        case .gpsLost: return "GPS signal lost. Curve warnings are paused."
+        case .gpsLost: return localizedText("GPS signal lost. Curve warnings are paused.")
         case .gpsRestored: return nil
-        case .leftCoverage: return "Leaving road data coverage. Curve warnings are paused."
-        case .enteredCoverage: return "Road data is available again. Curve warnings are on."
+        case .leftCoverage: return localizedText("Leaving road data coverage. Curve warnings are paused.")
+        case .enteredCoverage: return localizedText("Road data is available again. Curve warnings are on.")
         }
     }
 

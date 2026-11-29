@@ -18,7 +18,7 @@ Hear a suggested speed before tight curves. Arkansas curve data is built in and 
 
 curve,bend,speed,driving,road,warning,teen driver,navigation,advisory speed,turn
 
-## Description (1257/4000)
+## Description (1689/4000)
 
 RydAR speaks a suggested speed before a tight curve, so the bend is not a surprise.
 
@@ -33,10 +33,23 @@ DRIVER MODE
 Curve information on screen, plus an optional camera check of the road surface. Frames are read on your phone and never saved or uploaded.
 
 TEEN DRIVER MODE
-The same spoken warnings, with two buzzes before each one. No screen to look at and no camera.
+The same spoken warnings, with two buzzes before each one. No screen to look at and no camera. A parent can set a passcode that keeps the phone in Teen driver mode. RydAR never tracks or reports where a teen drives.
 
 PRIVATE BY DESIGN
-No account and no ads. Sharing anonymous curve data after a trip is your choice, and you can turn it off in Settings.
+No account and no ads. Sharing anonymous curve data after a trip is off until you turn it on, and trips in Teen driver mode are never shared.
+
+ROADS CHANGE
+RydAR’s roads are a saved snapshot. It does not know about construction, closures, detours, or new roads, so drive for what you see. If a warning is wrong or a curve is missing, report it from Settings. The report stays on your phone until you choose to email or share it.
 
 A GUIDE, NOT A POSTED LIMIT
 Suggested speeds are computed from the shape of the road. They are not speed limits or advisory signs. Gravel, weather, tires, or GPS error can call for slower. Set up while parked.
+
+## App Review notes
+
+Draft sentences for the Review Notes field. The guideline-by-guideline mapping is in docs/APP_STORE_CHECKLIST.md.
+
+- Background modes: RydAR uses the location background mode so curve warnings keep working while the driver has Maps open, with the location indicator showing, and the audio background mode to speak a short warning over music or navigation. Both run only during a trip the driver starts.
+- Teen mode and privacy: Teen driver mode never uploads anything. Sharing anonymous curve data is off until the user turns it on and never applies to teen trips. There are no accounts. Reset all data deletes everything on the phone.
+- Research: no study or research feature is present in this build.
+- Coverage: this version warns on Arkansas roads only and says so on the Home screen and in the location permission text. A tester outside Arkansas sees "Outside Arkansas" and no warnings play.
+- Server data: the server holds anonymous counters and a one-way hash of an App Attest key, deleted after 180 days without use. Neither is tied to a person, so per-person deletion is not possible; the privacy policy says so.

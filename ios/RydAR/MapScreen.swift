@@ -229,10 +229,10 @@ struct MapScreen: View {
     }
 
     private var statusLine: String {
-        if !showPaved && !showUnpaved { return "Turn on paved or unpaved." }
-        if wide { return "Zoom in, or search." }
-        if curves.isEmpty { return "No curves here." }
-        return "\(curves.count) curves"
+        if !showPaved && !showUnpaved { return String(localized: "Turn on paved or unpaved.") }
+        if wide { return String(localized: "Zoom in, or search.") }
+        if curves.isEmpty { return String(localized: "No curves here.") }
+        return String(localized: "\(curves.count) curves")
     }
 
     @MapContentBuilder
@@ -240,7 +240,7 @@ struct MapScreen: View {
         let line = MapFraming.coordinates(curve.coordinates)
         if line.count >= 2 {
             MapPolyline(coordinates: line)
-                .stroke(lineColor(curve), style: curveStroke(selected: curve.id == selected?.id))
+                .stroke(lineColor(curve), style: MapEncoding.stroke(for: curve.surface, selected: curve.id == selected?.id))
         }
         if let center = MapFraming.focusCoordinate(curve) {
             Annotation("", coordinate: center, anchor: .center) {
@@ -255,21 +255,27 @@ struct MapScreen: View {
         return Button {
             pick(curve)
         } label: {
-            Circle()
+            SurfaceMarkerShape(diamond: MapEncoding.style(for: curve.surface, selected: chosen).diamondMarker)
                 .fill(lineColor(curve))
                 .frame(width: chosen ? 14 : 10, height: chosen ? 14 : 10)
                 .overlay {
-                    Circle().strokeBorder(.white, lineWidth: chosen ? 2.5 : 1.5)
+                    SurfaceMarkerShape(diamond: MapEncoding.style(for: curve.surface, selected: chosen).diamondMarker)
+                        .stroke(Color.white, lineWidth: chosen ? 2.5 : 1.5)
                 }
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Curve on \(curve.roadName)")
+        .accessibilityValue(Text(curveSpokenDetail(curve)))
     }
 
-    private func curveStroke(selected: Bool) -> StrokeStyle {
-        StrokeStyle(lineWidth: selected ? 8 : 5, lineCap: .round, lineJoin: .round)
+    /// Surface, radius, and suggested speed, so a VoiceOver user gets what a sighted user reads from the sheet.
+    private func curveSpokenDetail(_ curve: Curve) -> String {
+        let range = screeningRange(radiusFeet: curve.radiusFeet, surface: curve.surface, tread: TreadStore.choice ?? .unsure)
+        let surface = localizedText(curve.surface == .paved ? "Paved road" : "Unpaved road")
+        let speeds = "\(displaySpeed(mph: range.low, down: true)) to \(displaySpeed(mph: range.high, down: true)) \(UnitSystem.current.speedUnit)"
+        return String(localized: "\(surface), radius \(radiusText(feet: curve.radiusFeet)), suggested speed \(speeds)")
     }
 
     private func lineColor(_ curve: Curve) -> Color {
@@ -466,10 +472,10 @@ private struct MapSearchControls: View {
                 }
                 countyMenu
                 HStack(spacing: 8) {
-                    surfaceButton("Paved", on: showPaved, color: RydarTheme.accent) {
+                    surfaceButton("Paved", surface: .paved, on: showPaved, color: RydarTheme.accent) {
                         showPaved.toggle()
                     }
-                    surfaceButton("Unpaved", on: showUnpaved, color: RydarTheme.unpaved) {
+                    surfaceButton("Unpaved", surface: .unpaved, on: showUnpaved, color: RydarTheme.unpaved) {
                         showUnpaved.toggle()
                     }
                 }
@@ -540,7 +546,7 @@ private struct MapSearchControls: View {
                 ForEach(results) { curve in
                     Button { choose(curve) } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(curve.roadName.isEmpty ? "Unnamed road" : curve.roadName)
+                            Text(curve.roadName.isEmpty ? String(localized: "Unnamed road") : curve.roadName)
                                 .font(.subheadline.weight(.semibold))
                             Text("\(curve.county) County")
                                 .font(.caption)
@@ -580,14 +586,18 @@ private struct MapSearchControls: View {
         .accessibilityIdentifier("mapCounty")
     }
 
-    private func surfaceButton(_ title: String, on: Bool, color: Color, action: @escaping () -> Void) -> some View {
+    private func surfaceButton(_ title: String, surface: RoadSurface, on: Bool, color: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: on ? "checkmark.circle.fill" : "circle")
-                .font(.subheadline.weight(.semibold))
+            HStack(spacing: 8) {
+                Label(LocalizedStringKey(title), systemImage: on ? "checkmark.circle.fill" : "circle")
+                SurfaceLegendSwatch(surface: surface)
+            }
+            .font(.subheadline.weight(.semibold))
         }
         .liquidGlassButton(tint: on ? color : nil)
         .mapGlassID("surface-\(title)", in: mapGlass)
         .accessibilityIdentifier("surface-\(title)")
+        .accessibilityHint(Text(MapEncoding.legendText(for: surface)))
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
@@ -645,8 +655,11 @@ private struct CurveDetailSheet: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("\(curve.county) County")
                     .font(.title3.weight(.semibold))
-                Label(curve.surface == .paved ? "Paved road" : "Unpaved road", systemImage: "road.lanes")
+                Label(LocalizedStringKey(curve.surface == .paved ? "Paved road" : "Unpaved road"), systemImage: "road.lanes")
                     .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Text(MapEncoding.legendText(for: curve.surface))
+                    .font(.caption)
                     .foregroundStyle(.secondary)
                 Text("\(radiusText(feet: curve.radiusFeet)) radius · \(curve.deflectionDegrees, specifier: "%.0f")° turn")
                     .font(.subheadline)
@@ -654,11 +667,16 @@ private struct CurveDetailSheet: View {
                     radiusFeet: curve.radiusFeet,
                     surface: curve.surface,
                     tread: tread))
+                WhyThisSpeedButton(explanation: SpeedExplanation.make(
+                    radiusFeet: curve.radiusFeet,
+                    surface: curve.surface,
+                    tread: tread,
+                    range: screeningRange(radiusFeet: curve.radiusFeet, surface: curve.surface, tread: tread)))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
         }
-        .navigationTitle(curve.roadName.isEmpty ? "Unnamed road" : curve.roadName)
+        .navigationTitle(curve.roadName.isEmpty ? String(localized: "Unnamed road") : curve.roadName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

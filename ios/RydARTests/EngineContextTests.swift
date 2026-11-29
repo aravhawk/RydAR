@@ -818,4 +818,28 @@ final class EngineContextTests: XCTestCase {
         }
         XCTAssertEqual(speech.lines, [SharpTurnCaution.spokenLine], "teen trips are audio-only and still hear it")
     }
+
+    func testEveryEngineContextSentenceHasASpanishCatalogEntry() throws {
+        let root = URL(fileURLWithPath: #filePath).resolvingSymlinksInPath()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("RydAR/Localizable.xcstrings")
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: root)) as? [String: Any])
+        let strings = try XCTUnwrap(json["strings"] as? [String: [String: Any]])
+        var sentences: [String] = []
+        for profile in VehicleProfile.allCases { sentences += [profile.title, profile.detail, profile.footer] }
+        for level in AlertLevel.allCases { sentences += [level.title, level.detail] }
+        let notices: [DriveNotice] = [.gpsLost, .gpsRestored, .leftCoverage, .enteredCoverage]
+        for notice in notices { sentences += [notice.screenLine] + (notice.spokenLine.map { [$0] } ?? []) }
+        for paused in [true, false] {
+            for availability in [WarningAvailability.on, .gpsLost, .outsideCoverage] {
+                sentences.append(warningStatusLine(paused: paused, availability: availability))
+            }
+        }
+        sentences.append(SharpTurnCaution.spokenLine)
+        for sentence in sentences {
+            let entry = try XCTUnwrap(strings[sentence], "no catalog entry for \(sentence)")
+            let spanish = ((entry["localizations"] as? [String: Any])?["es"] as? [String: Any])?["stringUnit"] as? [String: Any]
+            XCTAssertFalse((spanish?["value"] as? String ?? "").isEmpty, "no Spanish for \(sentence)")
+        }
+    }
 }

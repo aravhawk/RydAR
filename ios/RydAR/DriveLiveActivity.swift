@@ -28,13 +28,25 @@ struct ActivitySession: Equatable {
     }
 }
 
+extension DriveActivityAttributes.ContentState {
+    /// The Lock Screen card shows the app's sentences in the device language.
+    func localized() -> DriveActivityAttributes.ContentState {
+        DriveActivityAttributes.ContentState(
+            headline: localizedText(headline),
+            detail: localizedText(detail),
+            compact: localizedText(compact),
+            alerting: alerting
+        )
+    }
+}
+
 enum DriveLiveActivity {
     private static var last: DriveActivityAttributes.ContentState?
     private static var session = ActivitySession()
 
     static func begin(speaks: Bool) {
         let token = session.begin()
-        last = waiting(speaks: speaks)
+        last = waiting(speaks: speaks).localized()
         Task { @MainActor in
             guard session.shouldStart(token) else { return }
             for activity in Activity<DriveActivityAttributes>.activities {
@@ -43,7 +55,7 @@ enum DriveLiveActivity {
             }
             guard session.shouldStart(token) else { return }
             guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-            let state = last ?? waiting(speaks: speaks)
+            let state = last ?? waiting(speaks: speaks).localized()
             _ = try? Activity.request(
                 attributes: DriveActivityAttributes(started: Date()),
                 content: ActivityContent(state: state, staleDate: nil),
@@ -54,7 +66,7 @@ enum DriveLiveActivity {
 
     /// Keeps the Lock Screen on the same curve, distance, and speed as the drive screen.
     static func render(_ drive: DriveScreenSnapshot, speaks: Bool) {
-        let state = content(drive, speaks: speaks)
+        let state = content(drive, speaks: speaks).localized()
         guard state != last else { return }
         last = state
         guard session.active else { return }

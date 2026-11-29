@@ -3,20 +3,28 @@ import SwiftUI
 struct SettingsScreen: View {
     @ObservedObject var trip: TripScreenBridge
     @AppStorage("rydar.appearance") private var appearance = AppearancePreference.system.rawValue
-    @AppStorage("rydar.uploadOptIn") private var uploadOptIn = true
+    @AppStorage(UploadConsent.optInKey) private var uploadOptIn = false
     @AppStorage(UnitSystem.key) private var units = UnitSystem.imperial.rawValue
+    @AppStorage(UnitSystem.distanceKey) private var distanceUnits = ""
+    @AppStorage(WarningStyle.key) private var warningStyle = WarningStyle.standard.rawValue
+    @AppStorage(DriveContrast.key) private var driveHighContrast = false
     @AppStorage("rydar.dashEnabled") private var dashEnabled = true
     @AppStorage("rydar.onboardingComplete") private var onboarded = false
     @AppStorage(TreadStore.choiceKey) private var treadRaw = ""
     @AppStorage(PersonalizationFlag.defaultsKey) private var personalization = PersonalizationFlag.defaultEnabled
     @State private var prompt: SettingsPrompt?
     @State private var showPrompt = false
+    @State private var showResetPasscode = false
 
     private static var versionText: String {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? ""
         let build = info?["CFBundleVersion"] as? String ?? ""
         return build.isEmpty ? version : "\(version) (\(build))"
+    }
+
+    private var unitsFooter: String {
+        UnitDefaults.summary(speedRaw: units, distanceRaw: distanceUnits)
     }
 
     private func ask(_ next: SettingsPrompt) {
@@ -30,7 +38,11 @@ struct SettingsScreen: View {
     /// only the rider turns them on.
     private func applyDefaults(clearTread: Bool) {
         appearance = AppearancePreference.system.rawValue
-        units = UnitSystem.imperial.rawValue
+        let regionUnits = UnitDefaults.profile(for: .current)
+        units = regionUnits.speed.rawValue
+        distanceUnits = regionUnits.distance?.rawValue ?? ""
+        warningStyle = WarningStyle.standard.rawValue
+        driveHighContrast = false
         if clearTread {
             TreadStore.clear()
             treadRaw = ""
@@ -57,6 +69,8 @@ struct SettingsScreen: View {
             uploadOptIn = false
             dashEnabled = false
             trip.onUploadPreference?(false)
+            CurveReportStore.shared.removeAll()
+            TeenLock().clear()
             onboarded = false
         } catch {
             let message = error.localizedDescription
@@ -70,7 +84,7 @@ struct SettingsScreen: View {
             Section {
                 Picker("Appearance", selection: $appearance) {
                     ForEach(AppearancePreference.allCases) { choice in
-                        Text(choice.rawValue).tag(choice.rawValue)
+                        Text(LocalizedStringKey(choice.rawValue)).tag(choice.rawValue)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -83,14 +97,42 @@ struct SettingsScreen: View {
             Section {
                 Toggle("Use metric", isOn: Binding(
                     get: { units == UnitSystem.metric.rawValue },
-                    set: { units = ($0 ? UnitSystem.metric : UnitSystem.imperial).rawValue }
+                    set: {
+                        units = ($0 ? UnitSystem.metric : UnitSystem.imperial).rawValue
+                        distanceUnits = ""
+                    }
                 ))
                 .accessibilityIdentifier("metricUnits")
+                Picker("Distances", selection: $distanceUnits) {
+                    Text("Same as speed").tag("")
+                    Text("Meters and kilometers").tag(UnitSystem.metric.rawValue)
+                    Text("Feet and miles").tag(UnitSystem.imperial.rawValue)
+                }
+                .accessibilityIdentifier("distanceUnits")
             } header: {
                 Text("Units")
                     .textCase(nil)
             } footer: {
-                Text(units == UnitSystem.metric.rawValue ? "Kilometers per hour and meters." : "Miles per hour and feet.")
+                Text(unitsFooter)
+            }
+
+            Section {
+                Picker("Warning style", selection: $warningStyle) {
+                    ForEach(WarningStyle.allCases) { style in
+                        Text(style.title).tag(style.rawValue)
+                    }
+                }
+                .accessibilityIdentifier("warningStyle")
+                Toggle("High-contrast drive screen", isOn: $driveHighContrast)
+                    .accessibilityIdentifier("driveHighContrast")
+            } header: {
+                Text("Warnings")
+                    .textCase(nil)
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text((WarningStyle(rawValue: warningStyle) ?? .standard).detail)
+                    Text("RydAR still decides when to warn. This only changes how a warning reaches you, and at least one way always stays on.")
+                }
             }
 
             Section {
@@ -102,7 +144,7 @@ struct SettingsScreen: View {
                 Text("Privacy")
                     .textCase(nil)
             } footer: {
-                Text("After a trip, sends the curve, direction, speed, and hour. Never your name or route.")
+                Text("Off unless you turn it on. After a trip, sends the curve, direction, speed, and hour. Never your name or route. Trips in teen driver mode are never shared.")
             }
 
             Section {
@@ -114,7 +156,7 @@ struct SettingsScreen: View {
                     }
                 )) {
                     ForEach(TreadChoice.allCases) { choice in
-                        Text("\(choice.rawValue) · \(choice.detail)").tag(choice.rawValue)
+                        Text(verbatim: "\(localizedText(choice.rawValue)) · \(choice.detail)").tag(choice.rawValue)
                     }
                 }
                 .accessibilityIdentifier("treadSetting")
@@ -142,26 +184,39 @@ struct SettingsScreen: View {
             VehicleProfileSection()
             WarningTuningSection()
 
-            if MultiStateFlag.isEnabled() {
+            if RoadDataVisibility.showsPackManagement(installedCount: StatePackStore.shared?.installed().count ?? 0) {
                 StatePacksSettingsSection()
             }
-            StudySettingsSection()
+            PrivacyAndSafetySettingsSection()
+            if StudyBuild.isAvailable {
+                StudySettingsSection()
+            }
 
             Section {
                 Button("Reset all settings", role: .destructive) { ask(.resetSettings) }
                     .accessibilityIdentifier("resetSettings")
-                Button("Reset all data", role: .destructive) { ask(.deleteData) }
+                Button("Reset all data", role: .destructive) {
+                    if TeenLock().isOn { showResetPasscode = true } else { ask(.deleteData) }
+                }
                     .accessibilityIdentifier("deleteAllData")
             } header: {
                 Text("On this iPhone")
                     .textCase(nil)
             } footer: {
-                Text("Reset all settings keeps your trips. Reset all data deletes trips and history and starts RydAR over. Road data stays.")
+                Text("Reset all settings keeps your trips. Reset all data deletes trips, history, what RydAR learned, road reports, and the signing key, and starts RydAR over. Road data stays. See Privacy and your data for what cannot be deleted.")
             }
 
             Section {
                 LabeledContent("Version", value: Self.versionText)
                 LabeledContent("Road data", value: CoverageCopy.roadDataSource())
+                Text(RoadDataFreshness.arkansasLine(RoadDataFreshness.bundled()))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                ForEach(StatePackStore.shared?.installed() ?? []) { entry in
+                    Text(RoadDataFreshness.packLine(entry))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
                 if MultiStateFlag.isEnabled() {
                     Link("© OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
                 }
@@ -169,11 +224,20 @@ struct SettingsScreen: View {
             } header: {
                 Text("About")
                     .textCase(nil)
+            } footer: {
+                Text(RoadDataFreshness.roadsChangeNote)
             }
         }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.large)
         .onChange(of: uploadOptIn) { _, value in trip.onUploadPreference?(value) }
+        .sheet(isPresented: $showResetPasscode) {
+            PasscodeSheet(title: "Reset all data", message: "A parent passcode is needed to reset this iPhone.", purpose: .verify, onSubmit: { code, _ in
+                if let problem = TeenLockMessages.problem(TeenLock().verify(code)) { return problem }
+                DispatchQueue.main.async { ask(.deleteData) }
+                return nil
+            }, onDone: { showResetPasscode = false })
+        }
         // One alert. Two confirmation dialogs on this form open as a small popover
         // whose confirm button does not receive taps, and neither one offers Cancel.
         .alert(
@@ -217,21 +281,21 @@ private enum SettingsPrompt: Identifiable {
 
     var title: String {
         switch self {
-        case .resetSettings: return "Reset all settings?"
-        case .deleteData: return "Reset all data?"
-        case .resetPersonalization: return "Reset what RydAR learned?"
-        case .failed: return "Could not finish resetting data"
+        case .resetSettings: return String(localized: "Reset all settings?")
+        case .deleteData: return String(localized: "Reset all data?")
+        case .resetPersonalization: return String(localized: "Reset what RydAR learned?")
+        case .failed: return String(localized: "Could not finish resetting data")
         }
     }
 
     var message: String {
         switch self {
         case .resetSettings:
-            return "Appearance, units, and tires go back to their defaults. Your sharing and camera choices, and your trips, stay."
+            return String(localized: "Appearance, units, warning style, and tires go back to their defaults. Your sharing and camera choices, and your trips, stay.")
         case .deleteData:
-            return "Trips and history are deleted for good. RydAR starts over."
+            return String(localized: "Trips, history, what RydAR learned, road reports, the teen lock, and the key that signs shared passes are deleted for good. RydAR starts over. Road data stays. Passes already shared carry no name or device ID, so they cannot be found and deleted one by one.")
         case .resetPersonalization:
-            return "RydAR forgets how early you tend to brake. Your trips stay, and warnings go back to the standard timing."
+            return String(localized: "RydAR forgets how early you tend to brake. Your trips stay, and warnings go back to the standard timing.")
         case .failed(let message):
             return message
         }

@@ -6,9 +6,12 @@ import Foundation
 enum MultiStateFlag {
     static let defaultsKey = "rydar.multiStateCoverage"
 
-    /// The one switch for the shipped default. A value stored under `defaultsKey` (a launch argument, a
-    /// debug setting, a test) overrides it.
-    static let defaultEnabled = true
+    /// The one switch for the shipped launch state. A value stored under `defaultsKey` (a launch
+    /// argument, a debug setting, a test) overrides it. False means Arkansas only. It may be true only
+    /// when `StatePackManager.defaultManifestURL` is set, so there is somewhere to get other states;
+    /// `tools/check-launch-state.mjs` and `LaunchStateTests` fail the build when the two disagree
+    /// with the README, the location purpose string, or the site copy.
+    static let defaultEnabled = false
 
     static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: defaultsKey) as? Bool ?? defaultEnabled
@@ -33,7 +36,7 @@ enum AppCoverage {
 enum CoverageCopy {
     /// Map label for "every county we have".
     static func allRegions(_ defaults: UserDefaults = .standard) -> String {
-        MultiStateFlag.isEnabled(defaults) ? "All coverage" : "All of Arkansas"
+        MultiStateFlag.isEnabled(defaults) ? String(localized: "All coverage") : String(localized: "All of Arkansas")
     }
 
     /// Settings > About > Road data.
@@ -42,12 +45,21 @@ enum CoverageCopy {
     }
 
     static func outsideHeadline(_ defaults: UserDefaults = .standard) -> String {
-        MultiStateFlag.isEnabled(defaults) ? "Outside coverage" : "Outside Arkansas"
+        MultiStateFlag.isEnabled(defaults) ? String(localized: "Outside coverage") : String(localized: "Outside Arkansas")
     }
 
     static func homeExplanation(_ defaults: UserDefaults = .standard) -> String {
         MultiStateFlag.isEnabled(defaults)
-            ? "RydAR doesn't have curve data for this area yet."
-            : "RydAR covers Arkansas roads. More states are coming soon."
+            ? String(localized: "RydAR doesn't have curve data for this area yet. No warnings will play here.")
+            : String(localized: "RydAR only has curve data for Arkansas right now. No warnings will play here.")
+    }
+}
+
+/// Which road data controls the rider sees. A build with no pack host and no installed packs has
+/// nothing to download or delete, so it shows no Download button that cannot work.
+enum RoadDataVisibility {
+    static func showsPackManagement(_ defaults: UserDefaults = .standard, installedCount: Int) -> Bool {
+        guard MultiStateFlag.isEnabled(defaults) else { return false }
+        return StatePackManager.configuredManifestURL(defaults) != nil || installedCount > 0
     }
 }

@@ -20,13 +20,13 @@ struct HomeScreen: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Parked.")
                         .font(.largeTitle.bold())
-                    Text(dashEnabled ? "Camera check is on." : "Camera check is off.")
+                    Text(LocalizedStringKey(dashEnabled ? "Camera check is on." : "Camera check is off."))
                         .font(.title3)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("cameraStatus")
-                    Text(dashEnabled
+                    Text(LocalizedStringKey(dashEnabled
                          ? "Mount the phone with the camera facing the road, or turn it off."
-                         : "Turn it on only with the phone mounted and the camera facing the road.")
+                         : "Turn it on only with the phone mounted and the camera facing the road."))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     if !trip.timingNote.isEmpty {
@@ -108,7 +108,7 @@ struct HomeScreen: View {
         switch readiness.readiness {
         case .ready:
             Button(action: onStart) {
-                Label(tread?.replaceBeforeDriving == true ? "Start anyway" : "Start trip", systemImage: "arrow.right")
+                Label(LocalizedStringKey(tread?.replaceBeforeDriving == true ? "Start anyway" : "Start trip"), systemImage: "arrow.right")
                     .frame(maxWidth: .infinity)
             }
             .rydarProminentAction()
@@ -122,7 +122,7 @@ struct HomeScreen: View {
             .accessibilityIdentifier("allowTripLocation")
         case .locationOff, .needsPrecise:
             Button(action: openSettings) {
-                Label(readiness.readiness == .needsPrecise ? "Turn on Precise Location" : "Turn on location in Settings",
+                Label(LocalizedStringKey(readiness.readiness == .needsPrecise ? "Turn on Precise Location" : "Turn on location in Settings"),
                       systemImage: "location.slash")
                     .frame(maxWidth: .infinity)
             }

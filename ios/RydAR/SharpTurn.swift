@@ -27,7 +27,7 @@ enum SharpTurnCaution {
     static let minimumSpeedMPH = 15.0
     /// Longer than the 12 second numeric lead, so the caution comes earlier.
     static let leadSeconds = 15.0
-    static let spokenLine = "Sharp turn ahead. Slow down."
+    static var spokenLine: String { localizedText("Sharp turn ahead. Slow down.") }
 
     /// Same screens as `canWarn` (closed loops, private roads, ramps), but the radius flag and the
     /// radius itself are the reason it qualifies.
