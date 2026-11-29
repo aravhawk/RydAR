@@ -3,7 +3,7 @@ import SwiftUI
 struct SettingsScreen: View {
     @ObservedObject var trip: TripScreenBridge
     @AppStorage("rydar.appearance") private var appearance = AppearancePreference.system.rawValue
-    @AppStorage("rydar.uploadOptIn") private var uploadOptIn = true
+    @AppStorage(UploadConsent.optInKey) private var uploadOptIn = false
     @AppStorage(UnitSystem.key) private var units = UnitSystem.imperial.rawValue
     @AppStorage(UnitSystem.distanceKey) private var distanceUnits = ""
     @AppStorage(WarningStyle.key) private var warningStyle = WarningStyle.standard.rawValue
@@ -14,6 +14,7 @@ struct SettingsScreen: View {
     @AppStorage(PersonalizationFlag.defaultsKey) private var personalization = PersonalizationFlag.defaultEnabled
     @State private var prompt: SettingsPrompt?
     @State private var showPrompt = false
+    @State private var showResetPasscode = false
 
     private static var versionText: String {
         let info = Bundle.main.infoDictionary
@@ -68,6 +69,8 @@ struct SettingsScreen: View {
             uploadOptIn = false
             dashEnabled = false
             trip.onUploadPreference?(false)
+            CurveReportStore.shared.removeAll()
+            TeenLock().clear()
             onboarded = false
         } catch {
             let message = error.localizedDescription
@@ -141,7 +144,7 @@ struct SettingsScreen: View {
                 Text("Privacy")
                     .textCase(nil)
             } footer: {
-                Text("After a trip, sends the curve, direction, speed, and hour. Never your name or route.")
+                Text("Off unless you turn it on. After a trip, sends the curve, direction, speed, and hour. Never your name or route. Trips in teen driver mode are never shared.")
             }
 
             Section {
@@ -178,26 +181,39 @@ struct SettingsScreen: View {
                 Text("Learns on this iPhone how early you tend to brake, and warns earlier if you brake late. It can only make warnings earlier or more cautious, never later. Nothing leaves your iPhone. Changes apply from the next trip.")
             }
 
-            if MultiStateFlag.isEnabled() {
+            if RoadDataVisibility.showsPackManagement(installedCount: StatePackStore.shared?.installed().count ?? 0) {
                 StatePacksSettingsSection()
             }
-            StudySettingsSection()
+            PrivacyAndSafetySettingsSection()
+            if StudyBuild.isAvailable {
+                StudySettingsSection()
+            }
 
             Section {
                 Button("Reset all settings", role: .destructive) { ask(.resetSettings) }
                     .accessibilityIdentifier("resetSettings")
-                Button("Reset all data", role: .destructive) { ask(.deleteData) }
+                Button("Reset all data", role: .destructive) {
+                    if TeenLock().isOn { showResetPasscode = true } else { ask(.deleteData) }
+                }
                     .accessibilityIdentifier("deleteAllData")
             } header: {
                 Text("On this iPhone")
                     .textCase(nil)
             } footer: {
-                Text("Reset all settings keeps your trips. Reset all data deletes trips and history and starts RydAR over. Road data stays.")
+                Text("Reset all settings keeps your trips. Reset all data deletes trips, history, what RydAR learned, road reports, and the signing key, and starts RydAR over. Road data stays. See Privacy and your data for what cannot be deleted.")
             }
 
             Section {
                 LabeledContent("Version", value: Self.versionText)
                 LabeledContent("Road data", value: CoverageCopy.roadDataSource())
+                Text(RoadDataFreshness.arkansasLine(RoadDataFreshness.bundled()))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                ForEach(StatePackStore.shared?.installed() ?? []) { entry in
+                    Text(RoadDataFreshness.packLine(entry))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
                 if MultiStateFlag.isEnabled() {
                     Link("© OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
                 }
@@ -205,11 +221,20 @@ struct SettingsScreen: View {
             } header: {
                 Text("About")
                     .textCase(nil)
+            } footer: {
+                Text(RoadDataFreshness.roadsChangeNote)
             }
         }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.large)
         .onChange(of: uploadOptIn) { _, value in trip.onUploadPreference?(value) }
+        .sheet(isPresented: $showResetPasscode) {
+            PasscodeSheet(title: "Reset all data", message: "A parent passcode is needed to reset this iPhone.", purpose: .verify, onSubmit: { code, _ in
+                if let problem = TeenLockMessages.problem(TeenLock().verify(code)) { return problem }
+                DispatchQueue.main.async { ask(.deleteData) }
+                return nil
+            }, onDone: { showResetPasscode = false })
+        }
         // One alert. Two confirmation dialogs on this form open as a small popover
         // whose confirm button does not receive taps, and neither one offers Cancel.
         .alert(
@@ -265,7 +290,7 @@ private enum SettingsPrompt: Identifiable {
         case .resetSettings:
             return String(localized: "Appearance, units, warning style, and tires go back to their defaults. Your sharing and camera choices, and your trips, stay.")
         case .deleteData:
-            return String(localized: "Trips and history are deleted for good. RydAR starts over.")
+            return String(localized: "Trips, history, what RydAR learned, road reports, the teen lock, and the key that signs shared passes are deleted for good. RydAR starts over. Road data stays. Passes already shared carry no name or device ID, so they cannot be found and deleted one by one.")
         case .resetPersonalization:
             return String(localized: "RydAR forgets how early you tend to brake. Your trips stay, and warnings go back to the standard timing.")
         case .failed(let message):

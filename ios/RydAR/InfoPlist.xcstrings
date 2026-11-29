@@ -42,13 +42,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "RydAR uses your precise location to check that you are in Arkansas, then during a trip to know which curve is coming up and warn you before it, including while Maps or another app is open. On the map, it centers the view on you."
+            "value": "RydAR uses your precise location to check that you are on roads it has curve data for (Arkansas today), then during a trip to know which curve is coming up and warn you before it, including while Maps or another app is open. On the map, it centers the view on you."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "RydAR usa tu ubicación precisa para comprobar que estás en Arkansas y, durante un viaje, saber qué curva viene y avisarte antes, incluso mientras Mapas u otra app está abierta. En el mapa, centra la vista en ti."
+            "value": "RydAR usa tu ubicación precisa para comprobar que estás en carreteras de las que tiene datos de curvas (hoy, Arkansas) y, durante un viaje, saber qué curva viene y avisarte antes, incluso mientras Mapas u otra app está abierta. En el mapa, centra la vista en ti."
           }
         }
       }

@@ -25,7 +25,7 @@ struct OnboardingScreen: View {
     @StateObject private var permissions = ScreenPermissions()
     @State private var tread: TreadChoice?
     /// The rider's sharing choice, made here before any trip can send a pass.
-    @State private var shareCurves = true
+    @State private var shareCurves = false
     /// The rider's camera choice, made here before any trip opens the camera.
     @State private var cameraCheck = true
     @AppStorage(UnitSystem.key) private var units = UnitSystem.imperial.rawValue
@@ -99,7 +99,7 @@ struct OnboardingScreen: View {
             Section {
                 OnboardingRow(symbol: "lock.shield.fill",
                               title: "Sharing anonymous curve data",
-                              detail: "After a trip, sends the curve, direction, speed, and hour. Never your name or route. Change it anytime in Settings.")
+                              detail: "Off unless you turn it on. If you do, a trip sends the curve, direction, speed, and hour after it ends. Never your name or route. Trips in teen driver mode are never shared. Change it anytime in Settings.")
                 Toggle("Share anonymous curve data", isOn: $shareCurves)
                     .accessibilityIdentifier("onboardingUpload")
                 Link("Privacy policy", destination: RydarLinks.privacyPolicy)
@@ -129,7 +129,7 @@ struct OnboardingScreen: View {
             Button {
                 if let tread { TreadStore.save(tread) }
                 DashPreference.isOn = cameraCheck
-                UserDefaults.standard.set(shareCurves, forKey: "rydar.uploadOptIn")
+                UserDefaults.standard.set(shareCurves, forKey: UploadConsent.optInKey)
                 onContinue()
             } label: {
                 Text("Continue")
@@ -276,7 +276,11 @@ struct DriverGateScreen: View {
     /// content's own height is measured and used as the detent.
     @State private var contentHeight: CGFloat = 360
 
-    private let choices: [DriverMode] = [.adult, .under18]
+    @State private var unlockedForThisTrip = false
+
+    private var choices: [DriverMode] {
+        TeenLock().availableModes(unlockedForThisTrip: unlockedForThisTrip)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -297,6 +301,10 @@ struct DriverGateScreen: View {
                 }
             }
             .rydarSheetRows()
+
+            if TeenLock().isOn && !unlockedForThisTrip {
+                TeenGateUnlock { unlockedForThisTrip = true }
+            }
 
             Button {
                 if let selection { onStart(selection) }

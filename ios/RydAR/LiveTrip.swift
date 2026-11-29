@@ -132,7 +132,7 @@ final class LiveTripSession {
         }
         let onStart: (DriverMode, Bool) -> Void = { [weak self] mode, upload in
             guard let self else { return }
-            self.engine.uploadOptIn = upload
+            self.engine.uploadOptIn = UploadConsent.mayUpload(mode: mode, optIn: upload)
             self.engine.dashEnabled = mode == .under18 ? false : DashPreference.isOn
             self.reading = DashReading(camera: nil, vision: .quiet, state: self.engine.dashEnabled ? .unconfirmed : .off, acceptedAt: nil)
             self.lastUpdate = nil
@@ -169,7 +169,7 @@ final class LiveTripSession {
             self?.finish()
         }
         let onUpload: (Bool) -> Void = { [weak self] upload in
-            self?.engine.uploadOptIn = upload
+            self?.engine.uploadOptIn = UploadConsent.mayUpload(mode: self?.engine.snapshot.driverMode, optIn: upload)
             if !upload {
                 self?.pendingUploads = []
                 self?.uploader.discardPending()
@@ -191,7 +191,7 @@ final class LiveTripSession {
             if DriveDisplayHold.canShow(update.gpsStatus) {
                 self.lastGoodDisplayAt = Date()
             }
-            if update.gate.allowsUpload {
+            if update.gate.allowsUpload, UploadConsent.mayUpload(mode: self.engine.snapshot.driverMode, optIn: true) {
                 let version = PassUpload.appVersion
                 for pass in update.completed {
                     if let body = AnonymousPass.body(from: pass, appVersion: version) {
@@ -220,7 +220,7 @@ final class LiveTripSession {
         }
         publishTiming()
         // Batches from earlier trips that could not be sent yet. Only while sharing is still on.
-        if UserDefaults.standard.bool(forKey: "rydar.uploadOptIn") {
+        if UserDefaults.standard.bool(forKey: UploadConsent.optInKey) {
             uploader.retryPending()
         } else {
             uploader.discardPending()
@@ -262,7 +262,7 @@ final class LiveTripSession {
     private func flushUploads() {
         let batch = pendingUploads.shuffled()
         pendingUploads = []
-        guard engine.uploadOptIn, !batch.isEmpty else { return }
+        guard engine.uploadOptIn, UploadConsent.mayUpload(mode: engine.snapshot.driverMode, optIn: true), !batch.isEmpty else { return }
         uploader.submit(batch)
     }
 

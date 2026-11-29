@@ -12,6 +12,7 @@ struct RydARApp: App {
         // No trip survives a relaunch. A Lock Screen card left by a trip the system ended
         // would still read "Watching for curves" while nothing is watching, so clear it.
         DriveLiveActivity.end()
+        UploadConsent.migrate()
         do {
             let curves = try BundledCurveStore.open()
             let engine = try TripEngine.bundled()
