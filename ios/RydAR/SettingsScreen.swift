@@ -8,6 +8,7 @@ struct SettingsScreen: View {
     @AppStorage("rydar.dashEnabled") private var dashEnabled = true
     @AppStorage("rydar.onboardingComplete") private var onboarded = false
     @AppStorage(TreadStore.choiceKey) private var treadRaw = ""
+    @AppStorage(PersonalizationFlag.defaultsKey) private var personalization = PersonalizationFlag.defaultEnabled
     @State private var prompt: SettingsPrompt?
     @State private var showPrompt = false
 
@@ -36,6 +37,15 @@ struct SettingsScreen: View {
         } else {
             TreadStore.save(.unsure)
             treadRaw = TreadChoice.unsure.rawValue
+        }
+    }
+
+    private func resetPersonalization() {
+        do {
+            try trip.resetPersonalization()
+        } catch {
+            let message = error.localizedDescription
+            DispatchQueue.main.async { ask(.failed(message)) }
         }
     }
 
@@ -117,6 +127,18 @@ struct SettingsScreen: View {
                 Text("Mount the phone with the camera facing the road, or turn this off. It spots gravel on roads listed as paved.")
             }
 
+            Section {
+                Toggle("Adapt warnings to my driving", isOn: $personalization)
+                    .accessibilityIdentifier("personalization")
+                Button("Reset what RydAR learned", role: .destructive) { ask(.resetPersonalization) }
+                    .accessibilityIdentifier("resetPersonalization")
+            } header: {
+                Text("Personalization")
+                    .textCase(nil)
+            } footer: {
+                Text("Learns on this iPhone how early you tend to brake, and warns earlier if you brake late. It can only make warnings earlier or more cautious, never later. Nothing leaves your iPhone. Changes apply from the next trip.")
+            }
+
             if MultiStateFlag.isEnabled() {
                 StatePacksSettingsSection()
             }
@@ -163,6 +185,9 @@ struct SettingsScreen: View {
             case .deleteData:
                 Button("Reset all data", role: .destructive) { deleteEverything() }
                 Button("Cancel", role: .cancel) {}
+            case .resetPersonalization:
+                Button("Reset", role: .destructive) { resetPersonalization() }
+                Button("Cancel", role: .cancel) {}
             case .failed:
                 Button("OK", role: .cancel) {}
             }
@@ -175,12 +200,14 @@ struct SettingsScreen: View {
 private enum SettingsPrompt: Identifiable {
     case resetSettings
     case deleteData
+    case resetPersonalization
     case failed(String)
 
     var id: String {
         switch self {
         case .resetSettings: return "settings"
         case .deleteData: return "data"
+        case .resetPersonalization: return "personalization"
         case .failed: return "failed"
         }
     }
@@ -189,6 +216,7 @@ private enum SettingsPrompt: Identifiable {
         switch self {
         case .resetSettings: return "Reset all settings?"
         case .deleteData: return "Reset all data?"
+        case .resetPersonalization: return "Reset what RydAR learned?"
         case .failed: return "Could not finish resetting data"
         }
     }
@@ -199,6 +227,8 @@ private enum SettingsPrompt: Identifiable {
             return "Appearance, units, and tires go back to their defaults. Your sharing and camera choices, and your trips, stay."
         case .deleteData:
             return "Trips and history are deleted for good. RydAR starts over."
+        case .resetPersonalization:
+            return "RydAR forgets how early you tend to brake. Your trips stay, and warnings go back to the standard timing."
         case .failed(let message):
             return message
         }

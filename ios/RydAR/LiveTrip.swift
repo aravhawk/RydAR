@@ -216,6 +216,7 @@ final class LiveTripSession {
             bridge.onFinish = onFinish
             bridge.onUploadPreference = onUpload
             bridge.onDeleteAllData = onDelete
+            bridge.onResetPersonalization = { [weak self] in try self?.engine.resetPersonalization() }
         }
         publishTiming()
         // Batches from earlier trips that could not be sent yet. Only while sharing is still on.

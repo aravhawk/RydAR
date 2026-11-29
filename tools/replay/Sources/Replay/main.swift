@@ -346,6 +346,9 @@ case "sample":
     try text.write(toFile: out, atomically: true, encoding: .utf8)
     print("wrote \(min(count, rows.count)) of \(rows.count) warnable-by-SQL curves to \(out)")
 
+case "personalize":
+    try runPersonalizationEval(options: cli.options, gpxPaths: cli.positional)
+
 case "gpx":
     let stores = try openStores(cli.options)
     let speeds = (cli.options["speeds"] ?? "6,10,15,20,25").split(separator: ",").compactMap { Double($0) }

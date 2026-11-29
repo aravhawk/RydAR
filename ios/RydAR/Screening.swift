@@ -91,7 +91,7 @@ func shouldSpeak(effectiveSpeed: Double, range: ScreeningRange) -> Bool {
 /// Counts of this driver's past approaches in one context
 /// (surface × radius band × day or night). The prior is two late and two
 /// early, so a single pass cannot move the warning.
-struct ApproachMemory {
+struct ApproachMemory: Equatable {
     var latePasses: Int
     var earlyPasses: Int
 }

@@ -433,6 +433,8 @@ struct TripMatcher {
         vision: VisionCaution = VisionCaution(standingWaterOrSnow: false, severeUnevenOnPaved: false),
         camera: CameraEvidence? = nil,
         braking: Bool = false,
+        brakeDecel: Double = 0,
+        personalization: PersonalizationInput? = nil,
         now: Date? = nil
     ) -> TripUpdate {
         let moment = now ?? fix.timestamp
@@ -482,7 +484,8 @@ struct TripMatcher {
             curveMemory: curveMemory,
             contextOnset: contextOnset,
             curveOnset: curveOnset,
-            onsetNet: onsetNet
+            onsetNet: onsetNet,
+            personalization: personalization
         )
         let hot = scored
             .filter { $0.confidence >= DriveRules.matchConfidenceMinimum }
@@ -530,25 +533,34 @@ struct TripMatcher {
                 courseDegrees: fix.courseDegrees,
                 baseLookAhead: item.baseLookAhead,
                 baseWhenBraking: nil,
+                windowWhenBraking: nil,
                 lookAhead: item.lookAhead,
                 brakingOnset: nil,
                 spoke: false,
                 entered: false,
                 fastInside40: false,
                 surface: item.surface,
-                vLo: item.range.low,
-                vHi: item.range.high,
+                vLo: item.baseRange.low,
+                vHi: item.baseRange.high,
                 radiusFeet: item.curve.radiusFeet,
-                onsetSpeedMps: 0
+                onsetSpeedMps: 0,
+                peakDecel: 0,
+                dark: item.dark,
+                wet: item.wet
             )
             track.lastDistance = item.distance
             studySamples.append(StudyCurveSample(curveID: item.curve.id, distanceMeters: item.distance, ahead: item.ahead))
             track.baseLookAhead = item.baseLookAhead
             track.lookAhead = item.lookAhead
             track.surface = item.surface
-            track.vLo = item.range.low
-            track.vHi = item.range.high
+            track.vLo = item.baseRange.low
+            track.vHi = item.baseRange.high
             track.radiusFeet = item.curve.radiusFeet
+            track.dark = item.dark
+            track.wet = item.wet
+            if item.ahead, item.distance <= item.lookAhead {
+                track.peakDecel = max(track.peakDecel, max(0, brakeDecel))
+            }
             if item.distance < track.minDistance {
                 track.minDistance = item.distance
                 track.courseDegrees = fix.courseDegrees
@@ -557,7 +569,7 @@ struct TripMatcher {
                 track.entered = true
                 track.approachSpeed = item.effective
             }
-            if item.distance <= DriveRules.lateSpeedMeters && shouldSpeak(effectiveSpeed: item.effective, range: item.range) {
+            if item.distance <= DriveRules.lateSpeedMeters && shouldSpeak(effectiveSpeed: item.effective, range: item.baseRange) {
                 track.fastInside40 = true
             }
             // A brake beyond this warning window is for something else. Counting it
@@ -566,6 +578,7 @@ struct TripMatcher {
                item.distance <= item.lookAhead {
                 track.brakingOnset = item.distance
                 track.baseWhenBraking = item.baseLookAhead
+                track.windowWhenBraking = item.lookAhead
                 track.onsetSpeedMps = max(0, fix.speedMps)
             }
             if spokenThisPass.contains(item.curve.id) {
@@ -614,8 +627,8 @@ struct TripMatcher {
         var warnedCurves: [StudyWarnedCurve] = []
         if let focus {
             let focusStretch = stretch(around: focus, in: scored)
-            let tightest = tightestRange(of: focusStretch, in: scored) ?? focus.range
-            let over = shouldSpeak(effectiveSpeed: focus.effective, range: tightest)
+            let tightest = tightestCurve(of: focusStretch, in: scored) ?? focus
+            let over = focus.effective > tightest.warnAbove
             advisoryNotice = CurveAlerts.displayNotice(stretch: focusStretch, overAdvisory: over)
             advisoryWarning = over
         }
@@ -630,8 +643,8 @@ struct TripMatcher {
             let identifier = item.curve.id
             guard !spokenThisPass.contains(identifier), !silencedThisPass.contains(identifier) else { continue }
             let around = stretch(around: item, in: scored)
-            let range = tightestRange(of: around, in: scored) ?? item.range
-            guard shouldSpeak(effectiveSpeed: item.effective, range: range) else { continue }
+            let tightest = tightestCurve(of: around, in: scored) ?? item
+            guard item.effective > tightest.warnAbove else { continue }
             let approaching = tracks[identifier].map {
                 item.distance <= $0.minDistance + DriveRules.approachSlackMeters
             } ?? true
@@ -716,9 +729,9 @@ struct TripMatcher {
         return CurveAlerts.stretch(focus: anchorApproach, ahead: approaches)
     }
 
-    private func tightestRange(of stretch: [CurveApproach], in scored: [ScoredCurve]) -> ScreeningRange? {
+    private func tightestCurve(of stretch: [CurveApproach], in scored: [ScoredCurve]) -> ScoredCurve? {
         guard let tightest = stretch.min(by: { $0.advisoryMPH < $1.advisoryMPH }) else { return nil }
-        return scored.first { $0.curve.id == tightest.id }?.range
+        return scored.first { $0.curve.id == tightest.id }
     }
 
     /// The locked curve keeps earning the speaking streak, including fixes whose
@@ -756,7 +769,8 @@ struct TripMatcher {
         curveMemory: (String) -> ApproachMemory,
         contextOnset: (String) -> OnsetMemory,
         curveOnset: (String) -> OnsetMemory,
-        onsetNet: () -> OnsetNet
+        onsetNet: () -> OnsetNet,
+        personalization: PersonalizationInput?
     ) -> [ScoredCurve] {
         let hour = Calendar.current.component(.hour, from: moment)
         let night = isNightHour(hour)
@@ -784,7 +798,7 @@ struct TripMatcher {
                 || sideways <= max(DriveRules.lateralFloorMeters, geometry.distanceMeters * DriveRules.lateralFraction)
             let confidence = ahead && onThisRoad ? max(0, cos(geometry.headingError * .pi / 180)) : 0
             let fused = fuseSurface(fileLabel: curve.surface, camera: cameraUsed, threshold: DriveRules.materialConfidence)
-            let range = screeningRange(radiusFeet: curve.radiusFeet, surface: fused.0, tread: tread)
+            let baseRange = screeningRange(radiusFeet: curve.radiusFeet, surface: fused.0, tread: tread)
             let effective = effectiveSpeedMPH(speedMps: speed, accuracyMps: max(0, fix.speedAccuracyMps))
             let key = approachContextKey(surface: fused.0, radiusFeet: curve.radiusFeet, hour: hour)
             let memory = contextMemories[key] ?? memoryForContext(key)
@@ -804,17 +818,40 @@ struct TripMatcher {
                 surface: fused.0,
                 night: night
             )
+            var decision = WarningDecision.base(
+                lookAheadMeters: max(extended, base),
+                range: baseRange,
+                effectiveSpeedMPH: effective
+            )
+            let dark = isDarkNow(date: moment, hour: hour, latitude: fix.latitude, longitude: fix.longitude)
+            if let personalization {
+                decision = personalize(
+                    base: decision,
+                    profile: personalization.profile,
+                    context: PersonalizationContext(
+                        teen: driverMode == .under18,
+                        dark: dark,
+                        wet: visionUsed.standingWaterOrSnow,
+                        speedMps: speed,
+                        effectiveSpeedMPH: effective
+                    )
+                )
+            }
             return ScoredCurve(
                 curve: curve,
                 distance: geometry.distanceMeters,
                 confidence: confidence,
                 ahead: ahead,
-                lookAhead: max(extended, base),
+                lookAhead: decision.lookAheadMeters,
                 baseLookAhead: base,
                 surface: fused.0,
                 surfaceUI: fused.1,
-                range: range,
-                effective: effective
+                range: ScreeningRange(low: decision.suggestedLowMPH, high: decision.suggestedHighMPH),
+                baseRange: baseRange,
+                warnAbove: decision.warnAboveMPH,
+                effective: effective,
+                dark: dark,
+                wet: visionUsed.standingWaterOrSnow
             )
         }
     }
@@ -841,7 +878,11 @@ struct TripMatcher {
             contextKey: approachContextKey(surface: track.surface, radiusFeet: track.radiusFeet, hour: hour),
             brakingDistanceMeters: track.brakingOnset,
             onsetSpeedMps: track.brakingOnset == nil ? nil : track.onsetSpeedMps,
-            onsetRadiusFeet: track.radiusFeet
+            onsetRadiusFeet: track.radiusFeet,
+            dark: track.dark,
+            wet: track.wet,
+            peakDecelMps2: track.brakingOnset == nil ? nil : track.peakDecel,
+            onsetWindowMeters: track.windowWhenBraking
         )
     }
 }
@@ -855,8 +896,14 @@ private struct ScoredCurve {
     var baseLookAhead: Double
     var surface: RoadSurface
     var surfaceUI: SurfaceUI
+    /// What the driver sees and hears. Equal to baseRange unless personalization tightened it.
     var range: ScreeningRange
+    /// The engine's own range. Passes are recorded against this, so learning never feeds on itself.
+    var baseRange: ScreeningRange
+    var warnAbove: Double
     var effective: Double
+    var dark: Bool
+    var wet: Bool
 }
 
 private struct ApproachTrack {
@@ -867,6 +914,7 @@ private struct ApproachTrack {
     var courseDegrees: Double
     var baseLookAhead: Double
     var baseWhenBraking: Double?
+    var windowWhenBraking: Double?
     var lookAhead: Double
     var brakingOnset: Double?
     var spoke: Bool
@@ -877,6 +925,9 @@ private struct ApproachTrack {
     var vHi: Double
     var radiusFeet: Double
     var onsetSpeedMps: Double
+    var peakDecel: Double
+    var dark: Bool
+    var wet: Bool
 }
 
 final class TripEngine: NSObject, CLLocationManagerDelegate {
@@ -899,6 +950,11 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     private let studyStore: StudyStore?
     var studySettings = StudySettings()
     private var studySession: StudyTripSession?
+    /// Nil follows the Settings switch (rydar.personalization) at the start of each trip.
+    var personalizationOverride: Bool?
+    private(set) var personalizationEnabled = false
+    private var profileCache = DriverProfile.empty
+    private(set) var lastDeceleration = 0.0
     private var matcher = TripMatcher()
     private var tripID: String?
     private var paused = false
@@ -956,6 +1012,8 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         matcher.begin(driverMode: driverMode, tread: reported)
         tripID = try passLog.startTrip(mode: driverMode, at: date, notes: nil)
         studySession = nil
+        personalizationEnabled = personalizationOverride ?? PersonalizationFlag.isEnabled()
+        profileCache = personalizationEnabled ? ((try? passLog.profile()) ?? .empty) : .empty
         if let studyStore, studySettings.isActive, StudyRules.covers(driverMode) {
             let assignment = StudyAssignment.assign(
                 mode: studySettings.assignmentMode,
@@ -1063,6 +1121,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         fix: LocationFix,
         nearby explicit: [Curve]? = nil,
         braking: Bool = false,
+        brakeDecel: Double? = nil,
         now: Date? = nil
     ) -> TripUpdate {
         let moment = now ?? Date()
@@ -1090,18 +1149,26 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
             vision: latestVision,
             camera: cameraForIngest(at: moment),
             braking: braking,
+            brakeDecel: brakeDecel ?? lastDeceleration,
+            personalization: personalizationEnabled ? PersonalizationInput(profile: profileCache) : nil,
             now: moment
         )
         if let studySession {
             update = studySession.process(update, fix: fix, at: moment)
         }
         if let tripID {
+            // A muted study trip still logs its passes but teaches nothing, so the two arms are
+            // compared against the same warnings.
+            let learns = studySession?.assignment.condition != .warningsMuted
             for pass in update.completed {
                 do {
-                    try passLog.record(pass, tripID: tripID)
+                    try passLog.record(pass, tripID: tripID, learn: learns, personalize: personalizationEnabled)
                 } catch {
                     debugLog("Pass log failed: \(error)")
                 }
+            }
+            if learns, personalizationEnabled, !update.completed.isEmpty {
+                profileCache = (try? passLog.profile()) ?? profileCache
             }
         }
         if !paused, update.prompt == .speak {
@@ -1156,9 +1223,16 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         )
     }
 
+    /// Forgets what personalization learned about this driver. Trips and the base timing memory stay.
+    func resetPersonalization() throws {
+        try passLog.resetProfile()
+        profileCache = .empty
+    }
+
     /// Deletes trips, passes, and timing memory. The curve table stays. Sensors stop.
     func deletePassHistory() throws {
         try passLog.deleteAll()
+        profileCache = .empty
         try studyStore?.deleteAll()
         studySettings.withdraw()
         endTrip()
@@ -1291,11 +1365,13 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
 
     func detectBraking(_ fix: LocationFix) -> Bool {
         defer { lastSpeedSample = (fix.speedMps, max(0, fix.speedAccuracyMps), fix.timestamp) }
+        lastDeceleration = 0
         guard fix.speedMps >= 0, let previous = lastSpeedSample, previous.speed >= 0 else { return false }
         let dt = fix.timestamp.timeIntervalSince(previous.time)
         guard dt > 0.2, dt < 5 else { return false }
         let drop = previous.speed - fix.speedMps
         let deceleration = drop / dt
+        lastDeceleration = max(0, deceleration)
         let meanG = meanHorizontalG()
         if meanG >= DriveRules.brakingGs && deceleration >= DriveRules.brakingDeceleration {
             return true

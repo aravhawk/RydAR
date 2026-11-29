@@ -17,6 +17,12 @@ struct CompletedPass: Equatable {
     /// Not stored. record() reads these while it trains the onset network.
     var onsetSpeedMps: Double? = nil
     var onsetRadiusFeet: Double? = nil
+    /// Not stored either. They feed the personalization profile and nothing else.
+    var dark = false
+    var wet = false
+    var peakDecelMps2: Double? = nil
+    /// The warning window in force when braking began, so reaction time is measured from the warning.
+    var onsetWindowMeters: Double? = nil
 }
 
 struct StoredPass: Equatable {
@@ -103,6 +109,10 @@ final class PassLog {
               early_passes INTEGER NOT NULL DEFAULT 0,
               onset_count INTEGER NOT NULL DEFAULT 0,
               onset_sum_m REAL NOT NULL DEFAULT 0
+            );
+            CREATE TABLE IF NOT EXISTS driver_profile (
+              id INTEGER PRIMARY KEY CHECK (id = 1),
+              profile TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS curve_memory (
               curve_id TEXT PRIMARY KEY,
@@ -210,7 +220,11 @@ final class PassLog {
         return found
     }
 
-    func record(_ pass: CompletedPass, tripID: String) throws {
+    /// The pass row is always kept. `learn: false` leaves the timing memory, the onset network and
+    /// the personalization profile as they were, so a trip that must not teach the app (a study trip
+    /// with warnings muted) cannot change a later warning. `personalize` is the Settings switch: the
+    /// profile is only written while it is on.
+    func record(_ pass: CompletedPass, tripID: String, learn: Bool = true, personalize: Bool = false) throws {
         let id = UUID().uuidString
         lock.lock()
         defer { lock.unlock() }
@@ -244,6 +258,10 @@ final class PassLog {
                 } else {
                     connection.bindNull(statement, 14)
                 }
+            }
+            if !learn {
+                try connection.execute("COMMIT")
+                return
             }
             try connection.run(
                 """
@@ -282,6 +300,11 @@ final class PassLog {
                 connection.bind(statement, 5, onsetSum)
             }
             try learnOnsetLocked(pass)
+            if personalize {
+                var profile = try profileLocked()
+                profile.learn(from: pass)
+                try saveProfileLocked(profile)
+            }
             try connection.execute("COMMIT")
         } catch {
             try? connection.execute("ROLLBACK")
@@ -453,6 +476,19 @@ final class PassLog {
         return try onsetNetLocked()
     }
 
+    func profile() throws -> DriverProfile {
+        lock.lock()
+        defer { lock.unlock() }
+        return try profileLocked()
+    }
+
+    /// Forgets what personalization learned. Trips and the timing memory stay.
+    func resetProfile() throws {
+        lock.lock()
+        defer { lock.unlock() }
+        try connection.execute("DELETE FROM driver_profile;")
+    }
+
     /// Clears trips, timing memory, and onset weights. The curve table stays.
     func deleteAll() throws {
         lock.lock()
@@ -464,6 +500,7 @@ final class PassLog {
             try connection.execute("DELETE FROM curve_memory;")
             try connection.execute("DELETE FROM trips;")
             try connection.execute("DELETE FROM onset_net;")
+            try connection.execute("DELETE FROM driver_profile;")
             try connection.execute("COMMIT")
         } catch {
             try? connection.execute("ROLLBACK")
@@ -495,6 +532,28 @@ final class PassLog {
             measuredMeters: measured
         )
         try saveOnsetNetLocked(net)
+    }
+
+    private func profileLocked() throws -> DriverProfile {
+        var profile = DriverProfile.empty
+        try connection.query("SELECT profile FROM driver_profile WHERE id = 1") { statement in
+            if let decoded = try? JSONDecoder().decode(DriverProfile.self, from: Data(self.connection.text(statement, 0).utf8)) {
+                profile = decoded
+            }
+        }
+        return profile
+    }
+
+    private func saveProfileLocked(_ profile: DriverProfile) throws {
+        let encoded = try JSONEncoder().encode(profile)
+        try connection.run(
+            """
+            INSERT INTO driver_profile (id, profile) VALUES (1, ?)
+            ON CONFLICT(id) DO UPDATE SET profile = excluded.profile
+            """
+        ) { statement in
+            connection.bind(statement, 1, String(decoding: encoded, as: UTF8.self))
+        }
     }
 
     private func onsetNetLocked() throws -> OnsetNet {

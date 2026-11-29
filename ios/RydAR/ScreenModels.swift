@@ -158,6 +158,7 @@ final class TripScreenBridge: ObservableObject {
     var onFinish: (() -> Void)?
     var onUploadPreference: ((Bool) -> Void)?
     var onDeleteAllData: (() throws -> Void)?
+    var onResetPersonalization: (() throws -> Void)?
     var isConnected: Bool { onStart != nil && onPause != nil && onFinish != nil }
 
     func start(mode: DriverMode, uploadOptIn: Bool) {
@@ -173,6 +174,10 @@ final class TripScreenBridge: ObservableObject {
     }
 
     func finish() { onFinish?() }
+
+    func resetPersonalization() throws {
+        try onResetPersonalization?()
+    }
 
     func deleteAllData() throws {
         if isConnected && onDeleteAllData == nil {
