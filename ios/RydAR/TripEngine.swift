@@ -533,7 +533,7 @@ struct TripMatcher {
                 courseDegrees: fix.courseDegrees,
                 baseLookAhead: item.baseLookAhead,
                 baseWhenBraking: nil,
-                windowWhenBraking: nil,
+                warnDistance: nil,
                 lookAhead: item.lookAhead,
                 brakingOnset: nil,
                 spoke: false,
@@ -578,7 +578,6 @@ struct TripMatcher {
                item.distance <= item.lookAhead {
                 track.brakingOnset = item.distance
                 track.baseWhenBraking = item.baseLookAhead
-                track.windowWhenBraking = item.lookAhead
                 track.onsetSpeedMps = max(0, fix.speedMps)
             }
             if spokenThisPass.contains(item.curve.id) {
@@ -659,11 +658,12 @@ struct TripMatcher {
             prompt = .speak
             spokenLine = CurveAlerts.spokenLine(stretch: chosen.stretch)
             warnedCurves = chosen.stretch.map { StudyWarnedCurve(curveID: $0.id, distanceMeters: $0.distanceMeters) }
-            for identifier in chosen.stretch.map(\.id) {
-                spokenThisPass.insert(identifier)
-                if var track = tracks[identifier] {
+            for approach in chosen.stretch {
+                spokenThisPass.insert(approach.id)
+                if var track = tracks[approach.id] {
                     track.spoke = true
-                    tracks[identifier] = track
+                    track.warnDistance = approach.distanceMeters
+                    tracks[approach.id] = track
                 }
             }
         }
@@ -882,7 +882,7 @@ struct TripMatcher {
             dark: track.dark,
             wet: track.wet,
             peakDecelMps2: track.brakingOnset == nil ? nil : track.peakDecel,
-            onsetWindowMeters: track.windowWhenBraking
+            warnDistanceMeters: track.warnDistance
         )
     }
 }
@@ -914,7 +914,7 @@ private struct ApproachTrack {
     var courseDegrees: Double
     var baseLookAhead: Double
     var baseWhenBraking: Double?
-    var windowWhenBraking: Double?
+    var warnDistance: Double?
     var lookAhead: Double
     var brakingOnset: Double?
     var spoke: Bool

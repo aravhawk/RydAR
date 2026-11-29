@@ -59,7 +59,7 @@ struct DriverProfile: Codable, Equatable {
     static let empty = DriverProfile()
 
     var passes = 0
-    /// Seconds between the warning window opening and the driver starting to brake, on warned passes.
+    /// Seconds between the spoken warning and the driver starting to brake, on warned passes.
     var reactionLagSeconds = RunningEstimate()
     var reactionLagDarkSeconds = RunningEstimate()
     var reactionLagWetSeconds = RunningEstimate()
@@ -71,9 +71,9 @@ struct DriverProfile: Codable, Equatable {
     mutating func learn(from pass: CompletedPass) {
         passes += 1
         if pass.spoke, let onset = pass.brakingDistanceMeters, onset.isFinite,
-           let window = pass.onsetWindowMeters, window.isFinite {
+           let warnedAt = pass.warnDistanceMeters, warnedAt.isFinite {
             let speed = max(3, pass.onsetSpeedMps ?? pass.effectiveSpeedMPH / 2.23694)
-            let late = min(PersonalizationPolicy.maxReactionLagSeconds, max(0, (window - onset) / speed))
+            let late = min(PersonalizationPolicy.maxReactionLagSeconds, max(0, (warnedAt - onset) / speed))
             reactionLagSeconds.add(late)
             if pass.wet {
                 reactionLagWetSeconds.add(late)

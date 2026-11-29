@@ -21,8 +21,8 @@ struct CompletedPass: Equatable {
     var dark = false
     var wet = false
     var peakDecelMps2: Double? = nil
-    /// The warning window in force when braking began, so reaction time is measured from the warning.
-    var onsetWindowMeters: Double? = nil
+    /// Distance to the curve when its warning was given, so reaction time is measured from the warning.
+    var warnDistanceMeters: Double? = nil
 }
 
 struct StoredPass: Equatable {

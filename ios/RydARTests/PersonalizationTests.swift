@@ -464,7 +464,7 @@ final class PersonalizationTests: XCTestCase {
             lookAheadMeters: 215, contextKey: approachContextKey(surface: .paved, radiusFeet: 200, hour: hour),
             brakingDistanceMeters: onset, onsetSpeedMps: onset == nil ? nil : speedMph / 2.23694,
             onsetRadiusFeet: 200,
-            onsetWindowMeters: onset.map { _ in baseLookAheadMeters(speedMps: speedMph / 2.23694) }
+            warnDistanceMeters: onset.map { _ in baseLookAheadMeters(speedMps: speedMph / 2.23694) }
         )
     }
 

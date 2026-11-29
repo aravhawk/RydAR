@@ -116,6 +116,7 @@ func simulate(engine: TripEngine, store: any CurveStore, route: SimRoute, profil
         var warnDistance: Double?
         var warnSpeed: Double?
         var passed = false
+        var lastDistance = 1000.0
     }
     var states: [String: CurveState] = [:]
     let tripSeed = fnv("\(profile.name)|\(route.name)|\(trip)")
@@ -177,6 +178,7 @@ func simulate(engine: TripEngine, store: any CurveStore, route: SimRoute, profil
             }
             if distance > state.minDistance + DriveRules.passClearMeters { state.passed = true; state.braking = false }
             state.minDistance = min(state.minDistance, distance)
+            state.lastDistance = distance
             if state.entry == nil, distance <= 25 { state.entry = speed }
             if !state.braking, !state.passed {
                 let heard = state.warnedAt.map { Double(second - $0) >= state.reaction } ?? false
@@ -188,13 +190,17 @@ func simulate(engine: TripEngine, store: any CurveStore, route: SimRoute, profil
             states[id] = state
         }
         let active = states.values.filter { $0.braking && !$0.passed }
-        var desired = cruise
-        var brakeRate = 1.2
-        if let tightest = active.min(by: { $0.target < $1.target }) {
-            desired = min(cruise, tightest.target)
-            brakeRate = tightest.decel
+        var next = min(cruise, speed + 1.2)
+        for state in active {
+            let a: Double
+            if speed > state.target {
+                let required = (speed * speed - state.target * state.target) / (2 * max(8, state.lastDistance - 25))
+                a = max(0.8, min(1.5 * state.decel, required))
+            } else {
+                a = 0
+            }
+            next = min(next, speed > state.target ? max(state.target, speed - a) : state.target)
         }
-        let next = speed + max(-brakeRate, min(1.2, desired - speed))
         lastDecel = max(0, speed - next)
         if lastDecel > 0 {
             for (key, state) in states where state.braking && !state.passed {
@@ -214,11 +220,12 @@ func mean(_ values: [Double]) -> Double { values.isEmpty ? 0 : values.reduce(0, 
 
 func replayDecisions(
     fixes: [LocationFix], store: any CurveStore, log: PassLog, mode: DriverMode, profile: DriverProfile?
-) throws -> (spokeAt: [Int], lookAhead: [Int: Double], low: [Int: Double], focus: [Int: String], advisory: [Int: Int]) {
+) throws -> (spokeAt: [Int], lookAhead: [Int: Double], low: [Int: Double], focus: [Int: String], advisory: [Int: Int], warned: [String: (distance: Double, seconds: Double)]) {
     var matcher = TripMatcher()
     matcher.begin(driverMode: mode)
     var spoke: [Int] = []
     var look: [Int: Double] = [:], low: [Int: Double] = [:], focus: [Int: String] = [:], advisory: [Int: Int] = [:]
+    var warned: [String: (distance: Double, seconds: Double)] = [:]
     let net = (try? log.onsetNet()) ?? OnsetNet.initial
     for (index, fix) in fixes.enumerated() {
         let nearby = store.curves(nearLatitude: fix.latitude, longitude: fix.longitude, radiusMeters: DriveRules.searchRadiusMeters)
@@ -232,18 +239,36 @@ func replayDecisions(
             personalization: profile.map { PersonalizationInput(profile: $0) },
             now: fix.timestamp
         )
-        if update.prompt == .speak { spoke.append(index) }
+        if update.prompt == .speak {
+            spoke.append(index)
+            for curve in update.warnedCurves where warned[curve.curveID] == nil {
+                warned[curve.curveID] = (curve.distanceMeters, curve.distanceMeters / max(1, fix.speedMps))
+            }
+        }
         if let value = update.lookAheadMeters { look[index] = value }
         if let range = update.screeningRange { low[index] = range.low }
         if let id = update.matchedCurveID { focus[index] = id }
         if let notice = update.advisoryNotice, let mph = notice.split(whereSeparator: { !$0.isNumber }).last.flatMap({ Int($0) }) { advisory[index] = mph }
     }
-    return (spoke, look, low, focus, advisory)
+    return (spoke, look, low, focus, advisory, warned)
+}
+
+func extraLeadSeconds(_ profile: DriverProfile, teen: Bool) -> Double {
+    let base = WarningDecision.base(lookAheadMeters: 240, range: ScreeningRange(low: 20, high: 24), effectiveSpeedMPH: 30)
+    let context = PersonalizationContext(teen: teen, dark: false, wet: false, speedMps: 20, effectiveSpeedMPH: 30)
+    return (personalize(base: base, profile: profile, context: context).lookAheadMeters - 240) / 20
+}
+
+struct ClosedLoop {
+    var base: [SimPassMetric] = []
+    var pers: [SimPassMetric] = []
+    var pairs: [(base: SimPassMetric, pers: SimPassMetric)] = []
 }
 
 func runPersonalizationEval(options: [String: String], gpxPaths: [String]) throws {
     guard let oldPath = options["old"], let out = options["out"] else { fatalError("--old --out and GPX files") }
     let trips = Int(options["trips"] ?? "30") ?? 30
+    let tailTrips = max(0, trips - 10)..<trips
     let store = try SQLiteCurveStore(databaseURL: URL(fileURLWithPath: oldPath))
     var routes: [SimRoute] = []
     for path in gpxPaths {
@@ -258,17 +283,19 @@ func runPersonalizationEval(options: [String: String], gpxPaths: [String]) throw
     var totalViolations = 0
     var violationKinds: [String: Int] = [:]
     var totalShadowFixes = 0
+    var totalShadowDrives = 0
     var totalShadowWarnings = 0
     for profile in simProfiles {
-        var seriesBase: [[Double]] = []
-        var seriesPers: [[Double]] = []
-        var perTrip: [[String: Any]] = []
-        var lastPersPasses: [SimPassMetric] = []
-        var lastBasePasses: [SimPassMetric] = []
-        var profileSnapshots: [[Double]] = []
+        var loop = ClosedLoop()
         var spokenBase: [Double] = [], spokenPers: [Double] = []
-        var passesPerTrip = 0
-        var tripLead: [[(base: Double, pers: Double)]] = []
+        var unpaired = 0
+        var timingBaseWarnings = 0, timingPersWarnings = 0
+        var bothWarned = 0, newlyWarned = 0, lostWarning = 0
+        var deltaMeters: [Double] = [], deltaSeconds: [Double] = []
+        var baseMeters: [Double] = [], baseSeconds: [Double] = []
+        var extraByTrip: [Double] = Array(repeating: 0, count: trips)
+        var passesByTrip: [Double] = Array(repeating: 0, count: trips)
+        var lagByTrip: [Double] = Array(repeating: 0, count: trips)
         for route in routes {
             var logs: [PassLog] = []
             var engines: [TripEngine] = []
@@ -278,7 +305,6 @@ func runPersonalizationEval(options: [String: String], gpxPaths: [String]) throw
                 let log = try PassLog(databaseURL: url)
                 let engine = TripEngine(store: store, passLog: log, speech: RecordingSpeech())
                 engine.personalizationOverride = arm == 1
-                engine.dashEnabled = false
                 logs.append(log)
                 engines.append(engine)
             }
@@ -287,112 +313,126 @@ func runPersonalizationEval(options: [String: String], gpxPaths: [String]) throw
             for trip in 0..<trips {
                 base.append(try simulate(engine: engines[0], store: store, route: route, profile: profile, trip: trip))
                 pers.append(try simulate(engine: engines[1], store: store, route: route, profile: profile, trip: trip))
-                let s = (try? logs[1].profile()) ?? .empty
-                if route.name == routes[0].name {
-                    profileSnapshots.append([Double(s.passes), s.brakeLateSeconds.value, s.entryRatio.value, s.peakDecel.value])
+                let learned = try logs[1].profile()
+                extraByTrip[trip] += extraLeadSeconds(learned, teen: profile.mode == .under18) / Double(routes.count)
+                passesByTrip[trip] += Double(learned.passes) / Double(routes.count)
+                lagByTrip[trip] += learned.reactionLagSeconds.value / Double(routes.count)
+            }
+            for trip in tailTrips {
+                loop.base += base[trip].passes
+                loop.pers += pers[trip].passes
+                spokenBase.append(Double(base[trip].spokenCount))
+                spokenPers.append(Double(pers[trip].spokenCount))
+                for passBase in base[trip].passes {
+                    if let passPers = pers[trip].passes.first(where: { $0.curveID == passBase.curveID }) {
+                        loop.pairs.append((passBase, passPers))
+                    } else {
+                        unpaired += 1
+                    }
                 }
             }
-            var leads: [(base: Double, pers: Double)] = []
-            for trip in 0..<trips {
-                leads.append((mean(base[trip].passes.compactMap(\.warnSeconds)), mean(pers[trip].passes.compactMap(\.warnSeconds))))
-            }
-            tripLead.append(leads)
-            let tail = max(0, trips - 10)..<trips
-            lastBasePasses += tail.flatMap { base[$0].passes }
-            lastPersPasses += tail.flatMap { pers[$0].passes }
-            spokenBase += tail.map { Double(base[$0].spokenCount) }
-            spokenPers += tail.map { Double(pers[$0].spokenCount) }
-            passesPerTrip = max(passesPerTrip, pers[0].passes.count)
-            for trip in 0..<trips {
-                seriesBase.append([Double(trip), mean(base[trip].passes.compactMap(\.warnDistance)), mean(base[trip].passes.compactMap(\.warnSeconds))])
-                seriesPers.append([Double(trip), mean(pers[trip].passes.compactMap(\.warnDistance)), mean(pers[trip].passes.compactMap(\.warnSeconds))])
-            }
 
-            // Shadow check: the last personalized trip's own fixes, decided twice by the same engine state.
-            if let fixes = pers.last?.fixes {
-                let learned = try logs[1].profile()
+            // Open-loop check: the personalized arm's own recorded trajectories, decided twice by the same
+            // stored state, once without and once with the learned profile. Same fixes, so differences are
+            // the personalization layer alone and every invariant can be tested fix by fix.
+            let learned = try logs[1].profile()
+            for trip in tailTrips {
+                let fixes = pers[trip].fixes
                 let off = try replayDecisions(fixes: fixes, store: store, log: logs[1], mode: profile.mode, profile: nil)
                 let on = try replayDecisions(fixes: fixes, store: store, log: logs[1], mode: profile.mode, profile: learned)
                 totalShadowFixes += fixes.count
+                totalShadowDrives += 1
                 totalShadowWarnings += off.spokeAt.count
+                timingBaseWarnings += off.spokeAt.count
+                timingPersWarnings += on.spokeAt.count
                 func violation(_ kind: String) {
                     totalViolations += 1
                     violationKinds[kind, default: 0] += 1
                 }
-                if let first = off.spokeAt.first {
-                    if on.spokeAt.first.map({ $0 > first }) ?? true { violation("first_warning_later_or_missing") }
+                if let first = off.spokeAt.first, on.spokeAt.first.map({ $0 > first }) ?? true {
+                    violation("first_warning_later_or_missing")
                 }
-                if on.spokeAt.count < min(1, off.spokeAt.count) { violation("fewer_warnings") }
+                if on.spokeAt.count < off.spokeAt.count { violation("fewer_warnings") }
                 for (fix, look) in off.lookAhead where on.focus[fix] == off.focus[fix] {
                     if let other = on.lookAhead[fix], other < look - 1e-9 { violation("shorter_lookahead") }
                     if let a = off.low[fix], let b = on.low[fix], b > a + 1e-9 { violation("higher_suggested_speed") }
                     if let a = off.advisory[fix], let b = on.advisory[fix], b > a { violation("higher_advisory_number") }
                 }
+                for (curve, was) in off.warned {
+                    guard let now = on.warned[curve] else { lostWarning += 1; violation("base_warning_missing"); continue }
+                    bothWarned += 1
+                    deltaMeters.append(now.distance - was.distance)
+                    deltaSeconds.append(now.seconds - was.seconds)
+                    baseMeters.append(was.distance)
+                    baseSeconds.append(was.seconds)
+                    if now.distance < was.distance - 1e-9 { violation("warned_closer") }
+                }
+                newlyWarned += on.warned.keys.filter { off.warned[$0] == nil }.count
             }
-            _ = tripLead
-            perTrip.append([
-                "route": route.name,
-                "base_warn_distance_m": seriesBase.suffix(trips).map { $0[1] },
-                "personalized_warn_distance_m": seriesPers.suffix(trips).map { $0[1] },
-            ])
         }
 
         func stats(_ passes: [SimPassMetric]) -> [String: Double] {
-            let warned = passes.filter { $0.warned }
+            let braked = passes.filter { $0.peakDecel > 0 }
             return [
                 "passes": Double(passes.count),
-                "warned_share": passes.isEmpty ? 0 : Double(warned.count) / Double(passes.count),
-                "warn_distance_m": mean(warned.compactMap(\.warnDistance)),
-                "warn_seconds": mean(warned.compactMap(\.warnSeconds)),
+                "warned_share": passes.isEmpty ? 0 : Double(passes.filter(\.warned).count) / Double(passes.count),
                 "entry_over_advisory_mph": mean(passes.compactMap(\.entryOverMPH)),
-                "peak_decel_mps2": mean(passes.filter { $0.peakDecel > 0 }.map(\.peakDecel)),
-                "harsh_brake_share": passes.isEmpty ? 0 : Double(passes.filter { $0.peakDecel >= 3.0 }.count) / Double(passes.count),
+                "share_entering_over_advisory": passes.isEmpty ? 0 : Double(passes.compactMap(\.entryOverMPH).filter { $0 > 0 }.count) / Double(passes.count),
+                "peak_decel_mps2": mean(braked.map(\.peakDecel)),
+                "harsh_brake_share": braked.isEmpty ? 0 : Double(braked.filter { $0.peakDecel >= 3.0 }.count) / Double(braked.count),
                 "late_share": passes.isEmpty ? 0 : Double(passes.filter(\.late).count) / Double(passes.count),
             ]
         }
-        let baseStats = stats(lastBasePasses)
-        let persStats = stats(lastPersPasses)
+        let bothBraked = loop.pairs.filter { $0.base.peakDecel > 0 && $0.pers.peakDecel > 0 }
+        let closed: [String: Any] = [
+            "base": stats(loop.base),
+            "personalized": stats(loop.pers),
+            "paired_peak_decel_change_mps2": mean(bothBraked.map { $0.pers.peakDecel - $0.base.peakDecel }),
+            "paired_entry_over_advisory_change_mph": mean(loop.pairs.compactMap { p in p.base.entryOverMPH.flatMap { b in p.pers.entryOverMPH.map { $0 - b } } }),
+            "unpaired_passes": unpaired,
+        ]
 
-        // Learning curve: per trip, mean warn seconds across routes; converged once it stays within 10 percent
-        // (or 0.5 s) of the mean of the last five trips.
-        var perTripSeconds: [Double] = []
-        for trip in 0..<trips {
-            perTripSeconds.append(mean(tripLead.map { $0[trip].pers }.filter { $0 > 0 }))
+        let finalExtra = mean(Array(extraByTrip.suffix(5)))
+        var converged = trips - 1
+        for trip in 0..<trips where extraByTrip[trip...].allSatisfy({ abs($0 - finalExtra) <= max(0.5, 0.15 * finalExtra) }) {
+            converged = trip
+            break
         }
-        let finalLevel = mean(Array(perTripSeconds.suffix(5)))
-        var converged = trips
-        for trip in 0..<trips {
-            let ok = perTripSeconds[trip...].allSatisfy { abs($0 - finalLevel) <= max(0.5, 0.1 * finalLevel) }
-            if ok { converged = trip; break }
-        }
-        var baseSeconds: [Double] = []
-        for trip in 0..<trips { baseSeconds.append(mean(tripLead.map { $0[trip].base }.filter { $0 > 0 })) }
-        var curvePassesAtConvergence = 0
-        if converged < profileSnapshots.count { curvePassesAtConvergence = Int(profileSnapshots[converged][0]) }
-
         profileResults.append([
             "profile": profile.name,
             "mode": profile.mode.rawValue,
-            "base": baseStats,
-            "personalized": persStats,
-            "warn_distance_gain_m": (persStats["warn_distance_m"] ?? 0) - (baseStats["warn_distance_m"] ?? 0),
-            "warn_seconds_gain": (persStats["warn_seconds"] ?? 0) - (baseStats["warn_seconds"] ?? 0),
-            "warnings_per_trip_base": mean(spokenBase),
-            "warnings_per_trip_personalized": mean(spokenPers),
-            "convergence_trip_index": converged,
-            "convergence_curve_passes": curvePassesAtConvergence,
-            "warn_seconds_by_trip_base": baseSeconds,
-            "warn_seconds_by_trip_personalized": perTripSeconds,
-            "learned_profile_by_trip_route0": profileSnapshots,
+            "open_loop": [
+                "curve_passes_warned_in_both": bothWarned,
+                "warned_only_with_personalization": newlyWarned,
+                "base_warning_lost": lostWarning,
+                "warn_distance_base_m": mean(baseMeters),
+                "warn_distance_gain_m": mean(deltaMeters),
+                "warn_seconds_base": mean(baseSeconds),
+                "warn_seconds_gain": mean(deltaSeconds),
+                "warnings_base": timingBaseWarnings,
+                "warnings_personalized": timingPersWarnings,
+                "warning_count_change_pct": timingBaseWarnings == 0 ? 0 : 100 * Double(timingPersWarnings - timingBaseWarnings) / Double(timingBaseWarnings),
+            ],
+            "closed_loop_modeled_driver": closed,
+            "closed_loop_warnings_per_trip_base": mean(spokenBase),
+            "closed_loop_warnings_per_trip_personalized": mean(spokenPers),
+            "learning": [
+                "extra_lead_seconds_final": finalExtra,
+                "converged_after_trip": converged,
+                "converged_after_curve_passes": passesByTrip[converged],
+                "extra_lead_seconds_by_trip": extraByTrip,
+                "curve_passes_by_trip": passesByTrip,
+                "reaction_lag_seconds_by_trip": lagByTrip,
+            ],
         ])
-        _ = perTrip
-        _ = passesPerTrip
     }
     let result: [String: Any] = [
         "routes": routes.map(\.name),
         "trips_per_route": trips,
+        "tail_trips_measured": tailTrips.count,
         "profiles": profileResults,
-        "shadow_invariants": [
+        "safety_invariants_open_loop": [
+            "drives_checked": totalShadowDrives,
             "fixes_checked": totalShadowFixes,
             "base_warnings_in_checked_drives": totalShadowWarnings,
             "violations": totalViolations,
@@ -400,5 +440,6 @@ func runPersonalizationEval(options: [String: String], gpxPaths: [String]) throw
         ],
     ]
     try writeJSON(result, to: out)
-    print("wrote \(out); shadow violations: \(totalViolations) over \(totalShadowFixes) fixes")
+    print("wrote \(out); open-loop violations: \(totalViolations) over \(totalShadowFixes) fixes in \(totalShadowDrives) drives")
 }
+

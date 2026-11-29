@@ -39,3 +39,10 @@ swift test --scratch-path ~/.capy/work/ws1/build-test   # RYDAR_CURVES_SQLITE=..
 ## Not covered
 
 Camera fusion (`CameraEvidence`), braking onset and the on-device network are fed their neutral defaults, because the fixtures carry no sensor data. Real device GPS noise is only approximated by the jitter run.
+
+## Personalization evaluation (WS12)
+
+`replay personalize --old ios/RydAR/curves.sqlite --trips 30 --out raw.json fixtures/*.gpx` drives six simulated driver profiles over each GPX route (both
+directions) through the real TripEngine twice, with personalization off and on, then replays the personalized arm's own fixes with and without the learned profile to check
+every safety invariant fix by fix. `tools/replay/run_ws12.sh` runs it with the Linux XCTests and writes docs/results/ws12-personalization.{md,json}.
+The package also compiles the Study and multi-state sources now, so it builds on the integration branch again (CryptoKit is the shim from tools/osm/swiftcheck).
