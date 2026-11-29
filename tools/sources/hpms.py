@@ -130,7 +130,15 @@ if __name__ == "__main__":
 
     def one(code):
         started = time.time()
-        summary = download_state(code, log=lambda m: print(m, flush=True))
+        for attempt in range(6):
+            try:
+                summary = download_state(code, log=lambda m: print(m, flush=True))
+                break
+            except RuntimeError as error:
+                print(f"{code}: retry {attempt + 1} after {str(error)[:120]}", flush=True)
+                time.sleep(60)
+        else:
+            raise RuntimeError(f"{code} download failed")
         print(f"{code}: {summary['features']} features in {summary['pages']} pages ({round(time.time() - started)}s)", flush=True)
         return code, summary
 

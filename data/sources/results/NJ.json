@@ -1,0 +1,143 @@
+{
+ "state": "NJ",
+ "build": {
+  "state": "NJ",
+  "primary": "njogis_roads",
+  "license": "NJOGIS: acknowledge NJ Office of Information Technology, Office of GIS",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 4516,
+    "filled": 524
+   }
+  },
+  "primary_features": 486995,
+  "primary_km": 79324.6,
+  "surface_pct_km_primary": {
+   "paved": 97.84,
+   "unpaved": 0.62,
+   "unknown": 1.53
+  },
+  "osm_km": 79632.6,
+  "surface_pct_km_final": {
+   "paved": 97.89,
+   "unpaved": 0.81,
+   "unknown": 1.3
+  },
+  "sources": [
+   {
+    "name": "njogis_roads",
+    "url": "https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Tran_road/FeatureServer/0",
+    "license": "NJOGIS: acknowledge NJ Office of Information Technology, Office of GIS",
+    "license_class": "open-attribution",
+    "attribution": "NJ Office of Information Technology, Office of GIS (NJOGIS)",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 10:17:07 GMT",
+  "extract_sha256": "d96849f6534558d3a9f27b394a312c69665ecb29b445c20997a581c19efae096",
+  "download_s": 295.1,
+  "ways": 486995,
+  "way_km": 79324.55665655402,
+  "vertices": 3885196,
+  "vertices_per_km": 48.98,
+  "t_read_s": 296.2,
+  "curves_detected": 122962,
+  "curves_dropped_other_state_or_offshore": 0,
+  "curves": 122962,
+  "curves_clean": 94863,
+  "records_bytes": 86446080,
+  "t_total_s": 342.6,
+  "t_detect_and_write_s": 46.4
+ },
+ "pack": null,
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "authoritative",
+  "b": "osm",
+  "surface_known_share_a_pct": 98.05,
+  "surface_known_share_b_pct": 31.56,
+  "app_eligible_both": {
+   "authoritative_curves": 94863,
+   "osm_curves": 68122,
+   "authoritative_recalled_by_osm_pct": 54.18,
+   "osm_confirmed_by_authoritative_pct": 75.16,
+   "radius_agreement": {
+    "pairs": 51394,
+    "median_abs_diff_ft": 11.68,
+    "median_abs_diff_pct": 7.07,
+    "within_10pct": 61.52,
+    "within_20pct": 84.21,
+    "median_ratio_b_over_a": 1.0013
+   },
+   "surface_agreement_known_both": {
+    "pairs": 11237,
+    "agree_pct": 96.03
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "authoritative_curves": 94863,
+   "osm_curves": 117207,
+   "authoritative_recalled_by_osm_pct": 78.33,
+   "osm_confirmed_by_authoritative_pct": 63.87,
+   "radius_agreement": {
+    "pairs": 74303,
+    "median_abs_diff_ft": 13.39,
+    "median_abs_diff_pct": 8.01,
+    "within_10pct": 57.4,
+    "within_20pct": 81.15,
+    "median_ratio_b_over_a": 0.9974
+   },
+   "surface_agreement_known_both": {
+    "pairs": 19700,
+    "agree_pct": 96.52
+   }
+  },
+  "seconds": 28.5,
+  "state": "NJ",
+  "osm_curves_total": 117207
+ },
+ "osm_baseline": {
+  "state": "NJ",
+  "source": "osm",
+  "extract": "new-jersey-latest.osm.pbf",
+  "extract_bytes": 165909671,
+  "extract_sha256": "6b95a82fabbeb990b9780e38b07f789b3392360a735ac5e5200b83bdf8baf28f",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:03:36 GMT",
+  "ways": 262988,
+  "way_km": 79632.61987509564,
+  "vertices": 2767121,
+  "vertices_per_km": 34.75,
+  "t_read_s": 94.7,
+  "curves_detected": 117416,
+  "curves_dropped_other_state_or_offshore": 209,
+  "curves": 117207,
+  "curves_clean": 68122,
+  "records_bytes": 81338368,
+  "t_total_s": 138.6,
+  "t_detect_and_write_s": 43.9
+ },
+ "stages": {
+  "osm": {
+   "seconds": 139.3,
+   "finished": "2026-11-29T10:12:11Z"
+  },
+  "build": {
+   "seconds": 343.6,
+   "finished": "2026-11-29T10:17:55Z"
+  },
+  "validate": {
+   "seconds": 28.6,
+   "finished": "2026-11-29T10:18:23Z"
+  }
+ }
+}

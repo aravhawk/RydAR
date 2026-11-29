@@ -1,0 +1,142 @@
+{
+ "state": "WI",
+ "build": {
+  "state": "WI",
+  "primary": "wisdot_wislr",
+  "license": "No license grant (WisDOT disclaimer)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 108781,
+    "filled": 61104
+   }
+  },
+  "primary_features": 1011803,
+  "primary_km": 378192.9,
+  "surface_pct_km_primary": {
+   "paved": 73.15,
+   "unpaved": 14.8,
+   "unknown": 12.04
+  },
+  "osm_km": 223748.9,
+  "surface_pct_km_final": {
+   "paved": 79.42,
+   "unpaved": 14.94,
+   "unknown": 5.64
+  },
+  "sources": [
+   {
+    "name": "wisdot_wislr",
+    "url": "https://services5.arcgis.com/0pgGLzT0Nh7FVjon/arcgis/rest/services/WI_Local_Roads_Flood_Damage_Assessment_Snapshot/FeatureServer/1",
+    "license": "No license grant (WisDOT disclaimer)",
+    "license_class": "unstated",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "unclear",
+  "extract_last_modified": "Sun, 29 Nov 2026 10:42:45 GMT",
+  "extract_sha256": "fad6e12b5414709a45c4ac690885211393318f4312c0cfe5160570a179776d0e",
+  "download_s": 272.3,
+  "ways": 1011803,
+  "way_km": 378192.8836622282,
+  "vertices": 9154080,
+  "vertices_per_km": 24.2,
+  "t_read_s": 275.4,
+  "curves_detected": 263532,
+  "curves_dropped_other_state_or_offshore": 16,
+  "curves": 263516,
+  "curves_clean": 34377,
+  "records_bytes": 178528256,
+  "t_total_s": 397.6,
+  "t_detect_and_write_s": 122.2
+ },
+ "pack": null,
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "authoritative",
+  "b": "osm",
+  "surface_known_share_a_pct": 94.24,
+  "surface_known_share_b_pct": 49.16,
+  "app_eligible_both": {
+   "authoritative_curves": 34377,
+   "osm_curves": 91198,
+   "authoritative_recalled_by_osm_pct": 53.96,
+   "osm_confirmed_by_authoritative_pct": 10.05,
+   "radius_agreement": {
+    "pairs": 18550,
+    "median_abs_diff_ft": 12.68,
+    "median_abs_diff_pct": 5.84,
+    "within_10pct": 62.47,
+    "within_20pct": 82.24,
+    "median_ratio_b_over_a": 0.9894
+   },
+   "surface_agreement_known_both": {
+    "pairs": 6960,
+    "agree_pct": 99.31
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "authoritative_curves": 34377,
+   "osm_curves": 236274,
+   "authoritative_recalled_by_osm_pct": 82.78,
+   "osm_confirmed_by_authoritative_pct": 6.29,
+   "radius_agreement": {
+    "pairs": 28456,
+    "median_abs_diff_ft": 16.06,
+    "median_abs_diff_pct": 7.95,
+    "within_10pct": 55.94,
+    "within_20pct": 77.46,
+    "median_ratio_b_over_a": 0.983
+   },
+   "surface_agreement_known_both": {
+    "pairs": 10537,
+    "agree_pct": 99.26
+   }
+  },
+  "seconds": 21.7,
+  "state": "WI",
+  "osm_curves_total": 236274
+ },
+ "osm_baseline": {
+  "state": "WI",
+  "source": "osm",
+  "extract": "wisconsin-latest.osm.pbf",
+  "extract_bytes": 296335841,
+  "extract_sha256": "2321eae344ac6f2f2b9804a724b57bf48529298fb22bf17534811549f3b59a48",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:03:58 GMT",
+  "ways": 338645,
+  "way_km": 223748.89065082395,
+  "vertices": 4420805,
+  "vertices_per_km": 19.76,
+  "t_read_s": 213.7,
+  "curves_detected": 237409,
+  "curves_dropped_other_state_or_offshore": 1135,
+  "curves": 236274,
+  "curves_clean": 91198,
+  "records_bytes": 158277632,
+  "t_total_s": 283.2,
+  "t_detect_and_write_s": 69.5
+ },
+ "stages": {
+  "osm": {
+   "seconds": 283.9,
+   "finished": "2026-11-29T10:38:12Z"
+  },
+  "build": {
+   "seconds": 398.9,
+   "finished": "2026-11-29T10:44:51Z"
+  },
+  "validate": {
+   "seconds": 21.9,
+   "finished": "2026-11-29T10:45:13Z"
+  }
+ }
+}

@@ -1,0 +1,128 @@
+{
+ "state": "KY",
+ "build": {
+  "state": "KY",
+  "primary": "kytc_all_roads",
+  "license": "CC0 (KYTC statement: public domain)",
+  "fallbacks": {},
+  "primary_features": 399252,
+  "primary_km": 144584.5,
+  "surface_pct_km_primary": {
+   "paved": 86.07,
+   "unpaved": 13.93,
+   "unknown": 0.0
+  },
+  "surface_pct_km_final": {
+   "paved": 86.07,
+   "unpaved": 13.93,
+   "unknown": 0.0
+  },
+  "sources": [
+   {
+    "name": "kytc_all_roads",
+    "url": "https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/KYTC_All_Roads/FeatureServer/0",
+    "license": "CC0 (KYTC statement: public domain)",
+    "license_class": "pd",
+    "role": "geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 10:24:14 GMT",
+  "extract_sha256": "1d810ea68957e4d125b1c731a7ba549059ee5a1d5402c96caf3a0874bd7128af",
+  "download_s": 180.8,
+  "ways": 399252,
+  "way_km": 144584.49810338533,
+  "vertices": 4774599,
+  "vertices_per_km": 33.02,
+  "t_read_s": 181.9,
+  "curves_detected": 309475,
+  "curves_dropped_other_state_or_offshore": 34,
+  "curves": 309441,
+  "curves_clean": 214511,
+  "records_bytes": 206868480,
+  "t_total_s": 248.8,
+  "t_detect_and_write_s": 66.9
+ },
+ "pack": null,
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "authoritative",
+  "b": "osm",
+  "surface_known_share_a_pct": 100.0,
+  "surface_known_share_b_pct": 22.65,
+  "app_eligible_both": {
+   "authoritative_curves": 214511,
+   "osm_curves": 220932,
+   "authoritative_recalled_by_osm_pct": 73.62,
+   "osm_confirmed_by_authoritative_pct": 71.6,
+   "radius_agreement": {
+    "pairs": 157915,
+    "median_abs_diff_ft": 2.37,
+    "median_abs_diff_pct": 1.38,
+    "within_10pct": 89.96,
+    "within_20pct": 96.18,
+    "median_ratio_b_over_a": 1.0001
+   },
+   "surface_agreement_known_both": {
+    "pairs": 24046,
+    "agree_pct": 96.25
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "authoritative_curves": 214511,
+   "osm_curves": 336978,
+   "authoritative_recalled_by_osm_pct": 82.52,
+   "osm_confirmed_by_authoritative_pct": 52.85,
+   "radius_agreement": {
+    "pairs": 177017,
+    "median_abs_diff_ft": 2.82,
+    "median_abs_diff_pct": 1.59,
+    "within_10pct": 86.1,
+    "within_20pct": 94.12,
+    "median_ratio_b_over_a": 0.9997
+   },
+   "surface_agreement_known_both": {
+    "pairs": 28521,
+    "agree_pct": 96.1
+   }
+  },
+  "seconds": 77.4,
+  "state": "KY",
+  "osm_curves_total": 336978
+ },
+ "osm_baseline": {
+  "state": "KY",
+  "source": "osm",
+  "extract": "kentucky-latest.osm.pbf",
+  "extract_bytes": 156030370,
+  "extract_sha256": "3b746017f2eca674350cb11318d54abfaaa001b619ef09dab5df4a719895220b",
+  "extract_last_modified": "Sun, 29 Nov 2026 08:57:34 GMT",
+  "ways": 249702,
+  "way_km": 160249.25806438705,
+  "vertices": 6024107,
+  "vertices_per_km": 37.59,
+  "t_read_s": 91.9,
+  "curves_detected": 341885,
+  "curves_dropped_other_state_or_offshore": 4907,
+  "curves": 336978,
+  "curves_clean": 220932,
+  "records_bytes": 224387072,
+  "t_total_s": 168.6,
+  "t_detect_and_write_s": 76.7
+ },
+ "stages": {
+  "osm": {
+   "seconds": 169.2,
+   "finished": "2026-11-29T10:21:13Z"
+  },
+  "build": {
+   "seconds": 249.6,
+   "finished": "2026-11-29T10:25:22Z"
+  },
+  "validate": {
+   "seconds": 77.7,
+   "finished": "2026-11-29T10:26:40Z"
+  }
+ }
+}
