@@ -29,9 +29,10 @@ def main():
         tiers.setdefault(r.get("tier", "pending"), []).append(r["state"])
     head = (ROOT / "tools" / "STATES_HEADER.md").read_text()
     lines = [head.rstrip(), "", "## Tier counts", ""]
+    summary = (ROOT / "tools" / "STATES_SUMMARY.md").read_text().rstrip()
     for t in sorted(tiers):
         lines.append(f"- **{t}** ({len(tiers[t])}): {', '.join(tiers[t])}")
-    lines += ["", "## States", "",
+    lines += ["", summary, "", "## States", "",
               "| State | Tier | Primary source (publisher) | Endpoint (format, HTTP status, checked) | License | Coverage | Surface field | Vertex spacing (median m, v/km) | Curve inventory | Fallback | Recommendation |",
               "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for st in STATES:
