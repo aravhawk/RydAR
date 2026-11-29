@@ -199,6 +199,9 @@ def decode_path(start_lat, start_lon, heading_code, pieces):
     for len_code, turn_code in pieces:
         length = len_code * LEN_UNIT_M
         turn = math.radians(turn_code * TURN_UNIT_DEG)
+        if len_code == 0:
+            th += turn
+            continue
         nsub = max(1, int(math.floor(length / STEP_M + 0.5)))
         seg, th_end = _arc_points(x, y, th, length, turn, nsub)
         pts.extend(seg)
@@ -217,6 +220,36 @@ def _seg_dist(px, py, ax, ay, bx, by):
 
 def _poly_dist(px, py, poly):
     return min(_seg_dist(px, py, *poly[i], *poly[i + 1]) for i in range(len(poly) - 1))
+
+
+def _corner_straight(P, i, n, x, y, th, tol):
+    """Fallback when no tangent-continuous arc reaches a vertex within tol: a corner (a piece of
+    length 0 only turns the heading) followed by a straight, so a kinked source line is still
+    reproduced. Farthest vertex first, ending exactly on a vertex at worst."""
+    for e in range(n, i, -1):
+        cx, cy = P[e][0] - x, P[e][1] - y
+        c = math.hypot(cx, cy)
+        if c < 1e-9:
+            continue
+        delta = (math.atan2(cx, cy) - th + math.pi) % (2 * math.pi) - math.pi
+        tc = round(math.degrees(delta) / TURN_UNIT_DEG)
+        th_new = th + math.radians(tc * TURN_UNIT_DEG)
+        lc = max(1, round(c / LEN_UNIT_M))
+        length = lc * LEN_UNIT_M
+        nsub = max(1, int(math.floor(length / STEP_M + 0.5)))
+        seg, _ = _arc_points(x, y, th_new, length, 0.0, nsub)
+        arc = [(x, y)] + seg
+        orig = P[i:e + 1]
+        dev = 0.0
+        for k in range(1, len(orig) - 1):
+            dev = max(dev, _poly_dist(orig[k][0], orig[k][1], arc))
+        for k in range(1, len(arc) - 1):
+            dev = max(dev, _poly_dist(arc[k][0], arc[k][1], orig))
+        end = arc[-1]
+        dev = max(dev, math.hypot(end[0] - P[e][0], end[1] - P[e][1]))
+        if dev <= tol or e == i + 1:
+            return e, tc, lc, dev, end, th_new
+    return None
 
 
 def fit_pieces(P, tol, heading_code):
@@ -267,9 +300,20 @@ def fit_pieces(P, tol, heading_code):
                 chosen = cand
                 break
         if chosen is None:
-            if forced is None:
-                return None, math.inf
-            chosen = forced
+            corner = _corner_straight(P, i, n, x, y, th, tol)
+            if corner is None:
+                if forced is None:
+                    return None, math.inf
+                chosen = forced
+            else:
+                e, tc, lc, dev, end, th_end = corner
+                pieces.append((0, tc))
+                pieces.append((lc, 0))
+                worst = max(worst, dev)
+                x, y = end
+                th = th_end
+                i = e
+                continue
         e, lc, tc, dev, end, th_end = chosen
         pieces.append((lc, tc))
         worst = max(worst, dev)
@@ -568,7 +612,8 @@ class Pack:
 
 
 def read_pack(path) -> Pack:
-    data = open(path, "rb").read()
+    with open(path, "rb") as fh:
+        data = fh.read()
     (magic, version, pos_bits, head_bits, marker_bits, tile_e4, group_count, curve_count, tile_count, name_count,
      ext_lat, ext_lon, _l, _t, _r) = struct.unpack_from(HEADER_FMT, data, 0)
     assert magic == MAGIC and version == VERSION

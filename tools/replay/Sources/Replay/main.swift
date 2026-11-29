@@ -390,7 +390,8 @@ case "synth":
         let head = bearing(from: path[0], to: path[1])
         let tail = bearing(from: path[path.count - 2], to: path[path.count - 1])
         var waypoints: [(Double, Double)] = []
-        for back in stride(from: 450.0, to: 0.0, by: -10.0) {
+        let runUp = 450.0 + rng.unit() * 30
+        for back in stride(from: runUp, to: 0.0, by: -10.0) {
             waypoints.append(offset(path[0], meters: -back, bearingDegrees: head))
         }
         waypoints.append(contentsOf: path)
@@ -432,7 +433,7 @@ case "bench":
             : try! CompactCurveStore(fileURL: URL(fileURLWithPath: path))
     }
     let rssOpen = residentKB()
-    var result: [String: Any] = ["store": which, "open_ms": openTimes[0] / 1000 * 1000]
+    var result: [String: Any] = ["store": which, "open_ms": openTimes[0] / 1000]
     var nearCold: [Double] = []
     var nearWarm: [Double] = []
     var counts = 0
@@ -444,7 +445,7 @@ case "bench":
         timed(&nearWarm) { found = store.curves(nearLatitude: sample.lat, longitude: sample.lon, radiusMeters: 550) }
         counts += found.count
     }
-    func us(_ t: [Double]) -> [Double] { t.map { $0 * 1000 } }
+    func us(_ t: [Double]) -> [Double] { t }
     result["near_550m_first_pass"] = summary(us(nearCold))
     result["near_550m_second_pass"] = summary(us(nearWarm))
     result["near_550m_mean_curves_returned"] = Double(counts) / Double(min(2000, samples.count))
@@ -471,13 +472,16 @@ case "bench":
     }
     result["viewport_0.3deg_limit800_points_only"] = summary(us(wide))
     var byID: [Double] = []
+    var firstByID: [Double] = []
+    timed(&firstByID) { _ = store.curve(id: samples[0].id) }
+    result["curve_by_id_first_call_ms"] = firstByID[0] / 1000
     for sample in samples.prefix(100) {
         timed(&byID) { _ = store.curve(id: sample.id) }
     }
     result["curve_by_id"] = summary(us(byID))
     var warm: [Double] = []
     timed(&warm) { store.warmSearchIndex() }
-    result["search_index_build_ms"] = warm[0]
+    result["id_and_search_index_build_ms"] = warm[0] / 1000
     var search: [Double] = []
     for query in ["old wire", "haden", "hwy 94", "county road", "main st", "pine", "n 1"] {
         for _ in 0..<20 { timed(&search) { _ = store.searchRoads(query, limit: 8) } }
@@ -485,7 +489,7 @@ case "bench":
     result["search_roads_limit8"] = summary(us(search))
     var counties: [Double] = []
     timed(&counties) { _ = store.counties() }
-    result["counties_ms"] = counties[0]
+    result["counties_ms"] = counties[0] / 1000
     result["rss_kb_before_open"] = rssBefore
     result["rss_kb_after_open"] = rssOpen
     result["rss_kb_after_queries"] = residentKB()

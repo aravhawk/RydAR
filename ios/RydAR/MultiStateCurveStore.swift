@@ -5,10 +5,15 @@ import Foundation
 /// FIPS prefix, so ids from different stores never collide. With the flag off this type is not created
 /// and `BundledCurveStore.open()` returns the bundled store itself, as before.
 final class MultiStateCurveStore: CurveStore, @unchecked Sendable {
-    private let stores: [any CurveStore]
+    private let primary: any CurveStore
+    private let packs: StatePackStore
 
-    init(primary: any CurveStore, packs: [any CurveStore]) {
-        stores = [primary] + packs
+    /// Packs installed or removed while the app runs take effect on the next query.
+    private var stores: [any CurveStore] { [primary] + packs.openStores() }
+
+    init(primary: any CurveStore, packs: StatePackStore) {
+        self.primary = primary
+        self.packs = packs
     }
 
     func curves(nearLatitude latitude: Double, longitude: Double, radiusMeters: Double) -> [Curve] {
