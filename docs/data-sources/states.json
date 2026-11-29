@@ -3045,23 +3045,388 @@
   },
   {
    "state": "NY",
-   "status": "pending"
+   "name": "New York",
+   "tier": "B",
+   "status": "partially_verified",
+   "primary": {
+    "name": "NYSDOT Roadway Inventory System (RIS), Roadway Inventory layer",
+    "publisher": "New York State Department of Transportation (NYSDOT), Highway Data Services; republished by NYS Department of State",
+    "landing_url": "https://www.arcgis.com/home/item.html?id=f2f739e6b4d9450181c994af060c85cb",
+    "endpoint_url": "https://gis.dot.ny.gov/hostingny/rest/services/Roadways/RoadwayData/FeatureServer/0",
+    "format": "ArcGIS FeatureServer layer (query enabled)",
+    "endpoint_check": {
+     "http_status": 200,
+     "checked": "2026-11-29",
+     "method": "GET ?f=json returned 200 with the full schema; every /query (returnCountOnly, statistics, OBJECTID<100) returned HTTP-200 JSON error 503 'Wait timeout for the request exceeded' or timed out, repeatedly between 08:40 and 09:15 UTC. Same on Roadways/RDM_Roadway_Current and the gisportalny.dot.ny.gov alias."
+    },
+    "license": {
+     "stated": true,
+     "text": "\"This dataset and related graphics are being provided to the public free of charge and for informational purposes only. ... Use of these data, where metadata reveals the source of the data, requires proper citation to the data source as provided. The New York Department of State ... gives no warranty ...\" (NYS DOS item for the RIS geodatabase; free public use with citation, no formal licence).",
+     "source_url": "https://www.arcgis.com/sharing/rest/content/items/f2f739e6b4d9450181c994af060c85cb?f=json"
+    },
+    "bulk_download": "maxRecordCount 2000 (pagination supported per layer JSON); feature count unknown because count queries failed. The NYS DOS item cites https://gis.ny.gov/gisdata/fileserver/?DSID=1302&file=RoadwayInventorySystem.zip, which returned 404 on 2026-11-29.",
+    "feature_count": null,
+    "coverage": {
+     "all_public_roads": true,
+     "evidence": "Publisher (NYS DOS item): 'The layer covers all public owned roads. The state highway system currently includes more comprehensive attribution.' Fields include Owning_Jurisdiction, Owning_Muni_Type and LHI (Local Highway Inventory) data; NYSDOT publishes per-county Local Highway Inventory listings of municipal and county roads from the RIS (https://www.dot.ny.gov/highway-data-services/lhi-local-roads). Not confirmed by counts because queries failed."
+    },
+    "vertex_density": null,
+    "surface": {
+     "field": "Pavement_Type",
+     "values": "Not measured: statistics queries failed (503). The newer RDM_Roadway_Current layer has Pavement_Type_Code/Pavement_Type_Desc, Pavement_Layer_*, Pavement_Flag. Coverage on local roads unknown; the publisher note that the state system has 'more comprehensive attribution' suggests it may be sparse on locals."
+    },
+    "fields": {
+     "name": "Roadway_Name",
+     "class": "Functional_Class, Roadway_Type",
+     "speed_limit": "Posted_Speed_Limit_MPH",
+     "oneway": "One_Way",
+     "other": "Route_ID/From_Measure/To_Measure (LRS), Owning_Jurisdiction, Maintenance_Jurisdiction, Travel_Lanes_*, lane and shoulder widths, Median_Type, AADT_*, County_Name, Located_Muni_Name"
+    },
+    "updated": "Item modified 1776700139000 epoch ms (2026-04-20); accessInformation '2021 NYS DOT'; the publisher says roadway data reflects conditions one year before publication."
+   },
+   "fallback": {
+    "name": "NYS Streets (NYS ITS GIS) + HPMS 2024 + OSM",
+    "endpoint_url": "https://services6.arcgis.com/EbVsqZ18sv1kVJ3k/arcgis/rest/services/NYS_Streets/FeatureServer/0",
+    "reason": "Verified statewide all-streets layer (1,097,726 features, public and private) with names, FCC, speed, one-way and jurisdiction but no surface; HPMS (https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data, public domain, ~0% local surface for NY) and OSM for surface."
+   },
+   "curve_inventory": {
+    "available": false,
+    "where_looked": "gis.dot.ny.gov/hostingny Roadways folder (RDM_Roadway_Current, RoadwayData, Roadway, SMS_Roadway_Inventory, StreetSegment_Network: no curve layer), ArcGIS Online search; HPMS curves_a..f only on sample sections."
+   },
+   "recommendation": "Use NYSDOT RIS (all public roads with Pavement_Type, LRS keys) once the service answers queries, else NYS Streets for geometry with OSM surface; HPMS/ARNOLD as the public-domain fallback.",
+   "extra_sources": [
+    {
+     "name": "NYS Streets (NYS ITS GIS Program Office)",
+     "url": "https://services6.arcgis.com/EbVsqZ18sv1kVJ3k/arcgis/rest/services/NYS_Streets/FeatureServer/0",
+     "http_status": 200,
+     "note": "1,097,726 features; arcgis_probe.py median spacing 28.3 m, 25.6 vertices/km over 122.5 km; no surface field; licence text in accessInformation: 'The User accepts the Data provided \"as is\" ...'."
+    },
+    {
+     "name": "NYSDOT RDM Roadway Current",
+     "url": "https://gis.dot.ny.gov/hostingny/rest/services/Roadways/RDM_Roadway_Current/FeatureServer/0",
+     "http_status": 200,
+     "note": "Layer JSON 200 with Pavement_Type_Code/Desc and Pavement_Flag; queries 503 on 2026-11-29."
+    },
+    {
+     "name": "NYS Roadway Inventory System geodatabase (gis.ny.gov fileserver)",
+     "url": "https://gis.ny.gov/gisdata/fileserver/?DSID=1302&file=RoadwayInventorySystem.zip",
+     "http_status": 404,
+     "note": "Link from the NYS DOS item; 404 on 2026-11-29."
+    }
+   ],
+   "notes": "Tier B is provisional: NY could be tier A if Pavement_Type is populated on local roads. Re-run arcgis_probe.py and a Pavement_Type x Owning_Jurisdiction groupBy on the RIS layer when gis.dot.ny.gov responds."
   },
   {
    "state": "NC",
-   "status": "pending"
+   "name": "North Carolina",
+   "tier": "A",
+   "status": "verified",
+   "primary": {
+    "name": "NCDOT Road Characteristics (Roads and Highways LRS, quarterly)",
+    "publisher": "North Carolina Department of Transportation (NCDOT), GIS Unit",
+    "landing_url": "https://www.nconemap.gov/maps/NCDOT::ncdot-road-characteristics",
+    "endpoint_url": "https://gis11.services.ncdot.gov/arcgis/rest/services/NCDOT_RoadCharacteristicsQtr/MapServer/0",
+    "format": "ArcGIS MapServer layer (query enabled); also FGDB download",
+    "endpoint_check": {
+     "http_status": 200,
+     "checked": "2026-11-29",
+     "method": "GET ?f=json, /query returnCountOnly, groupByFieldsForStatistics (arcgis_probe.py); HEAD on the FGDB zip"
+    },
+    "license": {
+     "stated": true,
+     "text": "\"The North Carolina Department of Transportation shall not be held liable for any errors in this data. This includes errors of omission, commission, errors concerning the content of the data, and relative and positional accuracy of the data. This data cannot be construed to be a legal document. Primary sources from which this data was compiled must be consulted for verification of information contained in this data.\" (disclaimer only, no reuse licence)",
+     "source_url": "https://www.arcgis.com/sharing/rest/content/items/27f0fb1895d14b358d4e5c44544533af?f=json"
+    },
+    "bulk_download": "FGDB https://xfer.services.ncdot.gov/gisdot/DistDOTData/NCRouteCharacteristics.gdb.zip (HEAD 200, 291,675,014 bytes, Last-Modified 2026-10-22), linked from https://connect.ncdot.gov/resources/gis/pages/gis-data-layers.aspx. Service: maxRecordCount 2000 with resultOffset pagination; 1,321,518 features, about 660 requests.",
+    "feature_count": 1321518,
+    "coverage": {
+     "all_public_roads": true,
+     "evidence": "RouteClass by MPLength: 4 Secondary Route (state-maintained county roads) 66,031.0 mi, 5 Non-System (municipal/local, not state maintained) 65,739.8 mi, 3 NC 8,816.2, 2 US 7,651.9, 1 Interstate 2,930.1, ramps and others ~4,400; total 155,557.8 mi (includes non-inventory direction segments on divided roads)."
+    },
+    "vertex_density": {
+     "median_spacing_m": 7.4,
+     "vertices_per_km": 73.8,
+     "sample_km": 46.7,
+     "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+    },
+    "surface": {
+     "field": "SrfcType",
+     "values": "Coded domain (Unpaved, Bitum, AC_AC, JPCP, CRCP, AC_JCP, AC_CRCP, UJC_PCC, BPCC_PCC, Other). All roads by MPLength: Bitum 96,606.6 mi, null 31,125.3, Unpaved 17,662.3, AC_AC 8,942.2, JPCP 659.8, others <500. Secondary Routes: coded on 99.99% (Bitum 56,459.2, AC_AC 6,048.0, Unpaved 3,371.0, null 6.6). Non-System: coded on 56% (Bitum 23,917.7, Unpaved 12,873.4, null 28,928.4)."
+    },
+    "fields": {
+     "name": "StreetName (RouteName)",
+     "class": "FuncClass, RouteClass",
+     "speed_limit": "SpeedLimit",
+     "oneway": "TravelDirection (Both/One-way), FcltyType",
+     "other": "RouteID/BeginMp1/EndMp1 (LRS), SrfcWidth, SrfcDetail, SrfcThickness, ThruLaneCount, LaneWidth, shoulder types/widths, MedianType, AADT, OwnerType, DesignSpd, TerrainType"
+    },
+    "updated": "Service description: 'Latest Publication Date: 11/16/2026 : 14:28' (quarterly)."
+   },
+   "fallback": {
+    "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+    "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+    "reason": "Public-domain copy of the NCDOT LRS; HPMS local surface is ~0% for NC (national.hpms.by_state_2024); OSM fills surface on non-system streets."
+   },
+   "curve_inventory": {
+    "available": false,
+    "where_looked": "gis11.services.ncdot.gov folders (NCDOTApp_GeometricsRpt contains only MilePoint and LRS arc tables, no curve data; no curve layer in the root service list), ArcGIS Online search for NCDOT curve items; HPMS curves_a..f only on sample sections."
+   },
+   "recommendation": "Use NCDOT Road Characteristics (all public roads; SrfcType complete on state-maintained Secondary Routes, 56% of Non-System miles) as primary, with OSM surface for uncoded non-system streets; HPMS for gap fill.",
+   "extra_sources": [
+    {
+     "name": "NCDOT Unpaved Roads (quarterly)",
+     "url": "https://gis11.services.ncdot.gov/arcgis/rest/services/NCDOT_UnpavedQtr/MapServer/0",
+     "http_status": 200,
+     "note": "5,313 features, statewide unpaved state-maintained roads; subset of SrfcType='Unpaved'."
+    },
+    {
+     "name": "NCDOT State Maintained Roads",
+     "url": "https://gis11.services.ncdot.gov/arcgis/rest/services/NCDOT_StateMaintainedRoadsQtr/MapServer/0",
+     "http_status": 200,
+     "note": "State system only."
+    },
+    {
+     "name": "NCDOT Asphalt Surface Types",
+     "url": "https://gis11.services.ncdot.gov/arcgis/rest/services/NCDOT_AsphaltSurfaceTypes/MapServer/0",
+     "http_status": 200,
+     "note": "Asphalt mix types from pavement condition surveys (state system)."
+    },
+    {
+     "name": "NCDOT Route Characteristics FGDB",
+     "url": "https://xfer.services.ncdot.gov/gisdot/DistDOTData/NCRouteCharacteristics.gdb.zip",
+     "http_status": 200,
+     "note": "291,675,014 bytes; too large to sample here (>50 MB)."
+    }
+   ],
+   "notes": "Segments split at every characteristic change; divided highways carry both inventory and non-inventory directions, so mileage sums exceed centerline miles. Non-System roads are municipal/private-maintained public streets; their surface is the weak spot."
   },
   {
    "state": "ND",
-   "status": "pending"
+   "name": "North Dakota",
+   "tier": "A",
+   "status": "verified",
+   "primary": {
+    "name": "NDGISHUB County Roads (NDDOT county, township, city, federal and tribal roads)",
+    "publisher": "North Dakota Department of Transportation (NDDOT), published on the ND GIS Hub",
+    "landing_url": "https://www.arcgis.com/home/item.html?id=c2d0341ee06d4256b34f2b975ddba926",
+    "endpoint_url": "https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_County_Roads/FeatureServer/0",
+    "format": "ArcGIS FeatureServer layer (hosted, query enabled)",
+    "endpoint_check": {
+     "http_status": 200,
+     "checked": "2026-11-29",
+     "method": "GET ?f=json, /query returnCountOnly, groupByFieldsForStatistics (arcgis_probe.py)"
+    },
+    "license": {
+     "stated": true,
+     "text": "\"The State of North Dakota has compiled this data according to conventional cartographic standards, using what is thought to be the most reliable information available. ... The State of North Dakota does not guarantee this data to be free from errors, inaccuracies, or viruses, and disclaims any responsibility or liability for interpretations or decisions based on this data.\" (disclaimer only, no reuse licence)",
+     "source_url": "https://www.arcgis.com/sharing/rest/content/items/c2d0341ee06d4256b34f2b975ddba926?f=json"
+    },
+    "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 104,546 features, about 53 requests. The State and Federal Roads layer (921 features) must be added for the state highway system.",
+    "feature_count": 104546,
+    "coverage": {
+     "all_public_roads": true,
+     "evidence": "RTE_SIN: C County 60,982 features, M Municipal 31,461, F Federal 9,532, A Forest Service 1,167, P Private 925, I BIA 330, S State 149. HPMS_OWNERSHIP 3 (Town or Township) 77,370 features / 189.8M m of Shape__Length, 2 County 6,735, 4 City 17,515. Total Shape__Length 237.7M (Web Mercator metres, about 161,000 ground km / 100,000 mi at ND latitude) plus 921 state/federal route features in the companion layer."
+    },
+    "vertex_density": {
+     "median_spacing_m": 4.1,
+     "vertices_per_km": 35.6,
+     "sample_km": 123.2,
+     "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+    },
+    "surface": {
+     "field": "SURFACE_TYPE",
+     "values": "Coded domain, by feature count / Shape__Length share: Gravel 36,152 (58.0%), Paved 35,005 (9.9%), Trail 15,456 (15.9%), Graded & Drained 9,347 (8.4%), Unimproved 5,804 (5.1%), Seldom Used Trails 2,779 (2.6%), null 3."
+    },
+    "fields": {
+     "name": "CMC_ROUTE (plus STR_TYP, SUF_DIR, COUNTY_HIGHWAY, FS_RD_NAME, BIA_RD_NAME)",
+     "class": "FUNCTIONAL_CLASS, RTE_SIN",
+     "speed_limit": null,
+     "oneway": "HPMS_FACILITY_TYPE / LANE_DIR",
+     "other": "ROUTEID/FROMMEASURE/TOMEASURE (NDDOT LRS), HPMS_OWNERSHIP, HPMS_THROUGH_LANES, AADT, AADT_YR, COUNTY_FIPS, CITY_FIPS, FROMDATE/TODATE"
+    },
+    "updated": "Service lastEditDate 1769522638189 epoch ms (2026-01-27); change log in description starts '1/23/2026- County-wide road updates throughout McKenzie Counties'."
+   },
+   "fallback": {
+    "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+    "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+    "reason": "Public-domain federal copy of the same NDDOT network; OSM for new and private roads."
+   },
+   "curve_inventory": {
+    "available": false,
+    "where_looked": "NDGISHUB items owned by NDGISHDP-DOT (roads, mile markers, districts, railroads only), NDDOT GIS and Mapping and Roadway Data Management Program pages (web search); HPMS curves_a..f only on sample sections."
+   },
+   "recommendation": "Use NDGISHUB County Roads (all non-state public roads with SURFACE_TYPE) plus NDGISHUB State and Federal Roads as primary; HPMS/OSM only for gap fill and state-highway surface.",
+   "extra_sources": [
+    {
+     "name": "NDGISHUB State and Federal Roads",
+     "url": "https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_State_and_Federal_Roads/FeatureServer/0",
+     "http_status": 200,
+     "note": "921 route features for interstates, US and ND highways; no surface field, so state-highway surface comes from HPMS/OSM."
+    },
+    {
+     "name": "NDDOT State and Federal Roads (DMR mirror)",
+     "url": "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/NDDOT_State_and_Federal_Roads/FeatureServer",
+     "http_status": null,
+     "note": "Found by web search, not probed."
+    }
+   ],
+   "notes": "Trail and Seldom Used Trails classes should be treated as unpaved/possibly impassable rather than standard gravel roads. State highways live in a separate layer without surface."
   },
   {
    "state": "OH",
-   "status": "pending"
+   "name": "Ohio",
+   "tier": "A",
+   "status": "verified",
+   "primary": {
+    "name": "ODOT Road Inventory (TIMS, all public roads)",
+    "publisher": "Ohio Department of Transportation, Office of Technical Services, Transportation Information Management Section",
+    "landing_url": "https://tims.dot.state.oh.us/tims/data/dataset/8999c0f518cc46b99b454c9fa51ce409",
+    "endpoint_url": "https://tims.dot.state.oh.us/ags/rest/services/Roadway_Information/Road_Inventory/MapServer/0",
+    "format": "ArcGIS MapServer layer (query enabled); FeatureServer twin at .../Road_Inventory/FeatureServer",
+    "endpoint_check": {
+     "http_status": 200,
+     "checked": "2026-11-29",
+     "method": "GET ?f=json, /query returnCountOnly, groupByFieldsForStatistics (arcgis_probe.py)"
+    },
+    "license": {
+     "stated": false,
+     "text": "No license stated. The service copyrightText is 'ODOT Office of Technical Services'; the TIMS landing page says 'TIMS is available to the public at no cost' but gives no terms; the TIMS dataset page is a JavaScript app whose rendered text (first 10,000 characters) shows no license.",
+     "source_url": "https://www.transportation.ohio.gov/tims"
+    },
+    "bulk_download": "maxRecordCount 200,000 with resultOffset pagination; 465,332 features, so about 3 requests (geometry-heavy pages; smaller pages advisable). TIMS also offers dataset exports via its ExportData service.",
+    "feature_count": 465332,
+    "coverage": {
+     "all_public_roads": true,
+     "evidence": "Publisher: the State's 'official' source for certified mileage and HPMS. JURISDICTION_CD by SEGMENT_LENGTH_NBR: T township 43,995.0 mi (114,534 features), C county 32,626.8, M municipal 28,930.8, S state 27,360.6, P private 6,915.0, F federal 112.2; total 139,940 mi."
+    },
+    "vertex_density": {
+     "median_spacing_m": 11.3,
+     "vertices_per_km": 34.3,
+     "sample_km": 97.4,
+     "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+    },
+    "surface": {
+     "field": "SURFACE_TYPE_RIGHT_CD (inventory direction; SURFACE_TYPE_LEFT_CD is null on non-cardinal divided segments)",
+     "values": "Codes from the ODOT Roadway Information Manual: A Combination, B Brick, C Continuous Reinforced, D Reinforced Concrete, E Plain Concrete, G Bituminous Concrete, I Chip Seal on Granular, K Open Graded Bituminous, L Chip Seal or Micro, M Gravel, U Unimproved, X Right of Way only. All roads by miles: G 90,117.6, M 12,416.6, K 12,183.4, L 12,120.1, null 5,804.0, U 5,476.8, D 1,301.7. County/township/municipal roads: G 61,666.3, M 12,386.0, L 12,117.9, K 12,163.9, U 5,038.2, null 1,130.6 of 105,552.4 mi (98.9% coded)."
+    },
+    "fields": {
+     "name": "STREET_NAME (+ STREET_PREFIX_DIR_CD, STREET_SUFFIX_CD)",
+     "class": "FUNCTION_CLASS_CD, ROUTE_TYPE, JURISDICTION_CD",
+     "speed_limit": "SPEED_LIMIT_NBR",
+     "oneway": "DIRECTION_OF_TRAVEL_CD",
+     "other": "NLF_ID + CTL_BEGIN_NBR/CTL_END_NBR (LRS), LANES_NBR, LANE_WIDTH_NBR, SURFACE_WIDTH_*, PVMT_TYPE_*, BASE_TYPE_*, SHOULDER_*, MEDIAN_*, ADT_*, RESURFACE_YEAR, ROADWAY_WIDTH"
+    },
+    "updated": "PERP_YEAR = 2025 on all records; per-record LAST_MODIFIED_DATE."
+   },
+   "fallback": {
+    "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+    "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+    "reason": "Public-domain federal copy of the same ODOT network; OSM for gaps."
+   },
+   "curve_inventory": {
+    "available": false,
+    "where_looked": "TIMS REST folders Roadway_Information, Assets, Safety, TIMS, MapViewers, StandardMaps (no curve/alignment service). FHWA's Ohio HSIS Guidebook (https://highways.dot.gov/media/32351) documents an ODOT Horizontal Curve File for state routes only ('It does not include any local routes'), distributed through HSIS on request, not as a public service. HPMS curves_a..f only on sample sections."
+   },
+   "recommendation": "Use ODOT Road Inventory (all public roads incl. township/county/municipal, SURFACE_TYPE_RIGHT_CD ~99% coded on locals) as primary; HPMS/OSM only for gap fill.",
+   "extra_sources": [
+    {
+     "name": "ODOT Roadway Information Manual (code lists)",
+     "url": "https://dam.assets.ohio.gov/image/upload/transportation.ohio.gov/technical-services/roadway-manual/RoadwayInformationManual.pdf",
+     "http_status": 200,
+     "note": "21.6 MB PDF; surface type codes on Chapter 3 pages 108-109."
+    },
+    {
+     "name": "ODOT HPMS Segments",
+     "url": "https://tims.dot.state.oh.us/ags/rest/services/Roadway_Information/HPMS_Segments/MapServer",
+     "http_status": 200,
+     "note": "Listed in the Roadway_Information folder; not probed."
+    },
+    {
+     "name": "ODOT PCR Local (pavement condition ratings, local roads)",
+     "url": "https://tims.dot.state.oh.us/ags/rest/services/Roadway_Information/PCR_Local/MapServer",
+     "http_status": 200,
+     "note": "Listed in the Roadway_Information folder; not probed."
+    }
+   ],
+   "notes": "X (right of way only) segments are unbuilt and should be excluded. Divided routes carry cardinal and non-cardinal segments; use SURFACE_TYPE_RIGHT_CD for the inventory side."
   },
   {
    "state": "OK",
-   "status": "pending"
+   "name": "Oklahoma",
+   "tier": "A",
+   "status": "verified",
+   "primary": {
+    "name": "ODOT Local Roadways + Roadways (Oklahoma DOT all-roads inventory, two layers)",
+    "publisher": "Oklahoma Department of Transportation, Inventory Management Branch and GIS Management Branch",
+    "landing_url": "https://www.arcgis.com/home/item.html?id=dba98d38b72e48d9968446793c87e401",
+    "endpoint_url": "https://services6.arcgis.com/RBtoEUQ2lmN0K3GY/arcgis/rest/services/Local_Roadways/FeatureServer/0",
+    "format": "ArcGIS FeatureServer layers (hosted, query enabled)",
+    "endpoint_check": {
+     "http_status": 200,
+     "checked": "2026-11-29",
+     "method": "GET ?f=json, /query returnCountOnly, groupByFieldsForStatistics (arcgis_probe.py) on both layers"
+    },
+    "license": {
+     "stated": true,
+     "text": "\"All data contained herein is for authorized reference purposes only. NOT FOR OFFICIAL USE. All official use permissions must be obtained by an Open Records Request, submitted to the Oklahoma Department of Transportation General Counsel's Office, 405-521-2630\" (restrictive wording; reuse in a product may need an Open Records Request).",
+     "source_url": "https://www.arcgis.com/sharing/rest/content/items/dba98d38b72e48d9968446793c87e401?f=json"
+    },
+    "bulk_download": "Both layers: maxRecordCount 2000 with resultOffset pagination. Local Roads 269,348 features (~135 requests); Roadways (functionally classified) 84,369 features (~43 requests) at https://services6.arcgis.com/RBtoEUQ2lmN0K3GY/arcgis/rest/services/Roadways/FeatureServer/0.",
+    "feature_count": 353717,
+    "coverage": {
+     "all_public_roads": true,
+     "evidence": "Publisher: Local Roads is 'all of the Local Roads, not functionally classified roads, in the State of Oklahoma as recognized by ODOT' and Roadways is 'all of the Functionally Classified Roads'. MLENGTH miles: Local Roads 83,357.2 (JURISDICTION 6 Local County 63,153.5, 7 Local Municipal 19,075.8); Roadways 38,325.1 (1 State Highway Comm 14,397.9, 6 County 18,177.9, 7 Municipal 4,450.2). Combined 121,682 mi vs Oklahoma's ~113,000 public-road miles."
+    },
+    "vertex_density": {
+     "median_spacing_m": 22.2,
+     "vertices_per_km": 14.3,
+     "sample_km": 150.3,
+     "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100 on Local Roads (Roadways layer: 30.2 m, 12.3 v/km over 281.5 km)"
+    },
+    "surface": {
+     "field": "SURFACETYPE",
+     "values": "Coded domain (A Unimproved Earth, B Graded and Drained, C Gravel, D Single Bituminous, E Double Bituminous, H/I/S/T/V/W asphalt concrete types, J Brick, K Combination, L PC Concrete, P Popcorn Seal, ...). Local Roads by miles: C Gravel 40,773.9, I Asph. Conc. S4 25,717.7, B Graded and Drained 9,891.3, L PC Concrete 3,289.4, D Single Bituminous 2,441.9, A Unimproved Earth 1,173.2, null 2.6. Roadways: I 13,848.8, D 11,989.7, C 6,322.2, L 3,446.2, H 1,026.8, P 942.4, B 526.5."
+    },
+    "fields": {
+     "name": "STREETNAME",
+     "class": "FUNCTIONALCLASS, SUFFIX, ODOTROUTECLASS",
+     "speed_limit": "SPEEDLIMIT",
+     "oneway": "FACILITYTYPE / LANEID",
+     "other": "ROUTE_ID/FROM_MEASURE/TO_MEASURE (LRS), CONTROLSECTION, JURISDICTION, NOOFLANES, SURFACEWIDTH, SURFACETHICKNESS, BASETYPE, shoulder types/widths, AADT, MLENGTH, INVENTORYDATE"
+    },
+    "updated": "Local Roads lastEditDate 1795445452511 epoch ms (2026-11-23); Roadways 1795467299774 (2026-11-23)."
+   },
+   "fallback": {
+    "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+    "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+    "reason": "Public-domain federal copy of the same ODOT network, needed if ODOT's 'authorized reference purposes only' terms rule out redistribution; HPMS local surface is ~0% for OK, so OSM would supply surface."
+   },
+   "curve_inventory": {
+    "available": false,
+    "where_looked": "OKDOT_GIS ArcGIS Online items and services6.arcgis.com/RBtoEUQ2lmN0K3GY service list (no curve/geometric layer; NetworkEvents_2024 has the same inventory attributes, no curve fields); HPMS curves_a..f only on sample sections."
+   },
+   "recommendation": "Use ODOT Local Roadways + Roadways (together all public roads, SURFACETYPE on essentially every mile) as primary, subject to ODOT's 'authorized reference purposes only' terms; HPMS/ARNOLD + OSM surface as the clean-licence fallback.",
+   "extra_sources": [
+    {
+     "name": "ODOT Roadways (functionally classified roads)",
+     "url": "https://services6.arcgis.com/RBtoEUQ2lmN0K3GY/arcgis/rest/services/Roadways/FeatureServer/0",
+     "http_status": 200,
+     "note": "84,369 features, second half of the primary."
+    },
+    {
+     "name": "ODOT NetworkEvents 2024",
+     "url": "https://services6.arcgis.com/RBtoEUQ2lmN0K3GY/arcgis/rest/services/NetworkEvents_2024/FeatureServer/3",
+     "http_status": 200,
+     "note": "Annual snapshot with the same inventory attributes plus Sum_Length_Miles/Sum_Lane_Miles."
+    },
+    {
+     "name": "ODOT All_Road_Network_No_Geom",
+     "url": "https://services6.arcgis.com/RBtoEUQ2lmN0K3GY/arcgis/rest/services/All_Road_Network_No_Geom/FeatureServer",
+     "http_status": null,
+     "note": "Listed in the service directory; attribute-only table, not probed."
+    }
+   ],
+   "notes": "The primary is two layers that must be merged (Local Roads + Roadways). Licence wording ('NOT FOR OFFICIAL USE', official use via Open Records Request) is the most restrictive in this batch; check before redistributing."
   },
   {
    "state": "OR",
