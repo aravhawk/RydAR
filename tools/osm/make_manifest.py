@@ -4,8 +4,8 @@
   python3 tools/osm/make_manifest.py [--out data/state-manifest.json]
 
 The manifest is what the app downloads (ios/RydAR/StatePacks.swift: StatePackManifest) and what
-the website can read for per-state counts. `url` is relative to the manifest's own URL; no download host
-exists yet. Outlines are Census 2023 cartographic state boundaries simplified to 0.005 degrees
+the website can read for per-state counts. `url` is relative to the manifest's own URL (tools/osm/stage_upload.py lays the files out that way); no
+download host exists yet. Outlines are Census 2023 cartographic state boundaries simplified to 0.005 degrees
 (about 500 m), exterior rings only, flat [lon, lat, ...].
 """
 
@@ -67,7 +67,7 @@ def main() -> None:
         meta = json.loads(meta_path.read_text())
         packs.append({
             "code": code, "name": states.STATES[code][0], "curves": meta["curves"], "bytes": meta["bytes"],
-            "sha256": meta["sha256"], "url": f"packs/{code}.{meta['format']}", "format": meta["format"],
+            "sha256": meta["sha256"], "url": f"packs/{code}-{meta['sha256'][:12]}.{meta['format']}", "format": meta["format"],
             "source_extract_date": iso_date(meta.get("extract_last_modified")),
             "source": "OpenStreetMap via Geofabrik",
             "outline": shapes[code],

@@ -117,6 +117,10 @@ struct SettingsScreen: View {
                 Text("Mount the phone with the camera facing the road, or turn this off. It spots gravel on roads listed as paved.")
             }
 
+            if MultiStateFlag.isEnabled() {
+                StatePacksSettingsSection()
+            }
+
             Section {
                 Button("Reset all settings", role: .destructive) { ask(.resetSettings) }
                     .accessibilityIdentifier("resetSettings")
@@ -131,7 +135,10 @@ struct SettingsScreen: View {
 
             Section {
                 LabeledContent("Version", value: Self.versionText)
-                LabeledContent("Road data", value: "Arkansas GIS Office")
+                LabeledContent("Road data", value: CoverageCopy.roadDataSource())
+                if MultiStateFlag.isEnabled() {
+                    Link("© OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
+                }
                 Link("rydar.org", destination: RydarLinks.website)
             } header: {
                 Text("About")

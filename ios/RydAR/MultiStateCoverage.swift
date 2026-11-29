@@ -1,13 +1,17 @@
 import Foundation
 
-/// Off by default. Off keeps today's behavior exactly: trips are gated to the bundled Arkansas
-/// outline and the copy says Arkansas. On adds the outlines of installed state packs to the gate and
-/// words the "no data here" states without naming a state.
+/// Off keeps the original behavior exactly: trips are gated to the bundled Arkansas outline and the
+/// copy says Arkansas. On adds the outlines and curves of installed state packs and words the
+/// "no data here" states without naming a state. See docs/NATIONWIDE.md.
 enum MultiStateFlag {
     static let defaultsKey = "rydar.multiStateCoverage"
 
+    /// The one switch for the shipped default. A value stored under `defaultsKey` (a launch argument, a
+    /// debug setting, a test) overrides it.
+    static let defaultEnabled = false
+
     static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
-        defaults.bool(forKey: defaultsKey)
+        defaults.object(forKey: defaultsKey) as? Bool ?? defaultEnabled
     }
 }
 
@@ -27,6 +31,16 @@ enum AppCoverage {
 
 /// Words for the "outside coverage" path, one place so the flag switches all of them together.
 enum CoverageCopy {
+    /// Map label for "every county we have".
+    static func allRegions(_ defaults: UserDefaults = .standard) -> String {
+        MultiStateFlag.isEnabled(defaults) ? "All coverage" : "All of Arkansas"
+    }
+
+    /// Settings > About > Road data.
+    static func roadDataSource(_ defaults: UserDefaults = .standard) -> String {
+        MultiStateFlag.isEnabled(defaults) ? "Arkansas GIS Office, OpenStreetMap" : "Arkansas GIS Office"
+    }
+
     static func outsideHeadline(_ defaults: UserDefaults = .standard) -> String {
         MultiStateFlag.isEnabled(defaults) ? "Outside coverage" : "Outside Arkansas"
     }

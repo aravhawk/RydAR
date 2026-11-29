@@ -185,6 +185,7 @@ final class StatePackTests: XCTestCase {
     func testFlagOffIgnoresInstalledPacksAndKeepsLegacyCopy() throws {
         let (entry, file) = try makePack()
         try store.install(entry, from: file)
+        defaults.set(false, forKey: MultiStateFlag.defaultsKey)
         XCTAssertFalse(MultiStateFlag.isEnabled(defaults))
         XCTAssertEqual(AppCoverage.current(defaults: defaults, packs: store)?.rings.count, CoverageRegion.bundled?.rings.count)
         XCTAssertFalse(AppCoverage.current(defaults: defaults, packs: store)?.covers(latitude: 35.47, longitude: -97.52) ?? false)
