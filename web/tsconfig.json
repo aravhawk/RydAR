@@ -12,12 +12,16 @@
     "types": [
       "node"
     ],
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true
   },
   "include": [
     "server.ts",
     "appattest.ts",
     "challenge.ts",
+    "ratelimit.ts",
+    "curve-ids.ts",
+    "security/**/*.ts",
     "api/**/*.ts",
     "test/**/*.ts"
   ]
