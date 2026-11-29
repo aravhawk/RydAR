@@ -17,8 +17,8 @@ export const speedRange = (radiusFeet, surface) => {
 export const speedText = (radiusFeet, surface) => speedRange(radiusFeet, surface).join('–') + ' mph';
 
 export const slug = (county) => `${county.toLowerCase().replaceAll('.', '').replaceAll(' ', '-')}-county`;
-export const countyPath = (county) => `/arkansas-curve-map/${slug(county)}`;
-export const mapLink = (county) => `/?county=${encodeURIComponent(county)}`;
+export const countyPath = (county) => `/states/arkansas/${slug(county)}`;
+export const mapLink = (county) => `/map/arkansas?county=${encodeURIComponent(county)}`;
 const fmt = (n) => n.toLocaleString('en-US');
 
 // Driveways and placeholder names say nothing useful about a public road.
@@ -194,7 +194,7 @@ export function countyPages() {
       heading: `Curvy roads in ${full}`,
       card: { title: `${full}.`, sub: `${fmt(county.total)} mapped curves` },
       label: full,
-      parents: [['/arkansas-curve-map', 'Arkansas curve map']],
+      parents: [['/states', 'States'], ['/states/arkansas', 'Arkansas']],
       intro: `${fmt(county.total)} mapped bends on ${full}, Arkansas roads, each with a suggested speed.${surfaceKnown ? ` ${share}% are on unpaved roads.` : ''}`,
       action: [`Open ${full} on the map`, mapLink(name)],
       blocks,

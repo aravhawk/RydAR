@@ -251,3 +251,11 @@ footer a:hover { color: #fff; }
   .top, footer .brandline { display: none; }
   body { background: #fff; }
 }
+
+/* State map: an SVG of linked states, filled by count level at build time (scripts/build-pages.mjs). */
+.us-map { margin-top: 12px; padding: 20px 0 8px; border-top: 2px solid var(--ink); }
+.us-map svg { display: block; width: 100%; height: auto; }
+.us-map .us-state:hover path, .us-map .us-state:focus path { stroke: #062e38; stroke-width: 2; }
+.us-map figcaption { margin-top: 12px; max-width: 70ch; color: var(--muted); font-size: 0.95rem; }
+.us-legend { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; white-space: nowrap; }
+.us-legend i { display: inline-block; width: 18px; height: 10px; }

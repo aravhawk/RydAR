@@ -1,6 +1,6 @@
-import { counties, statewide, speedText } from './counties.mjs';
-
-const fmt = (n) => n.toLocaleString('en-US');
+import { national, arkansas, countedStates, fmt } from './stats.mjs';
+import { speedText } from './counties.mjs';
+import { appCoverage } from './app.mjs';
 
 export const site = {
   origin: 'https://rydar.org',
@@ -9,85 +9,81 @@ export const site = {
   appStoreId: '6827042655',
   source: 'https://github.com/aravhawk/RydAR',
   // Spellings and descriptions people use when they search for the product itself.
-  alternateNames: ['Rydar', 'RydAR: Safe Driving', 'RydAR Arkansas', 'RydAR Curve Map', 'RydAR app'],
+  alternateNames: ['Rydar', 'RydAR: Safe Driving', 'RydAR Curve Map', 'RydAR app'],
   slogan: 'Safe Driving',
   // The footer line on every information page.
-  tagline: 'Suggested curve speeds, from the road itself.',
+  tagline: 'Curve warnings and a curve map for U.S. roads.',
 };
 
 export const home = {
   path: '/',
-  title: 'RydAR: Arkansas Curve Map & Curve Warning App for iPhone',
-  description: `RydAR maps ${fmt(statewide.total)} curves on Arkansas roads, with a suggested speed for each. Find curvy roads by county, or get spoken curve warnings on iPhone.`,
+  title: 'RydAR: Curve Map & Curve Warning App for iPhone',
+  description: `RydAR maps ${fmt(national.curves)} curves on roads across the United States, each with a suggested speed. Find curvy roads by state, or get spoken curve warnings on iPhone.`,
   heading: 'RydAR',
+  label: 'Curve map',
+  art: 'specimens',
+  intro: `A free map of ${fmt(national.curves)} curves on roads across the United States, with a suggested speed for each, and an iPhone app that speaks it before the bend.`,
+  action: ['See every state', '/states'],
+  blocks: [
+    { type: 'stats', items: [
+      [fmt(national.curves), 'mapped curves'],
+      [String(countedStates.length), 'states and DC mapped'],
+      ['Free', 'iPhone app, no account'],
+    ] },
+    { type: 'usmap' },
+    { type: 'steps', items: [
+      ['Pick a state', 'Every state and DC has its own page with a count and how it was built.'],
+      ['Open a map', 'Arkansas has a detailed curve map. Tap a bend for its radius, turn angle, and suggested speed.'],
+      ['Take it on the road', 'The iPhone app speaks the suggested speed about 12 seconds before a tight curve.'],
+    ] },
+    { type: 'faq', items: [
+      ['Where does RydAR work?', appCoverage.nationwide
+        ? 'The app warns on roads across the United States. Each state’s curve data downloads once and works without a cell signal.'
+        : 'The iPhone app warns on Arkansas roads today, with its curve data built in. Curve data for the other states is built and is being added to the app.'],
+      ['Is a suggested speed a speed limit?', 'No. It is a computed range for the bend, separate from any posted sign. <a href="/how-it-works">How it works</a>.'],
+      ['Is the map free?', 'Yes. It works in any browser, with no account.'],
+    ] },
+  ],
 };
+
+// Hand-written map applications. The build rewrites only the metadata block at the top of each file.
+export const mapPages = [
+  {
+    path: '/map/arkansas', map: true,
+    title: 'Arkansas Curve Map: Every Curve by County | RydAR',
+    description: `A free interactive map of ${fmt(arkansas.curves)} curves on Arkansas roads in all ${arkansas.county_count} counties, with a suggested speed for each. Search a road or pick a county.`,
+    heading: 'Arkansas curve map',
+    label: 'Arkansas curve map',
+    parents: [['/states', 'States'], ['/states/arkansas', 'Arkansas']],
+  },
+];
 
 export const pages = [
   {
-    path: '/arkansas-curve-map',
-    title: 'Arkansas Curve Map: Curvy Roads in All 75 Counties | RydAR',
-    description: `A free map of ${fmt(statewide.total)} curves on Arkansas roads in all 75 counties. Find curvy roads and sharp bends by county, with a suggested speed for each.`,
-    heading: 'Find the bends before you go.',
-    label: 'Arkansas curve map',
-    nav: 'Counties',
-    art: 'specimens',
-    // What the page's social card (public/og/*.png) says: a headline and a line beneath it. Arrays are lines broken by hand.
-    card: { title: 'Find the bends before you go.', sub: `${fmt(statewide.total)} curves in all ${statewide.counties} counties` },
-    intro: 'A free map of curves on Arkansas roads, with a suggested speed for each.',
-    action: ['Open the map', '/'],
-    dataset: true,
-    blocks: [
-      { type: 'stats', items: [
-        [fmt(statewide.total), 'mapped curves'],
-        [fmt(statewide.paved), 'on paved roads'],
-        [fmt(statewide.unpaved), 'unpaved or unrecorded'],
-        [String(statewide.counties), 'counties'],
-      ] },
-      { type: 'steps', items: [
-        ['Pick a county', 'Or stay on all of Arkansas.'],
-        ['Choose paved or unpaved', 'Show one surface or both.'],
-        ['Search a road', 'Type a name and pick a result.'],
-        ['Tap a curve', 'See its radius, turn angle, and suggested speed.'],
-      ] },
-      { type: 'tiles', items: [
-        ['pin', 'All 75 counties', 'Highways, county roads, and gravel roads.'],
-        ['gauge', 'Suggested, not posted', 'A computed range. See <a href="/how-it-works">how it works</a>.'],
-      ] },
-      { type: 'links', id: 'counties', title: 'Curvy roads by county', columns: true,
-        items: counties.map((county) => [county.path, `${county.name} County`, `${fmt(county.total)} curves`]) },
-      { type: 'faq', items: [
-        ['Where are the curviest roads in Arkansas?', `By count of mapped bends, the most are in ${counties.toSorted((a, b) => b.total - a.total).slice(0, 3).map((c) => `<a href="${c.path}">${c.name} County</a>`).join(', ')}. Each county page lists its curviest roads and sharpest bends.`],
-        ['What counts as a curve?', 'A bend tighter than 600 ft in radius that the RydAR app can warn about. Closed loops, ramps and connector roads, private roads, corners under 50 ft, and bends on roads with too few mapped points are left out.'],
-        ['Does the map show gravel roads?', 'Yes. Paved and unpaved roads are shown in different colors, and you can turn either off.'],
-        ['Is the map free?', 'Yes. It works in any browser, with no account.'],
-      ] },
-    ],
-  },
-  {
     path: '/iphone-app',
-    title: 'RydAR for iPhone: Curve Warning App for Arkansas Roads',
-    description: 'RydAR is a free iPhone app that speaks a suggested speed before tight curves on Arkansas roads. Curve data built in, plus a Teen driver mode.',
+    title: 'RydAR for iPhone: Curve Warning App for Drivers',
+    description: 'RydAR is a free iPhone app that speaks a suggested speed before tight curves. Curve data stays on the phone, plus a Teen driver mode. Built in Arkansas.',
     heading: 'A heads-up for the next bend.',
     label: 'RydAR for iPhone',
     nav: 'iPhone app',
     art: 'warning',
-    card: { title: 'A heads-up for the next bend.', sub: 'Spoken curve warnings for Arkansas roads' },
-    intro: 'RydAR speaks a suggested speed before tight curves in Arkansas.',
+    card: { title: 'A heads-up for the next bend.', sub: 'Spoken curve warnings for iPhone' },
+    intro: 'RydAR speaks a suggested speed before tight curves. It started in Arkansas and is growing to every state.',
     action: ['Download on the App Store', site.appStore],
     blocks: [
       { type: 'tiles', items: [
         ['speaker', 'Spoken warnings', '“Slow to 25 mph for the curve ahead.”'],
-        ['database', 'Curves built in', 'The Arkansas curve database lives inside the app.'],
+        ['database', 'Curves on the phone', appCoverage.nationwide ? 'Each state’s curve data downloads once and lives on the phone.' : 'The Arkansas curve database lives inside the app. Other states install as state packs.'],
         ['wheel', 'Driver mode', 'Curve info on screen, plus an optional camera road check.'],
         ['person', 'Teen driver mode', 'Spoken warnings and two buzzes. No screen, no camera.'],
       ] },
       { type: 'faq', items: [
         ['Is RydAR free?', 'Yes. RydAR is a free download on the App Store, with no account and no ads.'],
-        ['Does it need a cell signal?', 'No. The Arkansas curve database ships inside the app, so warnings don’t wait on the network.'],
-        ['Does it work outside Arkansas?', 'Curve warnings cover Arkansas roads for now. A trip that leaves the state keeps running and says it has no curve data there.'],
+        ['Does it need a cell signal?', 'No. The curve data lives on the phone, so warnings don’t wait on the network.'],
+        ['Where does it warn?', appCoverage.nationwide ? 'On roads across the United States. A trip in a state whose data isn’t installed says so instead of guessing.' : 'On Arkansas roads today, with the data built in. Curve data for the other states is built and is being added; a trip outside Arkansas keeps running and says it has no curve data there.'],
         ['Is the suggested speed a speed limit?', 'No. It is a computed range for the bend, separate from any posted sign. <a href="/how-it-works">How it works</a>.'],
         ['Is it good for teen drivers?', 'Teen driver mode speaks the same curve warnings and buzzes twice before each one, with no screen to look at and no camera.'],
-        ['Is there an Android app?', 'RydAR is an iPhone app. The <a href="/arkansas-curve-map">curve map</a> works in any browser, including on Android.'],
+        ['Is there an Android app?', 'RydAR is an iPhone app. The <a href="/states">curve map</a> works in any browser, including on Android.'],
       ] },
       { type: 'note', text: 'Free on the App Store. Set up while parked.' },
     ],
@@ -95,7 +91,7 @@ export const pages = [
   {
     path: '/how-it-works',
     title: 'How RydAR Calculates a Safe Curve Speed | RydAR',
-    description: 'How RydAR finds curves in Arkansas road data, calculates a suggested curve speed from radius, banking, and friction, and times each warning.',
+    description: 'How RydAR finds curves in public road data, calculates a suggested curve speed from radius, banking, and friction, and times each warning.',
     heading: 'What goes into a curve warning.',
     label: 'How it works',
     art: 'example',
@@ -104,7 +100,7 @@ export const pages = [
     action: ['Open the map', '/'],
     blocks: [
       { type: 'steps', items: [
-        ['Road data', `Bends are measured from the Arkansas GIS Office <a href="https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18">road lines</a>.`],
+        ['Road data', `Bends are measured from public road lines: the Arkansas GIS Office <a href="https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18">road lines</a> for Arkansas and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> for other states.`],
         ['Suggested speed', 'Radius, banking, and friction give a range.'],
         ['Timing', 'The app speaks up about 12 seconds ahead. It stays quiet if the bend is behind you or too close.'],
       ] },
@@ -135,7 +131,7 @@ export const pages = [
         rows: [50, 75, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000].map((r) => [`${fmt(r)} ft`, speedText(r, 'paved'), speedText(r, 'unpaved')]) },
       { type: 'faq', items: [
         ['How is a safe curve speed calculated?', 'V = √(15 · R · (e + f)), with V in mph, R the radius in feet, e the banking, and f the side friction. Engineers use the same relation to design curves.'],
-        ['How do I find a curve’s radius?', 'Tap any Arkansas curve on the <a href="/">RydAR map</a> to see its radius. In the field, measure a chord C and the middle ordinate M; then R = C² ÷ 8M + M ÷ 2.'],
+        ['How do I find a curve’s radius?', 'Tap any curve on the <a href="/map/arkansas">Arkansas map</a> to see its radius. In the field, measure a chord C and the middle ordinate M; then R = C² ÷ 8M + M ÷ 2.'],
         ['Why is unpaved slower?', 'Gravel and dirt grip less, so the formula uses 0.10 friction instead of 0.15.'],
         ['Is this the advisory speed on the yellow sign?', 'Not necessarily. Posted advisory speeds are set by the road agency. Use this as a guide, and drive slower in rain, on gravel, or with worn tires.'],
       ] },

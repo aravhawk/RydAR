@@ -2,7 +2,7 @@ import Foundation
 
 /// Builds the parked debrief from this trip's saved rows. Timing stays in lookAheadMeters.
 enum LiveTripDebrief {
-    static func make(tripID: String, log: PassLog, curves: SQLiteCurveStore) throws -> TripScreenDebrief {
+    static func make(tripID: String, log: PassLog, curves: any CurveStore) throws -> TripScreenDebrief {
         let stored = try log.passes(forTrip: tripID)
         var contexts: [String: TimingContextSummary] = [:]
         let passes = stored.map { row -> TripCurvePass in
@@ -90,7 +90,7 @@ enum DriveDisplayHold {
 final class LiveTripSession {
     let engine: TripEngine
     let bridge: TripScreenBridge
-    let curves: SQLiteCurveStore
+    let curves: any CurveStore
     let camera: DashRunning
     let uploader: PassSending
     private let startSensors: Bool
@@ -109,7 +109,7 @@ final class LiveTripSession {
     init(
         engine: TripEngine,
         bridge: TripScreenBridge,
-        curves: SQLiteCurveStore,
+        curves: any CurveStore,
         startSensors: Bool = true,
         camera: DashRunning? = nil,
         uploader: PassSending = PassUpload(),
@@ -366,7 +366,7 @@ final class LiveTripSession {
     /// Past the state line by more than the outline's margin. Unknown position is not "outside".
     private static func isOutsideArkansas(_ update: TripUpdate) -> Bool {
         guard update.gpsGood, let latitude = update.latitude, let longitude = update.longitude,
-              let coverage = ArkansasCoverage.bundled else { return false }
+              let coverage = AppCoverage.current() else { return false }
         return !coverage.covers(latitude: latitude, longitude: longitude,
                                 marginMeters: ArkansasCoverage.outsideMarginMeters)
     }

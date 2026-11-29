@@ -32,6 +32,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from curve_rules import CARRIAGEWAY, MIN_RADIUS_FT, can_warn, road_surface  # noqa: E402
+from national import load_external, state_entry  # noqa: E402
+from states import BY_CODE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 STATS_JSON = ROOT / "web/content/stats.json"
@@ -45,6 +47,7 @@ STATES = [
         "name": "Arkansas",
         "database": "ios/RydAR/curves.sqlite",
         "public_map": "web/public/data/curves-arkansas-*.geojson",
+        "source": "Arkansas GIS Office road centerlines",
     },
 ]
 
@@ -191,44 +194,60 @@ def measure_state(spec: dict) -> dict:
     }
 
 
-def build_stats(states: list[dict]) -> dict:
+def build_stats(states: list[dict], external: dict, provenance: dict) -> dict:
     out = {}
     for state in states:
-        out[state["spec"]["code"]] = {
-            "name": state["spec"]["name"],
+        spec = state["spec"]
+        out[spec["code"]] = {
             "database_rows": state["rows"],
+            "excluded_rows": {step["id"]: step["rows_removed"] for step in state["waterfall"] if step["rows_removed"]},
+            "status": "database",
             "curves": state["curves"],
             "paved": state["paved"],
             "unpaved": state["unpaved"],
             "county_count": len(state["counties"]),
-            "excluded_rows": {step["id"]: step["rows_removed"] for step in state["waterfall"] if step["rows_removed"]},
+            "source": spec["source"],
+            "source_date": None,
+            "in_app_pack": True,
             "counties": {
                 name: {key: value[key] for key in ("curves", "paved", "unpaved")}
                 for name, value in state["counties"].items()
             },
         }
+        if spec["code"] in external:
+            out[spec["code"]]["openstreetmap_curves_same_filter"] = external[spec["code"]]["curves"]
+    entries = {code: state_entry(code, external.get(code), out.get(code)) for code in BY_CODE}
+    counted = [e for e in entries.values() if e["curves"] is not None]
+    surface = [e for e in counted if e["paved"] is not None]
+    generated_from = {
+        state["spec"]["code"]: {
+            "database": state["spec"]["database"],
+            "database_sha256": state["database_sha256"],
+            "database_bytes": state["database_bytes"],
+            "public_map_sha256": {path.name: sha256(path) for path in state["files"]},
+        }
+        for state in states
+    }
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "generated_by": COMMAND,
         "definitions": DEFINITIONS,
-        "generated_from": {
-            state["spec"]["code"]: {
-                "database": state["spec"]["database"],
-                "database_sha256": state["database_sha256"],
-                "database_bytes": state["database_bytes"],
-                "public_map_sha256": {path.name: sha256(path) for path in state["files"]},
-            }
-            for state in states
-        },
+        "generated_from": {**generated_from, **provenance},
         "total": {
-            "database_rows": sum(s["database_rows"] for s in out.values()),
-            "curves": sum(s["curves"] for s in out.values()),
-            "paved": sum(s["paved"] for s in out.values()),
-            "unpaved": sum(s["unpaved"] for s in out.values()),
-            "states": len(out),
-            "counties": sum(s["county_count"] for s in out.values()),
+            "curves": sum(e["curves"] for e in counted),
+            "states_with_counts": len(counted),
+            "states_total": len(entries),
+            "states_in_app_pack": sum(1 for e in entries.values() if e["in_app_pack"]),
+            "surface_known": {
+                "states": len(surface),
+                "curves": sum(e["curves"] for e in surface),
+                "paved": sum(e["paved"] for e in surface),
+                "unpaved": sum(e["unpaved"] for e in surface),
+            },
+            "counties_with_counts": sum(e["county_count"] or 0 for e in entries.values()),
+            "database_rows": sum(state["rows"] for state in states),
         },
-        "states": out,
+        "states": entries,
     }
 
 
@@ -252,6 +271,16 @@ def build_results(states: list[dict], stats: dict) -> dict:
             "surface_labels": state["surfaces"],
             "counties": state["counties"],
         }
+    for code, entry in stats["states"].items():
+        if entry["status"] == "database" or entry["curves"] is None:
+            continue
+        origin = stats["generated_from"]["manifest" if entry["status"] == "pack" else "report"]["path"]
+        if entry["status"] == "pack":
+            command = f"python3 -c \"import json;print([p['curves'] for p in json.load(open('{origin}'))['packs'] if p['code']=='{code}'][0])\""
+        else:
+            command = f"python3 -c \"import json;print([s['curves_app_eligible'] for s in json.load(open('{origin}'))['states'] if s['code']=='{code}'][0])\""
+        results["measured"].append({"id": f"{code}.curves", "description": f"{entry['name']} curves from {origin}", "value": entry["curves"], "command": command})
+    results["measured"].append({"id": "national.curves", "description": "Sum of every state's curves", "value": stats["total"]["curves"], "command": f"python3 -c \"import json;print(json.load(open('web/content/stats.json'))['total']['curves'])\""})
     results["total"] = stats["total"]
     return results
 
@@ -260,7 +289,7 @@ def n(value: int) -> str:
     return f"{value:,}"
 
 
-def render_markdown(states: list[dict]) -> str:
+def render_markdown(states: list[dict], stats: dict) -> str:
     lines = [
         "# WS4: one source of truth for curve counts",
         "",
@@ -339,7 +368,34 @@ def render_markdown(states: list[dict]) -> str:
             "Only the county bounds from that query are used, so no wrong count is displayed.",
             "",
         ]
+    lines += national_markdown(stats)
     return "\n".join(lines).rstrip().replace("§", chr(96)) + "\n"
+
+
+def national_markdown(stats: dict) -> list[str]:
+    total = stats["total"]
+    sources = stats["generated_from"]
+    lines = [
+        "## United States",
+        "",
+        f"{n(total['curves'])} curves in {total['states_with_counts']} of {total['states_total']} states and DC "
+        f"({total['states_in_app_pack']} with an installable state pack or the bundled database). "
+        "Arkansas is counted from the Arkansas GIS Office centerlines in the shipped database; every other state from "
+        "OpenStreetMap through the nationwide pipeline (§tools/osm/§). The two sources do not find the same bends: "
+        "Arkansas counted from OpenStreetMap with the same app filter gives "
+        f"{n(stats['states']['AR'].get('openstreetmap_curves_same_filter') or 0)} curves, against {n(stats['states']['AR']['curves'])} from the GIS file. "
+        "Counts are therefore comparable between OpenStreetMap states, not between Arkansas and the rest.",
+        "",
+        "Inputs: " + ", ".join(f"§{v['path']}§ sha256 §{v['sha256'][:12]}…§" for k, v in sources.items() if k in ("manifest", "report")) + ".",
+        "",
+        "| State | Curves | Source | Status |",
+        "| --- | ---: | --- | --- |",
+    ]
+    for code, entry in stats["states"].items():
+        count = n(entry["curves"]) if entry["curves"] is not None else "not built"
+        lines.append(f"| {entry['name']} ({code}) | {count} | {entry['source'] or ''} | {entry['status']} |")
+    lines.append("")
+    return lines
 
 
 def expected_features(spec: dict) -> dict:
@@ -406,11 +462,12 @@ def main() -> int:
         for spec in STATES:
             sync_public_map(spec)
     states = [measure_state(spec) for spec in STATES]
-    stats = build_stats(states)
+    external, provenance = load_external(ROOT)
+    stats = build_stats(states, external, provenance)
     outputs = {
         STATS_JSON: json.dumps(stats, indent=2, ensure_ascii=False) + "\n",
         RESULTS_JSON: json.dumps(build_results(states, stats), indent=2, ensure_ascii=False) + "\n",
-        RESULTS_MD: render_markdown(states),
+        RESULTS_MD: render_markdown(states, stats),
     }
 
     failed = False
@@ -429,7 +486,7 @@ def main() -> int:
                 print(f"stale: {path.relative_to(ROOT)} (run {COMMAND})")
                 failed = True
         if not failed:
-            print(f"stats up to date: {stats['total']['curves']} curves, {stats['total']['counties']} counties")
+            print(f"stats up to date: {stats['total']['curves']} curves, {stats['total']['states_with_counts']} states")
         return 1 if failed else 0
     for path, text in outputs.items():
         path.parent.mkdir(parents=True, exist_ok=True)

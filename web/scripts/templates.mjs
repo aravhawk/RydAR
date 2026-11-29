@@ -1,9 +1,12 @@
 // Page markup for the generated pages: the shell (header, footer, landmarks) and one renderer per content block.
 // build-pages.mjs owns metadata and files; content/*.mjs owns the words and numbers; curve-art.mjs and plates.mjs draw
 // the real-curve figures. This file owns what the pages look like. Styles are in public/information.css.
+import { readFile } from 'node:fs/promises';
 import { pages, site } from '../content/pages.mjs';
 import { FRICTION } from '../content/counties.mjs';
+import { states, countedStates, fmt } from '../content/stats.mjs';
 
+const usMap = JSON.parse(await readFile(new URL('../content/us-map.json', import.meta.url), 'utf8'));
 const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
@@ -148,6 +151,17 @@ const block = (item) => {
       <div class="qa">${item.items.map(([question, answer]) => `<details><summary>${question}</summary><p>${answer}</p></details>`).join('')}</div>
     </section>`;
   }
+  if (item.type === 'usmap') {
+    const counts = countedStates.map((state) => state.curves).sort((a, b) => a - b);
+    const level = (value) => (value === null ? 0 : 1 + Math.min(4, Math.floor((5 * counts.filter((count) => count < value).length) / counts.length)));
+    const paint = ['#e5e5ea', '#d5eef3', '#9fd8e3', '#5fbfd1', '#30b0c7', '#1b7f94'];
+    const shapes = states.map((state) => {
+      const tip = state.curves === null ? `${state.name}: not built yet` : `${state.name}: ${fmt(state.curves)} curves`;
+      return `<a href="${state.path}" class="us-state" data-state="${state.code}" data-level="${level(state.curves)}"><title>${tip}</title><path d="${usMap.states[state.code]}" fill="${paint[level(state.curves)]}" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"/></a>`;
+    });
+    const legend = paint.slice(1).map((color) => `<i style="background:${color}"></i>`).join('');
+    return `<figure class="us-map"><svg viewBox="${usMap.viewBox}" role="group" aria-label="Map of the United States with each state linked to its curve count">${shapes.join('')}</svg><figcaption>Darker states have more mapped curves. Each state is counted from one road source, so <a href="/states">read how the counts were made</a> before comparing them. <span class="us-legend" aria-hidden="true">Fewer ${legend} More</span></figcaption></figure>`;
+  }
   if (item.type === 'calculator') return calculator(item);
   if (item.type === 'formula') {
     return `<section class="sheet formula">
@@ -164,11 +178,11 @@ const block = (item) => {
   return `<aside class="callout"><p>${item.text}</p></aside>`;
 };
 
-const nav = (current) => [['/', 'Map'], ...pages.map((page) => [page.path, page.nav || page.label])]
+const nav = (current) => [['/', 'Home'], ['/states', 'States'], ['/map/arkansas', 'Arkansas map'], ...pages.map((page) => [page.path, page.nav || page.label])]
   .map(([path, label]) => `<a href="${path}"${path === current ? ' aria-current="page"' : ''}>${label}</a>`)
   .join('');
 
-const footerLinks = (current) => [['/', 'Map'], ...pages.map((page) => [page.path, page.label])]
+const footerLinks = (current) => [['/', 'Home'], ['/states', 'States'], ['/map/arkansas', 'Arkansas map'], ...pages.map((page) => [page.path, page.label])]
   .filter(([path]) => path !== current)
   .map(([path, label]) => `<a href="${path}">${label}</a>`)
   .concat(`<a href="${site.appStore}" rel="noopener">RydAR on the App Store</a>`, `<a href="${site.source}">GitHub</a>`)
@@ -208,7 +222,7 @@ export const shell = ({ head, current, parents = [], crumb, heading, intro, acti
   </main>
   <footer>
     <nav aria-label="Footer">${footerLinks(current)}</nav>
-    <p class="brandline"><strong>RydAR</strong> ${site.tagline || 'Suggested curve speeds, from the road itself.'}</p>
+    <p class="brandline"><strong>RydAR</strong> ${site.tagline}</p>
     <p class="brandline">A guide, not a posted limit.</p>
   </footer>
 </body>

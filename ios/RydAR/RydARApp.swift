@@ -12,7 +12,7 @@ struct RydARApp: App {
         // would still read "Watching for curves" while nothing is watching, so clear it.
         DriveLiveActivity.end()
         do {
-            let curves = try SQLiteCurveStore.openBundled()
+            let curves = try BundledCurveStore.open()
             let engine = try TripEngine.bundled()
             let bridge = TripScreenBridge()
             session = LiveTripSession(engine: engine, bridge: bridge, curves: curves)

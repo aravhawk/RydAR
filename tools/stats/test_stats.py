@@ -64,5 +64,54 @@ class SwiftStillAgrees(unittest.TestCase):
         self.assertIn('case "asphalt", "concrete", "chipnseal", "chip seal", "chipseal":', source)
 
 
+class NationalCounts(unittest.TestCase):
+    def setUp(self):
+        import json
+        import tempfile
+
+        self.root = Path(tempfile.mkdtemp())
+        (self.root / "data").mkdir()
+        (self.root / "docs/results").mkdir(parents=True)
+        report = {"generated_utc": "x", "states": [
+            {"code": "TX", "curves_app_eligible": 7, "extract_last_modified": "Sat, 28 Nov 2026 01:28:48 GMT"},
+            {"code": "AL", "curves_app_eligible": 5},
+        ]}
+        manifest = {"version": 1, "generated": "2026-11-29", "packs": [
+            {"code": "AL", "curves": 9, "sha256": "ab", "bytes": 3, "source_extract_date": "2026-11-28",
+             "counties": {"Baldwin": {"curves": 4, "paved": 1}, "Mobile": 5}},
+            {"code": "ZZ", "curves": 1},
+        ]}
+        (self.root / "docs/results/ws3-nationwide.json").write_text(json.dumps(report))
+        (self.root / "data/state-manifest.json").write_text(json.dumps(manifest))
+
+    def test_manifest_beats_report_and_unknown_codes_are_ignored(self):
+        from national import load_external, state_entry
+
+        records, provenance = load_external(self.root)
+        self.assertEqual(records["AL"]["curves"], 9)
+        self.assertEqual(records["TX"]["status"], "built")
+        self.assertEqual(records["TX"]["source_date"], "2026-11-28")
+        self.assertNotIn("ZZ", records)
+        self.assertEqual(set(provenance), {"report", "manifest"})
+        al = state_entry("AL", records["AL"], None)
+        self.assertEqual(al["county_count"], 2)
+        self.assertEqual(al["counties"]["Baldwin"], {"curves": 4, "paved": 1, "unpaved": 3})
+        self.assertIsNone(al["counties"]["Mobile"]["paved"])
+        self.assertIsNone(al["paved"])
+
+    def test_a_state_with_no_data_has_no_number(self):
+        from national import state_entry
+
+        entry = state_entry("WA", None, None)
+        self.assertEqual((entry["status"], entry["curves"], entry["paved"]), ("pending", None, None))
+
+    def test_missing_inputs_leave_only_what_is_measured(self):
+        import tempfile
+        from national import load_external
+
+        records, provenance = load_external(Path(tempfile.mkdtemp()))
+        self.assertEqual((records, provenance), ({}, {}))
+
+
 if __name__ == "__main__":
     unittest.main()
