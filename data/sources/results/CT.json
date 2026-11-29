@@ -1,0 +1,161 @@
+{
+ "state": "CT",
+ "build": {
+  "state": "CT",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_ctdot_lanes": {
+    "unknown_before": 66502,
+    "filled": 66500,
+    "donor_features": 100321,
+    "donor_license": "Disclaimer only, no license grant"
+   },
+   "surface_from_osm_tags": {
+    "unknown_before": 2,
+    "filled": 0
+   },
+   "surface_by_class": {
+    "paved_by_class": 1
+   },
+   "gap_geometry_decision": "auto: hpms local share 0.647 >= 0.25"
+  },
+  "primary_features": 96208,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 36523.4,
+  "surface_pct_km_primary": {
+   "paved": 9.19,
+   "unpaved": 0.0,
+   "unknown": 90.81
+  },
+  "osm_km": 43893.4,
+  "hpms_local_share": 0.647,
+  "surface_pct_km_final": {
+   "paved": 97.25,
+   "unpaved": 2.75,
+   "unknown": 0.0
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "ctdot_lanes",
+    "url": "https://services1.arcgis.com/FCaUeJ5SOVtImake/arcgis/rest/services/CTDOT_Roadway_Classification_and_Characteristic_Data/FeatureServer/21",
+    "license": "Disclaimer only, no license grant",
+    "license_class": "unstated",
+    "role": "surface"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "unclear",
+  "extract_last_modified": "Sun, 29 Nov 2026 11:37:55 GMT",
+  "extract_sha256": "ee9d899e3204bbeb64f91ed0288b7f6dfa04baa3d123f78d1b88eecdb3a54f51",
+  "download_s": 85.3,
+  "ways": 96208,
+  "way_km": 36523.42580435467,
+  "vertices": 1660056,
+  "vertices_per_km": 45.45,
+  "t_read_s": 85.7,
+  "curves_detected": 61118,
+  "curves_dropped_other_state_or_offshore": 7,
+  "curves": 61111,
+  "curves_clean": 50381,
+  "records_bytes": 42602496,
+  "t_total_s": 103.9,
+  "t_detect_and_write_s": 18.2
+ },
+ "pack": null,
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "hpms",
+  "b": "osm",
+  "surface_known_share_a_pct": 100.0,
+  "surface_known_share_b_pct": 47.76,
+  "app_eligible_both": {
+   "hpms_curves": 50381,
+   "osm_curves": 46328,
+   "hpms_recalled_by_osm_pct": 48.59,
+   "osm_confirmed_by_hpms_pct": 52.91,
+   "radius_agreement": {
+    "pairs": 24480,
+    "median_abs_diff_ft": 12.61,
+    "median_abs_diff_pct": 7.06,
+    "within_10pct": 63.68,
+    "within_20pct": 88.05,
+    "median_ratio_b_over_a": 0.9943
+   },
+   "surface_agreement_known_both": {
+    "pairs": 10475,
+    "agree_pct": 97.43
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "hpms_curves": 50381,
+   "osm_curves": 85051,
+   "hpms_recalled_by_osm_pct": 82.95,
+   "osm_confirmed_by_hpms_pct": 49.53,
+   "radius_agreement": {
+    "pairs": 41790,
+    "median_abs_diff_ft": 15.09,
+    "median_abs_diff_pct": 8.34,
+    "within_10pct": 57.08,
+    "within_20pct": 83.33,
+    "median_ratio_b_over_a": 0.9835
+   },
+   "surface_agreement_known_both": {
+    "pairs": 15701,
+    "agree_pct": 97.52
+   }
+  },
+  "seconds": 14.0,
+  "state": "CT",
+  "osm_curves_total": 85051
+ },
+ "osm_baseline": {
+  "state": "CT",
+  "source": "osm",
+  "extract": "connecticut-latest.osm.pbf",
+  "extract_bytes": 217724449,
+  "extract_sha256": "73fb0644a2ef0d230b9170a83f20d57d9b2ea53016bc62de1c6d3f6067232c8b",
+  "extract_last_modified": "Sun, 29 Nov 2026 08:51:14 GMT",
+  "ways": 118766,
+  "way_km": 43893.39619489452,
+  "vertices": 1770276,
+  "vertices_per_km": 40.33,
+  "t_read_s": 108.9,
+  "curves_detected": 85911,
+  "curves_dropped_other_state_or_offshore": 860,
+  "curves": 85051,
+  "curves_clean": 46328,
+  "records_bytes": 59260928,
+  "t_total_s": 136.9,
+  "t_detect_and_write_s": 28.0
+ },
+ "stages": {
+  "osm": {
+   "seconds": 137.5,
+   "finished": "2026-11-29T11:36:29Z"
+  },
+  "build": {
+   "seconds": 104.6,
+   "finished": "2026-11-29T11:38:14Z"
+  },
+  "validate": {
+   "seconds": 14.0,
+   "finished": "2026-11-29T11:38:28Z"
+  }
+ }
+}

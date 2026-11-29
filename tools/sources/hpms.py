@@ -35,6 +35,7 @@ FIELDS = ",".join([
     "CURVES_A", "CURVES_B", "CURVES_C", "CURVES_D", "CURVES_E", "CURVES_F",
 ])
 WORK = Path(os.environ.get("RYDAR_WS10_WORK", Path.home() / ".capy" / "work" / "ws10"))
+PAGE = {"NY": 200}
 LICENSE = "Public domain (U.S. federal government work, FHWA HPMS Public Release)"
 
 
@@ -43,7 +44,7 @@ def folder(code: str) -> Path:
 
 
 def download_state(code: str, log=print) -> dict:
-    return arcgis.download(LAYER, folder(code), where=f"STATE_ID={int(states.fips(code))}", fields=FIELDS, page_size=2000, log=log)
+    return arcgis.download(LAYER, folder(code), where=f"STATE_ID={int(states.fips(code))}", fields=FIELDS, page_size=PAGE.get(code, 2000), log=log)
 
 
 F_SYSTEM = {

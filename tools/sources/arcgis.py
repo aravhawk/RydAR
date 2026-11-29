@@ -73,10 +73,17 @@ def download(layer: str, out_dir: Path, where: str = "1=1", fields: str = "*", o
         count += int(meta.with_suffix(".n").read_text()) if meta.with_suffix(".n").exists() else 0
     resumed = index > 0
     while True:
-        payload = get_json(layer + "/query", {
-            "where": f"({where}) AND {oid_field} > {last}", "outFields": fields, "returnGeometry": "true",
-            "outSR": out_sr, "orderByFields": oid_field, "resultRecordCount": limit, "f": "json",
-        })
+        try:
+            payload = get_json(layer + "/query", {
+                "where": f"({where}) AND {oid_field} > {last}", "outFields": fields, "returnGeometry": "true",
+                "outSR": out_sr, "orderByFields": oid_field, "resultRecordCount": limit, "f": "json",
+            }, tries=4)
+        except RuntimeError:
+            if limit <= 100:
+                raise
+            limit //= 2
+            log(f"{out_dir.name}: page size halved to {limit} after a failed request")
+            continue
         features = payload.get("features", [])
         if not features:
             break

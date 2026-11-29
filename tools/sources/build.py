@@ -78,10 +78,10 @@ def describe_sources(cfg: dict, stats: dict) -> list:
     for donor in cfg.get("surface_donors", []):
         out.append(OSM_SOURCE if donor == "osm" else entry(donor, "surface"))
     gaps = cfg.get("gap_geometry")
-    gaps = [gaps] if isinstance(gaps, str) else gaps or []
+    gaps = [gaps] if isinstance(gaps, (str, dict)) else gaps or []
     gaps = ["osm" if g == "auto" else g for g in gaps if g != "auto" or stats["fallbacks"].get("gap_geometry_osm")]
     for gap in gaps:
-        out.append((OSM_SOURCE if gap == "osm" else HPMS_SOURCE) | {"role": "gap_geometry"})
+        out.append(entry(gap, "gap_geometry") if isinstance(gap, dict) else (OSM_SOURCE if gap == "osm" else HPMS_SOURCE) | {"role": "gap_geometry"})
     unique = {}
     for item in out:
         unique.setdefault((item["name"], item["role"]), item)
@@ -139,8 +139,10 @@ def build(code: str, force: bool = False, tag: str | None = None) -> dict:
     if gap == "auto":
         gap = "osm" if stats.get("hpms_local_share", 1.0) < LOCAL_SHARE_MIN else None
         stats["fallbacks"]["gap_geometry_decision"] = f"auto: hpms local share {stats.get('hpms_local_share')} {'<' if gap else '>='} {LOCAL_SHARE_MIN}"
-    for donor in ([gap] if isinstance(gap, str) else gap or []):
-        frame = osm if donor == "osm" else adapters.read_source(code, {"type": "hpms"})
+    for donor in ([gap] if isinstance(gap, (str, dict)) else gap or []):
+        label = donor if isinstance(donor, str) else donor["name"]
+        frame = osm if donor == "osm" else adapters.read_source(code if donor == "hpms" else f"{code}-g", {"type": "hpms"} if donor == "hpms" else donor)
+        donor = label
         merged = fill.gap_geometry(ways, frame, donor)
         added = merged[merged["src"] == donor]
         stats["fallbacks"][f"gap_geometry_{donor}"] = {"ways_added": int(len(added)), "km_added": round(km(added), 1) if len(added) else 0.0}

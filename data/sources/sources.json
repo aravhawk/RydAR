@@ -624,7 +624,8 @@
      "1",
      "40"
     ]
-   }
+   },
+   "page_size": 2000
   },
   "surface_donors": [
    "osm"
@@ -663,7 +664,32 @@
    "osm"
   ],
   "class_surface": true,
-  "gap_geometry": "auto"
+  "gap_geometry": [
+   {
+    "type": "arcgis",
+    "name": "itd_lri_geometry",
+    "url": "https://gisp.itd.idaho.gov/server/rest/services/GDWarehouse/LocalRoadInventory/FeatureServer/0",
+    "fields": {
+     "surface": "SurfaceType"
+    },
+    "license": "Disclaimer plus attribution, no explicit reuse grant",
+    "license_class": "unstated",
+    "out_fields": "OBJECTID,SurfaceType",
+    "surface_codes": {
+     "paved": [
+      6
+     ],
+     "unpaved": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    }
+   },
+   "osm"
+  ]
  },
  "DC": {
   "primary": {
