@@ -1,6 +1,6 @@
 # rydar.org web redesign
 
-Status: Phase 1 (audit) is written; Phase 2 (redesign) is in this branch and described at the end of this file.
+Status: Phase 1 (audit) and Phase 2 (redesign) are both in this branch. Sections 1 and 2 are the audit, 3 and 4 describe what was built, 5 holds the measurements.
 Baseline commit audited: `3b51e0f` (`conrad/ws4-counts`). Screenshots: `docs/web-redesign/before/`.
 
 ## 1. What "AI slop" web design means in 2025-26
@@ -61,29 +61,98 @@ The site is not a classic purple-gradient template, and the redesign should not 
 
 Plain, short headlines with a verb ("Find the bends before you go"); the honesty rule "A guide, not a posted limit"; real numbers from `stats.json` only; exactly one `h1` per page; semantic landmarks (header, main, footer, a labelled footer nav), though there is no skip link and the header has no nav (both added in Phase 2); FAQ as native `<details>`; tables in a labelled, focusable scroll region; no third-party scripts on information pages.
 
-## 3. Phase 2 plan, summarised
+## 3. What was built (Phase 2)
 
-Identity: US road signage and road plan sheets. Palette from the road itself (asphalt, white edge line, yellow centreline) instead of an app-store teal. Barlow for lettering. Every hero is a drawing of a real curve from the data. Details are in the last section once built.
+Identity. The pages now look like a road plan sheet: the subject's own materials instead of an app-store card stack.
 
-## 4. Baseline measurements
+- **Palette from the road.** Deep teal asphalt (`#062e38`, the colour the site already declared as `theme-color` and the logo tile already sat on) for the header, readout band, footer and drawings; a yellow centerline (`#f2b705`) as the only accent; concrete-grey ground. Yellow carries meaning (the road's centerline, the suggested-speed readout, primary buttons), where the old teal tint was on everything. Paved and unpaved keep the map's colours (teal and brown). No gradients, blobs, glass or shadows anywhere.
+- **Type.** Barlow Condensed for headings, Barlow for text (Barlow was designed from California highway sign lettering), IBM Plex Mono for every figure so columns of numbers align. All SIL OFL, self-hosted WOFF2 in `web/public/fonts` (four files, 82 KB, licences alongside), no third-party requests. Sentence case throughout; the uppercase eyebrow labels are gone.
+- **Layout.** Left-aligned. A ruled sheet grid (heading in a narrow left column, content in the wide one, 2 px rule on top) replaces rounded cards. Stats become a dark readout band with monospaced figures. Steps become a route: numbered diamonds on a dashed yellow line. Feature tiles become a definition list. Counties become a gazetteer. FAQ rows use a plus/minus and hairlines. Prose and tables have no container. One corner radius (2 px) on controls; the only larger radius is the suggested-speed plate, which is a sign.
+- **Imagery is the data.** `scripts/curve-art.mjs` draws real curves from `public/data/curves-*.geojson` at build time as inline SVG, no client JS: the road line to scale at a nominal 24 ft width (white edge lines and a dashed yellow centerline for paved roads, plain tan for unpaved), the radius drawn from the bend's tightest point to its centre at the reported length, a scale bar in feet and north. The radius leader is only drawn when the geometry agrees with the reported radius within 25% (the data's radius is the minimum smoothed radius in the stretch, so it is measured at the tightest point, not as a best-fit circle). Where it does not agree, the bend is drawn without the leader rather than with a number the picture contradicts; 55 of 75 Arkansas county heroes have the leader. Speeds come from `speedText` in `content/counties.mjs`, the same formula as the app and the calculator.
+  - County pages: the sharpest bend on a named road in that county.
+  - Home: four real bends at one scale (R about 50, 100, 200 and 300 ft), so a visitor can see what 50 ft looks like.
+  - How it works: a real bend near the 300 ft worked example (the page quotes 24 to 27 mph; the figure reports its own radius and the formula's answer for it).
+  - iPhone: a real bend near 330 ft with the spoken line, chosen because 330 ft gives "Slow to 25 mph", the number the page already quotes.
+  - Calculator: a live drawing of a 90 degree turn at the radius you type, redrawn from the same formula by about 3 KB of script, which runs the same function at build time for first paint.
+- **Map page.** The glass floating card became an opaque full-height rail with a hard border; eyebrow headings are visually hidden (kept for screen readers); controls use 2 px borders; popups drop the shadow. The map script is untouched.
+- **Accessibility and robustness.** Skip link, main navigation with `aria-current`, labelled landmarks, visible 3 px focus rings (blue in light, yellow in dark), focusable scroll regions for tables, `prefers-color-scheme` dark theme, a print stylesheet, no animation beyond colour transitions under `prefers-reduced-motion: no-preference`. Every SVG has a title; figure facts are real text. Fonts use `font-display: optional` with the two main faces preloaded, so there is no layout shift (see section 5); on a very slow first visit the page renders in the fallback face and uses Barlow from the next page.
+- **Honesty copy.** The suggested-speed plate says "suggested, not posted" next to the number; every footer says "A guide, not a posted limit."; drawings state they are to scale at a nominal width.
 
-Measured with `web/audit` (Lighthouse 12, mobile preset with simulated throttling; axe-core 4.11 with WCAG 2.0, 2.1, 2.2 A and AA and best-practice tags, in light and dark colour schemes), the built `web/public` served locally with gzip. Command:
+### Where the code is
+
+| File | What it owns |
+|---|---|
+| `web/public/information.css` | all information-page styling |
+| `web/public/map.css` | map page styling (was inline in the page) |
+| `web/scripts/templates.mjs` | the page shell and one renderer per content block (extracted from `build-pages.mjs` in an earlier commit with no visual change, so WS4 merges stay small) |
+| `web/scripts/curve-art.mjs`, `plates.mjs` | choosing and drawing the real-curve figures; pages opt in with an `art` field |
+| `web/public/fonts/` | WOFF2 and OFL licences |
+| `web/audit/` | Lighthouse and axe runner (its own `package.json`, so the site build stays light) |
+
+Content hooks added (one line each): `site.tagline` (footer line), `nav` short labels and `art` on a few `pages.mjs` entries and on the home page, `art` and `heroCurve` on county pages in `counties.mjs`. All wording stays WS4's.
+
+## 4. Decisions and things left alone
+
+- **Not deployed, not production.** Static pages only; no framework or client dependency was added. The only JS is the existing calculator script (now also redrawing the drawing).
+- **Social cards (`public/og/*.png`, `og-card.mjs`) still use the old teal look.** A test pins their measured layout, so restyling them is a separate change. They do not clash badly with the asphalt-teal ground, but the yellow centerline is not there.
+- **The Arkansas county pages' drawings use Arkansas data because that is the only curve geometry shipped in `public/data`.** Other states have counts but no published geometry yet, so state pages have no drawing. When national geometry ships, `scan()` in `curve-art.mjs` reads every `curves-*.geojson` in `public/data`, and a state page opts in with `art: 'county'` and a `heroCurve` id.
+- **The home hero's four specimen bends are all in Arkansas** for the same reason; the captions name road and county. The specimen picker skips roads whose names end in a court, circle or loop word, but not ones where a direction follows it ("Cir N"), so one specimen is on a cul-de-sac-style name. Harmless, but worth tightening if the home page stays specimen-led.
+- **The map page still downloads about 13 MB (gzipped) of GeoJSON on load**, which is why it scores 58 to 65 for performance. That is the compact-format workstream's problem, not the visual layer's, and the redesign does not change it.
+- **No population or driver counts are used anywhere.** The brief says any such figure needs a cited official source (FHWA licensed drivers, Census) with a link; none was needed, so none was added.
+- **Copy is WS4's.** The templates read the tagline, nav labels and Arkansas/US wording from content, so the redesign makes no product-scope claims of its own.
+
+## 5. Measurements
+
+Tool: `web/audit` (Lighthouse 12.8.2 mobile preset with simulated throttling; axe-core 4.11 with WCAG 2.0, 2.1 and 2.2 A and AA and best-practice rules, in light and dark colour schemes), run against the built `web/public` served locally with gzip. Results are one run per page on a shared 2-CPU machine, so scores near 100 can move a point and the map page's performance moves by several points between runs.
 
 ```
 cd web/audit && npm ci
-CHROME_PATH=/usr/local/bin/chromium node audit.mjs --out ../../docs/web-redesign/before --label before
+# before: the WS4 tip, ea94069, built from a separate worktree
+CHROME_PATH=/usr/local/bin/chromium node audit.mjs --root <worktree>/web/public --out ../../docs/web-redesign/before --label before
+# after: this branch
+CHROME_PATH=/usr/local/bin/chromium node audit.mjs --out ../../docs/web-redesign/after --label after
 ```
 
-Raw results: `docs/web-redesign/before/before.json`, table in `before.md`.
+Raw JSON: `docs/web-redesign/before/before.json`, `docs/web-redesign/after/after.json`.
+
+**Before** (WS4 tip `ea94069`, old visual layer)
 
 | Page | Perf | A11y | Best practices | SEO | LCP (ms) | TBT (ms) | CLS | Transfer (KB) | axe nodes light / dark | axe rules |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| / | 58 | 100 | 96 | 100 | 2110 | 26010 | 0.026 | 13006 | 0 / 0 | none |
-| /arkansas-curve-map | 100 | 100 | 100 | 100 | 902 | 0 | 0.000 | 9 | 0 / 0 | none |
-| /arkansas-curve-map/benton-county | 100 | 100 | 100 | 100 | 901 | 0 | 0.000 | 7 | 0 / 0 | none |
+| / | 100 | 100 | 100 | 100 | 1055 | 0 | 0.000 | 27 | 0 / 0 | none |
+| /states | 100 | 100 | 100 | 100 | 901 | 0 | 0.000 | 29 | 0 / 0 | none |
+| /states/arkansas | 100 | 100 | 100 | 100 | 751 | 0 | 0.000 | 8 | 0 / 0 | none |
+| /states/arkansas/benton-county | 100 | 100 | 100 | 100 | 902 | 0 | 0.000 | 8 | 0 / 0 | none |
+| /states/texas | 100 | 100 | 100 | 100 | 751 | 0 | 0.000 | 7 | 0 / 0 | none |
+| /map/arkansas | 58 | 100 | 96 | 100 | 2149 | 25210 | 0.026 | 13007 | 0 / 0 | none |
 | /how-it-works | 100 | 100 | 100 | 100 | 901 | 0 | 0.000 | 7 | 0 / 0 | none |
-| /curve-speed-calculator | 100 | 100 | 100 | 100 | 751 | 0 | 0.000 | 8 | 0 / 0 | none |
-| /iphone-app | 100 | 100 | 100 | 100 | 752 | 0 | 0.000 | 7 | 0 / 0 | none |
-| /data-and-privacy | 100 | 100 | 100 | 100 | 751 | 0 | 0.000 | 9 | 0 / 0 | none |
+| /curve-speed-calculator | 100 | 100 | 100 | 100 | 901 | 0 | 0.000 | 8 | 0 / 0 | none |
+| /iphone-app | 100 | 100 | 100 | 100 | 901 | 0 | 0.000 | 8 | 0 / 0 | none |
+| /data-and-privacy | 100 | 100 | 100 | 100 | 901 | 0 | 0.000 | 9 | 0 / 0 | none |
 
-Reading the baseline: every information page is already at 100 in all four categories with no axe violations, so the redesign cannot win on those numbers; the target is "do not regress while adding fonts and drawings". The map page (`/`) scores 58 performance because it downloads about 70 MB of GeoJSON (`web/public/data/curves-arkansas-1..4.geojson`, 18 MB each) as soon as the page loads, which is 13 MB over the wire gzipped and 26 s of total blocking time on the simulated phone. That is a data-format problem owned by the compact-format workstream, not a visual one, and is out of scope here.
+**After** (this branch)
+
+| Page | Perf | A11y | Best practices | SEO | LCP (ms) | TBT (ms) | CLS | Transfer (KB) | axe nodes light / dark | axe rules |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| / | 100 | 100 | 100 | 100 | 1658 | 0 | 0.000 | 111 | 0 / 0 | none |
+| /states | 100 | 100 | 100 | 100 | 1651 | 0 | 0.000 | 112 | 0 / 0 | none |
+| /states/arkansas | 100 | 100 | 100 | 100 | 1504 | 0 | 0.000 | 91 | 0 / 0 | none |
+| /states/arkansas/benton-county | 100 | 100 | 100 | 100 | 1502 | 0 | 0.000 | 91 | 0 / 0 | none |
+| /states/texas | 100 | 100 | 100 | 100 | 1503 | 0 | 0.000 | 90 | 0 / 0 | none |
+| /map/arkansas | 65 | 100 | 96 | 100 | 1386 | 26158 | 0.026 | 13088 | 0 / 0 | none |
+| /how-it-works | 100 | 100 | 100 | 100 | 1502 | 0 | 0.000 | 91 | 0 / 0 | none |
+| /curve-speed-calculator | 100 | 100 | 100 | 100 | 1426 | 0 | 0.000 | 92 | 0 / 0 | none |
+| /iphone-app | 100 | 100 | 100 | 100 | 1504 | 0 | 0.000 | 91 | 0 / 0 | none |
+| /data-and-privacy | 100 | 100 | 100 | 100 | 1428 | 0 | 0.000 | 77 | 0 / 0 | none |
+
+Reading it:
+
+- Accessibility, best practices and SEO stay at 100 on every page except the map page (best practices 96 before and after, from the map library's own requests); axe finds 0 violations on every page in light and dark, before and after.
+- Performance is 100 on every information page after, as before. Two numbers moved and are worth knowing. **Transfer grew from 7 to 9 KB to about 91 KB per page** (the fonts, plus the figures and the new markup), and **LCP rose from about 0.9 s to about 1.5 s** on the simulated slow phone, because the headline now waits for a preloaded font; both are well inside "good" thresholds. A first pass with `font-display: swap` produced a layout shift of 0.284 (performance 85) when the display face swapped in; `optional` removes it (CLS 0.000 on every page).
+- Before the WS4 merge, on the Arkansas-only site at `3b51e0f`, the information pages also scored 100 across the board and the map page 58 performance (13 MB transfer, 26 s total blocking time); `docs/web-redesign/before/*.png` are screenshots of that state.
+
+Screenshots: `docs/web-redesign/before/` (pre-WS4, `3b51e0f`), `docs/web-redesign/before/ws4/` (WS4 tip, old visual layer, new structure), `docs/web-redesign/after/`.
+
+## 6. CI
+
+`.github/workflows/conrad-temp-macos.yml` (the temporary workflow, deleted before anything reaches main) has a new `web-audit` job: it builds the site, then audits the information and state pages and fails on any axe violation or an accessibility, best-practices or SEO score under 95; the home and map pages are audited and reported but not asserted, because they load map tiles and large files over the network. Results go to the job summary and an artifact.

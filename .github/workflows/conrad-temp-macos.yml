@@ -146,3 +146,43 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: npm test
+
+  web-audit:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'conrad/')
+    name: Web audit (Lighthouse + axe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            web/audit/package-lock.json
+      - name: Build the static site
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+      - name: Install the audit tools
+        working-directory: web/audit
+        run: npm ci
+      - name: Information pages (fails on any axe violation or a score under 95 for accessibility, best practices or SEO)
+        working-directory: web/audit
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node audit.mjs --assert --label static --out ../../audit-results --pages /states,/states/arkansas,/states/arkansas/benton-county,/states/texas,/how-it-works,/curve-speed-calculator,/iphone-app,/data-and-privacy
+      - name: Home and map page (reported, not asserted: they load map tiles and large data files over the network)
+        working-directory: web/audit
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node audit.mjs --label map --out ../../audit-results --pages /,/map/arkansas || true
+      - name: Upload audit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-audit
+          path: audit-results
+          if-no-files-found: ignore

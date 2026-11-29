@@ -2,7 +2,7 @@
 //   'county'    the sharpest named bend in the county (the page also names it in heroCurve, an id from the curve files)
 //   'specimens' four real bends at one scale, tight to gentle
 //   'example'   one real bend close to the 300 ft worked example, with the formula's answer
-//   'warning'   the same bend with the line the app speaks
+//   'warning'   a real bend near 330 ft with the line the app speaks (25 mph, matching the iPhone page's example)
 // If the curve files are missing or no curve fits, the page simply has no figure.
 import { pickCurves, plate, fitScale } from './curve-art.mjs';
 import { speedRange, speedText } from '../content/counties.mjs';

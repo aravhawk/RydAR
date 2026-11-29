@@ -2,15 +2,140 @@
   {
     "path": "/",
     "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 1055.2539,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 27695,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 42,
+        "incomplete": 0
+      },
+      "dark": {
+        "violations": [],
+        "passes": 42,
+        "incomplete": 0
+      }
+    }
+  },
+  {
+    "path": "/states",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 901.0949,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 29566,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 46,
+        "incomplete": 0
+      },
+      "dark": {
+        "violations": [],
+        "passes": 46,
+        "incomplete": 0
+      }
+    }
+  },
+  {
+    "path": "/states/arkansas",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 751.1723999999999,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 8474,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 36,
+        "incomplete": 0
+      },
+      "dark": {
+        "violations": [],
+        "passes": 36,
+        "incomplete": 0
+      }
+    }
+  },
+  {
+    "path": "/states/arkansas/benton-county",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 901.7565999999999,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 7784,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 46,
+        "incomplete": 0
+      },
+      "dark": {
+        "violations": [],
+        "passes": 46,
+        "incomplete": 0
+      }
+    }
+  },
+  {
+    "path": "/states/texas",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 751.0717999999999,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 7223,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 36,
+        "incomplete": 0
+      },
+      "dark": {
+        "violations": [],
+        "passes": 36,
+        "incomplete": 0
+      }
+    }
+  },
+  {
+    "path": "/map/arkansas",
+    "score": {
       "performance": 58,
       "accessibility": 100,
       "best-practices": 96,
       "seo": 100
     },
-    "lcp": 2109.5487,
-    "tbt": 26010.22565,
+    "lcp": 2149.3004,
+    "tbt": 25209.849799999996,
     "cls": 0.02636019463487413,
-    "bytes": 13318640,
+    "bytes": 13318716,
     "axe": {
       "light": {
         "violations": [],
@@ -21,56 +146,6 @@
         "violations": [],
         "passes": 44,
         "incomplete": 1
-      }
-    }
-  },
-  {
-    "path": "/arkansas-curve-map",
-    "score": {
-      "performance": 100,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100
-    },
-    "lcp": 901.5264,
-    "tbt": 0,
-    "cls": 0,
-    "bytes": 9133,
-    "axe": {
-      "light": {
-        "violations": [],
-        "passes": 38,
-        "incomplete": 0
-      },
-      "dark": {
-        "violations": [],
-        "passes": 38,
-        "incomplete": 0
-      }
-    }
-  },
-  {
-    "path": "/arkansas-curve-map/benton-county",
-    "score": {
-      "performance": 100,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100
-    },
-    "lcp": 901.1675,
-    "tbt": 0,
-    "cls": 0,
-    "bytes": 7546,
-    "axe": {
-      "light": {
-        "violations": [],
-        "passes": 46,
-        "incomplete": 0
-      },
-      "dark": {
-        "violations": [],
-        "passes": 46,
-        "incomplete": 0
       }
     }
   },
@@ -82,10 +157,10 @@
       "best-practices": 100,
       "seo": 100
     },
-    "lcp": 901.1777,
+    "lcp": 901.0767000000001,
     "tbt": 0,
     "cls": 0,
-    "bytes": 7365,
+    "bytes": 7628,
     "axe": {
       "light": {
         "violations": [],
@@ -107,10 +182,10 @@
       "best-practices": 100,
       "seo": 100
     },
-    "lcp": 750.8178,
+    "lcp": 900.8043,
     "tbt": 0,
     "cls": 0,
-    "bytes": 8330,
+    "bytes": 8548,
     "axe": {
       "light": {
         "violations": [],
@@ -132,10 +207,10 @@
       "best-practices": 100,
       "seo": 100
     },
-    "lcp": 751.6548,
+    "lcp": 900.971,
     "tbt": 0,
     "cls": 0,
-    "bytes": 7668,
+    "bytes": 7966,
     "axe": {
       "light": {
         "violations": [],
@@ -157,10 +232,10 @@
       "best-practices": 100,
       "seo": 100
     },
-    "lcp": 750.9812999999999,
+    "lcp": 901.0462,
     "tbt": 0,
     "cls": 0,
-    "bytes": 8911,
+    "bytes": 9133,
     "axe": {
       "light": {
         "violations": [],
