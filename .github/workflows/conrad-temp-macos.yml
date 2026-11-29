@@ -169,12 +169,12 @@ jobs:
       - name: Install the audit tools
         working-directory: web/audit
         run: npm ci
-      - name: Information pages (fails on any axe violation or a score under 95 for accessibility, best practices or SEO)
+      - name: Audit information pages, asserting zero axe violations and scores of 95 or more
         working-directory: web/audit
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: node audit.mjs --assert --label static --out ../../audit-results --pages /states,/states/arkansas,/states/arkansas/benton-county,/states/texas,/how-it-works,/curve-speed-calculator,/iphone-app,/data-and-privacy
-      - name: Home and map page (reported, not asserted: they load map tiles and large data files over the network)
+      - name: Audit home and map pages, reported only because they load tiles and large files
         working-directory: web/audit
         env:
           CHROME_PATH: /usr/bin/google-chrome
