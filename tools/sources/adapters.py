@@ -152,6 +152,52 @@ def read_file(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
     return to_frame(pd.DataFrame(frame.drop(columns="geometry")), frame.geometry.values, cfg, cfg.get("name", "file"))
 
 
+TIGER_YEAR = 2025
+TIGER_CLASSES = {"S1100": "Principal Arterial", "S1200": "Minor Arterial", "S1400": "Local Road", "S1630": "Ramp", "S1640": "Service Drive", "S1740": "Private Road"}
+
+
+def read_tiger(code: str, log=print) -> gpd.GeoDataFrame:
+    """Census TIGER/Line roads of the state's counties (public domain): primary, secondary, local, ramp, service and private roads; no surface."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    import build_state
+    import pyogrio
+    import states
+
+    folder = WORK / "sources" / "tiger" / code
+    folder.mkdir(parents=True, exist_ok=True)
+    counties = build_state.load_counties()
+    fips = states.fips(code)
+    codes = sorted(counties.loc[counties["STATEFP"] == fips, "COUNTYFP"])
+
+    def fetch(county: str) -> Path:
+        target = folder / f"tl_{TIGER_YEAR}_{fips}{county}_roads.zip"
+        if not target.exists():
+            for attempt in range(4):
+                try:
+                    with requests.get(f"https://www2.census.gov/geo/tiger/TIGER{TIGER_YEAR}/ROADS/{target.name}", stream=True, headers=arcgis.HEADERS, timeout=120) as response:
+                        response.raise_for_status()
+                        with open(target.with_suffix(".part"), "wb") as handle:
+                            for chunk in response.iter_content(1 << 20):
+                                handle.write(chunk)
+                    target.with_suffix(".part").rename(target)
+                    break
+                except requests.RequestException:
+                    if attempt == 3:
+                        raise
+        return target
+
+    with ThreadPoolExecutor(4) as pool:
+        files = list(pool.map(fetch, codes))
+    quoted = ",".join(f"'{c}'" for c in TIGER_CLASSES)
+    parts = [pyogrio.read_dataframe(f"zip://{path}", where=f"MTFCC IN ({quoted})", columns=["FULLNAME", "MTFCC"]) for path in files]
+    frame = pd.concat([p for p in parts if len(p)], ignore_index=True)
+    frame = frame[frame.geometry.notna()].to_crs(4326).explode(index_parts=False)
+    frame = frame[frame.geometry.geom_type == "LineString"].reset_index(drop=True)
+    attrs = pd.DataFrame({"name": frame["FULLNAME"], "class": frame["MTFCC"].map(TIGER_CLASSES)})
+    return to_frame(attrs, frame.geometry.values, {"fields": {"name": "name", "class": "class"}}, "tiger")
+
+
 def read_union(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
     """Several layers of one publisher stacked into one frame; source_id is made unique per part."""
     frames = []
@@ -184,6 +230,8 @@ def read_source(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
         base = code.split("-")[0]
         hpms.download_state(base)
         return dedupe(hpms.read_state(base))
+    if kind == "tiger":
+        return dedupe(read_tiger(code.split("-")[0], log))
     if kind == "arcgis":
         return dedupe(read_arcgis(code, cfg, log))
     if kind == "file":

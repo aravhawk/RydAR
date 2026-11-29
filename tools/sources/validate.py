@@ -23,14 +23,14 @@ from pyproj import Transformer
 
 BUFFER_M = 15.0
 MIN_OVERLAP = 0.5
-ELIGIBLE = "quality_flags = '' AND closed_loop = 0 AND radius_ft >= 50"
+WARNABLE_SQL = "quality_flags = '' AND closed_loop = 0 AND radius_ft >= 50 AND LOWER(COALESCE(rd_class, '')) NOT LIKE '%private%' AND LOWER(COALESCE(rd_class, '')) NOT LIKE '%ramp%' AND LOWER(TRIM(COALESCE(rd_design, ''))) IN ('', 'single carriageway', 'dual carriageway', 'frontage road', 'sc', 'dc', 'dual carriage')"
 CRS_BY_STATE = {"AK": 3338, "HI": 26904}
 
 
 def load(path: Path, crs: int) -> pd.DataFrame:
     connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     frame = pd.read_sql_query(
-        "SELECT id, road_name, surface, radius_ft, rd_class, quality_flags, closed_loop, coordinates_json FROM curves", connection)
+        "SELECT id, road_name, surface, radius_ft, rd_class, rd_design, quality_flags, closed_loop, coordinates_json FROM curves", connection)
     connection.close()
     to_crs = Transformer.from_crs(4326, crs, always_xy=True)
     lines = []
@@ -42,8 +42,19 @@ def load(path: Path, crs: int) -> pd.DataFrame:
         lines.append(shapely.linestrings(np.c_[x, y]))
     frame["geom"] = lines
     frame["surface_grp"] = frame["surface"].map(norm_surface)
-    frame["eligible"] = (frame["quality_flags"] == "") & (frame["closed_loop"] == 0) & (frame["radius_ft"] >= 50)
+    frame["eligible"] = can_warn(frame)
     return frame
+
+
+RAMP_FREE_DESIGNS = {"", "single carriageway", "dual carriageway", "frontage road", "sc", "dc", "dual carriage"}
+
+
+def can_warn(frame: pd.DataFrame) -> pd.Series:
+    """The app's canWarn (ios/RydAR/TripEngine.swift): no quality flag, not a closed loop, radius at least 50 ft, class not private or ramp, design not a ramp."""
+    road_class = frame["rd_class"].fillna("").str.lower()
+    design = frame["rd_design"].fillna("").str.strip().str.lower()
+    return ((frame["quality_flags"] == "") & (frame["closed_loop"] == 0) & (frame["radius_ft"] >= 50) & ~road_class.str.contains("private")
+            & ~road_class.str.contains("ramp") & design.isin(RAMP_FREE_DESIGNS))
 
 
 def norm_surface(label) -> str:

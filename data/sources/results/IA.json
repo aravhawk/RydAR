@@ -1,0 +1,432 @@
+{
+ "state": "IA",
+ "build": {
+  "state": "IA",
+  "primary": "iowadot_road_network",
+  "license": "CC BY 4.0",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 104718,
+    "filled": 2995
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 101723,
+    "filled": 0
+   },
+   "surface_by_class": {
+    "paved_by_class": 198
+   }
+  },
+  "primary_features": 359324,
+  "primary_duplicates_dropped": 4,
+  "primary_km": 192066.6,
+  "surface_pct_km_primary": {
+   "paved": 39.26,
+   "unpaved": 60.18,
+   "unknown": 0.56
+  },
+  "osm_features": 200635,
+  "tiger_features": 198138,
+  "conflation": [
+   {
+    "layer": "official",
+    "km_in": 192066.6,
+    "km_dense": 7409.5,
+    "km_kept": 192066.6,
+    "km_covered": 0.0,
+    "km_slivers_dropped": 0.0,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "osm",
+    "km_in": 201858.0,
+    "km_dense": 6655.5,
+    "km_kept": 12814.46,
+    "km_covered": 188683.15,
+    "km_slivers_dropped": 316.03999999999996,
+    "union_covers_pct": 99.82
+   },
+   {
+    "layer": "tiger",
+    "km_in": 250471.2,
+    "km_dense": 10165.3,
+    "km_kept": 15733.740000000002,
+    "km_covered": 234303.3,
+    "km_slivers_dropped": 410.06,
+    "union_covers_pct": 99.83
+   }
+  ],
+  "layer_order": null,
+  "surface_pct_km_final": {
+   "paved": 34.84,
+   "unpaved": 54.68,
+   "unknown": 10.49
+  },
+  "sources": [
+   {
+    "name": "iowadot_road_network",
+    "url": "https://services.arcgis.com/8lRhdTsQyJpO52F1/arcgis/rest/services/Road_Network_View/FeatureServer/0",
+    "license": "CC BY 4.0",
+    "license_class": "cc-by",
+    "attribution": "Iowa Department of Transportation",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 22:04:46 GMT",
+  "extract_sha256": "721a745838fac9602d2c0ed3b3c0034201d2bff3fc45ea7709ecd4024d56777c",
+  "download_s": 272.0,
+  "ways": 466630,
+  "way_km": 220614.80218153217,
+  "vertices": 3782291,
+  "vertices_per_km": 17.14,
+  "t_read_s": 272.7,
+  "curves_detected": 126610,
+  "curves_dropped_other_state_or_offshore": 958,
+  "curves": 125652,
+  "curves_clean": 74003,
+  "records_bytes": 86200320,
+  "t_total_s": 326.2,
+  "t_detect_and_write_s": 53.5,
+  "curves_by_source": {
+   "official": {
+    "curves": 59962,
+    "app_eligible": 43097
+   },
+   "osm": {
+    "curves": 22949,
+    "app_eligible": 11154
+   },
+   "tiger": {
+    "curves": 42741,
+    "app_eligible": 19752
+   }
+  }
+ },
+ "flags": {
+  "curves": 125652,
+  "closed_loop": 5294,
+  "sparse_vertices": 43620,
+  "lt50ft": 11017,
+  "ramp_like": 35,
+  "private_class": 23387,
+  "surface_known_share_pct": 54.7
+ },
+ "pack": null,
+ "validation": {
+  "state": "IA",
+  "union_vs_single_source": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "single",
+   "b": "union",
+   "surface_known_share_a_pct": 99.78,
+   "surface_known_share_b_pct": 54.7,
+   "app_eligible_both": {
+    "single_curves": 43003,
+    "union_curves": 74003,
+    "single_recalled_by_union_pct": 99.9,
+    "union_confirmed_by_single_pct": 58.04,
+    "radius_agreement": {
+     "pairs": 42959,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 99.61,
+     "within_20pct": 99.72,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 42892,
+     "agree_pct": 100.0
+    }
+   },
+   "seconds": 11.0
+  },
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 37.73,
+   "surface_known_share_b_pct": 54.7,
+   "app_eligible_both": {
+    "osm_curves": 39154,
+    "union_curves": 74003,
+    "osm_recalled_by_union_pct": 75.84,
+    "union_confirmed_by_osm_pct": 40.19,
+    "radius_agreement": {
+     "pairs": 29695,
+     "median_abs_diff_ft": 4.99,
+     "median_abs_diff_pct": 3.53,
+     "within_10pct": 70.76,
+     "within_20pct": 88.57,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 11188,
+     "agree_pct": 98.95
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 39154,
+    "union_curves": 125652,
+    "osm_recalled_by_union_pct": 87.6,
+    "union_confirmed_by_osm_pct": 27.51,
+    "radius_agreement": {
+     "pairs": 34297,
+     "median_abs_diff_ft": 6.94,
+     "median_abs_diff_pct": 4.58,
+     "within_10pct": 67.21,
+     "within_20pct": 86.58,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 12987,
+     "agree_pct": 98.81
+    }
+   },
+   "seconds": 15.7
+  },
+  "osm_curves_total": 78214
+ },
+ "single_source": {
+  "state": "IA",
+  "build": {
+   "state": "IA",
+   "primary": "iowadot_road_network",
+   "license": "CC BY 4.0",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 2866,
+     "filled": 822
+    },
+    "surface_by_class": {
+     "paved_by_class": 81
+    }
+   },
+   "primary_features": 359324,
+   "primary_duplicates_dropped": 4,
+   "primary_km": 192066.6,
+   "surface_pct_km_primary": {
+    "paved": 39.26,
+    "unpaved": 60.18,
+    "unknown": 0.56
+   },
+   "osm_km": 201858.0,
+   "surface_pct_km_final": {
+    "paved": 39.33,
+    "unpaved": 60.18,
+    "unknown": 0.49
+   },
+   "sources": [
+    {
+     "name": "iowadot_road_network",
+     "url": "https://services.arcgis.com/8lRhdTsQyJpO52F1/arcgis/rest/services/Road_Network_View/FeatureServer/0",
+     "license": "CC BY 4.0",
+     "license_class": "cc-by",
+     "attribution": "Iowa Department of Transportation",
+     "role": "geometry"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "allowed",
+   "extract_last_modified": "Sun, 29 Nov 2026 12:58:35 GMT",
+   "extract_sha256": "0ecb73ffd605171ea7f79f713b8e13535abebe86f17f1ec72b8b1a75d7fad63d",
+   "download_s": 114.1,
+   "ways": 359324,
+   "way_km": 192066.59998721394,
+   "vertices": 2861978,
+   "vertices_per_km": 14.9,
+   "t_read_s": 115.1,
+   "curves_detected": 60047,
+   "curves_dropped_other_state_or_offshore": 114,
+   "curves": 59933,
+   "curves_clean": 43003,
+   "records_bytes": 43618304,
+   "t_total_s": 162.2,
+   "t_detect_and_write_s": 47.1
+  },
+  "pack": {
+   "code": "IA",
+   "format": "rydc",
+   "curves": 43003,
+   "build_stats": {
+    "records_in": 59933,
+    "records_kept": 43003,
+    "dropped_unwarnable": 16930,
+    "tiles": 12356,
+    "names": 18746,
+    "groups": 99,
+    "radius_signature_not_preservable": 0,
+    "bytes_total": 2254107,
+    "bytes_header": 64,
+    "bytes_groups": 3342,
+    "bytes_names": 714288,
+    "bytes_dir": 72005,
+    "bytes_tiles": 1464408,
+    "fit_err_over_tol": 0
+   },
+   "bytes": 2254107,
+   "sha256": "4b31cf5f18fb3db5c6f878f62b34fc8d5f1a506f4ca3274ddeb92e8ca941b1fe",
+   "extract_sha256": "0ecb73ffd605171ea7f79f713b8e13535abebe86f17f1ec72b8b1a75d7fad63d",
+   "extract_last_modified": "Sun, 29 Nov 2026 12:58:35 GMT",
+   "records_curves": 59933,
+   "pack_seconds": 862.6
+  },
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "authoritative",
+   "b": "osm",
+   "surface_known_share_a_pct": 99.78,
+   "surface_known_share_b_pct": 37.73,
+   "app_eligible_both": {
+    "authoritative_curves": 43003,
+    "osm_curves": 39154,
+    "authoritative_recalled_by_osm_pct": 43.31,
+    "osm_confirmed_by_authoritative_pct": 47.45,
+    "radius_agreement": {
+     "pairs": 18626,
+     "median_abs_diff_ft": 15.56,
+     "median_abs_diff_pct": 9.14,
+     "within_10pct": 53.57,
+     "within_20pct": 81.41,
+     "median_ratio_b_over_a": 1.0079
+    },
+    "surface_agreement_known_both": {
+     "pairs": 7065,
+     "agree_pct": 98.3
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "authoritative_curves": 43003,
+    "osm_curves": 78214,
+    "authoritative_recalled_by_osm_pct": 74.3,
+    "osm_confirmed_by_authoritative_pct": 41.37,
+    "radius_agreement": {
+     "pairs": 31952,
+     "median_abs_diff_ft": 18.09,
+     "median_abs_diff_pct": 10.4,
+     "within_10pct": 48.51,
+     "within_20pct": 75.86,
+     "median_ratio_b_over_a": 0.9876
+    },
+    "surface_agreement_known_both": {
+     "pairs": 12157,
+     "agree_pct": 98.33
+    }
+   },
+   "seconds": 17.0,
+   "state": "IA",
+   "osm_curves_total": 78214
+  },
+  "osm_baseline": {
+   "state": "IA",
+   "source": "osm",
+   "extract": "iowa-latest.osm.pbf",
+   "extract_bytes": 134698235,
+   "extract_sha256": "100170926c95cc83deec2a8d99201ebf6f7f3c89eb0592ae012561a85363c1c5",
+   "extract_last_modified": "Sun, 29 Nov 2026 08:57:47 GMT",
+   "ways": 200635,
+   "way_km": 201858.04540081968,
+   "vertices": 2350802,
+   "vertices_per_km": 11.65,
+   "t_read_s": 79.0,
+   "curves_detected": 79072,
+   "curves_dropped_other_state_or_offshore": 858,
+   "curves": 78214,
+   "curves_clean": 39154,
+   "records_bytes": 52944896,
+   "t_total_s": 123.1,
+   "t_detect_and_write_s": 44.1
+  },
+  "stages": {
+   "osm": {
+    "seconds": 123.7,
+    "finished": "2026-11-29T12:56:40Z"
+   },
+   "build": {
+    "seconds": 163.2,
+    "finished": "2026-11-29T12:59:24Z"
+   },
+   "validate": {
+    "seconds": 17.1,
+    "finished": "2026-11-29T12:59:41Z"
+   }
+  },
+  "curve_inventory": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "ours",
+   "b": "inventory",
+   "surface_known_share_a_pct": 99.78,
+   "surface_known_share_b_pct": 0.0,
+   "app_eligible_both": {
+    "ours_curves": 43003,
+    "inventory_curves": 106035,
+    "ours_recalled_by_inventory_pct": 38.39,
+    "inventory_confirmed_by_ours_pct": 19.48,
+    "radius_agreement": {
+     "pairs": 16508,
+     "median_abs_diff_ft": 42.44,
+     "median_abs_diff_pct": 25.87,
+     "within_10pct": 16.12,
+     "within_20pct": 36.94,
+     "median_ratio_b_over_a": 1.2431
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   },
+   "seconds": 7.2,
+   "state": "IA",
+   "inventory": "Iowa DOT RAMS Pathway 2018-2019 Horizontal Curvature (van-measured)",
+   "inventory_url": "https://gis.iowadot.gov/agshost/rest/services/RAMS/Pathway_2018_2019_Asset_Collection/MapServer/0",
+   "inventory_curves_under_600ft": 108521,
+   "seconds_total": 10.3
+  }
+ },
+ "stages": {
+  "osm": {
+   "seconds": 123.7,
+   "finished": "2026-11-29T12:56:40Z"
+  },
+  "build": {
+   "seconds": 327.3,
+   "finished": "2026-11-29T22:05:41Z"
+  },
+  "validate": {
+   "seconds": 67.0,
+   "finished": "2026-11-29T22:06:48Z"
+  }
+ }
+}

@@ -59,6 +59,7 @@ def source_config(code: str, tag: str | None = None) -> dict:
     return {**DEFAULT, **table.get(code, {})} if not tag else {**DEFAULT, **table.get(f"{code}@{tag}", {})}
 
 
+TIGER_SOURCE = {"name": "Census TIGER/Line roads 2025", "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/", "license": "Public domain (U.S. federal government work)", "license_class": "pd"}
 HPMS_SOURCE = {"name": "FHWA HPMS 2024 (ARNOLD geometry)", "url": hpms.LAYER, "license": hpms.LICENSE, "license_class": "pd", "role": "geometry"}
 OSM_SOURCE = {"name": "OpenStreetMap via Geofabrik", "url": "https://download.geofabrik.de/north-america/us/", "license": "ODbL 1.0, attribution required",
               "license_class": "odbl", "attribution": "(c) OpenStreetMap contributors", "role": "surface_tags"}
@@ -79,7 +80,7 @@ def describe_sources(cfg: dict, stats: dict) -> list:
     for donor in cfg.get("surface_donors", []):
         out.append(OSM_SOURCE | {"role": "surface_tags"} if donor == "osm" else entry(donor, "surface"))
     for gap in cfg.get("conflate", []):
-        out.append(entry(gap, "gap_geometry") if isinstance(gap, dict) else (OSM_SOURCE if gap == "osm" else HPMS_SOURCE) | {"role": "gap_geometry"})
+        out.append(entry(gap, "gap_geometry") if isinstance(gap, dict) else ({"osm": OSM_SOURCE, "tiger": TIGER_SOURCE}.get(gap, HPMS_SOURCE)) | {"role": "gap_geometry"})
     unique = {}
     for item in out:
         unique.setdefault((item["name"], item["role"]), item)
@@ -104,7 +105,7 @@ def build(code: str, force: bool = False, tag: str | None = None) -> dict:
     cfg = source_config(code, tag)
     primary_cfg = cfg["primary"]
     kind = {"hpms": "hpms", "osm": "osm"}.get(primary_cfg["type"], "official")
-    layer_cfgs = cfg.get("conflate", [] if tag or primary_cfg["type"] == "osm" else ["osm"])
+    layer_cfgs = cfg.get("conflate", [] if tag or primary_cfg["type"] == "osm" else ["osm", "tiger"])
     cfg = {**cfg, "conflate": layer_cfgs}
     stats = {"state": code, "primary": primary_cfg["type"] if primary_cfg["type"] in (
         "hpms", "osm") else primary_cfg.get("name", primary_cfg["type"]), "license": primary_cfg.get("license") or (hpms.LICENSE if primary_cfg["type"] == "hpms" else None), "fallbacks": {}}
@@ -124,6 +125,8 @@ def build(code: str, force: bool = False, tag: str | None = None) -> dict:
     for index, layer in enumerate(layer_cfgs):
         if layer == "osm":
             frame, label = build_state.read_highways(download.download_state(code)), "osm"
+        elif layer == "tiger":
+            frame, label = adapters.read_source(code, {"type": "tiger"}), "tiger"
         elif layer == "hpms":
             frame, label = adapters.read_source(code, {"type": "hpms"}), "hpms"
         else:
@@ -137,7 +140,8 @@ def build(code: str, force: bool = False, tag: str | None = None) -> dict:
         density = {label: round(float(shapely.get_num_coordinates(frame.geometry.values).sum()) / max(km(frame), 1.0), 2) for label, frame in layers + [("hpms", ways)] if label in ("hpms", "osm")}
         osm_layer, hpms_layer = [lay for lay in layers if lay[0] == "osm"], [("hpms", ways)]
         stats["layer_order"] = {"vertices_per_km": density, "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"}
-        layers = [lay for lay in layers if lay[0] != "osm"] + (osm_layer + hpms_layer if density.get("osm", 0) >= density["hpms"] else hpms_layer + osm_layer)
+        tiger_layer = [lay for lay in layers if lay[0] == "tiger"]
+        layers = [lay for lay in layers if lay[0] not in ("osm", "tiger")] + (osm_layer + hpms_layer if density.get("osm", 0) >= density["hpms"] else hpms_layer + osm_layer) + tiger_layer
     if layers:
         stack = layers if kind == "hpms" else [(kind, ways)] + layers
         ways, stats["conflation"] = fill.conflate(stack, validate.CRS_BY_STATE.get(code, fill.METRIC), log=print)
@@ -166,8 +170,9 @@ def build(code: str, force: bool = False, tag: str | None = None) -> dict:
     stats["download_s"] = round(time.time() - t0, 1)
     stats = build_state.build_records(code, ways, out_dir, stats, kind, t0, name)
     connection = sqlite3.connect(f"file:{out_dir / (name + '.sqlite')}?mode=ro", uri=True)
-    stats["curves_by_source"] = {src: {"curves": total, "app_eligible": int(clean or 0)} for src, total, clean in connection.execute(
-        "SELECT e.source, COUNT(*), SUM(c.quality_flags = '' AND c.closed_loop = 0 AND c.radius_ft >= 50) FROM curves c JOIN curve_extra e ON e.id = c.id GROUP BY e.source")}
+    stats["curves_by_source"] = {src: {"curves": total, "warnable": int(warnable or 0)} for src, total, warnable in connection.execute(
+        f"SELECT e.source, COUNT(*), SUM({validate.WARNABLE_SQL}) FROM curves c JOIN curve_extra e ON e.id = c.id GROUP BY e.source")}
+    stats["curves_warnable"] = sum(v["warnable"] for v in stats["curves_by_source"].values())
     connection.close()
     stats_file.write_text(json.dumps(stats, indent=1))
     return stats
