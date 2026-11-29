@@ -7,7 +7,8 @@ struct DriveScreen: View {
     @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 52
     private var soundAllowed: Bool { trip.driverMode.map(allowsInDriveSound) ?? false }
     private var audioOnly: Bool { trip.driverMode == .under18 }
-    private var showsMap: Bool { soundAllowed && !audioOnly && !trip.drive.isPaused }
+    private var passenger: Bool { trip.driverMode == .passenger }
+    private var showsMap: Bool { (soundAllowed || passenger) && !audioOnly && !trip.drive.isPaused }
     /// Curve name, or the rider's place while stopped. A stop does not repeat "Standing still".
     private var readout: DriveReadout {
         driveReadout(
@@ -24,17 +25,18 @@ struct DriveScreen: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             HStack {
-                RydarEyebrow(text: trip.drive.isPaused ? "Trip paused" : trip.drive.tripTitle)
+                RydarEyebrow(text: trip.drive.isPaused ? "Trip paused" : (passenger ? PassengerCopy.eyebrow : trip.drive.tripTitle))
                 Spacer()
                 Image(systemName: soundAllowed ? "speaker.wave.2" : "speaker.slash")
                     .symbolRenderingMode(.monochrome)
                     .foregroundStyle(.secondary)
                     .accessibilityLabel(soundAllowed ? "Sound on" : "Sound off")
             }
+            DriveNotices(trip: trip, onEndTrip: onFinish)
             if showsMap, let latitude = trip.drive.latitude, let longitude = trip.drive.longitude {
                 DriveGlanceMap(latitude: latitude, longitude: longitude)
             }
-            if audioOnly || !soundAllowed {
+            if audioOnly || (!soundAllowed && !passenger) {
                 Image(systemName: "moon.zzz.fill")
                     .font(.system(size: iconSize))
                     .foregroundStyle(RydarTheme.accent)
@@ -115,7 +117,7 @@ struct DriveScreen: View {
                 }
             }
             Spacer(minLength: 0)
-            if !audioOnly {
+            if !audioOnly && !passenger {
                 RydarCard {
                     DashCameraCard(
                         status: soundAllowed && !trip.drive.isPaused ? trip.drive.cameraStatus : "Camera off",

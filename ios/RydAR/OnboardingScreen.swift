@@ -249,7 +249,7 @@ struct TreadCheckScreen: View {
 
 struct DriverGateScreen: View {
     var onStart: (DriverMode) -> Void
-    @State private var selection: DriverMode?
+    @State private var selection: DriverMode? = DriverGateRules.defaultSelection
     /// The sheet is exactly as tall as its content. iPhone sheets size by detent, so the
     /// content's own height is measured and used as the detent.
     @State private var contentHeight: CGFloat = 360
@@ -276,14 +276,29 @@ struct DriverGateScreen: View {
             }
             .rydarSheetRows()
 
+            VStack(alignment: .leading, spacing: 6) {
+                Text(PassengerCopy.gateSection)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 4)
+                VStack(spacing: 0) { choiceRow(.passenger) }
+                    .rydarSheetRows()
+                if selection == .passenger {
+                    Text(PassengerCopy.warning)
+                        .font(.footnote.weight(.semibold))
+                        .padding(.horizontal, 4)
+                        .accessibilityIdentifier("passengerWarning")
+                }
+            }
+
             Button {
                 if let selection { onStart(selection) }
             } label: {
-                Text("Start this trip")
+                Text(DriverGateRules.startLabel(selection))
                     .frame(maxWidth: .infinity)
             }
             .rydarProminentAction()
-            .disabled(selection == nil)
+            .disabled(!DriverGateRules.canStart(selection))
             .accessibilityIdentifier("confirmDriver")
         }
         .padding(.horizontal, 20)

@@ -29,6 +29,9 @@ struct HomeScreen: View {
                          : "Turn it on only with the phone mounted and the camera facing the road.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                    NavigationLink("Check the mount") { MountGuideScreen() }
+                        .font(.subheadline.weight(.semibold))
+                        .accessibilityIdentifier("checkMount")
                     if !trip.timingNote.isEmpty {
                         Text(trip.timingNote)
                             .font(.subheadline)

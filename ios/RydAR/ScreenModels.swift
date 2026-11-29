@@ -149,6 +149,12 @@ final class TripScreenBridge: ObservableObject {
     @Published var debrief = TripScreenDebrief()
     @Published var uploadConfigured = false
     @Published var timingNote = ""
+    /// Shown on the drive screen when a spoken alert could not be heard. Cleared after a short time.
+    @Published var alertBanner: String?
+    /// Set when the phone is hot or in Low Power Mode and the camera check is paused.
+    @Published var powerNotice: String?
+    /// True once the trip has been parked for a long time, so the drive screen can ask whether to end it.
+    @Published var askEndTrip = false
     /// The live camera for the drive screen thumbnail. Nil whenever the camera is not running.
     @Published var cameraPreview: AVCaptureSession?
     @Published private(set) var driverMode: DriverMode?
@@ -165,6 +171,8 @@ final class TripScreenBridge: ObservableObject {
         driverMode = mode
         drive = DriveScreenSnapshot()
         debrief = TripScreenDebrief()
+        alertBanner = nil
+        askEndTrip = false
         onStart?(mode, uploadOptIn)
     }
 

@@ -266,6 +266,8 @@ func driveGate(mode: DriverMode?, speedMps: Double, dashEnabled: Bool, uploadOpt
             allowsCamera: dashEnabled,
             allowsUpload: uploadOptIn
         )
+    case .passenger:
+        return DriveGate(allowsSound: false, allowsCamera: false, allowsUpload: false)
     }
 }
 
@@ -942,6 +944,10 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     /// Fires when location permission changes during a trip, including a denial.
     var onLocationAuthorization: (() -> Void)?
     private(set) var snapshot = DriveSnapshot()
+    /// Fires when a long stop starts or ends. See IdleTripMonitor. Warnings and location are not touched.
+    var onIdleChange: ((IdleTripMonitor.State) -> Void)?
+    private(set) var idleState = IdleTripMonitor.State.active
+    private var idleMonitor = IdleTripMonitor()
 
     private let store: any CurveStore
     private let passLog: PassLog
@@ -989,7 +995,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         super.init()
         locationManager.delegate = self
         configurePreciseLocation()
-        motionManager.deviceMotionUpdateInterval = 0.01
+        motionManager.deviceMotionUpdateInterval = MotionSampling.intervalSeconds
     }
 
     /// Opens the bundled curve file. Does not query every row, load Core ML, or start sensors.
@@ -1010,9 +1016,11 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         let reported = TreadStore.choice ?? .unsure
         tread = reported
         matcher.begin(driverMode: driverMode, tread: reported)
-        tripID = try passLog.startTrip(mode: driverMode, at: date, notes: nil)
+        tripID = driverMode == .passenger ? UUID().uuidString : try passLog.startTrip(mode: driverMode, at: date, notes: nil)
         studySession = nil
-        personalizationEnabled = personalizationOverride ?? PersonalizationFlag.isEnabled()
+        idleMonitor.reset()
+        idleState = .active
+        personalizationEnabled = driverMode != .passenger && (personalizationOverride ?? PersonalizationFlag.isEnabled())
         profileCache = personalizationEnabled ? ((try? passLog.profile()) ?? .empty) : .empty
         if let studyStore, studySettings.isActive, StudyRules.covers(driverMode) {
             let assignment = StudyAssignment.assign(
@@ -1062,6 +1070,8 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
             motionManager.stopDeviceMotionUpdates()
         }
         resetMotionTracking()
+        idleMonitor.reset()
+        idleState = .active
         matcher.end()
         studySession = nil
         tripID = nil
@@ -1075,6 +1085,8 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
 
     func pause() {
         paused = true
+        idleMonitor.reset()
+        idleState = .active
         matcher.resetApproach()
         studySession?.resetApproach()
         nearbyCache = nil
@@ -1093,6 +1105,8 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     func resume() {
         guard matcher.driverMode != nil else { return }
         paused = false
+        idleMonitor.reset()
+        idleState = .active
         snapshot.paused = false
         guard sensorsWanted else { return }
         if matcher.driverMode.map(allowsInDriveSound) == true {
@@ -1156,7 +1170,8 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         if let studySession {
             update = studySession.process(update, fix: fix, at: moment)
         }
-        if let tripID {
+        noteIdle(fix, at: moment)
+        if let tripID, matcher.driverMode != .passenger {
             // A muted study trip still logs its passes but teaches nothing, so the two arms are
             // compared against the same warnings.
             let learns = studySession?.assignment.condition != .warningsMuted
@@ -1171,7 +1186,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
                 profileCache = (try? passLog.profile()) ?? profileCache
             }
         }
-        if !paused, update.prompt == .speak {
+        if !paused, matcher.driverMode != .passenger, update.prompt == .speak {
             speech.playCurveTap()
             if let line = update.spokenLine {
                 try? speech.speakWarning(line)
@@ -1260,7 +1275,8 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
            previous.horizontalAccuracy >= 0, previous.horizontalAccuracy <= 50 {
             let elapsed = location.timestamp.timeIntervalSince(previous.timestamp)
             let moved = location.distance(from: previous)
-            if TreadStore.countsTowardReview(meters: moved, speedMps: location.speed, elapsed: elapsed) {
+            if matcher.driverMode != .passenger,
+               TreadStore.countsTowardReview(meters: moved, speedMps: location.speed, elapsed: elapsed) {
                 TreadStore.addMeters(moved)
             }
         }
@@ -1330,9 +1346,33 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         locationManager.startUpdatingLocation()
     }
 
+    /// A long stop saves power: the screen may sleep and the motion sensor stops. Location and
+    /// matching keep running at full rate, so the first fix after pulling away is handled as it always was.
+    /// Movement puts both back.
+    private func noteIdle(_ fix: LocationFix, at moment: Date) {
+        guard tripID != nil, !paused else { return }
+        let still = (isStationaryFix(fix, now: moment) && fix.speedMps < DriveRules.movingSpeedMps)
+            || gpsIsGood(fix, now: moment)
+        let previous = idleMonitor.state
+        let next = idleMonitor.note(
+            speedMps: fix.speedMps, stationary: still, latitude: fix.latitude, longitude: fix.longitude, at: moment
+        )
+        idleState = next
+        guard next != previous else { return }
+        if previous == .active {
+            if sensorsWanted, motionManager.isDeviceMotionActive { motionManager.stopDeviceMotionUpdates() }
+            resetMotionTracking()
+            setScreenAwake(false)
+        } else if next == .active {
+            if sensorsWanted { startMotion() }
+            setScreenAwake(matcher.driverMode != .under18)
+        }
+        onIdleChange?(next)
+    }
+
     private func startMotion() {
         guard motionManager.isDeviceMotionAvailable, !motionManager.isDeviceMotionActive else { return }
-        motionManager.deviceMotionUpdateInterval = 0.01
+        motionManager.deviceMotionUpdateInterval = MotionSampling.intervalSeconds
         motionManager.startDeviceMotionUpdates(using: .xArbitraryZVertical, to: motionQueue) { [weak self] motion, _ in
             guard let motion else { return }
             let horizontal = hypot(motion.userAcceleration.x, motion.userAcceleration.y)
@@ -1344,7 +1384,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         motionLock.lock()
         defer { motionLock.unlock() }
         horizontalGs.append(value)
-        if horizontalGs.count > 10 {
+        if horizontalGs.count > MotionSampling.windowCapacity {
             horizontalGs.removeFirst()
         }
     }

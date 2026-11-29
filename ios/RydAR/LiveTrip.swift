@@ -105,6 +105,11 @@ final class LiveTripSession {
     private var announcedSignalLoss = false
     private var gpsWatchdog: Timer?
     private let places: RiderPlaceLookup
+    private let power: PowerMonitor
+    private var powerPlan = PowerPlan.full
+    private var hudThrottle = HUDThrottle()
+    private var audioObserver: NSObjectProtocol?
+    private var bannerClear: Timer?
 
     init(
         engine: TripEngine,
@@ -113,7 +118,8 @@ final class LiveTripSession {
         startSensors: Bool = true,
         camera: DashRunning? = nil,
         uploader: PassSending = PassUpload(),
-        places: RiderPlaceLookup = RiderPlaceLookup()
+        places: RiderPlaceLookup = RiderPlaceLookup(),
+        power: PowerMonitor = PowerMonitor()
     ) {
         self.engine = engine
         self.bridge = bridge
@@ -122,7 +128,51 @@ final class LiveTripSession {
         self.camera = camera ?? DashCamera()
         self.uploader = uploader
         self.places = places
+        self.power = power
         connect()
+        connectPower()
+    }
+
+    /// Camera and redraw limits while the phone is hot or in Low Power Mode, and the parked-trip power saver.
+    /// None of this reaches the warning engine.
+    private func connectPower() {
+        powerPlan = power.plan
+        power.onChange = { [weak self] plan, _ in self?.applyPower(plan) }
+        power.start()
+        engine.onIdleChange = { [weak self] state in self?.applyIdle(state) }
+        audioObserver = NotificationCenter.default.addObserver(
+            forName: .rydarAudioUnavailable, object: nil, queue: .main
+        ) { [weak self] notification in
+            let line = notification.userInfo?[AudioNotice.lineKey] as? String
+            let reason = notification.userInfo?[AudioNotice.reasonKey] as? String ?? "Audio unavailable."
+            self?.showAlertBanner(AudioNotice.banner(line: line, reason: reason))
+        }
+    }
+
+    func applyPower(_ plan: PowerPlan) {
+        powerPlan = plan
+        hop { self.bridge.powerNotice = plan.notice }
+        guard engine.snapshot.tripID != nil else { return }
+        syncCamera(mode: engine.snapshot.driverMode, paused: engine.snapshot.paused)
+    }
+
+    func applyIdle(_ state: IdleTripMonitor.State) {
+        hop { self.bridge.askEndTrip = state == .askEnd }
+        guard engine.snapshot.tripID != nil, !engine.snapshot.paused else { return }
+        syncCamera(mode: engine.snapshot.driverMode, paused: false)
+    }
+
+    func showAlertBanner(_ text: String) {
+        hop { self.bridge.alertBanner = text }
+        bannerClear?.invalidate()
+        bannerClear = Timer.scheduledTimer(withTimeInterval: 12, repeats: false) { [weak self] _ in
+            self?.hop { self?.bridge.alertBanner = nil }
+        }
+    }
+
+    deinit {
+        if let audioObserver { NotificationCenter.default.removeObserver(audioObserver) }
+        bannerClear?.invalidate()
     }
 
     private func connect() {
@@ -132,8 +182,13 @@ final class LiveTripSession {
         }
         let onStart: (DriverMode, Bool) -> Void = { [weak self] mode, upload in
             guard let self else { return }
-            self.engine.uploadOptIn = upload
-            self.engine.dashEnabled = mode == .under18 ? false : DashPreference.isOn
+            self.engine.uploadOptIn = upload && mode != .passenger
+            self.engine.dashEnabled = mode == .adult ? DashPreference.isOn : false
+            self.hudThrottle.reset()
+            self.power.refresh()
+            self.powerPlan = self.power.plan
+            let powerNotice = self.powerPlan.notice
+            self.hop { self.bridge.powerNotice = powerNotice }
             self.reading = DashReading(camera: nil, vision: .quiet, state: self.engine.dashEnabled ? .unconfirmed : .off, acceptedAt: nil)
             self.lastUpdate = nil
             self.lastCurve = nil
@@ -234,11 +289,11 @@ final class LiveTripSession {
             dashEnabled: engine.dashEnabled,
             uploadOptIn: engine.uploadOptIn
         ).allowsCamera
-        if paused {
+        if paused || engine.idleState != .active {
             camera.pause()
             return
         }
-        if allows {
+        if allows && powerPlan.cameraAllowed {
             camera.start()
         } else {
             camera.stop()
@@ -483,6 +538,10 @@ final class LiveTripSession {
 
     private func assignDrive(_ snapshot: DriveScreenSnapshot) {
         showingFix = snapshot.latitude != nil
+        let key = "\(snapshot.nextCurve?.id ?? "")|\(snapshot.advisoryNotice ?? "")|\(snapshot.gpsStatus)|\(snapshot.isPaused)|\(snapshot.cameraRunning)"
+        guard hudThrottle.shouldPublish(
+            now: Date(), minInterval: powerPlan.hudMinIntervalSeconds, key: key, urgent: snapshot.advisoryWarning == true
+        ) else { return }
         let showsDetails = engine.snapshot.driverMode == .adult
         hop {
             self.bridge.drive = snapshot

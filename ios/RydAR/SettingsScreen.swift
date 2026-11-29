@@ -52,6 +52,7 @@ struct SettingsScreen: View {
     private func deleteEverything() {
         do {
             try trip.deleteAllData()
+            SignLogStore.shared.deleteAll()
             applyDefaults(clearTread: true)
             // Nothing is shared and the camera stays closed until onboarding asks again.
             uploadOptIn = false
@@ -143,6 +144,16 @@ struct SettingsScreen: View {
                 StatePacksSettingsSection()
             }
             StudySettingsSection()
+
+            Section {
+                NavigationLink("Log a posted advisory sign") { SignLogScreen() }
+                    .accessibilityIdentifier("signLog")
+            } header: {
+                Text("Field validation")
+                    .textCase(nil)
+            } footer: {
+                Text("For volunteers checking RydAR's suggested speeds against real curve signs. Stays on this iPhone unless you share the file.")
+            }
 
             Section {
                 Button("Reset all settings", role: .destructive) { ask(.resetSettings) }

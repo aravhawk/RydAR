@@ -114,12 +114,14 @@ extension DriverMode {
         switch self {
         case .adult: return "Driver"
         case .under18: return "Teen driver"
+        case .passenger: return PassengerCopy.title
         }
     }
     var screenDetail: String {
         switch self {
         case .adult: return "Drive screen, camera, and spoken warnings."
         case .under18: return "Spoken warnings only. No screen or camera."
+        case .passenger: return PassengerCopy.detail
         }
     }
 }
