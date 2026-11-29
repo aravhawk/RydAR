@@ -98,7 +98,6 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
         let delay = CurveHapticTiming.speechDelayForCurrentApp()
         sessionQueue.async { [weak self] in
             guard let self else { return }
-            let voice = knownVoice ?? Self.resolvedVoice()
             guard self.audio.activate(alert: true) else {
                 DispatchQueue.main.async { [weak self] in
                     guard let self, generation == self.playbackGeneration else { return }
@@ -106,6 +105,7 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
                 }
                 return
             }
+            let voice = knownVoice ?? Self.resolvedVoice()
             DispatchQueue.main.async { [weak self] in
                 guard let self, generation == self.playbackGeneration else { return }
                 self.voice = voice

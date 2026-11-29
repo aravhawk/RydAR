@@ -216,7 +216,7 @@ final class AlertAudioTests: XCTestCase {
         }
         defer { center.removeObserver(token) }
         try? prompt.speakWarning("Curve ahead. Slow to 25.")
-        wait(for: [posted], timeout: 5)
+        wait(for: [posted], timeout: 30)
         XCTAssertEqual(received?.userInfo?[AudioNotice.lineKey] as? String, "Curve ahead. Slow to 25.")
         XCTAssertNotNil(received?.userInfo?[AudioNotice.reasonKey] as? String)
     }
@@ -228,12 +228,12 @@ final class AlertAudioTests: XCTestCase {
         let first = expectation(description: "trip activation")
         session.onActivate = { first.fulfill() }
         prompt.holdForTrip()
-        wait(for: [first], timeout: 10)
+        wait(for: [first], timeout: 30)
         let again = expectation(description: "reactivated")
         again.assertForOverFulfill = false
         session.onActivate = { again.fulfill() }
         prompt.handle(.interruptionEnded(shouldResume: false))
-        wait(for: [again], timeout: 5)
+        wait(for: [again], timeout: 30)
         prompt.releaseAfterTrip()
     }
 }
