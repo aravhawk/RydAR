@@ -1,6 +1,6 @@
 # WS3 nationwide pipeline: measured results
 
-Generated 2026-11-28T22:29:31Z by `python3 tools/osm/report.py`. Every number comes from the files named under each heading;
+Generated 2026-11-29T01:01:37Z by `python3 tools/osm/report.py`. Every number comes from the files named under each heading;
 none is estimated. Machine-readable copy: `ws3-nationwide.json`.
 
 ## 1. Arkansas: OSM-derived curves vs Arkansas GIS Office curves
@@ -460,12 +460,12 @@ Reproduce: `python3 tools/osm/run_all.py` then `python3 tools/osm/make_packs.py`
 | AZ | 306.2 MB | 489,535 | 476,567 | 473,187 | 145,376 | 5.0 MB | 78.8 MB | 140.9 | 2851 |
 | AR | 101.0 MB | 237,737 | 248,125 | 244,655 | 77,144 | 3.0 MB | 43.3 MB | 71.8 | 1555 |
 | CA | 1,338.2 MB | 1,493,798 | 1,677,525 | 1,672,094 | 853,576 | not packed | 484.4 MB | 428.5 | 6506 |
-| CO | 389.6 MB | 378,007 | 482,571 | 477,492 | 169,566 | not packed | 97.3 MB | 140.5 | 2417 |
+| CO | 389.6 MB | 378,007 | 482,571 | 477,492 | 169,566 | 6.2 MB | 97.3 MB | 140.5 | 2417 |
 | CT | 217.7 MB | 118,748 | 85,912 | 85,052 | 46,323 | 1.8 MB | 27.1 MB | 33.0 | 701 |
 | DE | 22.3 MB | 46,014 | 23,512 | 23,019 | 13,334 | 0.6 MB | 7.9 MB | 9.8 | 453 |
 | DC | 21.1 MB | 15,604 | 2,112 | 2,003 | 1,360 | 0.1 MB | 0.8 MB | 2.8 | 383 |
-| FL | 662.3 MB | 951,551 | 423,354 | 421,879 | 177,989 | not packed | 101.6 MB | 194.1 | 3301 |
-| GA | 359.1 MB | 531,314 | 451,960 | 448,489 | 175,638 | not packed | 100.5 MB | 147.9 | 1882 |
+| FL | 662.3 MB | 951,551 | 423,354 | 421,879 | 177,989 | 7.3 MB | 101.6 MB | 194.1 | 3301 |
+| GA | 359.1 MB | 531,314 | 451,960 | 448,489 | 175,638 | 7.1 MB | 100.5 MB | 147.9 | 1882 |
 | HI | 27.7 MB | 40,772 | 35,737 | 35,720 | 16,546 | 0.6 MB | 9.4 MB | 10.3 | 464 |
 | ID | 130.9 MB | 197,299 | 650,473 | 643,825 | 312,104 | not packed | 174.2 MB | 114.5 | 2489 |
 | IL | 364.5 MB | 505,982 | 198,696 | 197,522 | 100,109 | 4.0 MB | 57.1 MB | 108.3 | 1748 |
@@ -477,29 +477,29 @@ Reproduce: `python3 tools/osm/run_all.py` then `python3 tools/osm/make_packs.py`
 | ME | 91.4 MB | 121,392 | 158,616 | 157,935 | 48,759 | 1.8 MB | 26.8 MB | 40.0 | 994 |
 | MD | 217.6 MB | 224,615 | 140,419 | 137,543 | 85,269 | 3.4 MB | 49.1 MB | 55.0 | 1099 |
 | MA | 312.2 MB | 248,233 | 151,891 | 150,617 | 99,955 | 3.6 MB | 55.9 MB | 62.3 | 1160 |
-| MI | 319.0 MB | 458,366 | 349,887 | 348,633 | 120,396 | not packed | 68.0 MB | 127.4 | 1887 |
+| MI | 319.0 MB | 458,366 | 349,887 | 348,633 | 120,396 | 4.8 MB | 68.0 MB | 127.4 | 1887 |
 | MN | 291.3 MB | 309,057 | 178,628 | 177,208 | 71,760 | 2.9 MB | 41.7 MB | 81.6 | 1445 |
 | MS | 95.4 MB | 210,394 | 192,519 | 189,333 | 49,669 | 2.0 MB | 27.8 MB | 55.2 | 1000 |
-| MO | 201.5 MB | 417,342 | 353,543 | 351,525 | 150,073 | not packed | 85.1 MB | 117.4 | 2299 |
+| MO | 201.5 MB | 417,342 | 353,543 | 351,525 | 150,073 | 5.9 MB | 85.1 MB | 117.4 | 2299 |
 | MT | 101.9 MB | 171,204 | 426,107 | 422,345 | 85,261 | 3.0 MB | 48.7 MB | 77.4 | 1303 |
 | NE | 101.7 MB | 137,013 | 60,132 | 59,043 | 32,240 | 1.2 MB | 18.1 MB | 30.5 | 687 |
-| NV | 124.3 MB | 233,510 | 375,670 | 370,409 | 127,960 | not packed | 68.2 MB | 82.3 | 2125 |
+| NV | 124.3 MB | 233,510 | 375,670 | 370,409 | 127,960 | 4.1 MB | 68.2 MB | 82.3 | 2125 |
 | NH | 72.9 MB | 86,970 | 96,820 | 95,887 | 54,190 | 2.0 MB | 30.8 MB | 25.9 | 659 |
 | NJ | 165.8 MB | 262,970 | 117,411 | 117,202 | 68,116 | 2.7 MB | 39.8 MB | 53.9 | 1108 |
 | NM | 137.1 MB | 216,195 | 323,842 | 321,361 | 90,229 | 3.1 MB | 49.2 MB | 78.5 | 1491 |
-| NY | 499.4 MB | 482,130 | 292,281 | 290,450 | 139,953 | not packed | 80.3 MB | 107.0 | 2169 |
+| NY | 499.4 MB | 482,130 | 292,281 | 290,450 | 139,953 | 5.5 MB | 80.3 MB | 107.0 | 2169 |
 | NC | 431.6 MB | 549,117 | 512,599 | 506,730 | 293,839 | not packed | 169.4 MB | 162.4 | 2975 |
 | ND | 128.5 MB | 147,749 | 153,842 | 153,404 | 76,151 | 2.5 MB | 40.7 MB | 40.7 | 830 |
-| OH | 328.6 MB | 445,335 | 252,853 | 251,461 | 149,639 | not packed | 85.6 MB | 108.5 | 1826 |
+| OH | 328.6 MB | 445,335 | 252,853 | 251,461 | 149,639 | 5.8 MB | 85.6 MB | 108.5 | 1826 |
 | OK | 171.1 MB | 360,937 | 208,120 | 205,392 | 73,795 | 2.7 MB | 40.1 MB | 73.3 | 1277 |
 | OR | 256.0 MB | 340,672 | 817,413 | 808,643 | 280,154 | not packed | 160.9 MB | 183.5 | 3314 |
-| PA | 351.4 MB | 551,382 | 421,896 | 418,924 | 216,440 | not packed | 123.0 MB | 137.3 | 2064 |
+| PA | 351.4 MB | 551,382 | 421,896 | 418,924 | 216,440 | 8.1 MB | 123.0 MB | 137.3 | 2064 |
 | RI | 52.6 MB | 37,687 | 18,741 | 18,513 | 12,088 | 0.5 MB | 6.7 MB | 8.9 | 520 |
-| SC | 166.9 MB | 284,976 | 223,781 | 221,412 | 104,721 | not packed | 60.0 MB | 84.8 | 1582 |
+| SC | 166.9 MB | 284,976 | 223,781 | 221,412 | 104,721 | 4.2 MB | 60.0 MB | 84.8 | 1582 |
 | SD | 50.9 MB | 92,067 | 75,832 | 74,442 | 25,825 | 1.0 MB | 14.8 MB | 25.0 | 587 |
 | TN | 191.8 MB | 324,218 | 346,903 | 341,460 | 100,989 | 4.1 MB | 57.8 MB | 90.7 | 1707 |
 | TX | 729.2 MB | 1,436,170 | 956,423 | 951,059 | 295,472 | not packed | 165.4 MB | 356.4 | 5133 |
-| UT | 172.4 MB | 217,282 | 387,602 | 382,687 | 105,808 | not packed | 57.5 MB | 79.5 | 2048 |
+| UT | 172.4 MB | 217,282 | 387,602 | 382,687 | 105,808 | 3.6 MB | 57.5 MB | 79.5 | 2048 |
 | VT | 46.3 MB | 54,116 | 71,127 | 69,724 | 45,099 | 1.6 MB | 24.8 MB | 17.4 | 553 |
 | VA | 430.1 MB | 463,592 | 663,877 | 658,292 | 535,382 | not packed | 294.7 MB | 160.4 | 2712 |
 | WA | 366.6 MB | 415,559 | 574,992 | 572,554 | 231,143 | not packed | 132.5 MB | 141.8 | 2501 |
@@ -513,30 +513,30 @@ Totals: 51 states built, 16,539,373 ways, 10,517,648.2 km of road, 15,593,043 cu
 
 ```json
 {
- "rydc_states_packed": 32,
+ "rydc_states_packed": 43,
  "rydc_bytes_per_curve_measured": {
-  "min": 32.11,
+  "min": 31.93,
   "max": 43.49,
-  "overall": 37.51
+  "overall": 37.82
  },
- "rydc_national_bytes_if_all_states_packed_EXTRAPOLATION": 252608402,
+ "rydc_national_bytes_if_all_states_packed_EXTRAPOLATION": 254666628,
  "rydc_arkansas_bytes": 2979698,
  "rydc_largest_packed_state": [
-  6154423,
-  "AL"
+  8078519,
+  "PA"
  ],
  "sqlite_national_bytes_measured": 3798220800,
  "bundled_arkansas_gis_sqlite_bytes": 92467200
 }
 ```
 
-Packed so far: 32 of 51 states in RYDC (measured). The rest are built as records and need `python3 tools/osm/make_packs.py` (about 11 ms of CPU per curve in the Python fitter).
+Packed so far: 43 of 51 states in RYDC (measured). The rest are built as records and need `python3 tools/osm/make_packs.py` (about 11 ms of CPU per curve in the Python fitter).
 
 ### Decision: single national file vs bundled Arkansas plus on-demand state packs
 
 - Measured, SQLite packs (app schema, app-eligible rows only), all 51 states: 3.80 GB. That is not shippable as one file or as bundle growth (the Arkansas GIS file the app ships today is 92 MB).
-- Measured, RYDC: 32.11 to 43.49 bytes per curve across 32 states (37.51 overall); Arkansas is 2.98 MB.
-- Extrapolation, not a measurement: applying that byte-per-curve range to all 6,734,114 app-eligible curves gives a national RYDC file of roughly 216 to 293 MB (central 253 MB).
+- Measured, RYDC: 31.93 to 43.49 bytes per curve across 43 states (37.82 overall); Arkansas is 2.98 MB.
+- Extrapolation, not a measurement: applying that byte-per-curve range to all 6,734,114 app-eligible curves gives a national RYDC file of roughly 215 to 293 MB (central 255 MB).
 - Call: bundle Arkansas only and ship every other state as an on-demand per-state pack. A national file means every install downloads a few hundred MB for a rider who drives in one or two states, any data refresh replaces the whole file, and one bad byte invalidates all of it; per-state packs are individually verified by sha256 and replaced independently. A national file would only win for fully offline cross-country use, which the app does not promise. The call flips if a measured national RYDC comes in under about 50 MB.
 
 ## 4. Swift verification
