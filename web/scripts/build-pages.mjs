@@ -5,7 +5,7 @@ import { home, pages, mapPages, site } from '../content/pages.mjs';
 import { countyPages, counties, FRICTION } from '../content/counties.mjs';
 import { statePages, statesIndexPage } from '../content/states.mjs';
 import { stats, arkansas, national, states, countedStates, coverage, fmt } from '../content/stats.mjs';
-import { appCoverage } from '../content/app.mjs';
+import { appCoverage, dataBase } from '../content/app.mjs';
 import { appStoreCopy } from '../content/app-store.mjs';
 import { renderCard, cardAlt, WIDTH, HEIGHT } from './og-card.mjs';
 import { ICONS, renderIcon } from './icons.mjs';
@@ -334,7 +334,9 @@ for (const page of mapPages) {
   if (!original.includes('<!-- seo:head:start -->') || !original.includes('<!-- seo:head:end -->')) {
     throw new Error(`${page.path} is missing its metadata generation markers`);
   }
-  await writeFile(mapFile, original.replace(/<!-- seo:head:start -->[\s\S]*?<!-- seo:head:end -->/, metadata(page)));
+  await writeFile(mapFile, original
+    .replace(/<!-- seo:head:start -->[\s\S]*?<!-- seo:head:end -->/, metadata(page))
+    .replace(/<meta name="rydar-data-base" content="[^"]*">/, `<meta name="rydar-data-base" content="${dataBase}">`));
 }
 
 // The routes that serve every page without its .html, and the permanent redirects from the old Arkansas-only addresses.
