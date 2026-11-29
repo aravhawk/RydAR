@@ -8,7 +8,7 @@ enum MultiStateFlag {
 
     /// The one switch for the shipped default. A value stored under `defaultsKey` (a launch argument, a
     /// debug setting, a test) overrides it.
-    static let defaultEnabled = false
+    static let defaultEnabled = true
 
     static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: defaultsKey) as? Bool ?? defaultEnabled

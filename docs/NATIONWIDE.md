@@ -10,7 +10,7 @@ so trips, the map, search, and passes use the same code. Measured sizes are in `
 | | |
 |---|---|
 | UserDefaults key | `rydar.multiStateCoverage` |
-| Shipped default | `MultiStateFlag.defaultEnabled` in `ios/RydAR/MultiStateCoverage.swift` (**one constant**; `false` on this branch) |
+| Shipped default | `MultiStateFlag.defaultEnabled` in `ios/RydAR/MultiStateCoverage.swift` (**one constant**; `true` on conrad/integration, `false` on conrad/ws3-nationwide) |
 | Override | any stored value wins: a launch argument `-rydar.multiStateCoverage YES`, a debug setting, a test |
 
 **Off** is the original app, byte for byte in behavior: `BundledCurveStore.open()` returns the bundled store itself, the
