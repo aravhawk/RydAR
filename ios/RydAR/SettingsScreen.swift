@@ -120,6 +120,7 @@ struct SettingsScreen: View {
             if MultiStateFlag.isEnabled() {
                 StatePacksSettingsSection()
             }
+            StudySettingsSection()
 
             Section {
                 Button("Reset all settings", role: .destructive) { ask(.resetSettings) }

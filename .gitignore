@@ -18,3 +18,6 @@ ml/runs/
 
 data/raw/
 web/audit/node_modules/
+
+# Study e2e artifacts (written by StudyEndToEndTests)
+build/study-e2e/

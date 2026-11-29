@@ -242,6 +242,10 @@ struct TripUpdate: Equatable {
     var advisoryNotice: String? = nil
     /// Uses the tightest bend in a grouped warning, rather than only the focused bend.
     var advisoryWarning: Bool? = nil
+    /// Study mode reads these. Every approach in progress, with its distance this fix.
+    var studySamples: [StudyCurveSample] = []
+    /// Curves a warning covers when one is triggered at this fix, whether or not it is played.
+    var warnedCurves: [StudyWarnedCurve] = []
 }
 
 func driveGate(mode: DriverMode?, speedMps: Double, dashEnabled: Bool, uploadOptIn: Bool) -> DriveGate {
@@ -514,6 +518,7 @@ struct TripMatcher {
         }
 
         var completed: [CompletedPass] = []
+        var studySamples: [StudyCurveSample] = []
         let seen = Set(scored.map { $0.curve.id })
         for item in scored {
             if tracks[item.curve.id] == nil && !item.ahead { continue }
@@ -537,6 +542,7 @@ struct TripMatcher {
                 onsetSpeedMps: 0
             )
             track.lastDistance = item.distance
+            studySamples.append(StudyCurveSample(curveID: item.curve.id, distanceMeters: item.distance, ahead: item.ahead))
             track.baseLookAhead = item.baseLookAhead
             track.lookAhead = item.lookAhead
             track.surface = item.surface
@@ -605,6 +611,7 @@ struct TripMatcher {
         var spokenLine: String?
         var advisoryNotice: String?
         var advisoryWarning: Bool?
+        var warnedCurves: [StudyWarnedCurve] = []
         if let focus {
             let focusStretch = stretch(around: focus, in: scored)
             let tightest = tightestRange(of: focusStretch, in: scored) ?? focus.range
@@ -638,6 +645,7 @@ struct TripMatcher {
         if let chosen, streak >= DriveRules.requiredFixes, !ambiguous, gate.allowsSound {
             prompt = .speak
             spokenLine = CurveAlerts.spokenLine(stretch: chosen.stretch)
+            warnedCurves = chosen.stretch.map { StudyWarnedCurve(curveID: $0.id, distanceMeters: $0.distanceMeters) }
             for identifier in chosen.stretch.map(\.id) {
                 spokenThisPass.insert(identifier)
                 if var track = tracks[identifier] {
@@ -668,7 +676,9 @@ struct TripMatcher {
             longitude: coordinate?.longitude,
             screeningRange: focus?.range,
             advisoryNotice: advisoryNotice,
-            advisoryWarning: advisoryWarning
+            advisoryWarning: advisoryWarning,
+            studySamples: studySamples,
+            warnedCurves: warnedCurves
         )
     }
 
@@ -885,6 +895,10 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     private let store: any CurveStore
     private let passLog: PassLog
     private let speech: any PromptPlaying
+    /// Pilot study log. Nil unless the app opened one. See StudyStore.
+    private let studyStore: StudyStore?
+    var studySettings = StudySettings()
+    private var studySession: StudyTripSession?
     private var matcher = TripMatcher()
     private var tripID: String?
     private var paused = false
@@ -911,10 +925,11 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         return queue
     }()
 
-    init(store: any CurveStore, passLog: PassLog, speech: any PromptPlaying) {
+    init(store: any CurveStore, passLog: PassLog, speech: any PromptPlaying, studyStore: StudyStore? = nil) {
         self.store = store
         self.passLog = passLog
         self.speech = speech
+        self.studyStore = studyStore
         super.init()
         locationManager.delegate = self
         configurePreciseLocation()
@@ -926,7 +941,8 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         TripEngine(
             store: try BundledCurveStore.open(),
             passLog: try PassLog(databaseURL: BundledCurves.prepareUserData()),
-            speech: SpeechPrompt()
+            speech: SpeechPrompt(),
+            studyStore: StudyStore.shared
         )
     }
 
@@ -939,6 +955,15 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         tread = reported
         matcher.begin(driverMode: driverMode, tread: reported)
         tripID = try passLog.startTrip(mode: driverMode, at: date, notes: nil)
+        studySession = nil
+        if let studyStore, studySettings.isActive, StudyRules.covers(driverMode) {
+            let assignment = StudyAssignment.assign(
+                mode: studySettings.assignmentMode,
+                priorRandomized: (try? studyStore.randomizedConditions()) ?? [],
+                seed: UInt64.random(in: UInt64.min...UInt64.max)
+            )
+            studySession = try? StudyTripSession(store: studyStore, assignment: assignment, driverMode: driverMode)
+        }
         setScreenAwake(driverMode != .under18)
         previousLocation = nil
         nearbyCache = nil
@@ -980,6 +1005,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         }
         resetMotionTracking()
         matcher.end()
+        studySession = nil
         tripID = nil
         latestVision = VisionCaution(standingWaterOrSnow: false, severeUnevenOnPaved: false)
         latestCamera = nil
@@ -992,6 +1018,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     func pause() {
         paused = true
         matcher.resetApproach()
+        studySession?.resetApproach()
         nearbyCache = nil
         if speechHeld {
             speech.releaseAfterTrip()
@@ -1042,7 +1069,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         matcher.dashEnabled = dashEnabled
         matcher.uploadOptIn = uploadOptIn
         let nearby = explicit ?? nearbyCurves(for: fix)
-        let update = matcher.ingest(
+        var update = matcher.ingest(
             fix: fix,
             nearby: nearby,
             memoryForContext: { key in
@@ -1065,6 +1092,9 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
             braking: braking,
             now: moment
         )
+        if let studySession {
+            update = studySession.process(update, fix: fix, at: moment)
+        }
         if let tripID {
             for pass in update.completed {
                 do {
@@ -1129,6 +1159,8 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     /// Deletes trips, passes, and timing memory. The curve table stays. Sensors stop.
     func deletePassHistory() throws {
         try passLog.deleteAll()
+        try studyStore?.deleteAll()
+        studySettings.withdraw()
         endTrip()
         uploadOptIn = false
     }
