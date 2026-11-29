@@ -73,6 +73,7 @@ jobs:
       - name: Build and test
         run: |
           set -o pipefail
+          mkdir -p build
           xcodebuild test \
             -project ios/RydAR.xcodeproj \
             -scheme RydAR \
