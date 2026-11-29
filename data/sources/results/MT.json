@@ -1,0 +1,335 @@
+{
+ "state": "MT",
+ "build": {
+  "state": "MT",
+  "primary": "mdt_statewide_routes",
+  "license": "Provided as-is, no license grant (MDT disclaimer)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 99952,
+    "filled": 915
+   }
+  },
+  "primary_features": 79450,
+  "primary_duplicates_dropped": 175,
+  "primary_km": 128627.1,
+  "surface_pct_km_primary": {
+   "paved": 28.13,
+   "unpaved": 67.35,
+   "unknown": 4.52
+  },
+  "osm_features": 171207,
+  "conflation": [
+   {
+    "layer": "official",
+    "km_in": 128627.1,
+    "km_dense": 128512.3,
+    "km_kept": 128627.05,
+    "km_covered": 0.0,
+    "km_slivers_dropped": 0.0,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "osm",
+    "km_in": 265763.6,
+    "km_dense": 16187.0,
+    "km_kept": 155591.04,
+    "km_covered": 109568.64,
+    "km_slivers_dropped": 611.1,
+    "union_covers_pct": 99.77
+   }
+  ],
+  "layer_order": null,
+  "surface_pct_km_final": {
+   "paved": 13.49,
+   "unpaved": 72.14,
+   "unknown": 14.36
+  },
+  "sources": [
+   {
+    "name": "mdt_statewide_routes",
+    "url": "https://gis.mtmdt.us/server/rest/services/MDTGIS/MT_Statewide_Routes/MapServer/0",
+    "license": "Provided as-is, no license grant (MDT disclaimer)",
+    "license_class": "unstated",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "unclear",
+  "extract_last_modified": "Sun, 29 Nov 2026 23:18:05 GMT",
+  "extract_sha256": "fea033668bcadf810b7bffbf295c995b5be472537f09b58a03cef51164641097",
+  "download_s": 1726.2,
+  "ways": 193959,
+  "way_km": 284218.086061962,
+  "vertices": 17945481,
+  "vertices_per_km": 63.14,
+  "t_read_s": 1728.5,
+  "curves_detected": 463688,
+  "curves_dropped_other_state_or_offshore": 3896,
+  "curves": 459792,
+  "curves_clean": 193101,
+  "records_bytes": 305778688,
+  "t_total_s": 1850.8,
+  "t_detect_and_write_s": 122.3,
+  "curves_by_source": {
+   "official": {
+    "curves": 142368,
+    "app_eligible": 138529
+   },
+   "osm": {
+    "curves": 317424,
+    "app_eligible": 54572
+   }
+  }
+ },
+ "flags": {
+  "curves": 459792,
+  "closed_loop": 1629,
+  "sparse_vertices": 256368,
+  "lt50ft": 20209,
+  "ramp_like": 32,
+  "private_class": 0
+ },
+ "pack": null,
+ "validation": {
+  "state": "MT",
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 77.64,
+   "surface_known_share_b_pct": 88.39,
+   "app_eligible_both": {
+    "osm_curves": 85261,
+    "union_curves": 193101,
+    "osm_recalled_by_union_pct": 91.35,
+    "union_confirmed_by_osm_pct": 40.49,
+    "radius_agreement": {
+     "pairs": 77888,
+     "median_abs_diff_ft": 0.03,
+     "median_abs_diff_pct": 0.02,
+     "within_10pct": 82.44,
+     "within_20pct": 91.28,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 60159,
+     "agree_pct": 99.38
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 85261,
+    "union_curves": 459792,
+    "osm_recalled_by_union_pct": 92.87,
+    "union_confirmed_by_osm_pct": 17.31,
+    "radius_agreement": {
+     "pairs": 79179,
+     "median_abs_diff_ft": 0.04,
+     "median_abs_diff_pct": 0.03,
+     "within_10pct": 82.43,
+     "within_20pct": 91.24,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 61209,
+     "agree_pct": 99.38
+    }
+   },
+   "seconds": 52.3
+  },
+  "osm_curves_total": 422345
+ },
+ "single_source": {
+  "state": "MT",
+  "build": {
+   "state": "MT",
+   "primary": "mdt_statewide_routes",
+   "license": "Provided as-is, no license grant (MDT disclaimer)",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 1023,
+     "filled": 331
+    }
+   },
+   "primary_features": 79625,
+   "primary_km": 128734.9,
+   "surface_pct_km_primary": {
+    "paved": 28.11,
+    "unpaved": 67.3,
+    "unknown": 4.6
+   },
+   "osm_km": 265763.6,
+   "surface_pct_km_final": {
+    "paved": 29.27,
+    "unpaved": 67.35,
+    "unknown": 3.38
+   },
+   "sources": [
+    {
+     "name": "mdt_statewide_routes",
+     "url": "https://gis.mtmdt.us/server/rest/services/MDTGIS/MT_Statewide_Routes/MapServer/0",
+     "license": "Provided as-is, no license grant (MDT disclaimer)",
+     "license_class": "unstated",
+     "role": "geometry"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    }
+   ],
+   "redistribution": "unclear",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:32:34 GMT",
+   "extract_sha256": "fac786b302093c0f4813b4997b0961684c15d8298596fa23656613be7642ac5e",
+   "download_s": 200.0,
+   "ways": 79625,
+   "way_km": 128734.89065548572,
+   "vertices": 15296882,
+   "vertices_per_km": 118.82,
+   "t_read_s": 202.6,
+   "curves_detected": 142633,
+   "curves_dropped_other_state_or_offshore": 173,
+   "curves": 142460,
+   "curves_clean": 138618,
+   "records_bytes": 101351424,
+   "t_total_s": 273.2,
+   "t_detect_and_write_s": 70.6
+  },
+  "pack": {
+   "code": "MT",
+   "format": "rydc",
+   "curves": 138618,
+   "build_stats": {
+    "records_in": 142460,
+    "records_kept": 138618,
+    "dropped_unwarnable": 3842,
+    "tiles": 25606,
+    "names": 18800,
+    "groups": 56,
+    "radius_signature_not_preservable": 1,
+    "bytes_total": 4740233,
+    "bytes_header": 64,
+    "bytes_groups": 1949,
+    "bytes_names": 259053,
+    "bytes_dir": 139710,
+    "bytes_tiles": 4339457,
+    "fit_err_over_tol": 0
+   },
+   "bytes": 4740233,
+   "sha256": "528bdd2571ec47da61949bb116eccf8991df961509d8f2c9179fd016c1455a85",
+   "extract_sha256": "fac786b302093c0f4813b4997b0961684c15d8298596fa23656613be7642ac5e",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:32:34 GMT",
+   "records_curves": 142460,
+   "pack_seconds": 1316.9
+  },
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "authoritative",
+   "b": "osm",
+   "surface_known_share_a_pct": 99.66,
+   "surface_known_share_b_pct": 77.64,
+   "app_eligible_both": {
+    "authoritative_curves": 138618,
+    "osm_curves": 85259,
+    "authoritative_recalled_by_osm_pct": 18.5,
+    "osm_confirmed_by_authoritative_pct": 29.71,
+    "radius_agreement": {
+     "pairs": 25650,
+     "median_abs_diff_ft": 15.44,
+     "median_abs_diff_pct": 10.77,
+     "within_10pct": 47.03,
+     "within_20pct": 75.42,
+     "median_ratio_b_over_a": 0.965
+    },
+    "surface_agreement_known_both": {
+     "pairs": 14870,
+     "agree_pct": 97.45
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "authoritative_curves": 138618,
+    "osm_curves": 422345,
+    "authoritative_recalled_by_osm_pct": 57.48,
+    "osm_confirmed_by_authoritative_pct": 19.23,
+    "radius_agreement": {
+     "pairs": 79672,
+     "median_abs_diff_ft": 22.54,
+     "median_abs_diff_pct": 14.28,
+     "within_10pct": 36.82,
+     "within_20pct": 64.37,
+     "median_ratio_b_over_a": 0.9149
+    },
+    "surface_agreement_known_both": {
+     "pairs": 48381,
+     "agree_pct": 97.8
+    }
+   },
+   "seconds": 38.5,
+   "state": "MT",
+   "osm_curves_total": 422345
+  },
+  "osm_baseline": {
+   "state": "MT",
+   "source": "osm",
+   "extract": "montana-latest.osm.pbf",
+   "extract_bytes": 101906606,
+   "extract_sha256": "7bc7229b17e5cced14f1d516ac56ddaf1acde340fc30d029197d1e26b9f35bfc",
+   "extract_last_modified": "Sun, 29 Nov 2026 08:50:43 GMT",
+   "ways": 171207,
+   "way_km": 265763.58149157686,
+   "vertices": 4066104,
+   "vertices_per_km": 15.3,
+   "t_read_s": 64.1,
+   "curves_detected": 426107,
+   "curves_dropped_other_state_or_offshore": 3762,
+   "curves": 422345,
+   "curves_clean": 85259,
+   "records_bytes": 277811200,
+   "t_total_s": 154.1,
+   "t_detect_and_write_s": 90.0
+  },
+  "stages": {
+   "osm": {
+    "seconds": 154.8,
+    "finished": "2026-11-29T09:29:14Z"
+   },
+   "build": {
+    "seconds": 274.1,
+    "finished": "2026-11-29T09:33:48Z"
+   },
+   "validate": {
+    "seconds": 38.8,
+    "finished": "2026-11-29T09:34:27Z"
+   }
+  }
+ },
+ "stages": {
+  "build": {
+   "seconds": 1851.9,
+   "finished": "2026-11-29T23:20:10Z"
+  },
+  "validate": {
+   "seconds": 52.6,
+   "finished": "2026-11-29T23:21:03Z"
+  }
+ }
+}

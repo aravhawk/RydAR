@@ -1,0 +1,347 @@
+{
+ "state": "MS",
+ "build": {
+  "state": "MS",
+  "primary": "mdot_centerlines_lrm",
+  "license": "No access or use limitations; public domain, commercial use permitted",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 378441,
+    "filled": 53576
+   }
+  },
+  "primary_features": 293367,
+  "primary_duplicates_dropped": 1,
+  "primary_km": 134771.3,
+  "surface_pct_km_primary": {
+   "paved": 0.0,
+   "unpaved": 0.0,
+   "unknown": 100.0
+  },
+  "osm_features": 210394,
+  "conflation": [
+   {
+    "layer": "official",
+    "km_in": 134771.3,
+    "km_dense": 13949.5,
+    "km_kept": 134771.33,
+    "km_covered": 0.0,
+    "km_slivers_dropped": 0.0,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "osm",
+    "km_in": 175188.8,
+    "km_dense": 8348.4,
+    "km_kept": 48823.79,
+    "km_covered": 125356.6,
+    "km_slivers_dropped": 924.0699999999999,
+    "union_covers_pct": 99.42
+   }
+  ],
+  "layer_order": null,
+  "surface_pct_km_final": {
+   "paved": 10.93,
+   "unpaved": 14.54,
+   "unknown": 74.53
+  },
+  "sources": [
+   {
+    "name": "mdot_centerlines_lrm",
+    "url": "https://maris.mississippi.edu/MARISdata/Transportation/MS_MDOTCenterlines_Nov2025.zip",
+    "license": "No access or use limitations; public domain, commercial use permitted",
+    "license_class": "pd",
+    "attribution": "Mississippi Department of Transportation via MARIS",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 23:22:13 GMT",
+  "extract_sha256": "9b589431985859d24d3acad35b1791e46e82f22c009ff868c6ee21308a2ea7df",
+  "download_s": 69.7,
+  "ways": 386561,
+  "way_km": 183595.1217414984,
+  "vertices": 4236418,
+  "vertices_per_km": 23.07,
+  "t_read_s": 70.5,
+  "curves_detected": 245982,
+  "curves_dropped_other_state_or_offshore": 3206,
+  "curves": 242776,
+  "curves_clean": 95720,
+  "records_bytes": 160309248,
+  "t_total_s": 129.6,
+  "t_detect_and_write_s": 59.1,
+  "curves_by_source": {
+   "official": {
+    "curves": 162255,
+    "app_eligible": 79310
+   },
+   "osm": {
+    "curves": 80521,
+    "app_eligible": 16410
+   }
+  }
+ },
+ "flags": {
+  "curves": 242776,
+  "closed_loop": 6408,
+  "sparse_vertices": 140053,
+  "lt50ft": 8032,
+  "ramp_like": 907,
+  "private_class": 0
+ },
+ "pack": null,
+ "validation": {
+  "state": "MS",
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 31.04,
+   "surface_known_share_b_pct": 23.14,
+   "app_eligible_both": {
+    "osm_curves": 49669,
+    "union_curves": 95720,
+    "osm_recalled_by_union_pct": 66.85,
+    "union_confirmed_by_osm_pct": 34.76,
+    "radius_agreement": {
+     "pairs": 33202,
+     "median_abs_diff_ft": 1.41,
+     "median_abs_diff_pct": 1.17,
+     "within_10pct": 77.69,
+     "within_20pct": 91.47,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 10885,
+     "agree_pct": 99.74
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 49669,
+    "union_curves": 242776,
+    "osm_recalled_by_union_pct": 89.92,
+    "union_confirmed_by_osm_pct": 18.55,
+    "radius_agreement": {
+     "pairs": 44662,
+     "median_abs_diff_ft": 4.76,
+     "median_abs_diff_pct": 3.63,
+     "within_10pct": 70.46,
+     "within_20pct": 87.98,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 12807,
+     "agree_pct": 99.48
+    }
+   },
+   "seconds": 23.9
+  },
+  "osm_curves_total": 189333
+ },
+ "single_source": {
+  "state": "MS",
+  "build": {
+   "state": "MS",
+   "primary": "mdot_centerlines_lrm",
+   "license": "No access or use limitations; public domain, commercial use permitted",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 293367,
+     "filled": 53248
+    }
+   },
+   "primary_features": 293367,
+   "primary_duplicates_dropped": 1,
+   "primary_km": 134771.3,
+   "surface_pct_km_primary": {
+    "paved": 0.0,
+    "unpaved": 0.0,
+    "unknown": 100.0
+   },
+   "osm_km": 175188.8,
+   "surface_pct_km_final": {
+    "paved": 13.96,
+    "unpaved": 3.46,
+    "unknown": 82.58
+   },
+   "sources": [
+    {
+     "name": "mdot_centerlines_lrm",
+     "url": "https://maris.mississippi.edu/MARISdata/Transportation/MS_MDOTCenterlines_Nov2025.zip",
+     "license": "No access or use limitations; public domain, commercial use permitted",
+     "license_class": "pd",
+     "attribution": "Mississippi Department of Transportation via MARIS",
+     "role": "geometry"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "allowed",
+   "extract_last_modified": "Sun, 29 Nov 2026 14:36:41 GMT",
+   "extract_sha256": "8535003881c408fd9f59bab6778c9f280dd7fa03bc491bb61fc67abbbce68572",
+   "download_s": 14.2,
+   "ways": 293367,
+   "way_km": 134771.33420223574,
+   "vertices": 3314227,
+   "vertices_per_km": 24.59,
+   "t_read_s": 14.8,
+   "curves_detected": 162283,
+   "curves_dropped_other_state_or_offshore": 28,
+   "curves": 162255,
+   "curves_clean": 79310,
+   "records_bytes": 110854144,
+   "t_total_s": 58.8,
+   "t_detect_and_write_s": 44.0
+  },
+  "flags": {
+   "curves": 162255,
+   "closed_loop": 4304,
+   "sparse_vertices": 77830,
+   "lt50ft": 4412,
+   "ramp_like": 864,
+   "private_class": 0
+  },
+  "pack": {
+   "code": "MS",
+   "format": "rydc",
+   "curves": 79310,
+   "build_stats": {
+    "records_in": 162255,
+    "records_kept": 79310,
+    "dropped_unwarnable": 82945,
+    "tiles": 17479,
+    "names": 21383,
+    "groups": 82,
+    "radius_signature_not_preservable": 0,
+    "bytes_total": 3034562,
+    "bytes_header": 64,
+    "bytes_groups": 2789,
+    "bytes_names": 342033,
+    "bytes_dir": 108093,
+    "bytes_tiles": 2581583,
+    "fit_err_over_tol": 0
+   },
+   "bytes": 3034562,
+   "sha256": "4b5ea3fe79544904be9a839a8ec4092c2427a6a186c49c523a4f7d2003ffca66",
+   "extract_sha256": "8535003881c408fd9f59bab6778c9f280dd7fa03bc491bb61fc67abbbce68572",
+   "extract_last_modified": "Sun, 29 Nov 2026 14:36:41 GMT",
+   "records_curves": 162255,
+   "pack_seconds": 724.6
+  },
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "authoritative",
+   "b": "osm",
+   "surface_known_share_a_pct": 12.04,
+   "surface_known_share_b_pct": 31.04,
+   "app_eligible_both": {
+    "authoritative_curves": 79310,
+    "osm_curves": 49669,
+    "authoritative_recalled_by_osm_pct": 22.14,
+    "osm_confirmed_by_authoritative_pct": 35.22,
+    "radius_agreement": {
+     "pairs": 17559,
+     "median_abs_diff_ft": 12.31,
+     "median_abs_diff_pct": 8.29,
+     "within_10pct": 57.36,
+     "within_20pct": 83.09,
+     "median_ratio_b_over_a": 1.0153
+    },
+    "surface_agreement_known_both": {
+     "pairs": 2808,
+     "agree_pct": 99.0
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "authoritative_curves": 79310,
+    "osm_curves": 189333,
+    "authoritative_recalled_by_osm_pct": 56.91,
+    "osm_confirmed_by_authoritative_pct": 24.71,
+    "radius_agreement": {
+     "pairs": 45132,
+     "median_abs_diff_ft": 18.09,
+     "median_abs_diff_pct": 11.37,
+     "within_10pct": 45.29,
+     "within_20pct": 71.18,
+     "median_ratio_b_over_a": 0.975
+    },
+    "surface_agreement_known_both": {
+     "pairs": 6329,
+     "agree_pct": 98.99
+    }
+   },
+   "seconds": 22.0,
+   "state": "MS",
+   "osm_curves_total": 189333
+  },
+  "osm_baseline": {
+   "state": "MS",
+   "source": "osm",
+   "extract": "mississippi-latest.osm.pbf",
+   "extract_bytes": 95411983,
+   "extract_sha256": "a8e0fb81f7355b45282f79ab5839cea9e2802bc98f9e026a2820178fa48d854d",
+   "extract_last_modified": "Sun, 29 Nov 2026 08:57:25 GMT",
+   "ways": 210394,
+   "way_km": 175188.80475156015,
+   "vertices": 3002928,
+   "vertices_per_km": 17.14,
+   "t_read_s": 41.8,
+   "curves_detected": 192519,
+   "curves_dropped_other_state_or_offshore": 3186,
+   "curves": 189333,
+   "curves_clean": 49669,
+   "records_bytes": 123748352,
+   "t_total_s": 99.5,
+   "t_detect_and_write_s": 57.7
+  },
+  "stages": {
+   "osm": {
+    "seconds": 100.1,
+    "finished": "2026-11-29T11:58:59Z"
+   },
+   "build": {
+    "seconds": 59.7,
+    "finished": "2026-11-29T14:37:26Z"
+   },
+   "validate": {
+    "seconds": 22.1,
+    "finished": "2026-11-29T14:37:48Z"
+   }
+  }
+ },
+ "stages": {
+  "build": {
+   "seconds": 130.5,
+   "finished": "2026-11-29T23:23:14Z"
+  },
+  "validate": {
+   "seconds": 24.1,
+   "finished": "2026-11-29T23:23:38Z"
+  }
+ }
+}
