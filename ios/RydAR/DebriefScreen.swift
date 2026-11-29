@@ -9,26 +9,26 @@ struct DebriefScreen: View {
     /// The Settings switch can stay on while this trip sent nothing.
     private var uploadSentence: String {
         if !uploadOptIn {
-            return "Uploads are off."
+            return String(localized: "Uploads are off.")
         }
         if trip.isConnected && !trip.uploadConfigured {
-            return "Saved on this iPhone."
+            return String(localized: "Saved on this iPhone.")
         }
         if trip.debrief.passes.isEmpty {
-            return "No curves to share."
+            return String(localized: "No curves to share.")
         }
         if trip.debrief.passes.contains(where: anonymousPassAccepted) {
-            return "Shared anonymously."
+            return String(localized: "Shared anonymously.")
         }
-        return "Saved on this iPhone."
+        return String(localized: "Saved on this iPhone.")
     }
 
     private var headerDetail: String {
         let count = trip.debrief.overRangePasses.count
         if count == 0 {
-            return trip.isConnected ? "No curves over the suggested speed" : "Nothing recorded"
+            return trip.isConnected ? String(localized: "No curves over the suggested speed") : String(localized: "Nothing recorded")
         }
-        return count == 1 ? "1 curve over the suggested speed" : "\(count) curves over the suggested speed"
+        return String(localized: "\(count) curves over the suggested speed")
     }
 
     /// Same acceptance rule as the uploader: `AnonymousPass.body` returns nil for a rejected pass.
@@ -67,21 +67,26 @@ struct DebriefScreen: View {
                         Text(pass.curve.roadName)
                             .font(.headline)
                         Spacer()
-                        Text("+\(pass.gapAboveLowEnd * (UnitSystem.current == .imperial ? 1 : kilometersPerMile), specifier: "%.1f") \(UnitSystem.current.speedUnit)")
+                        Text(verbatim: "+" + String(format: "%.1f", pass.gapAboveLowEnd * (UnitSystem.current == .imperial ? 1 : kilometersPerMile)) + " " + UnitSystem.current.speedUnit)
                             .font(.headline.monospacedDigit())
                             .foregroundStyle(RydarTheme.warningText)
                     }
                     Text("You went \(speedText(mph: pass.effectiveMPH))")
                         .font(.subheadline)
                     ScreeningRangeLabel(range: pass.range)
-                    Text(pass.surfaceUsed.rawValue.capitalized)
+                    Text(LocalizedStringKey(pass.surfaceUsed.rawValue.capitalized))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                    WhyThisSpeedButton(explanation: SpeedExplanation.make(
+                        radiusFeet: pass.curve.radiusFeet,
+                        surface: pass.surfaceUsed,
+                        tread: TreadStore.choice ?? .unsure,
+                        range: pass.range))
                 }
             }
             if !trip.timingNote.isEmpty {
                 Section {
-                    Text(trip.timingNote)
+                    Text(localizedText(trip.timingNote))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("timingNote")
@@ -91,7 +96,7 @@ struct DebriefScreen: View {
                 Section {
                     Label("Warnings will come earlier", systemImage: "clock.arrow.circlepath")
                         .font(.headline)
-                    Text(card.message)
+                    Text(localizedText(card.message))
                         .font(.subheadline)
                     Text(card.caption)
                         .font(.caption)

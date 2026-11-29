@@ -43,7 +43,7 @@ struct StatePacksSettingsSection: View {
 
     var body: some View {
         Section {
-            LabeledContent("Arkansas", value: "Included")
+            LabeledContent("Arkansas", value: String(localized: "Included"))
             ForEach(controller.installed) { entry in
                 LabeledContent(entry.name, value: StatePackController.sizeText(entry.bytes))
                     .swipeActions {
@@ -81,7 +81,7 @@ struct StatePacksSettingsSection: View {
 
     private var footerText: String {
         if let message = controller.message { return message }
-        if !controller.isConfigured { return "This build has no road data server set, so only the states already on this phone are available." }
-        return "A state is downloaded once and works offline. Deleting it frees the space."
+        if !controller.isConfigured { return String(localized: "This build has no road data server set, so only the states already on this phone are available.") }
+        return String(localized: "A state is downloaded once and works offline. Deleting it frees the space.")
     }
 }
