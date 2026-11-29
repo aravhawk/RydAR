@@ -1,0 +1,177 @@
+[
+  {
+    "path": "/",
+    "score": {
+      "performance": 58,
+      "accessibility": 100,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "lcp": 2109.5487,
+    "tbt": 26010.22565,
+    "cls": 0.02636019463487413,
+    "bytes": 13318640,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 44,
+        "incomplete": 1
+      },
+      "dark": {
+        "violations": [],
+        "passes": 44,
+        "incomplete": 1
+      }
+    }
+  },
+  {
+    "path": "/arkansas-curve-map",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 901.5264,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 9133,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 38,
+        "incomplete": 0
+      },
+      "dark": {
+        "violations": [],
+        "passes": 38,
+        "incomplete": 0
+      }
+    }
+  },
+  {
+    "path": "/arkansas-curve-map/benton-county",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 901.1675,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 7546,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 46,
+        "incomplete": 0
+      },
+      "dark": {
+        "violations": [],
+        "passes": 46,
+        "incomplete": 0
+      }
+    }
+  },
+  {
+    "path": "/how-it-works",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 901.1777,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 7365,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 36,
+        "incomplete": 1
+      },
+      "dark": {
+        "violations": [],
+        "passes": 36,
+        "incomplete": 1
+      }
+    }
+  },
+  {
+    "path": "/curve-speed-calculator",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 750.8178,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 8330,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 48,
+        "incomplete": 0
+      },
+      "dark": {
+        "violations": [],
+        "passes": 48,
+        "incomplete": 0
+      }
+    }
+  },
+  {
+    "path": "/iphone-app",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 751.6548,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 7668,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 34,
+        "incomplete": 0
+      },
+      "dark": {
+        "violations": [],
+        "passes": 34,
+        "incomplete": 0
+      }
+    }
+  },
+  {
+    "path": "/data-and-privacy",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 750.9812999999999,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 8911,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 34,
+        "incomplete": 0
+      },
+      "dark": {
+        "violations": [],
+        "passes": 34,
+        "incomplete": 0
+      }
+    }
+  }
+]

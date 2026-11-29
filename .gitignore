@@ -17,3 +17,4 @@ ml/runs/
 *.pt
 
 data/raw/
+web/audit/node_modules/
