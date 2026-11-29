@@ -227,7 +227,7 @@ final class TripEngineTests: XCTestCase {
         XCTAssertEqual(harness.engine.locationManager.desiredAccuracy, kCLLocationAccuracyBestForNavigation)
         XCTAssertEqual(harness.engine.locationManager.distanceFilter, kCLDistanceFilterNone)
         XCTAssertEqual(harness.engine.locationManager.activityType, .automotiveNavigation)
-        XCTAssertEqual(harness.engine.motionManager.deviceMotionUpdateInterval, 0.01, accuracy: 0.0001)
+        XCTAssertEqual(harness.engine.motionManager.deviceMotionUpdateInterval, MotionSampling.intervalSeconds, accuracy: 0.0001)
         XCTAssertFalse(harness.engine.motionManager.isDeviceMotionActive)
         let update = harness.engine.handle(fix: fix(at: date(hour: 14)), nearby: [line(id: "c", north: 80)], now: date(hour: 14))
         XCTAssertNil(update.prompt)

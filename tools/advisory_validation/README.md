@@ -9,6 +9,16 @@ from `tools/radius_fit.py` (new), and reports how close each is to the sign.
 No real field data is in the repository yet. `example_signs_FAKE.csv` is invented (its first lines say so, and any
 report built from it carries a "SYNTHETIC EXAMPLE DATA" banner). Do not quote numbers from it.
 
+## Logging signs in the app (no photo needed)
+
+Settings > Field validation > "Log a posted advisory sign" lets a volunteer log a sign without taking a photo. Stand within about 20 m of the sign, face the direction of travel toward the curve, pick the number on the plaque, add a note if useful, and tap "Log this sign". The app stores the latitude, longitude, compass heading, the number and the note on the iPhone only. "Export CSV" opens the share sheet with `rydar-signs.csv`, which has the same columns as `template.csv`:
+
+```
+lat,lon,advisory_mph,photo_filename,heading,notes
+```
+
+`photo_filename` holds `app-log-0001`, `app-log-0002` and so on. These are row ids for the report, not files, and no photo exists for those rows. Run the CSV through `validate.py` exactly as in the Steps below, skipping the `exif_extract.py` step. `example_app_export.csv` shows the format, and `tools/tests/test_sign_log_csv.py` checks that the app's exporter and `validate.py` stay compatible. Because there is no photo, anyone checking the data later cannot re-read the sign, so type the number carefully and use the notes for anything odd. Log entries are removed by "Reset all data" in Settings.
+
 ## What the team should capture
 
 One photo per posted advisory-speed sign (the yellow curve warning with the speed plaque under it).
