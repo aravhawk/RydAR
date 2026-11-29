@@ -254,7 +254,11 @@ struct DriverGateScreen: View {
     /// content's own height is measured and used as the detent.
     @State private var contentHeight: CGFloat = 360
 
-    private let choices: [DriverMode] = [.adult, .under18]
+    @State private var unlockedForThisTrip = false
+
+    private var choices: [DriverMode] {
+        TeenLock().availableModes(unlockedForThisTrip: unlockedForThisTrip)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -275,6 +279,10 @@ struct DriverGateScreen: View {
                 }
             }
             .rydarSheetRows()
+
+            if TeenLock().isOn && !unlockedForThisTrip {
+                TeenGateUnlock { unlockedForThisTrip = true }
+            }
 
             Button {
                 if let selection { onStart(selection) }

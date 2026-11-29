@@ -84,7 +84,8 @@ export const pages = [
         ['Does it need a cell signal?', 'No. The curve data lives on the phone, so warnings don’t wait on the network.'],
         ['Where does it warn?', appCoverage.nationwide ? 'On roads across the United States. A trip in a state whose data isn’t installed says so instead of guessing.' : 'On Arkansas roads today, with the data built in. Curve data for the other states is built and is being added; a trip outside Arkansas keeps running and says it has no curve data there.'],
         ['Is the suggested speed a speed limit?', 'No. It is a computed range for the bend, separate from any posted sign. <a href="/how-it-works">How it works</a>.'],
-        ['Is it good for teen drivers?', 'Teen driver mode speaks the same curve warnings and buzzes twice before each one, with no screen to look at and no camera.'],
+        ['Is it good for teen drivers?', 'Teen driver mode speaks the same curve warnings and buzzes twice before each one, with no screen to look at and no camera. Teen trips are never shared, and a parent can set a passcode on the phone that keeps it in Teen driver mode. RydAR does not track or report where a teen drives.'],
+        ['What about construction, closures, or a wrong curve?', 'RydAR’s roads are a saved snapshot. It does not know about construction, closures, detours, or new or re-aligned roads, so a curve can differ from what the app says. Drive for what you see. If a warning is wrong or a curve is missing, use Report a wrong or missing curve in Settings. The report stays on your phone until you choose to email or share it.'],
         ['Is there an Android app?', 'RydAR is an iPhone app. The <a href="/states">curve map</a> works in any browser, including on Android.'],
       ] },
       { type: 'note', text: 'Free on the App Store. Set up while parked.' },
@@ -111,6 +112,7 @@ export const pages = [
         ['Why a range and not one number?', 'Banking is rarely recorded, so the formula runs from −2% to +2%. The app speaks the low end, rounded down.'],
         ['What friction does RydAR use?', '0.15 on paved roads and 0.10 on unpaved roads. Worn tires lower both.'],
         ['How early does the warning come?', 'About 12 seconds of travel ahead, kept between 100 and 450 m. With less than 3 seconds left, it stays quiet.'],
+        ['How current is the road data?', 'It is a snapshot, not live. The app shows the date of the data in Settings under About. Roads change, and construction and closures are not in it, so treat the suggested speed as a guide and drive for what you see.'],
         ['Can I try the formula?', 'Yes. The <a href="/curve-speed-calculator">curve speed calculator</a> uses the same one.'],
       ] },
       { type: 'note', text: `A guide, not a posted limit. Gravel, weather, tires, or GPS error can call for slower. <a href="${site.source}/blob/main/ios/RydAR/Screening.swift">Read the code</a>.` },
@@ -193,6 +195,7 @@ export const pages = [
         ['What stays on your iPhone', [
           'Your trips, the curves you passed, where you tend to brake (used to time later warnings), your tire answer, and your settings stay on the phone. They are not uploaded.',
           'The camera check reads frames in memory and never saves them. Motion data is used during a trip only to notice braking. Location is used for the trip, for the map, and to check that you’re in Arkansas.',
+          'If you tap Report a wrong or missing curve, the report (a curve ID, a kind of problem, a note you write, and the day) is saved on the phone only. The app never sends it. You can email or share the list yourself from Settings, or delete it.',
           'If a trip’s batch can’t be sent right away, it waits on the phone and is tried again later. It is deleted once sent, after five tries, or after 14 days, whichever comes first. It is never included in backups.',
         ]],
         ['How long data is kept', [
@@ -209,10 +212,12 @@ export const pages = [
             '<strong>Delete what’s on your phone:</strong> Settings → Reset all data (this also deletes the signing key), or delete the app.',
             '<strong>Permissions:</strong> change location, camera, and motion access anytime in the iPhone’s Settings → RydAR.',
           ] },
-          'Passes that were already sent can’t be linked to you, so they can’t be found or deleted one by one. Turning sharing off stops all further collection.',
+          '<strong>What Reset all data removes:</strong> your trips and passes, what RydAR learned about your braking, passes waiting to be shared, the signing key, your road reports, the teen lock, and your tire, sharing, and camera choices. Road data stays, because it isn’t about you. Deleting the app removes the same things.',
+          '<strong>What it can’t remove:</strong> passes that were already sent carry no name or device ID. They are counters on the server, so they can’t be linked to you, found, or deleted one by one. The server also keeps a one-way fingerprint of your signing key and its public key, with a replay counter, and deletes that record after 180 days without use. Turning sharing off stops all further collection.',
         ]],
         ['Children and teens', [
           'Teen driver mode is meant for learners and new drivers. RydAR has no accounts and doesn’t knowingly collect personal information from anyone, including children under 13. Trips in Teen driver mode are never uploaded: their data stays on the phone, and the sharing switch does not apply to them.',
+          'A parent can optionally set a passcode in Settings that keeps the phone on Teen driver mode. It works only on that phone. RydAR has no parent account and shows a parent no map, trip list, or live location. A teen can choose to share a weekly summary of counts through the share sheet. It has no places, roads, or times.',
         ]],
         ['This website', [
           'The site uses no cookies, analytics, or ads. If you allow it, your browser centers the map on you, and that location stays in your browser.',

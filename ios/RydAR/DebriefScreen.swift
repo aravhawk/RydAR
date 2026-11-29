@@ -80,6 +80,7 @@ struct DebriefScreen: View {
                     Text(pass.surfaceUsed.rawValue.capitalized)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                    ReportCurveButton(curveID: pass.curve.id)
                 }
             }
             if !trip.timingNote.isEmpty {
