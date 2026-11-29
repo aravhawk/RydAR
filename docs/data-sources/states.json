@@ -25,9 +25,430 @@
    },
    "coverage": "ARNOLD geometry is required (23 CFR 420/HPMS 2014 rule) to cover all public roads including locals (f_system 7); attributes on locals are sparse. Measured on HPMS_FULL_DC_2024: 14,560 features, 1,232.0 miles, 733.3 local miles; surface_type is coded on 37.4% of all miles but 0.1% of local miles; speed_limit 22.1% all / 0.0% local; curves_a..f coded on 15.98% of miles.",
    "fields": "route_id, begin_point, end_point, f_system, routename, routenumber, facility_type (1 = one-way), ownership, through_lanes, speed_limit, surface_type, aadt, iri, curves_a..curves_f, grades_a..grades_f, terrain_type, sample_id, ... (106 fields)",
-   "surface": "surface_type HPMS codes (Field Manual): 1 unpaved, 2 bituminous, 3 JPCP, 4 JRCP, 5 CRCP, 6 AC overlay on AC, 7 AC overlay on JPCP/composite, 8-11 other composite/unbonded overlay; required on NHS and sample panel only.",
-   "curves": "curves_a..curves_f = length of the section in each curvature class (A under 3.5 degrees ... F 28 degrees or more), reported only for sample-panel sections on paved rural arterials/major collectors and urban principal/minor arterials. It is a per-section histogram, not a per-curve radius inventory.",
-   "reproduce": "python3 -I docs/data-sources/tools/httpzip.py <url> lists the zip; extract HPMS2024.gdb system tables a00000001-a0000000a, gdb, timestamps and the target a000000NN.* files; then python docs/data-sources/tools/hpms_profile.py HPMS2024.gdb HPMS_FULL_DC_2024 (pyogrio). DC is a00000012 (4.87 MB)."
+   "surface": "surface_type (HPMS Field Manual Dec 2016, Item 49): 1 Unpaved, 2 Bituminous, 3 JPCP, 4 JRCP, 5 CRCP, 6 AC overlay over AC, 7 AC overlay over jointed concrete, 8 AC overlay over CRCP, 9 unbonded jointed concrete overlay on PCC, 10 bonded PCC overlay on PCC, 11 Other (plank, brick, cobblestone). Extent: all NHS and sample-panel sections, 'optional for all other sections'; so local-road coverage depends on the state (see by_state_2024).",
+   "curves": "curves_a..curves_f (Field Manual Item 43): length of the section in each degree-of-curvature class: A under 3.5 deg, B 3.5-5.4, C 5.5-8.4, D 8.5-13.9, E 14.0-27.9, F 28 or more. Extent: paved principal arterial and rural minor arterial sample-panel sections only; optional elsewhere. A per-section histogram, not a per-curve radius inventory, and absent on almost all local roads.",
+   "reproduce": "python3 -I docs/data-sources/tools/httpzip.py <url> lists the zip; extract HPMS2024.gdb system tables a00000001-a0000000a, gdb, timestamps and the target a000000NN.* files; then python docs/data-sources/tools/hpms_profile.py HPMS2024.gdb HPMS_FULL_DC_2024 (pyogrio). DC is a00000012 (4.87 MB).",
+   "socrata": {
+    "all_sections": "https://data.transportation.gov/resource/42um-tgh5.json",
+    "local_sections": "https://data.transportation.gov/resource/c2pi-dj5z.json",
+    "landing": "https://data.transportation.gov/Roadways-and-Bridges/HPMS-Spatial-All-Sections-2024/42um-tgh5",
+    "license": "Socrata metadata: Public Domain U.S. Government (https://www.usa.gov/government-works)",
+    "note": "SoQL per-state filter: $where=stateid=<FIPS>; geometry in column line (GeoJSON LineString, EPSG:4326). Checked 2026-11-29, HTTP 200."
+   },
+   "by_state_2024": {
+    "method": "SoQL group-by stateid on the two Socrata datasets, 2026-11-29: local_miles = sum(sectionlength) in Local Sections; local_miles_with_surface_type = same where surface_type IS NOT NULL; local_unpaved_miles = where surface_type=1; all_miles = sum(sectionlength) in All Sections; miles_with_curve_classes = All Sections where any curves_a..f IS NOT NULL. Commands in tools/hpms_socrata.sh. ID, NJ, OR and UT report (almost) no f_system 7 rows in Local Sections, so their local_miles is not comparable.",
+    "states": {
+     "AL": {
+      "local_miles": 67133.1,
+      "local_miles_with_surface_type": 8.4,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 108592.5,
+      "miles_with_curve_classes": 2539.2
+     },
+     "AK": {
+      "local_miles": 8103.4,
+      "local_miles_with_surface_type": 0.2,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0.2,
+      "all_miles": 14259.7,
+      "miles_with_curve_classes": 2076.3
+     },
+     "AZ": {
+      "local_miles": 16899.4,
+      "local_miles_with_surface_type": 0,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 118960.0,
+      "miles_with_curve_classes": 0
+     },
+     "AR": {
+      "local_miles": 69882.4,
+      "local_miles_with_surface_type": 69882.4,
+      "pct_local_miles_with_surface_type": 100.0,
+      "local_unpaved_miles": 46277.8,
+      "all_miles": 101313.2,
+      "miles_with_curve_classes": 615.0
+     },
+     "CA": {
+      "local_miles": 114093.8,
+      "local_miles_with_surface_type": 16.1,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 180404.8,
+      "miles_with_curve_classes": 19157.8
+     },
+     "CO": {
+      "local_miles": 63518.6,
+      "local_miles_with_surface_type": 0,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 92212.9,
+      "miles_with_curve_classes": 2082.2
+     },
+     "CT": {
+      "local_miles": 14689.6,
+      "local_miles_with_surface_type": 0.1,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 22690.5,
+      "miles_with_curve_classes": 534.1
+     },
+     "DE": {
+      "local_miles": 4569.7,
+      "local_miles_with_surface_type": 3586.4,
+      "pct_local_miles_with_surface_type": 78.5,
+      "local_unpaved_miles": 0,
+      "all_miles": 6965.7,
+      "miles_with_curve_classes": 201.8
+     },
+     "DC": {
+      "local_miles": 662.4,
+      "local_miles_with_surface_type": 0.5,
+      "pct_local_miles_with_surface_type": 0.1,
+      "local_unpaved_miles": 0,
+      "all_miles": 1232.0,
+      "miles_with_curve_classes": 196.9
+     },
+     "FL": {
+      "local_miles": 6163.9,
+      "local_miles_with_surface_type": 94.6,
+      "pct_local_miles_with_surface_type": 1.5,
+      "local_unpaved_miles": 0.0,
+      "all_miles": 141913.3,
+      "miles_with_curve_classes": 2550.7
+     },
+     "GA": {
+      "local_miles": 87477.4,
+      "local_miles_with_surface_type": 18.1,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 128234.4,
+      "miles_with_curve_classes": 3415.5
+     },
+     "HI": {
+      "local_miles": 2984.9,
+      "local_miles_with_surface_type": 79.2,
+      "pct_local_miles_with_surface_type": 2.7,
+      "local_unpaved_miles": 1.2,
+      "all_miles": 4673.0,
+      "miles_with_curve_classes": 1655.2
+     },
+     "ID": {
+      "local_miles": 0,
+      "local_miles_with_surface_type": 0,
+      "pct_local_miles_with_surface_type": null,
+      "local_unpaved_miles": 0,
+      "all_miles": 68838.8,
+      "miles_with_curve_classes": 2341.9
+     },
+     "IL": {
+      "local_miles": 107725.0,
+      "local_miles_with_surface_type": 7.9,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0.4,
+      "all_miles": 152021.5,
+      "miles_with_curve_classes": 1995.8
+     },
+     "IN": {
+      "local_miles": 65795.5,
+      "local_miles_with_surface_type": 63288.8,
+      "pct_local_miles_with_surface_type": 96.2,
+      "local_unpaved_miles": 0,
+      "all_miles": 104349.8,
+      "miles_with_curve_classes": 10897.6
+     },
+     "IA": {
+      "local_miles": 72811.3,
+      "local_miles_with_surface_type": 72792.0,
+      "pct_local_miles_with_surface_type": 100.0,
+      "local_unpaved_miles": 58569.8,
+      "all_miles": 118544.0,
+      "miles_with_curve_classes": 0
+     },
+     "KS": {
+      "local_miles": 94800.0,
+      "local_miles_with_surface_type": 0,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 141396.8,
+      "miles_with_curve_classes": 1431.7
+     },
+     "KY": {
+      "local_miles": 61517.8,
+      "local_miles_with_surface_type": 4962.4,
+      "pct_local_miles_with_surface_type": 8.1,
+      "local_unpaved_miles": 55.0,
+      "all_miles": 89614.1,
+      "miles_with_curve_classes": 4071.6
+     },
+     "LA": {
+      "local_miles": 47986.1,
+      "local_miles_with_surface_type": 1977.4,
+      "pct_local_miles_with_surface_type": 4.1,
+      "local_unpaved_miles": 53.1,
+      "all_miles": 70715.8,
+      "miles_with_curve_classes": 3683.8
+     },
+     "ME": {
+      "local_miles": 14437.8,
+      "local_miles_with_surface_type": 0,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 26635.0,
+      "miles_with_curve_classes": 5164.0
+     },
+     "MD": {
+      "local_miles": 24154.8,
+      "local_miles_with_surface_type": 469.3,
+      "pct_local_miles_with_surface_type": 1.9,
+      "local_unpaved_miles": 3.4,
+      "all_miles": 37485.4,
+      "miles_with_curve_classes": 840.7
+     },
+     "MA": {
+      "local_miles": 34804.4,
+      "local_miles_with_surface_type": 6.6,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 50113.2,
+      "miles_with_curve_classes": 1159.9
+     },
+     "MI": {
+      "local_miles": 79704.6,
+      "local_miles_with_surface_type": 0.3,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 125991.7,
+      "miles_with_curve_classes": 0
+     },
+     "MN": {
+      "local_miles": 192475.9,
+      "local_miles_with_surface_type": 8.5,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 300534.2,
+      "miles_with_curve_classes": 2777.6
+     },
+     "MS": {
+      "local_miles": 54138.9,
+      "local_miles_with_surface_type": 1.6,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 82629.6,
+      "miles_with_curve_classes": 2921.1
+     },
+     "MO": {
+      "local_miles": 94750.5,
+      "local_miles_with_surface_type": 0.3,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 297491.0,
+      "miles_with_curve_classes": 3019.6
+     },
+     "MT": {
+      "local_miles": 51196.2,
+      "local_miles_with_surface_type": 81.8,
+      "pct_local_miles_with_surface_type": 0.2,
+      "local_unpaved_miles": 45.1,
+      "all_miles": 76456.8,
+      "miles_with_curve_classes": 1772.0
+     },
+     "NE": {
+      "local_miles": 62854.8,
+      "local_miles_with_surface_type": 3.9,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 95999.3,
+      "miles_with_curve_classes": 0
+     },
+     "NV": {
+      "local_miles": 37693.2,
+      "local_miles_with_surface_type": 0.6,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0.5,
+      "all_miles": 49380.7,
+      "miles_with_curve_classes": 1806.0
+     },
+     "NH": {
+      "local_miles": 11601.0,
+      "local_miles_with_surface_type": 1.3,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 16855.5,
+      "miles_with_curve_classes": 770.8
+     },
+     "NJ": {
+      "local_miles": 0,
+      "local_miles_with_surface_type": 0,
+      "pct_local_miles_with_surface_type": null,
+      "local_unpaved_miles": 0,
+      "all_miles": 13401.4,
+      "miles_with_curve_classes": 1277.3
+     },
+     "NM": {
+      "local_miles": 56788.6,
+      "local_miles_with_surface_type": 0,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 76498.8,
+      "miles_with_curve_classes": 1240.9
+     },
+     "NY": {
+      "local_miles": 79114.0,
+      "local_miles_with_surface_type": 100.1,
+      "pct_local_miles_with_surface_type": 0.1,
+      "local_unpaved_miles": 0,
+      "all_miles": 122712.8,
+      "miles_with_curve_classes": 3101.3
+     },
+     "NC": {
+      "local_miles": 84014.2,
+      "local_miles_with_surface_type": 8.0,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 120058.8,
+      "miles_with_curve_classes": 2694.1
+     },
+     "ND": {
+      "local_miles": 69419.8,
+      "local_miles_with_surface_type": 0,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 90078.4,
+      "miles_with_curve_classes": 2225.3
+     },
+     "OH": {
+      "local_miles": 92049.5,
+      "local_miles_with_surface_type": 15.6,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 136253.8,
+      "miles_with_curve_classes": 1772.8
+     },
+     "OK": {
+      "local_miles": 83163.9,
+      "local_miles_with_surface_type": 0,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 122471.2,
+      "miles_with_curve_classes": 558.2
+     },
+     "OR": {
+      "local_miles": 122.8,
+      "local_miles_with_surface_type": 10.1,
+      "pct_local_miles_with_surface_type": 8.3,
+      "local_unpaved_miles": 0,
+      "all_miles": 229276.1,
+      "miles_with_curve_classes": 2522.3
+     },
+     "PA": {
+      "local_miles": 85656.1,
+      "local_miles_with_surface_type": 0.4,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 126282.5,
+      "miles_with_curve_classes": 3468.9
+     },
+     "RI": {
+      "local_miles": 4526.2,
+      "local_miles_with_surface_type": 3.9,
+      "pct_local_miles_with_surface_type": 0.1,
+      "local_unpaved_miles": 0.5,
+      "all_miles": 7033.8,
+      "miles_with_curve_classes": 514.0
+     },
+     "SC": {
+      "local_miles": 54067.4,
+      "local_miles_with_surface_type": 6.5,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 79938.6,
+      "miles_with_curve_classes": 1563.1
+     },
+     "SD": {
+      "local_miles": 55727.2,
+      "local_miles_with_surface_type": 55727.2,
+      "pct_local_miles_with_surface_type": 100.0,
+      "local_unpaved_miles": 50901.5,
+      "all_miles": 83153.9,
+      "miles_with_curve_classes": 4166.3
+     },
+     "TN": {
+      "local_miles": 67090.5,
+      "local_miles_with_surface_type": 0,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 96844.6,
+      "miles_with_curve_classes": 2640.8
+     },
+     "TX": {
+      "local_miles": 219967.2,
+      "local_miles_with_surface_type": 7.5,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0.1,
+      "all_miles": 348723.3,
+      "miles_with_curve_classes": 4421.5
+     },
+     "UT": {
+      "local_miles": 1000.9,
+      "local_miles_with_surface_type": 12.4,
+      "pct_local_miles_with_surface_type": 1.2,
+      "local_unpaved_miles": 0,
+      "all_miles": 45491.3,
+      "miles_with_curve_classes": 2758.9
+     },
+     "VT": {
+      "local_miles": 9258.1,
+      "local_miles_with_surface_type": 0,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 14585.9,
+      "miles_with_curve_classes": 1070.0
+     },
+     "VA": {
+      "local_miles": 48134.4,
+      "local_miles_with_surface_type": 38826.8,
+      "pct_local_miles_with_surface_type": 80.7,
+      "local_unpaved_miles": 5574.4,
+      "all_miles": 81302.3,
+      "miles_with_curve_classes": 3160.9
+     },
+     "WA": {
+      "local_miles": 43755.0,
+      "local_miles_with_surface_type": 2.4,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 73156.3,
+      "miles_with_curve_classes": 2225.7
+     },
+     "WV": {
+      "local_miles": 25486.1,
+      "local_miles_with_surface_type": 11105.8,
+      "pct_local_miles_with_surface_type": 43.6,
+      "local_unpaved_miles": 0,
+      "all_miles": 40977.9,
+      "miles_with_curve_classes": 1610.7
+     },
+     "WI": {
+      "local_miles": 156552.5,
+      "local_miles_with_surface_type": 0.1,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 230585.5,
+      "miles_with_curve_classes": 1254.4
+     },
+     "WY": {
+      "local_miles": 9430.9,
+      "local_miles_with_surface_type": 0.0,
+      "pct_local_miles_with_surface_type": 0.0,
+      "local_unpaved_miles": 0,
+      "all_miles": 26630.2,
+      "miles_with_curve_classes": 1593.2
+     }
+    }
+   },
+   "field_manual": "https://www.fhwa.dot.gov/policyinformation/hpms/fieldmanual/hpms_field_manual_dec2016.pdf (fetched 2026-11-29, HTTP 200, 13,036,882 bytes)"
   },
   "tiger": {
    "name": "Census TIGER/Line 2025 All Roads (county files)",
@@ -284,7 +705,79 @@
   },
   {
    "state": "TX",
-   "status": "pending"
+   "name": "Texas",
+   "tier": "B",
+   "status": "verified",
+   "primary": {
+    "name": "TxDOT Roadway Inventory (annual, end-of-year HPMS submission)",
+    "publisher": "Texas Department of Transportation, Transportation Planning and Programming Division (TPP-GIS)",
+    "landing_url": "https://www.arcgis.com/home/item.html?id=843ebe994c114961a855ec76ddcde086",
+    "endpoint_url": "https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/TxDOT_Roadway_Inventory/FeatureServer/0",
+    "format": "ArcGIS FeatureServer layer (hosted, polyline)",
+    "endpoint_check": {
+     "http_status": 200,
+     "checked": "2026-11-29",
+     "method": "arcgis_probe.py (GET ?f=json, returnCountOnly, groupByFieldsForStatistics)"
+    },
+    "license": {
+     "stated": true,
+     "text": "Copyright Texas Department of Transportation. This data was produced for internal use and is provided for informational purposes only, and is subject to change. TxDOT makes no warranty of any kind as to the accuracy or validity of the data provided. GIS content and data provided is the property of TxDOT and may not be used for commercial purposes or resold. Distribution of this content to third parties without TxDOT's written consent is strictly prohibited.",
+     "source_url": "https://www.arcgis.com/sharing/rest/content/items/843ebe994c114961a855ec76ddcde086?f=json"
+    },
+    "bulk_download": "maxRecordCount 2000 with resultOffset pagination (about 480 requests); service advertises exports csv, shapefile, sqlite, geoPackage, filegdb, geojson. Also listed on https://gis-txdot.opendata.arcgis.com/ and https://www.txdot.gov/data-maps/roadway-inventory.html (HTTP 200).",
+    "feature_count": 960621,
+    "coverage": {
+     "all_public_roads": true,
+     "evidence": "Highway-system field HSYS grouped by count: LS (local street) 377,061 and CR (county road) 286,583 of 960,621 segments, plus FM 74,678, US 67,150, SH 58,940, IH 54,325 and others. Publisher: 'a statewide dataset of attribute data routed to TxDOT's roadway network linework' published annually from end-of-year FHWA data."
+    },
+    "vertex_density": {
+     "median_spacing_m": 23.2,
+     "vertices_per_km": 23.6,
+     "sample_km": 227.7,
+     "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+    },
+    "surface": {
+     "field": "SRF_TYPE",
+     "values": "Numeric codes, only on on-system (state) roads: 4 (110,082), 10 (75,792), 1 (39,431), 7 (30,940), 6 (11,858), 5 (8,049), 2 (6,109), 3 (1,974), 9/11/12/13 (<100 each); no coded domain on the service (decode with the TxDOT Roadway Inventory data dictionary). Null on every HSYS='CR' and HSYS='LS' segment (checked with groupByFieldsForStatistics), about 676k of 960k segments. SURF_TREAT_CODE (1-9) is likewise on-system only."
+    },
+    "fields": {
+     "name": "STE_NAM",
+     "class": "F_SYSTEM (functional class); HSYS (highway system: IH/US/SH/FM/CR/LS ...)",
+     "speed_limit": "SPD_MAX (null on CR segments)",
+     "oneway": "DIR_TRAV",
+     "other": "RIA_RTE_ID, FRM_DFO/TO_DFO (LRS), NUM_LANES, SUR_W (surface width), RB_WID, MED_TYPE, ADT_CUR, CO, CITY, RDWAY_MAINT_AGCY"
+    },
+    "updated": "Annual; item description 'Last Revision: 08/27/2025'; service lastEditDate 1793390969303 (2026-10-31)."
+   },
+   "fallback": {
+    "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+    "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+    "reason": "Public-domain federal copy of the same TxDOT network (no redistribution restriction); OSM surface tags are the only source of paved/unpaved on county roads and local streets."
+   },
+   "curve_inventory": {
+    "available": true,
+    "name": "TxDOT Curves_Experimental (estimated degree of curvature and HPMS curve class)",
+    "url": "https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/Curves_Experimental/FeatureServer/0",
+    "fields": "RTE_RB_NM, HPMS_CURVE_CLASS, EST_CURVE_DEGREE, FROM_DFO, TO_DFO (126,088 polyline features, HTTP 200)",
+    "coverage": "On-system (state-owned) routes only. Publisher: 'This data is an attempt to calculate curves for all TxDOT On System (state owned) routes. The degree of curvature and HPMS_CURVE_CLASS is estimated ... still experimental and suitable for evaluation purposes.' Same TxDOT copyright/no-redistribution licence.",
+    "where_looked": "ArcGIS Online search owner:TPP_GIS curve (also found web map 'Highway Curves', item 7e1523169900435588c47c9f069dc8d7)."
+   },
+   "recommendation": "Use TxDOT Roadway Inventory for geometry, class and on-system SRF_TYPE but only if TxDOT's no-commercial/no-redistribution terms are acceptable; otherwise HPMS 2024 for geometry; local/county surface must come from OSM either way (TxDOT leaves it null).",
+   "extra_sources": [
+    {
+     "name": "TxDOT Roadways (linework only)",
+     "url": "https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/TxDOT_Roadways/FeatureServer",
+     "http_status": 200,
+     "note": "Same network geometry, fewer attributes; same TxDOT copyright licence."
+    },
+    {
+     "name": "TxDOT Roadway Inventory OnSystem",
+     "url": "https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/TxDOT_Roadway_Inventory_OnSystem/FeatureServer",
+     "http_status": 200,
+     "note": "State system subset."
+    }
+   ],
+   "notes": "Tier B because surface is only coded on state roads; county roads and local streets (about 70% of segments) carry no surface or speed. The licence forbids commercial use and third-party redistribution without TxDOT written consent, which likely rules it out for shipping in Rydar; HPMS (public domain) carries the same ARNOLD network."
   },
   {
    "state": "UT",

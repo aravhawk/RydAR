@@ -52,7 +52,8 @@ python3 -I docs/data-sources/tools/build.py                                     
 ## Tier counts
 
 - **A** (1): AR
-- **pending** (50): AL, AK, AZ, CA, CO, CT, DE, DC, FL, GA, HI, ID, IL, IN, IA, KS, KY, LA, ME, MD, MA, MI, MN, MS, MO, MT, NE, NV, NH, NJ, NM, NY, NC, ND, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VT, VA, WA, WV, WI, WY
+- **B** (1): TX
+- **pending** (49): AL, AK, AZ, CA, CO, CT, DE, DC, FL, GA, HI, ID, IL, IN, IA, KS, KY, LA, ME, MD, MA, MI, MN, MS, MO, MT, NE, NV, NH, NJ, NM, NY, NC, ND, OH, OK, OR, PA, RI, SC, SD, TN, UT, VT, VA, WA, WV, WI, WY
 
 ## States
 
@@ -101,7 +102,7 @@ python3 -I docs/data-sources/tools/build.py                                     
 | SC  | pending | pending |  |  |  | none | not measured |  |  |  |
 | SD  | pending | pending |  |  |  | none | not measured |  |  |  |
 | TN  | pending | pending |  |  |  | none | not measured |  |  |  |
-| TX  | pending | pending |  |  |  | none | not measured |  |  |  |
+| TX Texas | B | [TxDOT Roadway Inventory (annual, end-of-year HPMS submission)](https://www.arcgis.com/home/item.html?id=843ebe994c114961a855ec76ddcde086) (Texas Department of Transportation, Transportation Planning and Programming Division (TPP-GIS)) | [ArcGIS FeatureServer layer (hosted, polyline)](https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/TxDOT_Roadway_Inventory/FeatureServer/0) 200 2026-11-29 | stated: Copyright Texas Department of Transportation. This data was produced for internal use and is provided for informational purposes only, and is subject to change. TxDOT makes no warranty of any kind as to the accuracy or v | all public roads | SRF_TYPE | 23.2 m, 23.6/km | yes: [TxDOT Curves_Experimental (estimated degree of curvature and HPMS curve class)](https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/Curves_Experimental/FeatureServer/0) | HPMS 2024 (ARNOLD geometry) + OSM | Use TxDOT Roadway Inventory for geometry, class and on-system SRF_TYPE but only if TxDOT's no-commercial/no-redistribution terms are acceptable; otherwise HPMS 2024 for geometry; local/county surface must come from OSM either way (TxDOT leaves it null). |
 | UT  | pending | pending |  |  |  | none | not measured |  |  |  |
 | VT  | pending | pending |  |  |  | none | not measured |  |  |  |
 | VA  | pending | pending |  |  |  | none | not measured |  |  |  |

@@ -1,0 +1,76 @@
+{
+ "state": "TX",
+ "name": "Texas",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "TxDOT Roadway Inventory (annual, end-of-year HPMS submission)",
+  "publisher": "Texas Department of Transportation, Transportation Planning and Programming Division (TPP-GIS)",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=843ebe994c114961a855ec76ddcde086",
+  "endpoint_url": "https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/TxDOT_Roadway_Inventory/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (hosted, polyline)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly, groupByFieldsForStatistics)"
+  },
+  "license": {
+   "stated": true,
+   "text": "Copyright Texas Department of Transportation. This data was produced for internal use and is provided for informational purposes only, and is subject to change. TxDOT makes no warranty of any kind as to the accuracy or validity of the data provided. GIS content and data provided is the property of TxDOT and may not be used for commercial purposes or resold. Distribution of this content to third parties without TxDOT's written consent is strictly prohibited.",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/843ebe994c114961a855ec76ddcde086?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination (about 480 requests); service advertises exports csv, shapefile, sqlite, geoPackage, filegdb, geojson. Also listed on https://gis-txdot.opendata.arcgis.com/ and https://www.txdot.gov/data-maps/roadway-inventory.html (HTTP 200).",
+  "feature_count": 960621,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Highway-system field HSYS grouped by count: LS (local street) 377,061 and CR (county road) 286,583 of 960,621 segments, plus FM 74,678, US 67,150, SH 58,940, IH 54,325 and others. Publisher: 'a statewide dataset of attribute data routed to TxDOT's roadway network linework' published annually from end-of-year FHWA data."
+  },
+  "vertex_density": {
+   "median_spacing_m": 23.2,
+   "vertices_per_km": 23.6,
+   "sample_km": 227.7,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "SRF_TYPE",
+   "values": "Numeric codes, only on on-system (state) roads: 4 (110,082), 10 (75,792), 1 (39,431), 7 (30,940), 6 (11,858), 5 (8,049), 2 (6,109), 3 (1,974), 9/11/12/13 (<100 each); no coded domain on the service (decode with the TxDOT Roadway Inventory data dictionary). Null on every HSYS='CR' and HSYS='LS' segment (checked with groupByFieldsForStatistics), about 676k of 960k segments. SURF_TREAT_CODE (1-9) is likewise on-system only."
+  },
+  "fields": {
+   "name": "STE_NAM",
+   "class": "F_SYSTEM (functional class); HSYS (highway system: IH/US/SH/FM/CR/LS ...)",
+   "speed_limit": "SPD_MAX (null on CR segments)",
+   "oneway": "DIR_TRAV",
+   "other": "RIA_RTE_ID, FRM_DFO/TO_DFO (LRS), NUM_LANES, SUR_W (surface width), RB_WID, MED_TYPE, ADT_CUR, CO, CITY, RDWAY_MAINT_AGCY"
+  },
+  "updated": "Annual; item description 'Last Revision: 08/27/2025'; service lastEditDate 1793390969303 (2026-10-31)."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy of the same TxDOT network (no redistribution restriction); OSM surface tags are the only source of paved/unpaved on county roads and local streets."
+ },
+ "curve_inventory": {
+  "available": true,
+  "name": "TxDOT Curves_Experimental (estimated degree of curvature and HPMS curve class)",
+  "url": "https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/Curves_Experimental/FeatureServer/0",
+  "fields": "RTE_RB_NM, HPMS_CURVE_CLASS, EST_CURVE_DEGREE, FROM_DFO, TO_DFO (126,088 polyline features, HTTP 200)",
+  "coverage": "On-system (state-owned) routes only. Publisher: 'This data is an attempt to calculate curves for all TxDOT On System (state owned) routes. The degree of curvature and HPMS_CURVE_CLASS is estimated ... still experimental and suitable for evaluation purposes.' Same TxDOT copyright/no-redistribution licence.",
+  "where_looked": "ArcGIS Online search owner:TPP_GIS curve (also found web map 'Highway Curves', item 7e1523169900435588c47c9f069dc8d7)."
+ },
+ "recommendation": "Use TxDOT Roadway Inventory for geometry, class and on-system SRF_TYPE but only if TxDOT's no-commercial/no-redistribution terms are acceptable; otherwise HPMS 2024 for geometry; local/county surface must come from OSM either way (TxDOT leaves it null).",
+ "extra_sources": [
+  {
+   "name": "TxDOT Roadways (linework only)",
+   "url": "https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/TxDOT_Roadways/FeatureServer",
+   "http_status": 200,
+   "note": "Same network geometry, fewer attributes; same TxDOT copyright licence."
+  },
+  {
+   "name": "TxDOT Roadway Inventory OnSystem",
+   "url": "https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/TxDOT_Roadway_Inventory_OnSystem/FeatureServer",
+   "http_status": 200,
+   "note": "State system subset."
+  }
+ ],
+ "notes": "Tier B because surface is only coded on state roads; county roads and local streets (about 70% of segments) carry no surface or speed. The licence forbids commercial use and third-party redistribution without TxDOT written consent, which likely rules it out for shipping in Rydar; HPMS (public domain) carries the same ARNOLD network."
+}
