@@ -84,6 +84,10 @@ jobs:
         env:
           NSUnbufferedIO: "YES"
 
+      - name: RYDU measurements and test results (WS11)
+        if: always()
+        run: grep -E "RYDU-MEASURE|RydUStoreTests" build/xcodebuild.log || true
+
       - name: Test summary
         if: always()
         run: |
