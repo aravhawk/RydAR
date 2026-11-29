@@ -116,15 +116,24 @@ def seasons(work: Path) -> list[dict]:
     return rows
 
 
-def locate(base: Path, slug: str, marker: str) -> Path:
+def locate(base: Path, handle: str, marker: str) -> Path | None:
+    slug = handle.split("/")[1]
     for candidate in (base / slug, *base.glob(f"*/{slug}"), *base.glob(f"*/*/{slug}")):
         if (candidate / marker).exists():
             return candidate
-    raise SystemExit(f"dataset {slug} not found under {base}: {sorted(str(p) for p in base.glob('*'))[:20]}")
+    try:
+        import kagglehub
+        candidate = Path(kagglehub.dataset_download(handle))
+    except Exception as error:
+        print(f"dataset {handle} is not attached and the download failed: {error}", flush=True)
+        return None
+    return candidate if (candidate / marker).exists() else None
 
 
-def cycling(root: Path) -> list[dict]:
+def cycling(root: Path | None) -> list[dict]:
     rows = []
+    if root is None:
+        return rows
     for folder, material in (("gravel", "unpaved"), ("pavement", "paved")):
         for image in sorted((root / folder).glob("*.jpg")):
             number = int(re.match(r"(\d+)", image.stem).group(1))
@@ -132,9 +141,11 @@ def cycling(root: Path) -> list[dict]:
     return rows
 
 
-def wadverse(root: Path) -> list[dict]:
-    base = root / "final_dataset"
+def wadverse(root: Path | None) -> list[dict]:
     rows = []
+    if root is None:
+        return rows
+    base = root / "final_dataset"
     with (base / "metadata.csv").open(newline="") as handle:
         for meta in csv.DictReader(handle):
             friction = {"dry": "dry", "wet": "wet"}.get(meta["condition"], "unknown")
@@ -161,8 +172,8 @@ def main() -> int:
     sources = {
         "rtkq": lambda: rtkq(args.work),
         "seasons": lambda: seasons(args.work),
-        "cycling": lambda: cycling(locate(args.kaggle_input, "cycling-images", "gravel")),
-        "wadverse": lambda: wadverse(locate(args.kaggle_input, "weather-adverse-road-defect-semantic-segmentation", "final_dataset")),
+        "cycling": lambda: cycling(locate(args.kaggle_input, "goldfinch/cycling-images", "gravel")),
+        "wadverse": lambda: wadverse(locate(args.kaggle_input, "lauraparejaprieto/weather-adverse-road-defect-semantic-segmentation", "final_dataset")),
     }
     report = {}
     for name, build in sources.items():

@@ -20,7 +20,7 @@ root = "/kaggle/working/rydar"
 shutil.rmtree(root, ignore_errors=True)
 subprocess.run(["git", "clone", "--quiet", REPO, root], check=True)
 subprocess.run(["git", "checkout", "--quiet", SHA], cwd=root, check=True)
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "timm>=1.0"], check=False)
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "timm>=1.0", "kagglehub"], check=False)
 work = max(("/kaggle/temp", "/tmp"), key=lambda p: shutil.disk_usage(p).free if os.path.isdir(p) else -1)
 print("work dir", work, "free GB", shutil.disk_usage(work).free // 2**30, flush=True)
 cmd = [sys.executable, "ml/ws17/kaggle_run.py", "--work", work + "/rydar", "--out", "/kaggle/working/out"] + EXTRA.split()
