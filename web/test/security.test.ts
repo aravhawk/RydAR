@@ -18,6 +18,8 @@ let counter = 0;
 
 const rows = async (sql: string, params: unknown[] = []) => (await database.pg.query(sql, params)).rows as Array<Record<string, any>>;
 
+const total = async () => Number((await rows("SELECT COALESCE(SUM(n), 0)::int AS t FROM pass_cells"))[0].t);
+
 function post(path: string, body: unknown, headers: Record<string, string> = {}) {
   return app.request(path, {
     method: "POST",
@@ -57,7 +59,7 @@ before(async () => {
 after(() => useDatabaseForTests(undefined));
 
 beforeEach(async () => {
-  await database.pg.exec("DROP TABLE IF EXISTS passes, app_keys, batch_seen, rate_limits");
+  await database.pg.exec("DROP TABLE IF EXISTS passes, pass_cells, app_keys, batch_seen, rate_limits");
   useDatabaseForTests(database.db);
   key = softwareKey();
   counter = 0;
@@ -69,14 +71,14 @@ beforeEach(async () => {
 });
 
 describe("assertions and replay", () => {
-  test("a signed batch is stored with the day only, and nothing links it to the key", async () => {
+  test("a signed batch is stored as day counts, and nothing links it to the key", async () => {
     const response = await send([passFor(curves[0]), passFor(curves[1], { direction: "SE" })]);
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { stored: 2 });
-    const stored = await rows("SELECT * FROM passes");
-    assert.deepEqual(Object.keys(stored[0]).sort(), ["app_version", "created_at", "curve_id", "direction", "hour_bucket", "id", "speed_band_mph"]);
+    const stored = await rows("SELECT * FROM pass_cells");
+    assert.deepEqual(Object.keys(stored[0]).sort(), ["app_version", "curve_id", "day", "direction", "hour_bucket", "n", "speed_mph"]);
     for (const row of stored) {
-      assert.equal(new Date(row.created_at).getTime() % 86_400_000, 0, "created_at is midnight UTC");
+      assert.equal(new Date(row.day).getTime() % 86_400_000, 0, "day is a date");
       assert.ok(!JSON.stringify(row).includes(key.keyHash));
     }
   });
@@ -86,7 +88,7 @@ describe("assertions and replay", () => {
     assert.equal((await send([passFor(curves[0])], { challenge, counter: 5 })).status, 200);
     assert.equal((await send([passFor(curves[0])], { challenge, counter: 5 })).status, 401);
     assert.equal((await send([passFor(curves[0])], { challenge, counter: 4 })).status, 401);
-    assert.equal((await rows("SELECT * FROM passes")).length, 1);
+    assert.equal(await total(), 1);
   });
 
   test("two concurrent assertions with one counter store exactly one batch", async () => {
@@ -95,7 +97,7 @@ describe("assertions and replay", () => {
       send([passFor(curves[1])], { counter: 9 }),
     ]);
     assert.deepEqual([a.status, b.status].sort(), [200, 409]);
-    assert.equal((await rows("SELECT * FROM passes")).length, 1);
+    assert.equal(await total(), 1);
   });
 
   test("the same batch under a fresh assertion is stored once", async () => {
@@ -104,7 +106,7 @@ describe("assertions and replay", () => {
     assert.equal(first.status, 200);
     assert.equal(again.status, 200);
     assert.deepEqual(await again.json(), { stored: 0 });
-    assert.equal((await rows("SELECT * FROM passes")).length, 1);
+    assert.equal(await total(), 1);
     assert.equal(Number((await rows("SELECT counter FROM app_keys WHERE key_hash = $1", [key.keyHash]))[0].counter), 2);
   });
 
@@ -117,7 +119,7 @@ describe("assertions and replay", () => {
   test("a signature made for another app id or another key is refused", async () => {
     assert.equal((await send([passFor(curves[0])], { appId: "ABCDEFGHIJ.com.example.other" })).status, 401);
     assert.equal((await send([passFor(curves[0])], { as: { ...softwareKey(), keyId: key.keyId, keyHash: key.keyHash } })).status, 401);
-    assert.equal((await rows("SELECT * FROM passes")).length, 0);
+    assert.equal(await total(), 0);
   });
 
   test("an unregistered key gets 403 so the app registers again", async () => {
@@ -160,7 +162,7 @@ describe("what a pass may contain", () => {
     for (const change of bad) {
       assert.equal((await send([passFor(curves[0], change)])).status, 400, JSON.stringify(change));
     }
-    assert.equal((await rows("SELECT * FROM passes")).length, 0);
+    assert.equal(await total(), 0);
   });
 });
 
@@ -206,7 +208,7 @@ describe("rate limits", () => {
     const refused = await send(batch());
     assert.equal(refused.status, 429);
     assert.equal((await rows("SELECT counter FROM app_keys WHERE key_hash = $1", [key.keyHash]))[0].counter, before);
-    assert.equal((await rows("SELECT * FROM passes")).length, 4_000);
+    assert.equal(await total(), 4_000);
     const smaller = await send(curves.slice(0, 900).map((id) => passFor(id, { speed_band_mph: 99 })));
     assert.equal(smaller.status, 200);
   });
@@ -293,12 +295,12 @@ describe("transport and errors", () => {
 
 describe("export and housekeeping", () => {
   test("export counts per curve, is cacheable, and is rate limited per address", async () => {
-    await send([passFor(curves[0]), passFor(curves[0], { hour_bucket: 10 })]);
+    await send([passFor(curves[0]), passFor(curves[0], { hour_bucket: 10 }), passFor(curves[0], { hour_bucket: 10, speed_band_mph: 40 }), passFor(curves[1])]);
     assert.equal(curves[0].slice(0, 3), "101");
     const response = await app.request("/api/export/newton.csv", { headers: { "x-vercel-forwarded-for": "192.0.2.1" } });
     assert.equal(response.status, 200);
     assert.match(response.headers.get("cache-control") ?? "", /s-maxage=300/);
-    assert.equal(await response.text(), `curve_id,n,hour_buckets\n${curves[0]},2,2\n`);
+    assert.equal(await response.text(), `curve_id,n,hour_buckets\n${curves[0]},3,2\n`);
     let limited = 0;
     for (let i = 0; i < LIMITS.ipExports.capacity + 5; i++) {
       const next = await app.request("/api/export/newton.csv", { headers: { "x-vercel-forwarded-for": "192.0.2.1" } });
@@ -313,7 +315,7 @@ describe("export and housekeeping", () => {
       const response = await app.request(`/api/export/${name}`);
       assert.equal(response.status, 404, name);
     }
-    assert.equal((await rows("SELECT * FROM passes")).length, 1);
+    assert.equal(await total(), 1);
   });
 
   test("idle keys, old batch tags, and old rate buckets are deleted; fresh ones stay", async () => {
@@ -336,18 +338,22 @@ describe("export and housekeeping", () => {
     await send([passFor(curves[0])]);
     useDatabaseForTests(database.db);
     assert.equal((await send([passFor(curves[1])])).status, 200);
-    assert.equal((await rows("SELECT * FROM passes")).length, 2);
-    const [column] = await rows("SELECT data_type FROM information_schema.columns WHERE table_name = 'passes' AND column_name = 'speed_band_mph'");
-    assert.equal(column.data_type, "double precision");
+    assert.equal(await total(), 2);
   });
 
-  test("an old database whose speed column is not double precision is migrated once", async () => {
-    await database.pg.exec("DROP TABLE passes");
-    await database.pg.exec("CREATE TABLE passes (id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, curve_id TEXT NOT NULL, direction TEXT NOT NULL, speed_band_mph INTEGER NOT NULL, hour_bucket INTEGER NOT NULL, app_version TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())");
+  test("an old one-row-per-pass table is folded into day counts and dropped", async () => {
+    await database.pg.exec("DROP TABLE pass_cells");
+    await database.pg.exec("CREATE TABLE passes (id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, curve_id TEXT NOT NULL, direction TEXT NOT NULL, speed_band_mph DOUBLE PRECISION NOT NULL, hour_bucket INTEGER NOT NULL, app_version TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())");
+    await database.pg.exec(`INSERT INTO passes (curve_id, direction, speed_band_mph, hour_bucket, app_version, created_at) VALUES
+      ('${curves[0]}', 'N', 31.2, 9, '1.0.0', '2026-11-01 00:00:00+00'),
+      ('${curves[0]}', 'N', 30.9, 9, '1.0.0', '2026-11-01 00:00:00+00'),
+      ('${curves[1]}', 'S', 55, 14, '1.0.0', '2026-11-02 00:00:00+00')`);
     useDatabaseForTests(database.db);
     assert.equal((await send([passFor(curves[0])])).status, 200);
-    const [column] = await rows("SELECT data_type FROM information_schema.columns WHERE table_name = 'passes' AND column_name = 'speed_band_mph'");
-    assert.equal(column.data_type, "double precision");
+    assert.equal(await total(), 4);
+    const old = await rows("SELECT n FROM pass_cells WHERE day = '2026-11-01'");
+    assert.deepEqual(old.map((r) => r.n), [2]);
+    assert.equal((await rows("SELECT to_regclass('passes') AS t"))[0].t, null);
   });
 
   test("the stored key hash is not the key id the app sends", async () => {
