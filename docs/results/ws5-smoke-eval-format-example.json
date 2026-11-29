@@ -1,0 +1,76 @@
+{
+  "frames": 151,
+  "groups": 4,
+  "overall": {
+    "material": {
+      "n": 151,
+      "accuracy": 0.9602649006622517,
+      "macro_f1": 0.9536620294599019,
+      "ece": 0.04920860236843691,
+      "mean_confidence": 0.9188191890716553,
+      "classes": [
+        "paved",
+        "unpaved",
+        "cant_tell"
+      ],
+      "support": [
+        101,
+        50,
+        0
+      ],
+      "per_class_f1": [
+        0.9711538461538461,
+        0.9361702127659575,
+        0.0
+      ],
+      "confusion_rows_truth_cols_pred": [
+        [
+          101,
+          0,
+          0
+        ],
+        [
+          6,
+          44,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "ci95": {
+        "accuracy": [
+          0.9215686274509803,
+          1.0
+        ],
+        "macro_f1": [
+          0.8517441860465116,
+          1.0
+        ],
+        "ece": [
+          0.02697626037417717,
+          0.12522028941734165
+        ],
+        "resamples": 1000,
+        "clusters": 4
+      }
+    },
+    "friction": {
+      "n": 0
+    },
+    "uneven": {
+      "n": 0
+    }
+  },
+  "by_condition": {},
+  "min_n_for_condition_claims": 30,
+  "meta": {
+    "labels": "ml/runs/smoke/rtk_heldout.csv",
+    "checkpoint": "ml/runs/smoke/r3_rscd_rtk_strongaug.pt",
+    "crop": "phone lower-center crop (x 25-75%, y 55-100%) unless the row says crop=none",
+    "resamples": 1000,
+    "seed": 17
+  }
+}

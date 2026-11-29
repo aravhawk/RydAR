@@ -1,0 +1,13 @@
+{
+  "id": "YOUR_KAGGLE_USERNAME/rydar-surface-train",
+  "title": "rydar-surface-train",
+  "code_file": "rydar_train_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}
