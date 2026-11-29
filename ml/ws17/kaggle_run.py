@@ -63,7 +63,7 @@ def variants(cache: Path) -> dict[str, dict]:
 
     val_rscd = [f"--val={c('rscd_val')}"]
     val_clear = [f"--val={c(n)}" for n in CLEARED_VAL]
-    evals = [f"--eval={n}={c(n)}" for n in TEST_SETS]
+    evals = [f"--eval={n}={c(n)}" for n in TEST_SETS] + ["--synthetic=rscd_testseq", "--synthetic=rtkq_test"]
     base = ["--aug", "strong2", "--ema", "0.999", "--label-smoothing", "0.1"]
     mixed = [*train(["rscd_train", *CLEARED_TRAIN]), *val_rscd, *val_clear, "--sampler", "dataset_balanced"]
     cleared = [*train(CLEARED_TRAIN), *val_clear, "--sampler", "dataset_balanced"]

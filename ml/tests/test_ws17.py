@@ -10,13 +10,19 @@ from ml.tests import _path  # noqa: F401
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ws17"))
 
-import gpu_aug  # noqa: E402
 import slices  # noqa: E402
 
+try:
+    import torch  # noqa: E402
 
+    import gpu_aug  # noqa: E402
+except ImportError:  # CI installs numpy and pillow only
+    torch = None
+
+
+@unittest.skipIf(torch is None, "torch is not installed")
 class GpuAugTests(unittest.TestCase):
     def test_every_op_keeps_shape_and_range(self):
-        import torch
 
         x = torch.rand(4, 3, 64, 64)
         s = torch.full((4,), 0.8)
@@ -26,16 +32,12 @@ class GpuAugTests(unittest.TestCase):
             self.assertTrue(torch.isfinite(y).all(), name)
 
     def test_presets_are_valid_and_none_is_identity_without_flip(self):
-        import torch
-
         x = torch.rand(2, 3, 32, 32)
         self.assertTrue(torch.equal(gpu_aug.augment(x, "none", flip=False), x))
         for preset in gpu_aug.PRESETS.values():
             self.assertTrue(set(preset) <= set(gpu_aug.OPS))
 
     def test_augment_changes_images_under_strong_preset(self):
-        import torch
-
         torch.manual_seed(0)
         x = torch.rand(16, 3, 64, 64)
         y = gpu_aug.augment(x, "strong2", flip=False)

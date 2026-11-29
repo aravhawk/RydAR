@@ -91,7 +91,7 @@ def fit_temperature(logits: np.ndarray, targets: np.ndarray, classes: int) -> fl
         return loss
 
     opt.step(closure)
-    return float(log_t.exp().clamp(0.25, 8.0))
+    return float(log_t.exp().clamp(0.25, 8.0).detach())
 
 
 def head_scores(logits: list[np.ndarray], targets: np.ndarray, temps=(1.0, 1.0, 1.0)) -> dict:
@@ -105,6 +105,29 @@ def head_scores(logits: list[np.ndarray], targets: np.ndarray, temps=(1.0, 1.0, 
         pred = p.argmax(1)
         truth = targets[keep, h]
         out[HEADS[h]] = {"n": int(keep.sum()), "accuracy": float((pred == truth).mean()), "ece": ece(truth, pred, p.max(1))}
+    return out
+
+
+def synthetic_eval(model, cache: Cache, device, temps, amp: bool, n: int = 1200, strength: float = 0.7, seed: int = 17) -> dict:
+    """SYNTHETIC robustness: one ml/augment.py op (PIL, not the GPU training ops) at fixed strength on n test images."""
+    import random
+
+    from PIL import Image
+
+    import augment
+
+    rng = random.Random(seed)
+    pick = sorted(random.Random(seed).sample(range(cache.n), min(n, cache.n)))
+    out = {}
+    for op in ("clean", *augment.OPS):
+        images = []
+        for i in pick:
+            image = Image.fromarray(cache.pixels[i])
+            images.append(np.asarray(image if op == "clean" else augment.OPS[op](image, rng, strength), dtype=np.uint8))
+        sub = Cache.__new__(Cache)
+        sub.pixels, sub.n = np.stack(images), len(pick)
+        logits = logits_for(model, [sub], device, amp=amp)
+        out[op] = head_scores(logits, cache.targets[pick], temps)
     return out
 
 
@@ -169,6 +192,7 @@ def main() -> int:
     parser.add_argument("--kd-temp", type=float, default=2.0)
     parser.add_argument("--init", default="", help="start from this checkpoint (fine-tuning)")
     parser.add_argument("--select", choices=("best", "last"), default="best")
+    parser.add_argument("--synthetic", action="append", default=[], help="eval set name to also score under SYNTHETIC corruptions")
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument("--no-pretrained", action="store_true")
     parser.add_argument("--device", default="auto")
@@ -331,8 +355,9 @@ def main() -> int:
                 writer.writerow(list(row.values()) + [f"{v:.6f}" for h in range(3) for v in probs[h][i]] + [args.out.name, ""])
         print(f"wrote {path}", flush=True)
 
+    synthetic = {name: synthetic_eval(eval_model, cache, device, temps, use_amp) for name, cache in evals if name in args.synthetic}
     metrics = {
-        **summary, "args": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}, "device": str(device),
+        **summary, "synthetic": synthetic, "args": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}, "device": str(device),
         "torch": torch.__version__, "history": history, "calibration": calibration,
         "train_seconds": round(time.time() - started, 1), "best_val_mean_accuracy": best_score,
         "params": int(sum(p.numel() for p in model.parameters())),
