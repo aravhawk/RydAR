@@ -1,0 +1,79 @@
+{
+ "state": "MD",
+ "name": "Maryland",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "MDOT SHA Roadway Centerline",
+  "publisher": "Maryland Department of Transportation State Highway Administration (MDOT SHA), Office of Planning & Preliminary Engineering / Data Services Division",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=2987f3dfbd834001b60ded2475b50c26",
+  "endpoint_url": "https://services.arcgis.com/njFNhDsUCentVYJW/arcgis/rest/services/MDOT_SHA_Roadway_Centerline/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (hosted)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly) plus groupByFieldsForStatistics on ID_PREFIX_NAME"
+  },
+  "license": {
+   "stated": false,
+   "text": "No license. Item licenseInfo is a disclaimer only: \"This data is provided 'AS IS' without warranty of any kind, either expressed or implied. The Maryland Department of Transportation assumes no responsibility for errors or omissions in this data...\"",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/2987f3dfbd834001b60ded2475b50c26?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 96,055 features, so about 49 requests. Also on Maryland iMAP (MD_RoadCenterlinesComprehensive MapServer).",
+  "feature_count": 96055,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Item description: 'street centerline for roadways throughout the State of Maryland', 'end product of a statewide data sharing process between FHWA, MDOT, MDOT SHA, county governments and local municipal governments' and basis of HPMS. ID_PREFIX_NAME counts: County route 58,252; Municipal route 19,998; Other public route 7,741; Interchange ramp 2,740; Maryland state route 2,788; Crossover 2,187; Government route 1,555; Other state agency 339; US route 327; Interstate 128."
+  },
+  "vertex_density": {
+   "median_spacing_m": 10.2,
+   "vertices_per_km": 48.6,
+   "sample_km": 134.8,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": null,
+  "fields": {
+   "name": "ROAD_NAME (ROADNAMESHA)",
+   "class": "ID_PREFIX / ID_PREFIX_NAME (route system)",
+   "speed_limit": null,
+   "oneway": "CARDINALITY / MP_DIRECTION (inventory direction, not a one-way flag)",
+   "other": "ROUTEID_RH (R&H LRS key), MAIN_LINE, RAMP_NUMBER, COUNTY, CENTERLINEID; functional class, maintenance responsibility, access control, NHS as separate HPMS event services"
+  },
+  "updated": "lastEditDate 1792610817001 (2026-10-21)."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "HPMS is public domain but has ~0% surface_type on Maryland local miles; OSM surface tags are the only statewide local surface source found."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "ArcGIS Online 'Maryland curves SHA' (0 hits) and owner MDOTSHA.GIS items; maps.roads.maryland.gov REST folders TRANSPORTATION, PublicEGIS, HighwayPrograms; Maryland iMAP Transportation folder incl. MD_HighwayPerformanceMonitoringSystem (access control, federal aid, functional class, maintenance, NHS only)."
+ },
+ "recommendation": "Use the MDOT SHA Roadway Centerline (all public roads) as primary geometry and take surface from OSM (Maryland's public roads are overwhelmingly paved), with HPMS 2024 as the public-domain fallback.",
+ "extra_sources": [
+  {
+   "name": "Maryland Road Centerlines - Comprehensive (Maryland iMAP)",
+   "url": "https://mdgeodata.md.gov/imap/rest/services/Transportation/MD_RoadCenterlinesComprehensive/MapServer/0",
+   "http_status": 200,
+   "note": "Same SHA centerline republished by iMAP (fields ROADNAMESHA, ID_PREFIX, ROUTEID, ...); no surface."
+  },
+  {
+   "name": "Maryland HPMS event services (iMAP)",
+   "url": "https://mdgeodata.md.gov/imap/rest/services/Transportation/MD_HighwayPerformanceMonitoringSystem/MapServer",
+   "http_status": 200,
+   "note": "Layers 0-4: access control, federal aid, functional class, maintenance responsibility, NHS; no surface or curves."
+  },
+  {
+   "name": "MDOT SHA County/Municipal Maintained Roads (per-county AGOL services)",
+   "url": "https://services.arcgis.com/njFNhDsUCentVYJW/arcgis/rest/services/County_Maintained_Roads_(Statewide)/FeatureServer",
+   "http_status": null,
+   "note": "Maintenance-responsibility subsets of the centerline; not probed."
+  }
+ ],
+ "notes": "No public surface attribute found for Maryland local roads in any MDOT SHA or iMAP service. Feature count (96,055) is per-route centerline, not dynamic segments."
+}

@@ -1,0 +1,78 @@
+{
+ "state": "WI",
+ "name": "Wisconsin",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "Functional Class - Wisconsin Local Road Network (WISLR overlay export, WisDOT)",
+  "publisher": "Wisconsin Department of Transportation (WisDOT), from the Wisconsin Information System for Local Roads (WISLR)",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=bf94ed7e913d4292be1812f2b532b63c",
+  "endpoint_url": "https://services5.arcgis.com/0pgGLzT0Nh7FVjon/arcgis/rest/services/WI_Local_Roads_Flood_Damage_Assessment_Snapshot/FeatureServer/1",
+  "format": "ArcGIS FeatureServer layer (hosted, polyline)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly, groupByFieldsForStatistics)"
+  },
+  "license": {
+   "stated": false,
+   "text": "No licence grant. Item licenseInfo is a disclaimer ('...No warranty, expressed or implied, is made regarding accuracy, applicability for a particular use, completeness, or legality of the information herein. WisDOT Legal Notices, Disclaimer and Terms of Use...'); the linked WisDOT GIS Data legal notices PDF contains only liability/warranty/endorsement disclaimers and a choice-of-law clause ('By use of this system and any data contained therein, the User agrees that use shall conform to all applicable laws and regulations and the User shall not violate the rights of any third parties.').",
+   "source_url": "https://wisconsindot.gov/Documents/doing-bus/gis/WisDOT-GIS-Data-Legal-062021.pdf"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination (about 510 requests). WisDOT Open Data (https://data-wisdot.opendata.arcgis.com/) is the hub for downloads.",
+  "feature_count": 1011803,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "WISLR is the statutory local-road inventory for every Wisconsin county, town, city and village. On the companion full-attribute layer (Functional_Class_Local_Non_Prod), WISLR_PTY_TYCD counts: T (towns) 460,092, C 374,618, V (villages) 176,879, W 148. FNCT_CLS_GRP on the primary: L (local) 703,397, C (collector) 146,719, A (arterial) 63,709. State trunk highways may be represented via jurisdiction overlays; pair with HPMS for state routes if absent."
+  },
+  "vertex_density": {
+   "median_spacing_m": 15.5,
+   "vertices_per_km": 23.4,
+   "sample_km": 140.9,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "SURF_TYCD",
+   "values": "WISLR surface codes (no domain on this layer; decoded from the WISLR Surface Type domain published on gis.wirapids.org DPW_Summary_svc layer 53): 70 Hot Mix Asphalt 473,740; 65 HMA overlay on asphalt 139,701; 75 Concrete 63,239; 35 Gravel 61,856; 55/57 Cold Mix Asphalt 49,551/40,403; 40 <1\" wearing surface 29,619; 60 HMA on PCC 28,649; 30 Graded and drained earth 6,797; 50/52 cold-mix resurf 5,043/2,962; 25 Unimproved road 854; 45 507; 80 Brick/block 95; 20 Waterway 6. About 98k segments null. Unpaved = 20/25/30/35."
+  },
+  "fields": {
+   "name": "ST_LABL_NM",
+   "class": "FNCT_CLS_TYCD / FNCT_CLS_GRP (A/C/L) / FED_CLSN_TYCD",
+   "speed_limit": null,
+   "oneway": null,
+   "other": "ST_PRMY_SYMB_TY, FNCT_CLS_CTGY_TYCD. The Non_Prod companion layer adds TRLNS_NB, TRLNS_SURF_WD_MS, shoulder types, AVG_DLY_TRFC, WISLR_PTY_TYCD/NM (owner), DIR_INDC, RDWY_LINK_ID, PVMT_IRI_NB."
+  },
+  "updated": "Item description: 'This data was exported on 04/27/26' (snapshot for WisDOT's IDA damage-assessment application); service lastEditDate 1783614391448 (2026-07-09)."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy of WisDOT's network; HPMS local surface is ~0% in Wisconsin, so OSM fills surface where SURF_TYCD is null."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "WisDOT hosted services org services5.arcgis.com/0pgGLzT0Nh7FVjon (94 services, none curve-related), WisDOT Open Data hub, web search. TOPS Lab research says 'The Wisconsin DOT maintains horizontal curve information collected from the Wisconsin DOT photo log' (state highways) but it is not published as a public layer."
+ },
+ "recommendation": "Use the WisDOT WISLR local-road export with SURF_TYCD (codes 20-35 unpaved, 40+ paved) for all local roads, HPMS for state trunk highways if missing, and OSM for null surfaces; ask WisDOT for a current WISLR extract since this is a dated snapshot.",
+ "extra_sources": [
+  {
+   "name": "Functional Class - Wisconsin Local Road Network (Functional_Class_Local_Non_Prod)",
+   "url": "https://services5.arcgis.com/0pgGLzT0Nh7FVjon/arcgis/rest/services/Functional_Class_Local_Non_Prod/FeatureServer/1",
+   "http_status": 200,
+   "note": "1,011,737 features, full WISLR overlay attributes incl. SURF_TYCD, lanes, widths, owner party, ADT; service name says non-production."
+  },
+  {
+   "name": "WisDOT ARIP roads (ARIProads_new)",
+   "url": "https://services5.arcgis.com/0pgGLzT0Nh7FVjon/arcgis/rest/services/ARIProads_new/FeatureServer/0",
+   "http_status": 200,
+   "note": "523,342 local road features, no surface field."
+  },
+  {
+   "name": "WISLR_2021 (East Central WI RPC copy)",
+   "url": "https://services1.arcgis.com/Osi6nedbad6tbPn5/arcgis/rest/services/WISLR_2021/FeatureServer",
+   "http_status": null,
+   "note": "Regional third-party copy, not probed."
+  }
+ ],
+ "notes": "Both WisDOT layers are labelled as exports for a specific application (IDA damage assessment / non-production), so the URL may change; the authoritative system is WISLR (https://wisconsindot.gov/Pages/doing-bus/local-gov/wislr/default.aspx). No speed or one-way field."
+}

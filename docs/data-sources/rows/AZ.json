@@ -1,0 +1,82 @@
+{
+ "state": "AZ",
+ "name": "Arizona",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "ADOT 2025 HPMS Roadway Data: AllRoadsNetwork_2025 + TravelSurfaceType_2025 events",
+  "publisher": "Arizona Department of Transportation (ADOT), Multimodal Planning Division GIS (MPD Data Analytics), via AZGeo",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=bdca6a3152484c07ad8462132c5898ef",
+  "endpoint_url": "https://services6.arcgis.com/clPWQMwZfdWn4MQZ/arcgis/rest/services/ADOT_2025_Highway_Performance_Monitoring_System_(HPMS)_Roadway_Data/FeatureServer/54",
+  "format": "ArcGIS Online hosted FeatureServer (62 LRS event layers incl. the all-roads route network, layer 6)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly and groupByFieldsForStatistics, arcgis_probe.py on layers 6, 17, 54"
+  },
+  "license": {
+   "stated": true,
+   "text": "Disclaimer only, no grant of rights: \"Although the Arizona Department of Transportation’s data in this data has been produced and processed from sources believed to be reliable, no warranty expressed or implied is made ... The Arizona Department of Transportation provides this information on an \\\"AS IS\\\" basis. ... any user of this dashboard agrees to release, and hold harmless the State of Arizona ...\"",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/bdca6a3152484c07ad8462132c5898ef?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination on every layer. TravelSurfaceType_2025: 159,354 events (80 requests); AllRoadsNetwork_2025: 132,581 routes (67 requests). Hub export may also be available from the AZGeo item.",
+  "feature_count": 159354,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Item description: 'This file includes data that have been submitted for the 2025 HPMS report, which represents all Arizona roads that were active during calendar year 2025.' AllRoadsNetwork_2025 RouteSubtype '98-Non-ADOT Rte' = 126,320 of 132,581 routes. OwnershipAndMaintenance_2025 (layer 33) has county and city owners, e.g. PHX-Phoenix 26,605 events, MMA-Maricopa County DOT 11,207, PPM-Pima County DOT 7,074, TUC-Tucson 8,418, plus every county public-works department. Surface events total ~74,500 Web-Mercator miles (~62,000 true miles at AZ latitude) versus ~155,000 Web-Mercator route miles, so surface covers roughly half the network mileage, including many county gravel/earth roads."
+  },
+  "vertex_density": {
+   "median_spacing_m": 11.8,
+   "vertices_per_km": 44.3,
+   "sample_km": 249.7,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100 (TravelSurfaceType_2025; AllRoadsNetwork_2025 gave 13.9 m / 33.3 per km over 361.8 km)"
+  },
+  "surface": {
+   "field": "SurfaceType_Value (code in SurfaceType)",
+   "values": "ADOT domain with ~30 values; by Web-Mercator miles: AC - Asphaltic Concrete 57,438 events (21,112 mi), Gravel - unpaved 14,042 (12,130), Paved-BlackTop 34,670 (10,032), Paved 25,276 (8,116), Earth - unpaved 8,457 (7,507), BST 3,207 (2,814), Unknown 3,911 (2,427), MBH/MBL, AC/CRCP, ARSAM, AC/PCC, PCC, Paved-WhiteTop, Other - unpaved 12, etc.; 52 null."
+  },
+  "fields": {
+   "name": "RouteNameShort (layer 6)",
+   "class": "FunctionalSystem_2025 events (layer 21)",
+   "speed_limit": "SpeedLimit_2025 events (layer 47)",
+   "oneway": "FacilityType_2025 events (layer 20)",
+   "other": "RouteId + FromMeasure/ToMeasure on every event layer; OwnershipAndMaintenance_2025 (33), ThroughLanes_2025 (53), RouteSubtype on layer 6"
+  },
+  "updated": "Service lastEditDate 2026-09-30; item says the 2025 file 'will not be updated', new years arrive as new services each fall/winter"
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy; FHWA HPMS 2024 carries no AZ local surface (0 of 16,899 local miles), so ADOT's own event layer is far richer and OSM fills the rest."
+ },
+ "curve_inventory": {
+  "available": true,
+  "name": "EngineeringCurve_2025 (HPMS curve classes)",
+  "url": "https://services6.arcgis.com/clPWQMwZfdWn4MQZ/arcgis/rest/services/ADOT_2025_Highway_Performance_Monitoring_System_(HPMS)_Roadway_Data/FeatureServer/17",
+  "fields": "RouteId, FromMeasure, ToMeasure, CurveClass (A-F)",
+  "coverage": "114,354 events, ~6,930 Web-Mercator miles: A 86,512 (6,616 mi), B 9,632 (151), C 4,631 (58), D 5,181 (41), E 6,271 (47), F 2,127 (16). HPMS curve classes on the state/sample system only, not a radius inventory. EngineeringGrade_2025 (layer 18) holds grade classes.",
+  "where_looked": "ADOT 2025 HPMS FeatureServer layer list; AZGeo owner mpdgisazgeo_azgeo ArcGIS Online search for curve/surface."
+ },
+ "recommendation": "Use ADOT AllRoadsNetwork_2025 as geometry with TravelSurfaceType_2025 events overlaid by RouteId/measures (surface on roughly half of the mileage incl. county gravel/earth), OSM surface tags for the unattributed remainder.",
+ "extra_sources": [
+  {
+   "name": "ADOT AllRoadsNetwork_2025",
+   "url": "https://services6.arcgis.com/clPWQMwZfdWn4MQZ/arcgis/rest/services/ADOT_2025_Highway_Performance_Monitoring_System_(HPMS)_Roadway_Data/FeatureServer/6",
+   "http_status": 200,
+   "note": "132,581 routes, fields RouteId, RouteNameShort, RouteSubtype; lastEditDate 2026-09-30."
+  },
+  {
+   "name": "ADOT 2024 HPMS Roadway Data",
+   "url": "https://services6.arcgis.com/clPWQMwZfdWn4MQZ/arcgis/rest/services/HPMS_2024_Data/FeatureServer",
+   "http_status": 200,
+   "note": "Same layer set for 2024 (TravelSurfaceType_2024 = layer 55)."
+  },
+  {
+   "name": "ADOT 2025 All Roads Network (standalone)",
+   "url": "https://services6.arcgis.com/clPWQMwZfdWn4MQZ/arcgis/rest/services/ADOT_2025_All_Roads_Network/FeatureServer",
+   "http_status": null,
+   "note": "Listed in AZGeo search; not probed."
+  }
+ ],
+ "notes": "SHAPE__Length is in Web Mercator metres, so the mile figures above overstate true length by about 1/cos(33°) ≈ 1.19. Surface is an LRS event layer: either use its own polylines directly or overlay on AllRoadsNetwork_2025 by RouteId + FromMeasure/ToMeasure. Ownership includes PRI-Private (unrestricted to Public) and OAG-Owners Association - Gated roads; filter with layer 33 if only public roads are wanted. License is a disclaimer, not an explicit reuse grant."
+}

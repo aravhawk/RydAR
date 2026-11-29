@@ -56,7 +56,8 @@ def main():
         out["count"] = c.get("count")
     except Exception as e:  # noqa: BLE001
         out["count_error"] = str(e)
-    surf = sys.argv[2] if len(sys.argv) > 2 else next((f for f in fields if "SURF" in f.upper() or "PAVE" in f.upper()), None)
+    surf = sys.argv[2] if len(sys.argv) > 2 else next((f for f in fields if ("SURF" in f.upper() or "PAVE" in f.upper())
+                                                             and not any(x in f.upper() for x in ("WIDTH", "WDTH", "YR", "YEAR", "DATE", "ID", "COND", "THICK"))), None)
     out["surface_field"] = surf
     if surf:
         dom = next((f.get("domain") for f in meta["fields"] if f["name"] == surf), None)
@@ -65,7 +66,10 @@ def main():
         try:
             stats = json.dumps([{"statisticType": "count", "onStatisticField": surf, "outStatisticFieldName": "n"}])
             _, s = get(url + "/query", {"where": "1=1", "groupByFieldsForStatistics": surf, "outStatistics": stats, "f": "json"})
-            out["surface_values"] = {str(f["attributes"].get(surf)): f["attributes"].get("n") for f in s.get("features", [])[:40]}
+            out["surface_values"] = {}
+            for f in s.get("features", [])[:40]:
+                attrs = {k.lower(): v for k, v in f["attributes"].items()}
+                out["surface_values"][str(attrs.get(surf.lower()))] = attrs.get("n")
         except Exception as e:  # noqa: BLE001
             out["surface_values_error"] = str(e)
     spacings, verts, km = [], 0, 0.0

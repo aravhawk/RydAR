@@ -1,0 +1,75 @@
+{
+ "state": "SC",
+ "name": "South Carolina",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "SCDOT EGIS OTHER_ROADS (local/county/city roads) + State Maintained Roads",
+  "publisher": "South Carolina Department of Transportation (SCDOT) GIS/Mapping Office",
+  "landing_url": "https://info2.scdot.org/GISMapping/Pages/GIS.aspx",
+  "endpoint_url": "https://gis.scdot.org/hosting/rest/services/EGIS_No_Imagery/MapServer/17",
+  "format": "ArcGIS MapServer layer (query enabled, polyline); shapefile downloads on info2.scdot.org",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly, groupByFieldsForStatistics)"
+  },
+  "license": {
+   "stated": true,
+   "text": "No data-specific licence; the SCDOT website terms say: 'You may not modify, publish, transmit, display, participate in the transfer or sale, create derivative works or in any way exploit, any of the content, in whole or in part, without the express written permission of SCDOT.' Whether this covers the GIS downloads is not stated.",
+   "source_url": "https://www.scdot.org/disclaimer.html"
+  },
+  "bulk_download": "maxRecordCount 100000 (OTHER_ROADS) / 200000 (State Maintained Roads) with resultOffset pagination; page at 2000 to keep responses small. Shapefiles 'Statewide Highways' (33 MB, 2018) and 'Statewide Other Roads' listed on https://info2.scdot.org/sites/GIS/SitePages/GISFiles.aspx (sizes/dates from search snippet, file links not verified).",
+  "feature_count": 247911,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "ROUTE_TYPE grouped on OTHER_ROADS: 'L-' (local) 221,303, 'PR' (private) 25,780, 'D-' 801. State Maintained Roads layer (https://gis.scdot.org/hosting/rest/services/State_Maintained_Roads_PUBLIC/MapServer/5) adds 196,886 segments of interstate/US/SC/secondary (S-) routes, which in South Carolina includes most rural roads (~41k state-maintained miles). Together they form SCDOT's statewide road network with E911 address ranges."
+  },
+  "vertex_density": {
+   "median_spacing_m": 15.2,
+   "vertices_per_km": 42.4,
+   "sample_km": 101,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100 (State Maintained Roads: 26.3 m, 24.3/km over 128.2 km)"
+  },
+  "surface": null,
+  "fields": {
+   "name": "STREET_NAM (PREFIX/NAME/TYPE/SUFFIX)",
+   "class": "ROUTE_TYPE (L-, PR, S-, SC, US, I-); functional class in separate Functional_Class MapServer/15 (state routes, 37,665)",
+   "speed_limit": null,
+   "oneway": "ONEWAY",
+   "other": "ROUTE_LRS, BEG_MILEPO/END_MILEPO, COUNTY_ID, TOLL_ROAD, BLOCKED, LADD/RADD address ranges, ESNL/ESNR, DATA_SOURC"
+  },
+  "updated": "No service lastEditDate; ArcGIS Online copy titled 'SCDOT Owned and Maintained Roadway (Updated Monthly)'."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain geometry without SCDOT's restrictive site terms; HPMS local surface is ~0% in South Carolina, so OSM is the only surface source."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "All services in gis.scdot.org/hosting/rest/services (no curve, geometrics, surface or pavement layers; Speed_Limits, Functional_Class, Average_Daily_Traffic exist), ArcGIS Online searches 'SCDOT road', 'SCDOT unpaved roads'."
+ },
+ "recommendation": "Use SCDOT OTHER_ROADS + State Maintained Roads for geometry/route type (drop ROUTE_TYPE 'PR' private) only after confirming reuse rights with SCDOT; HPMS for public-domain geometry and OSM for all surface.",
+ "extra_sources": [
+  {
+   "name": "SCDOT State Maintained Roads",
+   "url": "https://gis.scdot.org/hosting/rest/services/State_Maintained_Roads_PUBLIC/MapServer/5",
+   "http_status": 200,
+   "note": "196,886 segments, ROUTE_LRS/milepost, no surface."
+  },
+  {
+   "name": "SCDOT Functional Class",
+   "url": "https://gis.scdot.org/hosting/rest/services/Functional_Class/MapServer/15",
+   "http_status": 200,
+   "note": "37,665 LRS segments, state routes."
+  },
+  {
+   "name": "SCDOT Speed Limits",
+   "url": "https://gis.scdot.org/hosting/rest/services/Speed_Limits/FeatureServer",
+   "http_status": null,
+   "note": "Listed, not probed."
+  }
+ ],
+ "notes": "Tier B: all public roads but no surface attribute anywhere in SCDOT's public services, although SCDOT maintains a road inventory internally (it reports surface for the state system to HPMS). FeatureServer endpoints of these services return error 500 'json'; use the MapServer layers."
+}

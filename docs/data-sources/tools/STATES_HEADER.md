@@ -40,7 +40,7 @@ Row fields (null when unknown, never guessed):
 
 ## National floors
 
-See `national.json`. HPMS 2024 (public domain, 2.6 GB FGDB) carries ARNOLD geometry for every public road in every state, but surface type and curve classes are only coded on the NHS and sample panel (measured on DC: surface on 0.1% of local miles). TIGER/Line 2025 has every road but no surface. OSM is the current Rydar source.
+See `national.json`. HPMS 2024 (public domain, 2.6 GB FGDB) carries ARNOLD geometry for every public road in every state, but the Field Manual requires surface type only on the NHS and sample panel and curve classes only on sample-panel arterials. Measured per state (`national.json` hpms.by_state_2024): surface_type is on 100% of HPMS local miles in AR, IA and SD, 96% in IN, 81% in VA, 79% in DE, 44% in WV, and about 0% in most other states; curve classes cover 0 to 19,158 miles per state. TIGER/Line 2025 has every road but no surface. OSM is the current Rydar source.
 
 ## Reproduce
 

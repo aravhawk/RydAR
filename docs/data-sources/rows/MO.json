@@ -1,0 +1,88 @@
+{
+ "state": "MO",
+ "name": "Missouri",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "MoDOT TMS pavement segments (TMS.SS_PAVEMENT_CURRENT) on the TMS all-roads travelway network",
+  "publisher": "Missouri Department of Transportation (MoDOT), Transportation Management System (TMS)",
+  "landing_url": "https://mapping.modot.org/arcgis/rest/services/BaseMap/TmsUtility/FeatureServer",
+  "endpoint_url": "https://mapping.modot.org/arcgis/rest/services/BaseMap/TmsUtility/FeatureServer/5",
+  "format": "ArcGIS FeatureServer layer (query enabled)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly, groupByFieldsForStatistics (arcgis_probe.py)"
+  },
+  "license": {
+   "stated": false,
+   "text": "No license stated. The service description is only 'Utility service to query from the permitting application.' and copyrightText is 'Missouri Department of Transportation'; no terms page is linked from the REST directory and a web search for MoDOT GIS terms of use found none.",
+   "source_url": "https://mapping.modot.org/arcgis/rest/services/BaseMap/TmsUtility/FeatureServer?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 1,440,392 features, so about 720 requests. No file download found (MoDOT open data hub not located; MSDIS only republishes MoDOT routes/functional class).",
+  "feature_count": 1440392,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "TRAVELWAY_DESG counts on this layer: CST (city street) 624,858, CRD (county road) 340,767, PVT 105,806, RT 117,508, MO 88,357, US 46,510, IS 17,175, plus NFS/COE/DOD/PK. The companion travelway layer statecov_tway (FeatureServer/2, 388,512 features) has the same designations (CST 180,377, CRD 123,786, PVT 64,684). LENGTH sums (CRD 150,335, CST 52,188) look like they double count overlapping/directional segments, so mileage could not be reconciled against Missouri's ~131,000 public-road miles."
+  },
+  "vertex_density": {
+   "median_spacing_m": 47.6,
+   "vertices_per_km": 16.8,
+   "sample_km": 72.2,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "SURFACE_TYPE",
+   "values": "Coded string, no domain: blank ' ' 833,217 of 1,440,392 records; BM 245,012, SP 98,404, AC 94,170, LC 43,389, PCN 42,654, OA 26,475, SM 19,640, PC 14,469, AG (aggregate/gravel) 9,801, PCR 5,787, UTC 3,188, ERT 94 (earth) and ~15 rare codes. On county roads (CRD) only ~16.6% of LENGTH carries a code (BM 11,178, AC 7,166, AG 5,577 of 150,335); on city streets ~25%."
+  },
+  "fields": {
+   "name": "TRAVELWAY_NAME",
+   "class": "FUNC_CLASS_NAME (plus TRAVELWAY_DESG designation CRD/CST/MO/US/IS)",
+   "speed_limit": "TW_SPEED_LIMIT_CD",
+   "oneway": "DIVIDED_UNDIVIDED / TRAVELWAY_DIR (directional travelways, not a one-way flag)",
+   "other": "TRAVELWAY_ID, BEG/END_CONTINUOUS_LOG (TMS LRS), NUMBER_OF_LANES, LANE_WIDTH, SHOULDER_TYPE/WIDTH, AADT, AVERAGE_IRI, MAINT_OWNER_TYPE, COUNTY_NAME, SURFACE_DATE"
+  },
+  "updated": "YEAR = 2026 on all records; service exposes no lastEditDate."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy of MoDOT's all-roads network; HPMS local surface is ~0% for MO (national.hpms.by_state_2024), so OSM surface tags remain the gap fill for unpaved locals."
+ },
+ "curve_inventory": {
+  "available": true,
+  "name": "MoDOT automated horizontal curve inventory ('Curves' layer in the Safety Data Zone crash tool)",
+  "url": "https://mapping.modot.org/arcgis/rest/services/BusinessInt/SDZCrashToolV2/MapServer/8",
+  "fields": "RADIUS (double, feet assumed per MoDOT EPG), TRAVELWAY_ID, BEGIN_LOG, END_LOG, polyline SHAPE",
+  "coverage": "392,293 curve features (GET 200, returnCountOnly). Sample of 300 distinct TRAVELWAY_IDs joined to statecov_tway: CRD 105, PVT 90, CST 85, RT 8, IS 4, US 4, MO 2, so local roads are included. Method documented in MoDOT 'Automatic Horizontal Curve Inventory' (2015, https://www.modot.org/sites/default/files/documents/AutomatedHorizontalCurveInventory.pdf).",
+  "where_looked": "mapping.modot.org REST folders BaseMap, TrafficSafety, TravelerInformation, BusinessInt; web search."
+ },
+ "recommendation": "Use MoDOT TMS SS_PAVEMENT_CURRENT (all travelways incl. CRD/CST) with SURFACE_TYPE where coded plus the MoDOT Curves layer (RADIUS, joinable on TRAVELWAY_ID + logs); fill missing local surface from OSM and geometry gaps from HPMS/ARNOLD.",
+ "extra_sources": [
+  {
+   "name": "MoDOT TMS travelway network statecov_tway",
+   "url": "https://mapping.modot.org/arcgis/rest/services/BaseMap/TmsUtility/FeatureServer/2",
+   "http_status": 200,
+   "note": "388,512 features, all designations, no surface; coarse geometry (median 89.3 m spacing, 5.6 vertices/km over 1,921 km sample)."
+  },
+  {
+   "name": "MoDOT TMS county detail view TW_COUNTY_DETAIL_VW",
+   "url": "https://mapping.modot.org/arcgis/rest/services/BaseMap/TmsUtility/FeatureServer/6",
+   "http_status": 200,
+   "note": "395,816 features, travelway-by-county logs, no surface."
+  },
+  {
+   "name": "MoDOT BaseMap RoadsDynamic (cartographic roads by designation)",
+   "url": "https://mapping.modot.org/arcgis/rest/services/BaseMap/RoadsDynamic/MapServer",
+   "http_status": 200,
+   "note": "Display service, CRD/CST sublayers, no surface."
+  },
+  {
+   "name": "MSDIS MO_MoDOT_Functional_Classes",
+   "url": "https://services2.arcgis.com/kNS2ppBA4rwAQQZy/arcgis/rest/services/MO_MoDOT_Functional_Classes/FeatureServer",
+   "http_status": null,
+   "note": "Found via ArcGIS Online search; republication of MoDOT functional class, not probed."
+  }
+ ],
+ "notes": "Surface is a sparse attribute on locals (about 1 in 6 county-road miles), so MO is tier B despite all-roads geometry. SURFACE_TYPE codes have no domain in the service; decode with MoDOT TMS code lists (AG/ERT/UT* = unpaved/aggregate/earth/untreated, BM/AC/SP/OA/LC/SM = bituminous variants, PC* = concrete) and confirm before use. The same TMS LRS keys (TRAVELWAY_ID + continuous log) link pavement, travelway and curve layers. mapsonline.modot.mo.gov mirrors the same services."
+}

@@ -1,0 +1,79 @@
+{
+ "state": "NV",
+ "name": "Nevada",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "NDOT Statewide Routes (LRS network, state and functionally classified local routes)",
+  "publisher": "Nevada Department of Transportation (NDOT), Roadway Systems / GeoHub",
+  "landing_url": "https://geohub-NDOT.hub.arcgis.com",
+  "endpoint_url": "https://gis.dot.nv.gov/rhgis/rest/services/GeoHub/StatewideRoutes/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (query enabled, EPSG:26911)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly, groupByFieldsForStatistics (arcgis_probe.py)"
+  },
+  "license": {
+   "stated": true,
+   "text": "GIS Data Disclaimer: \"The data provided is approximate and does not meet the standards for mapping, surveying, or engineering. ... The Department expressly disclaims all warranties of any type ... Any use, including but not limited to download, reproduction or reprinting of this data in whole or in part is subject to this disclaimer and the Department does not warrant its use for any purpose.\" (Disclaimer on the NDOT GeoHub item; no reuse licence granted. The Geohub_LRS item itself has empty licenseInfo.)",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/cf5c8d1a956c407c82a12c4759e5af0a?f=json"
+  },
+  "bulk_download": "maxRecordCount 1000 with resultOffset pagination; 66,785 features, so about 67 requests. GeoHub (geohub-NDOT.hub.arcgis.com) may offer file exports (not checked).",
+  "feature_count": 66785,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "SystemType counts: 12-Functionally Classified 64,640 routes (the local/county/city road network NDOT maintains for ARNOLD), 07-Ramp 1,331, 05-Frontage 247, 03-State Highway 211, 02-US 47, 01-Interstate 26, others ~280. The companion OwnershipMaintenanceWM 'Local Owned' layer has 64,840 features. Mileage not summed (Shape__Length not exposed to statistics)."
+  },
+  "vertex_density": {
+   "median_spacing_m": 9.7,
+   "vertices_per_km": 40.1,
+   "sample_km": 291.9,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": null,
+  "fields": {
+   "name": "RouteNameFull",
+   "class": "SystemType (functional class itself is the FSystem event layer GeoHub/FSystem)",
+   "speed_limit": "SpeedLimit event layer (LRS_ReadOnly/33)",
+   "oneway": null,
+   "other": "RouteID (LRS key), JurisdictionCode, CountyCode, RMID, FromDate/ToDate (temporal LRS)"
+  },
+  "updated": "Temporal LRS; last_edited_date per feature; service exposes no lastEditDate."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain copy of the same NDOT LRS; HPMS local surface is ~0% for NV (national.hpms.by_state_2024), so OSM is the surface source for locals."
+ },
+ "curve_inventory": {
+  "available": true,
+  "name": "NDOT LRS Curve events (HPMS curve classes)",
+  "url": "https://gis.dot.nv.gov/rhgis/rest/services/GeoHub/LRS_ReadOnly/FeatureServer/8",
+  "fields": "CurveClassification (A under 3.5 deg ... F 28 deg or more), CurveLength, RouteID, FromMeasure, ToMeasure, DataYear",
+  "coverage": "5,566 event records (A 3,880, B 700, C 455, D 296, E 139, F 96), DataYear 2017/2024 mostly. These are HPMS curve classes on sample-panel/state routes, not a per-curve radius inventory of all roads.",
+  "where_looked": "gis.dot.nv.gov/rhgis REST (GeoHub folder: LRS_ReadOnly has ~70 HPMS-style event layers incl. Curve, Grade, SurfaceType)."
+ },
+ "recommendation": "Use NDOT StatewideRoutes for all-public-roads geometry with LRS SurfaceType events joined on RouteID+measures where present (581 routes, mostly state system), OSM surface for the ~64,000 local routes; HPMS/ARNOLD as the public-domain fallback.",
+ "extra_sources": [
+  {
+   "name": "NDOT LRS SurfaceType events",
+   "url": "https://gis.dot.nv.gov/rhgis/rest/services/GeoHub/LRS_ReadOnly/FeatureServer/34",
+   "http_status": 200,
+   "note": "280,905 temporal event records; only 581 distinct RouteIDs have a current (ToDate null) event, 721 in all history. HPMS surface codes 1-11 (1 Unpaved 3,085 records, 2 Bituminous 66,594, 6 AC overlay 201,833). Sample of current events by route SystemType: 12-Functionally Classified 116, 03 State 36, 05 Frontage 15, so some locals have surface but the vast majority of the 64,640 local routes do not."
+  },
+  {
+   "name": "NDOT OwnershipMaintenanceWM (NDOT Owned / Local Owned)",
+   "url": "https://gis.dot.nv.gov/rhgis/rest/services/OwnershipMaintenanceWM/FeatureServer/2",
+   "http_status": 200,
+   "note": "Same LRS split by ownership, 64,840 local-owned features, no surface."
+  },
+  {
+   "name": "NDOT_AllRoadsClarkCounty (City of Las Vegas copy)",
+   "url": "https://services1.arcgis.com/F1v0ufATbBQScMtY/arcgis/rest/services/NDOT_AllRoadsClarkCounty/FeatureServer",
+   "http_status": null,
+   "note": "County extract republished by another agency; found via ArcGIS Online search, not probed."
+  }
+ ],
+ "notes": "The LRS is temporal (FromDate/ToDate); filter ToDate IS NULL for current events. Event layers join to StatewideRoutes on RouteID with FromMeasure/ToMeasure in miles."
+}
