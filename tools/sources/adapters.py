@@ -1,0 +1,146 @@
+"""Config-driven source adapters. Each returns the standard road frame (see tools/osm/build_state.build_records):
+EPSG:4326 lines with highway (road class label), surface_class (paved/unpaved/unknown), surface_source, design,
+label (road name), source_id (int), maxspeed (text or None).
+
+A source config (one per state, in data/sources/sources.json) looks like:
+
+  {"type": "arcgis", "url": ".../MapServer/18", "where": "1=1", "oid": "objectid",
+   "fields": {"name": "pstr_fulnam", "class": "rd_class", "surface": "rd_surftyp", "design": "rd_design", "speed": null},
+   "surface_map": {"paved": ["^p", "asphalt", "concrete", "chip"], "unpaved": ["^u", "gravel", "dirt", "earth"]},
+   "private_class": ["private"], "exclude": {"class": ["trail", "path"]}, "license": "...", "attribution": "..."}
+
+  {"type": "file", "url": ".../roads.zip", "layer": "roads", "fields": {...}}   # shapefile / GDB / GeoJSON / GPKG
+
+type "hpms" and "osm" need no config beyond the state. A numeric surface field can use "surface_codes":
+{"paved": [2, 3, 4], "unpaved": [1]} instead of surface_map.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import requests
+import shapely
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "osm"))
+import arcgis  # noqa: E402
+import hpms  # noqa: E402
+
+WORK = hpms.WORK
+DEFAULT_SURFACE = {"paved": [r"^p", r"asphalt", r"concrete", r"bitumin", r"chip ?seal", r"blacktop", r"hard"],
+                   "unpaved": [r"^u", r"gravel", r"dirt", r"earth", r"sand", r"natural", r"graded", r"unimproved", r"soil", r"stone"]}
+RAMP = re.compile(r"ramp|interchange|connector", re.I)
+
+
+def classify_surface(value, cfg: dict) -> str:
+    if value is None or (isinstance(value, float) and value != value):
+        return "unknown"
+    codes = cfg.get("surface_codes")
+    if codes:
+        for label in ("paved", "unpaved"):
+            if value in codes.get(label, []) or str(value) in [str(c) for c in codes.get(label, [])]:
+                return label
+        return "unknown"
+    text = str(value).strip().lower()
+    patterns = cfg.get("surface_map") or DEFAULT_SURFACE
+    if not text:
+        return "unknown"
+    for label in ("unpaved", "paved"):
+        if any(re.search(p, text, re.I) for p in patterns.get(label, [])):
+            return label
+    return "unknown"
+
+
+def to_frame(attrs: pd.DataFrame, geometries, cfg: dict, source_name: str) -> gpd.GeoDataFrame:
+    """Apply the field mapping of cfg to raw attributes and geometries (EPSG:4326)."""
+    fields = cfg.get("fields", {})
+
+    def column(key):
+        name = fields.get(key)
+        return attrs[name] if name and name in attrs.columns else pd.Series([None] * len(attrs), index=attrs.index)
+
+    label = column("name").fillna("").astype(str).str.strip()
+    cls = column("class").fillna("").astype(str).str.strip()
+    private = np.zeros(len(attrs), bool)
+    for pattern in cfg.get("private_class", ["private"]):
+        private |= cls.str.contains(pattern, case=False, regex=True).values
+    design_raw = column("design").fillna("").astype(str)
+    design = np.where(design_raw.str.contains(RAMP) | cls.str.contains(RAMP).values, "Ramp", "Single Carriageway")
+    speed = column("speed")
+    exclude = cfg.get("exclude", {}).get("class", [])
+    keep = np.ones(len(attrs), bool)
+    for pattern in exclude:
+        keep &= ~cls.str.contains(pattern, case=False, regex=True).values
+    surface = column("surface")
+    frame = gpd.GeoDataFrame({
+        "highway": np.where(private, "Private", np.where(cls == "", "Road", cls)),
+        "surface_class": [classify_surface(v, cfg) for v in surface],
+        "surface_source": source_name,
+        "design": design,
+        "label": label.values,
+        "source_id": np.arange(len(attrs), dtype="int64") if not fields.get("id") else attrs[fields["id"]].astype("int64").values,
+        "maxspeed": [f"{int(v)} mph" if v == v and v else None for v in pd.to_numeric(speed, errors="coerce")],
+    }, geometry=geometries, crs=4326)
+    return frame[keep & ~shapely.is_empty(frame.geometry.values)].reset_index(drop=True)
+
+
+def esri_lines(geometry):
+    paths = [p for p in (geometry or {}).get("paths", []) if len(p) >= 2]
+    if not paths:
+        return None
+    return shapely.linestrings(paths[0]) if len(paths) == 1 else shapely.multilinestrings([shapely.linestrings(p) for p in paths])
+
+
+def read_arcgis(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
+    folder = WORK / "sources" / "arcgis" / code
+    arcgis.download(cfg["url"], folder, where=cfg.get("where", "1=1"), fields=cfg.get("out_fields", "*"),
+                    oid_field=cfg.get("oid", "OBJECTID"), page_size=cfg.get("page_size"), log=log)
+    rows, geoms = [], []
+    for attrs, geometry in arcgis.read_pages(folder):
+        line = esri_lines(geometry)
+        if line is not None:
+            rows.append(attrs)
+            geoms.append(line)
+    return to_frame(pd.DataFrame(rows), geoms, cfg, cfg.get("name", "arcgis"))
+
+
+def read_file(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
+    folder = WORK / "sources" / "file" / code
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / Path(cfg["url"].split("?")[0]).name
+    if not target.exists():
+        with requests.get(cfg["url"], stream=True, headers=arcgis.HEADERS, timeout=300) as response:
+            response.raise_for_status()
+            with open(target.with_suffix(target.suffix + ".part"), "wb") as handle:
+                for chunk in response.iter_content(1 << 20):
+                    handle.write(chunk)
+        target.with_suffix(target.suffix + ".part").rename(target)
+    path = f"zip://{target}" if target.suffix == ".zip" else str(target)
+    import pyogrio
+    frame = pyogrio.read_dataframe(path, layer=cfg.get("layer"), where=cfg.get("where"))
+    frame = frame[frame.geometry.notna()].to_crs(4326)
+    frame = frame.explode(index_parts=False)
+    frame = frame[frame.geometry.geom_type == "LineString"]
+    return to_frame(pd.DataFrame(frame.drop(columns="geometry")), frame.geometry.values, cfg, cfg.get("name", "file"))
+
+
+def read_source(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
+    kind = cfg["type"]
+    if kind == "hpms":
+        hpms.download_state(code)
+        return hpms.read_state(code)
+    if kind == "arcgis":
+        return read_arcgis(code, cfg, log)
+    if kind == "file":
+        return read_file(code, cfg, log)
+    raise ValueError(f"unknown source type {kind}")

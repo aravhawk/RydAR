@@ -103,7 +103,7 @@ def read_highways(pbf: Path) -> gpd.GeoDataFrame:
     for key in WANTED_TAGS:
         frame[key] = tags.map(lambda d, key=key: d.get(key))
     frame = frame[frame["area"].ne("yes") & frame.geometry.notna()].copy()
-    frame["osm_id"] = frame["osm_id"].astype("int64")
+    frame["source_id"] = frame["osm_id"].astype("int64")
     pair = [surface_of(s, h) for s, h in zip(frame["surface"], frame["highway"])]
     frame["surface_class"] = [p[0] for p in pair]
     frame["surface_source"] = [p[1] for p in pair]
@@ -162,7 +162,8 @@ def detect_zone(ways: gpd.GeoDataFrame, epsg: int, state: str) -> pd.DataFrame:
     tree = shapely.STRtree(utm.geometry.values)
     nearest = tree.query_nearest(shapely.points(pmin), max_distance=30.0, all_matches=False)
     way_for = dict(zip(nearest[0].tolist(), nearest[1].tolist()))
-    osm_id = utm["osm_id"].values
+    source_id = utm["source_id"].values
+    row_source = utm["src"].values if "src" in utm.columns else np.full(len(utm), "osm")
     source = utm["surface_source"].values
     maxspeed = utm["maxspeed"].values
     records = []
@@ -181,7 +182,8 @@ def detect_zone(ways: gpd.GeoDataFrame, epsg: int, state: str) -> pd.DataFrame:
             "min_lat": min(p[1] for p in coords), "max_lat": max(p[1] for p in coords),
             "min_lon": min(p[0] for p in coords), "max_lon": max(p[0] for p in coords),
             "coordinates_json": json.dumps(coords, separators=(",", ":")),
-            "osm_way_id": None if way is None else int(osm_id[way]),
+            "source_id": None if way is None else int(source_id[way]),
+            "src": None if way is None else str(row_source[way]),
             "surface_source": None if way is None else source[way],
             "maxspeed": speed if isinstance(speed, str) else None,
         })
@@ -193,7 +195,8 @@ CREATE TABLE curve_extra (
   id TEXT PRIMARY KEY,
   state TEXT NOT NULL,
   county_fips TEXT NOT NULL,
-  osm_way_id INTEGER,
+  source TEXT NOT NULL,
+  source_id INTEGER,
   highway TEXT NOT NULL,
   surface_source TEXT,
   vert_spacing_m REAL
@@ -202,19 +205,29 @@ CREATE TABLE curve_extra (
 
 
 def build_state(code: str, pbf: Path | None = None, out_dir: Path | None = None) -> dict:
-    """Build one state's records file. Returns the stats dict (also written next to the file)."""
+    """Build one state's records file from its OSM extract. Returns the stats dict (also written next to the file)."""
     t0 = time.time()
     pbf = pbf or download.download_state(code)
-    out_dir = out_dir or WORK / "records"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    stats = {"state": code, "extract": pbf.name, "extract_bytes": pbf.stat().st_size}
+    stats = {"state": code, "source": "osm", "extract": pbf.name, "extract_bytes": pbf.stat().st_size}
     info = pbf.with_suffix(".json")
     if info.exists():
         meta = json.loads(info.read_text())
         stats.update(extract_sha256=meta.get("sha256"), extract_last_modified=meta.get("last_modified"))
     ways = read_highways(pbf)
+    return build_records(code, ways, out_dir or WORK / "records", stats, "osm", t0)
+
+
+def build_records(code: str, ways: gpd.GeoDataFrame, out_dir: Path, stats: dict, source: str, t0: float) -> dict:
+    """Detect curves in a standard road frame and write the state's records file.
+
+    ways: EPSG:4326 lines with highway (class label), surface_class, surface_source, design, label (road name),
+    source_id (int, the source's own feature id) and maxspeed (text or None). Every source adapter returns this shape.
+    """
+    out_dir.mkdir(parents=True, exist_ok=True)
     stats["ways"] = len(ways)
     stats["way_km"] = float(shapely.length(ways.to_crs(5070).geometry.values).sum() / 1000)
+    stats["vertices"] = int(shapely.get_num_coordinates(ways.geometry.values).sum())
+    stats["vertices_per_km"] = round(stats["vertices"] / stats["way_km"], 2) if stats["way_km"] else None
     stats["t_read_s"] = round(time.time() - t0, 1)
     log(f"{code}: {len(ways)} ways read in {stats['t_read_s']}s")
     first = shapely.get_point(ways.geometry.values, 0)
@@ -244,9 +257,9 @@ def build_state(code: str, pbf: Path | None = None, out_dir: Path | None = None)
             table["quality_flags"], table["maxspeed"], table["lat"], table["lon"], table["min_lat"], table["max_lat"],
             table["min_lon"], table["max_lon"], table["coordinates_json"],
         ))
-        connection.executemany("INSERT INTO curve_extra VALUES (?,?,?,?,?,?,?)", zip(
-            ids, [code] * len(ids), county["STATEFP"] + county["COUNTYFP"], table["osm_way_id"], table["rd_class"],
-            table["surface_source"], table["vert_spacing_m"],
+        connection.executemany("INSERT INTO curve_extra VALUES (?,?,?,?,?,?,?,?)", zip(
+            ids, [code] * len(ids), county["STATEFP"] + county["COUNTYFP"], table["src"].fillna(source), table["source_id"],
+            table["rd_class"], table["surface_source"], table["vert_spacing_m"],
         ))
         connection.commit()
         stats["curves"] += len(table)
