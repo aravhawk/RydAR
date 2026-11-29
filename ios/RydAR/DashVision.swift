@@ -16,12 +16,51 @@ enum DashPreference {
     }
 }
 
+/// Second dash model. Off unless `rydar.dashModelV2` is set, and there is no screen for it. A missing key is off.
+/// With the flag on and `RoadSurfaceV2.mlmodelc` in the bundle, the camera loads it instead of `RoadSurface` and
+/// turns on abstaining (`DashAbstain.v2`). Without the file the flag does nothing and the shipped model runs
+/// exactly as before.
+enum DashModelPreference {
+    static let key = "rydar.dashModelV2"
+    static let resource = "RoadSurfaceV2"
+
+    static var isOn: Bool {
+        UserDefaults.standard.bool(forKey: key)
+    }
+
+    static func isBundled(_ bundle: Bundle = .main) -> Bool {
+        bundle.url(forResource: resource, withExtension: "mlmodelc") != nil
+    }
+
+    /// The abstain thresholds that go with the model that is actually in use.
+    static func abstain(_ bundle: Bundle = .main) -> DashAbstain {
+        isOn && isBundled(bundle) ? .v2 : .off
+    }
+}
+
+/// Per-head confidence below which a frame is "unsure": it casts no vote for any class. An unsure frame is
+/// never read as paved, as dry, or as smooth, and never as unpaved, wet, or severe either. It only takes a slot
+/// in the six-frame window, so it can delay or block a reading and cannot create one. A head with no threshold
+/// (`nil`) never abstains, which is how the shipped model runs.
+struct DashAbstain: Equatable {
+    var material: Double?
+    var friction: Double?
+    var uneven: Double?
+
+    static let off = DashAbstain(material: nil, friction: nil, uneven: nil)
+    /// Calibrated V2 probabilities (temperature scaled on held-out validation days). The values come from the
+    /// risk-coverage curves in docs/results/ws17-dash-model.md.
+    static let v2 = DashAbstain(material: 0.55, friction: 0.55, uneven: 0.55)
+}
+
 extension VisionCaution {
     static let quiet = VisionCaution(standingWaterOrSnow: false, severeUnevenOnPaved: false)
 }
 
 /// Output order of the bundled model: the training heads, not a second label set.
 enum DashHead {
+    /// A frame whose top probability is below the abstain threshold. Not an index into any head.
+    static let unsure = -1
     static let materialPaved = 0
     static let materialUnpaved = 1
     static let materialCantTell = 2
@@ -61,6 +100,7 @@ struct DashConsensus {
     static let maxHold: TimeInterval = 60
     var minimumConfidence: Double = DriveRules.cameraConfidence
     var role: DashConsensusRole = .symmetric
+    var abstainBelow: Double?
     private(set) var votes: [DashVote] = []
     private var unpavedProbabilities: [Double] = []
     private var label: Int?
@@ -72,15 +112,17 @@ struct DashConsensus {
     private var heldSince: Date?
     private var materialDecision: DashVote?
 
-    init(minimumConfidence: Double = DriveRules.cameraConfidence, role: DashConsensusRole = .symmetric) {
+    init(minimumConfidence: Double = DriveRules.cameraConfidence, role: DashConsensusRole = .symmetric, abstainBelow: Double? = nil) {
         self.minimumConfidence = minimumConfidence
         self.role = role
+        self.abstainBelow = abstainBelow
     }
 
     mutating func observe(_ probabilities: [Float], now: Date = Date()) -> DashVote? {
         releaseExpiredHold(now)
         guard let best = probabilities.enumerated().max(by: { $0.element < $1.element }) else { return nil }
-        votes.append(DashVote(label: best.offset, confidence: Double(best.element)))
+        let unsure = abstainBelow.map { Double(best.element) < $0 } ?? false
+        votes.append(DashVote(label: unsure ? DashHead.unsure : best.offset, confidence: Double(best.element)))
         if role == .material {
             let unpaved = probabilities.count > DashHead.materialUnpaved
                 ? Double(probabilities[DashHead.materialUnpaved])
@@ -148,7 +190,7 @@ struct DashConsensus {
     private func symmetricAccepted() -> DashVote? {
         guard votes.count == Self.window else { return nil }
         var grouped: [Int: [Double]] = [:]
-        for vote in votes {
+        for vote in votes where vote.label != DashHead.unsure {
             grouped[vote.label, default: []].append(vote.confidence)
         }
         guard let winner = grouped.max(by: { $0.value.count < $1.value.count }),
@@ -216,9 +258,15 @@ struct DashConsensus {
 }
 
 struct DashWindows {
-    var material = DashConsensus(minimumConfidence: DriveRules.materialConfidence, role: .material)
-    var friction = DashConsensus()
-    var uneven = DashConsensus()
+    var material: DashConsensus
+    var friction: DashConsensus
+    var uneven: DashConsensus
+
+    init(abstain: DashAbstain = .off) {
+        material = DashConsensus(minimumConfidence: DriveRules.materialConfidence, role: .material, abstainBelow: abstain.material)
+        friction = DashConsensus(abstainBelow: abstain.friction)
+        uneven = DashConsensus(abstainBelow: abstain.uneven)
+    }
 
     mutating func observe(material: [Float], friction: [Float], uneven: [Float]) -> (DashVote?, DashVote?, DashVote?) {
         (
@@ -317,7 +365,7 @@ func cameraLabel(for materialIndex: Int) -> CameraLabel? {
         return .paved
     case DashHead.materialUnpaved:
         return .unpaved
-    case DashHead.materialCantTell:
+    case DashHead.materialCantTell, DashHead.unsure:
         return .cantTell
     default:
         return nil
