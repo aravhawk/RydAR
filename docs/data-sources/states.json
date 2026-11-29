@@ -1,0 +1,318 @@
+{
+ "schema_version": 1,
+ "national": {
+  "hpms": {
+   "name": "Highway Performance Monitoring System (HPMS) 2024, NTAD release",
+   "publisher": "FHWA Office of Highway Policy Information, distributed by BTS (NTAD)",
+   "landing_url": "https://catalog.data.gov/dataset/highway-performance-monitoring-system-hpms-2024",
+   "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+   "format": "Zipped file geodatabase, one feature class per state (HPMS_FULL_<ST>_2024), 2,623,940,113 bytes",
+   "endpoint_check": {
+    "http_status": 200,
+    "checked": "2026-11-29",
+    "method": "HEAD with redirects; content-length 2623940113"
+   },
+   "per_state_services": {
+    "url_pattern": "https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_<ST>_<YEAR>/FeatureServer/0",
+    "years": "2020, 2022, 2023, 2024, 2025 (52 services each for 2022/2024/2025); ARNOLD_<ST>_2019 geometry-only services also listed",
+    "check": "Folder listing GET 200 on 2026-11-29, but every layer request returned HTTP-200 JSON error 500 'The connection attempt failed.' (3 tries, AR/DC). Treat as currently unavailable."
+   },
+   "license": {
+    "stated": true,
+    "text": "This NTAD dataset is a work of the United States government as defined in 17 U.S.C. § 101 and as such are not protected by any U.S. copyrights. This work is available for unrestricted public use.",
+    "attribution": "Acknowledgment of the Federal Highway Administration (FHWA) and the Bureau of Transportation Statistics (BTS) [distributor].",
+    "source_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2?f=json"
+   },
+   "coverage": "ARNOLD geometry is required (23 CFR 420/HPMS 2014 rule) to cover all public roads including locals (f_system 7); attributes on locals are sparse. Measured on HPMS_FULL_DC_2024: 14,560 features, 1,232.0 miles, 733.3 local miles; surface_type is coded on 37.4% of all miles but 0.1% of local miles; speed_limit 22.1% all / 0.0% local; curves_a..f coded on 15.98% of miles.",
+   "fields": "route_id, begin_point, end_point, f_system, routename, routenumber, facility_type (1 = one-way), ownership, through_lanes, speed_limit, surface_type, aadt, iri, curves_a..curves_f, grades_a..grades_f, terrain_type, sample_id, ... (106 fields)",
+   "surface": "surface_type HPMS codes (Field Manual): 1 unpaved, 2 bituminous, 3 JPCP, 4 JRCP, 5 CRCP, 6 AC overlay on AC, 7 AC overlay on JPCP/composite, 8-11 other composite/unbonded overlay; required on NHS and sample panel only.",
+   "curves": "curves_a..curves_f = length of the section in each curvature class (A under 3.5 degrees ... F 28 degrees or more), reported only for sample-panel sections on paved rural arterials/major collectors and urban principal/minor arterials. It is a per-section histogram, not a per-curve radius inventory.",
+   "reproduce": "python3 -I docs/data-sources/tools/httpzip.py <url> lists the zip; extract HPMS2024.gdb system tables a00000001-a0000000a, gdb, timestamps and the target a000000NN.* files; then python docs/data-sources/tools/hpms_profile.py HPMS2024.gdb HPMS_FULL_DC_2024 (pyogrio). DC is a00000012 (4.87 MB)."
+  },
+  "tiger": {
+   "name": "Census TIGER/Line 2025 All Roads (county files)",
+   "publisher": "U.S. Census Bureau",
+   "landing_url": "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html",
+   "endpoint_url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+   "format": "Shapefile per county (tl_2025_<SSCCC>_roads.zip), 3,233 county zips",
+   "endpoint_check": {
+    "http_status": 200,
+    "checked": "2026-11-29",
+    "method": "GET directory listing; HEAD tl_2025_05001_roads.zip 200"
+   },
+   "license": {
+    "stated": false,
+    "text": "Census TIGER/Line is a U.S. federal government work (17 U.S.C. § 105); no license file is published with the downloads. Verify the Census technical documentation before redistribution claims.",
+    "source_url": "https://www.census.gov/programs-surveys/geography/technical-documentation/complete-technical-documentation/tiger-geo-line.html"
+   },
+   "coverage": "All roads incl. private/4WD (MTFCC S1100-S1780); no surface, speed or one-way attributes.",
+   "fields": "LINEARID, FULLNAME, RTTYP, MTFCC"
+  },
+  "osm": {
+   "name": "OpenStreetMap via Geofabrik (current Rydar source)",
+   "endpoint_url": "https://download.geofabrik.de/north-america/us/<state>-latest.osm.pbf",
+   "license": "ODbL 1.0",
+   "fields": "highway, surface (where tagged), maxspeed, oneway, name"
+  }
+ },
+ "states": [
+  {
+   "state": "AL",
+   "status": "pending"
+  },
+  {
+   "state": "AK",
+   "status": "pending"
+  },
+  {
+   "state": "AZ",
+   "status": "pending"
+  },
+  {
+   "state": "AR",
+   "name": "Arkansas",
+   "tier": "A",
+   "status": "verified",
+   "primary": {
+    "name": "Arkansas Centerline File (ROADS_ACF)",
+    "publisher": "Arkansas GIS Office (Division of GIS), compiled under the Arkansas GIS Board ACF Standard",
+    "landing_url": "https://geodata.gis.arkansas.gov/pages/arkansas-centerline-file-acf",
+    "endpoint_url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18",
+    "format": "ArcGIS MapServer layer (query enabled)",
+    "endpoint_check": {
+     "http_status": 200,
+     "checked": "2026-11-29",
+     "method": "GET ?f=json and /query returnCountOnly"
+    },
+    "license": {
+     "stated": false,
+     "text": "No license stated. The publisher metadata only says \"See access and use constraints information.\" and \"Refer to distribution liability in this document.\"; the exported metadata page contains no distribution-liability text.",
+     "source_url": "https://gis.arkansas.gov/metadata/HTML/asdi.transportation.ROADS_ACF_export.html"
+    },
+    "bulk_download": "maxRecordCount 200 with resultOffset pagination; 458,050 features, so about 2,300 requests. The Arkansas GIS Office download page (https://gis.arkansas.gov/download/) also offers file downloads.",
+    "feature_count": 458050,
+    "coverage": {
+     "all_public_roads": true,
+     "evidence": "Publisher description: 'road centerline of all clearly defined passages through which a vehicle may travel', built county by county to the ACF Standard (10 m horizontal accuracy)."
+    },
+    "vertex_density": {
+     "median_spacing_m": 23.8,
+     "vertices_per_km": 21.8,
+     "sample_km": 145.4,
+     "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+    },
+    "surface": {
+     "field": "rd_surftyp",
+     "values": "Free text, mostly 'Paved' (231,458), 'Unpaved' (108,988), 'P' (24,735), 'U' (9,915), plus 'Paved: Asphalt', 'Paved: Chip Seal', 'Unpaved: Gravel' and ~20 spelling variants; 7,470 empty strings."
+    },
+    "fields": {
+     "name": "pstr_fulnam",
+     "class": "rd_class",
+     "speed_limit": null,
+     "oneway": "log_direct (direction of digitising, not a one-way flag)",
+     "other": "ah_route/ah_section/ah_blm/ah_elm (ARDOT LRS), rd_design, cn_l_fips/cn_r_fips"
+    },
+    "updated": "Service exposes no lastEditDate; metadata page has no edition date."
+   },
+   "fallback": {
+    "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+    "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+    "reason": "Public-domain federal copy of the ARDOT all-roads LRS; OSM fills private and new roads."
+   },
+   "curve_inventory": {
+    "available": false,
+    "where_looked": "ARDOT and Arkansas GIS Office REST folders (Transportation MapServer); HPMS curves_a..f exist only on sample sections (see national.hpms)."
+   },
+   "recommendation": "Use ROADS_ACF as the primary (current Rydar source); HPMS/OSM only for gap fill.",
+   "notes": "This is the reference row that defines tier A."
+  },
+  {
+   "state": "CA",
+   "status": "pending"
+  },
+  {
+   "state": "CO",
+   "status": "pending"
+  },
+  {
+   "state": "CT",
+   "status": "pending"
+  },
+  {
+   "state": "DE",
+   "status": "pending"
+  },
+  {
+   "state": "DC",
+   "status": "pending"
+  },
+  {
+   "state": "FL",
+   "status": "pending"
+  },
+  {
+   "state": "GA",
+   "status": "pending"
+  },
+  {
+   "state": "HI",
+   "status": "pending"
+  },
+  {
+   "state": "ID",
+   "status": "pending"
+  },
+  {
+   "state": "IL",
+   "status": "pending"
+  },
+  {
+   "state": "IN",
+   "status": "pending"
+  },
+  {
+   "state": "IA",
+   "status": "pending"
+  },
+  {
+   "state": "KS",
+   "status": "pending"
+  },
+  {
+   "state": "KY",
+   "status": "pending"
+  },
+  {
+   "state": "LA",
+   "status": "pending"
+  },
+  {
+   "state": "ME",
+   "status": "pending"
+  },
+  {
+   "state": "MD",
+   "status": "pending"
+  },
+  {
+   "state": "MA",
+   "status": "pending"
+  },
+  {
+   "state": "MI",
+   "status": "pending"
+  },
+  {
+   "state": "MN",
+   "status": "pending"
+  },
+  {
+   "state": "MS",
+   "status": "pending"
+  },
+  {
+   "state": "MO",
+   "status": "pending"
+  },
+  {
+   "state": "MT",
+   "status": "pending"
+  },
+  {
+   "state": "NE",
+   "status": "pending"
+  },
+  {
+   "state": "NV",
+   "status": "pending"
+  },
+  {
+   "state": "NH",
+   "status": "pending"
+  },
+  {
+   "state": "NJ",
+   "status": "pending"
+  },
+  {
+   "state": "NM",
+   "status": "pending"
+  },
+  {
+   "state": "NY",
+   "status": "pending"
+  },
+  {
+   "state": "NC",
+   "status": "pending"
+  },
+  {
+   "state": "ND",
+   "status": "pending"
+  },
+  {
+   "state": "OH",
+   "status": "pending"
+  },
+  {
+   "state": "OK",
+   "status": "pending"
+  },
+  {
+   "state": "OR",
+   "status": "pending"
+  },
+  {
+   "state": "PA",
+   "status": "pending"
+  },
+  {
+   "state": "RI",
+   "status": "pending"
+  },
+  {
+   "state": "SC",
+   "status": "pending"
+  },
+  {
+   "state": "SD",
+   "status": "pending"
+  },
+  {
+   "state": "TN",
+   "status": "pending"
+  },
+  {
+   "state": "TX",
+   "status": "pending"
+  },
+  {
+   "state": "UT",
+   "status": "pending"
+  },
+  {
+   "state": "VT",
+   "status": "pending"
+  },
+  {
+   "state": "VA",
+   "status": "pending"
+  },
+  {
+   "state": "WA",
+   "status": "pending"
+  },
+  {
+   "state": "WV",
+   "status": "pending"
+  },
+  {
+   "state": "WI",
+   "status": "pending"
+  },
+  {
+   "state": "WY",
+   "status": "pending"
+  }
+ ]
+}

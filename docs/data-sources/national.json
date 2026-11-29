@@ -1,0 +1,55 @@
+{
+ "hpms": {
+  "name": "Highway Performance Monitoring System (HPMS) 2024, NTAD release",
+  "publisher": "FHWA Office of Highway Policy Information, distributed by BTS (NTAD)",
+  "landing_url": "https://catalog.data.gov/dataset/highway-performance-monitoring-system-hpms-2024",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "format": "Zipped file geodatabase, one feature class per state (HPMS_FULL_<ST>_2024), 2,623,940,113 bytes",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "HEAD with redirects; content-length 2623940113"
+  },
+  "per_state_services": {
+   "url_pattern": "https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_<ST>_<YEAR>/FeatureServer/0",
+   "years": "2020, 2022, 2023, 2024, 2025 (52 services each for 2022/2024/2025); ARNOLD_<ST>_2019 geometry-only services also listed",
+   "check": "Folder listing GET 200 on 2026-11-29, but every layer request returned HTTP-200 JSON error 500 'The connection attempt failed.' (3 tries, AR/DC). Treat as currently unavailable."
+  },
+  "license": {
+   "stated": true,
+   "text": "This NTAD dataset is a work of the United States government as defined in 17 U.S.C. § 101 and as such are not protected by any U.S. copyrights. This work is available for unrestricted public use.",
+   "attribution": "Acknowledgment of the Federal Highway Administration (FHWA) and the Bureau of Transportation Statistics (BTS) [distributor].",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2?f=json"
+  },
+  "coverage": "ARNOLD geometry is required (23 CFR 420/HPMS 2014 rule) to cover all public roads including locals (f_system 7); attributes on locals are sparse. Measured on HPMS_FULL_DC_2024: 14,560 features, 1,232.0 miles, 733.3 local miles; surface_type is coded on 37.4% of all miles but 0.1% of local miles; speed_limit 22.1% all / 0.0% local; curves_a..f coded on 15.98% of miles.",
+  "fields": "route_id, begin_point, end_point, f_system, routename, routenumber, facility_type (1 = one-way), ownership, through_lanes, speed_limit, surface_type, aadt, iri, curves_a..curves_f, grades_a..grades_f, terrain_type, sample_id, ... (106 fields)",
+  "surface": "surface_type HPMS codes (Field Manual): 1 unpaved, 2 bituminous, 3 JPCP, 4 JRCP, 5 CRCP, 6 AC overlay on AC, 7 AC overlay on JPCP/composite, 8-11 other composite/unbonded overlay; required on NHS and sample panel only.",
+  "curves": "curves_a..curves_f = length of the section in each curvature class (A under 3.5 degrees ... F 28 degrees or more), reported only for sample-panel sections on paved rural arterials/major collectors and urban principal/minor arterials. It is a per-section histogram, not a per-curve radius inventory.",
+  "reproduce": "python3 -I docs/data-sources/tools/httpzip.py <url> lists the zip; extract HPMS2024.gdb system tables a00000001-a0000000a, gdb, timestamps and the target a000000NN.* files; then python docs/data-sources/tools/hpms_profile.py HPMS2024.gdb HPMS_FULL_DC_2024 (pyogrio). DC is a00000012 (4.87 MB)."
+ },
+ "tiger": {
+  "name": "Census TIGER/Line 2025 All Roads (county files)",
+  "publisher": "U.S. Census Bureau",
+  "landing_url": "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html",
+  "endpoint_url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+  "format": "Shapefile per county (tl_2025_<SSCCC>_roads.zip), 3,233 county zips",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET directory listing; HEAD tl_2025_05001_roads.zip 200"
+  },
+  "license": {
+   "stated": false,
+   "text": "Census TIGER/Line is a U.S. federal government work (17 U.S.C. § 105); no license file is published with the downloads. Verify the Census technical documentation before redistribution claims.",
+   "source_url": "https://www.census.gov/programs-surveys/geography/technical-documentation/complete-technical-documentation/tiger-geo-line.html"
+  },
+  "coverage": "All roads incl. private/4WD (MTFCC S1100-S1780); no surface, speed or one-way attributes.",
+  "fields": "LINEARID, FULLNAME, RTTYP, MTFCC"
+ },
+ "osm": {
+  "name": "OpenStreetMap via Geofabrik (current Rydar source)",
+  "endpoint_url": "https://download.geofabrik.de/north-america/us/<state>-latest.osm.pbf",
+  "license": "ODbL 1.0",
+  "fields": "highway, surface (where tagged), maxspeed, oneway, name"
+ }
+}
