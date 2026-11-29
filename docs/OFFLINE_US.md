@@ -122,7 +122,7 @@ flipped warning in 24,000 synthetic drives documented in `docs/results/ws11-offl
 - `curve(id:)`: the store remembers where every curve of a block it has decoded lives, so a curve the app just saw (a map tap,
   a debrief row, a pass from this trip) is found with one cached block: p50 0.25 ms, p95 0.30 ms on Linux for the whole US,
   well under the 5 ms target. An id the store has not seen this session (for example the first lookup after a cold start)
-  scans the blocks of the id's county: p50 about 180 ms (SQLite 1.7 ms). A precise id locator would remove that, but an
+  scans the blocks of the id's county: p50 about 180 ms (SQLite 0.05 to 1.7 ms, depending on its page cache). A precise id locator would remove that, but an
   estimate from the CT and NC exports puts it at about 0.75 bytes per curve (about 5 MB for the US), over the 1 MB budget, so it
   was not built. A per-block index range prunes almost nothing (about 90 of 4,600 blocks stay candidates in NC).
 - `searchRoads` scans the name table: p50 88 ms (SQLite 23 ms).
