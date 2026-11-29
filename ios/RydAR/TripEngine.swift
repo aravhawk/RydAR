@@ -110,14 +110,13 @@ enum Geo {
             }
         }
         let error: Double
+        let tangentError = min(headingError(courseDegrees, bestTangent), headingError(courseDegrees, opposite(bestTangent)))
         if bestDistance < DriveRules.onCurveMeters {
-            let forward = headingError(courseDegrees, bestTangent)
-            let backward = headingError(courseDegrees, opposite(bestTangent))
-            error = min(forward, backward)
+            error = tangentError
         } else {
             error = headingError(courseDegrees, bearing(east: bestEast, north: bestNorth))
         }
-        return CurveSight(distanceMeters: bestDistance, headingError: error)
+        return CurveSight(distanceMeters: bestDistance, headingError: error, tangentError: points.count == 1 ? 0 : tangentError)
     }
 
     static func headingError(_ course: Double, _ bearing: Double) -> Double {
@@ -152,6 +151,9 @@ enum Geo {
 struct CurveSight {
     var distanceMeters: Double
     var headingError: Double
+    /// Angle between the car's course and the curve's own line at its nearest point, either way along it.
+    /// Zero for a curve with a single point, which has no line.
+    var tangentError: Double = 0
 }
 
 struct LocationFix: Equatable {
@@ -350,13 +352,8 @@ func locationBanner(authorization: CLAuthorizationStatus, accuracy: CLAccuracyAu
 
 func canWarn(on curve: Curve) -> Bool {
     if !curve.qualityFlags.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return false }
-    if curve.radiusFeet < 50 { return false }
-    return passesRoadScreens(curve)
-}
-
-/// The road-type screens of `canWarn`: closed loops, private roads, and ramps.
-func passesRoadScreens(_ curve: Curve) -> Bool {
     if curve.closedLoop { return false }
+    if curve.radiusFeet < 50 { return false }
     if curve.roadClass.range(of: "private", options: .caseInsensitive) != nil { return false }
     if curve.roadClass.range(of: "ramp", options: .caseInsensitive) != nil { return false }
     if isRampDesign(curve.roadDesign) { return false }
@@ -381,6 +378,8 @@ struct TripMatcher {
     /// Vehicle, alert level, wet road. Only ever makes a warning earlier or the advice lower.
     var engineContext = EngineContext.standard
     var sharpTurnEnabled = false
+    /// Off by default. See `CrossingGuard`.
+    var crossingGuardEnabled = false
     private var sharpTurns = SharpTurnTracker()
 
     private var streakID: String?
@@ -830,7 +829,8 @@ struct TripMatcher {
             let sideways = geometry.distanceMeters * sin(geometry.headingError * .pi / 180)
             let onThisRoad = geometry.distanceMeters < DriveRules.onCurveMeters
                 || sideways <= max(DriveRules.lateralFloorMeters, geometry.distanceMeters * DriveRules.lateralFraction)
-            let confidence = ahead && onThisRoad ? max(0, cos(geometry.headingError * .pi / 180)) : 0
+            let aligned = !crossingGuardEnabled || CrossingGuard.keepsMatch(distanceMeters: geometry.distanceMeters, tangentError: geometry.tangentError)
+            let confidence = ahead && onThisRoad && aligned ? max(0, cos(geometry.headingError * .pi / 180)) : 0
             let fused = fuseSurface(fileLabel: curve.surface, camera: cameraUsed, threshold: DriveRules.materialConfidence)
             let baseRange = screeningRange(radiusFeet: curve.radiusFeet, surface: fused.0, tread: tread)
             let effective = effectiveSpeedMPH(speedMps: speed, accuracyMps: max(0, fix.speedAccuracyMps))
@@ -1194,6 +1194,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         let nearby = explicit ?? nearbyCurves(for: fix)
         matcher.engineContext = engineContextOverride ?? EngineContext.current()
         matcher.sharpTurnEnabled = SharpTurnFlag.isEnabled()
+        matcher.crossingGuardEnabled = CrossingGuard.isEnabled()
         var update = matcher.ingest(
             fix: fix,
             nearby: nearby,

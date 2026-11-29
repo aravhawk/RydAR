@@ -722,6 +722,17 @@ final class EngineContextTests: XCTestCase {
         XCTAssertTrue(canWarn(on: line(id: "ok", north: 100)))
     }
 
+    func testTheSharpTurnRoadScreensAgreeWithCanWarn() {
+        var g = PRNG(state: 15_008)
+        let classes = ["County", "State", "Private", "private road", "Ramp", "Municipal", "Federal", ""]
+        let designs = ["Single Carriageway", "Dual Carriageway", "Frontage Road", "At-Grade Ramp", "Roundabout", "", "SC", "Slip Road"]
+        for index in 0..<2_000 {
+            var curve = line(id: "r\(index)", north: 100, radius: g.range(55, 400), roadClass: classes[g.int(classes.count)], closedLoop: g.flip(0.2))
+            curve.roadDesign = designs[g.int(designs.count)]
+            XCTAssertEqual(canWarn(on: curve), SharpTurnCaution.passesRoadScreens(curve), "case \(index) \(curve.roadClass) \(curve.roadDesign)")
+        }
+    }
+
     func testAHairpinGetsOneGenericCautionWithNoNumberInIt() {
         let updates = drive(curves: [hairpin()], speed: 15, sharp: true)
         let heard = spoken(updates)

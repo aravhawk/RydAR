@@ -41,6 +41,16 @@ enum SharpTurnCaution {
         guard curve.deflectionDegrees.isFinite, curve.deflectionDegrees >= minimumDeflectionDegrees else { return false }
         return passesRoadScreens(curve)
     }
+
+    /// The closed-loop, private-road, and ramp screens of canWarn, repeated here so canWarn itself
+    /// stays untouched. A test pins the two together.
+    static func passesRoadScreens(_ curve: Curve) -> Bool {
+        if curve.closedLoop { return false }
+        if curve.roadClass.range(of: "private", options: .caseInsensitive) != nil { return false }
+        if curve.roadClass.range(of: "ramp", options: .caseInsensitive) != nil { return false }
+        if isRampDesign(curve.roadDesign) { return false }
+        return true
+    }
 }
 
 /// Follows hairpin candidates the way the numeric path follows curves: a match must hold for three
