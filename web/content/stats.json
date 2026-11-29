@@ -1,0 +1,433 @@
+{
+  "schema_version": 1,
+  "generated_by": "python3 tools/stats/generate_stats.py",
+  "definitions": {
+    "curve": "A curve the app can warn for: a bend of the Arkansas GIS Office road centerlines, tighter than 600 ft in radius, that passes canWarn(on:) in ios/RydAR/TripEngine.swift.",
+    "excluded_from_curve_count": [
+      "closed loops (start and end meet)",
+      "ramps, traffic circles and connector roads, by road design or road class",
+      "radius under 50 ft",
+      "centerlines sampled more coarsely than 25 m between vertices",
+      "road class Private"
+    ],
+    "paved": "Surface label that roadSurface(from:) in ios/RydAR/Screening.swift reads as paved (p, paved, paved: asphalt, asphalt, concrete, chip seal and the like).",
+    "unpaved": "Every other label: unpaved, gravel, dirt, unknown or blank. The app treats an unrecorded surface as unpaved, with the more cautious friction.",
+    "database_rows": "Every bend row in the shipped curves.sqlite, whether or not the app can warn for it."
+  },
+  "generated_from": {
+    "AR": {
+      "database": "ios/RydAR/curves.sqlite",
+      "database_sha256": "9bb073ecafb0ca22b8a00a108899e47bf23eb85b2a9952e4710c7253ad95f959",
+      "database_bytes": 92467200,
+      "public_map_sha256": {
+        "curves-arkansas-1.geojson": "fbf5f5287b087cd0b6bc7b98c499a6154031ff6828d62c45d7a248b66a55949e",
+        "curves-arkansas-2.geojson": "bbfcd8e6a98688e5ee8be3df7bff5537f9f60de673377c69f3ea98e360a4c33d",
+        "curves-arkansas-3.geojson": "497221566c9dd0ad13ea889a81df98cf3268c860b94f7f3b34f87b89f3ce1ba6",
+        "curves-arkansas-4.geojson": "7b14872d0ced7100fa8b96ed9c233d5e7603ea8d86699188ecdc75301478d85d"
+      }
+    }
+  },
+  "total": {
+    "database_rows": 168357,
+    "curves": 153309,
+    "paved": 48723,
+    "unpaved": 104586,
+    "states": 1,
+    "counties": 75
+  },
+  "states": {
+    "AR": {
+      "name": "Arkansas",
+      "database_rows": 168357,
+      "curves": 153309,
+      "paved": 48723,
+      "unpaved": 104586,
+      "county_count": 75,
+      "excluded_rows": {
+        "closed_loop": 1186,
+        "ramp_circle_connector": 154,
+        "lt50ft_corner_or_hairpin": 723,
+        "sparse_vertices_gt25m": 11471,
+        "private_road": 1495,
+        "ramp_road_class": 19
+      },
+      "counties": {
+        "Arkansas": {
+          "curves": 738,
+          "paved": 186,
+          "unpaved": 552
+        },
+        "Ashley": {
+          "curves": 1420,
+          "paved": 361,
+          "unpaved": 1059
+        },
+        "Baxter": {
+          "curves": 3859,
+          "paved": 1697,
+          "unpaved": 2162
+        },
+        "Benton": {
+          "curves": 5790,
+          "paved": 3835,
+          "unpaved": 1955
+        },
+        "Boone": {
+          "curves": 3257,
+          "paved": 810,
+          "unpaved": 2447
+        },
+        "Bradley": {
+          "curves": 753,
+          "paved": 172,
+          "unpaved": 581
+        },
+        "Calhoun": {
+          "curves": 537,
+          "paved": 114,
+          "unpaved": 423
+        },
+        "Carroll": {
+          "curves": 3471,
+          "paved": 1,
+          "unpaved": 3470
+        },
+        "Chicot": {
+          "curves": 303,
+          "paved": 128,
+          "unpaved": 175
+        },
+        "Clark": {
+          "curves": 1947,
+          "paved": 949,
+          "unpaved": 998
+        },
+        "Clay": {
+          "curves": 508,
+          "paved": 33,
+          "unpaved": 475
+        },
+        "Cleburne": {
+          "curves": 1955,
+          "paved": 1511,
+          "unpaved": 444
+        },
+        "Cleveland": {
+          "curves": 253,
+          "paved": 84,
+          "unpaved": 169
+        },
+        "Columbia": {
+          "curves": 1159,
+          "paved": 0,
+          "unpaved": 1159
+        },
+        "Conway": {
+          "curves": 1706,
+          "paved": 11,
+          "unpaved": 1695
+        },
+        "Craighead": {
+          "curves": 1785,
+          "paved": 1360,
+          "unpaved": 425
+        },
+        "Crawford": {
+          "curves": 3626,
+          "paved": 0,
+          "unpaved": 3626
+        },
+        "Crittenden": {
+          "curves": 440,
+          "paved": 253,
+          "unpaved": 187
+        },
+        "Cross": {
+          "curves": 1237,
+          "paved": 403,
+          "unpaved": 834
+        },
+        "Dallas": {
+          "curves": 179,
+          "paved": 68,
+          "unpaved": 111
+        },
+        "Desha": {
+          "curves": 436,
+          "paved": 180,
+          "unpaved": 256
+        },
+        "Drew": {
+          "curves": 511,
+          "paved": 298,
+          "unpaved": 213
+        },
+        "Faulkner": {
+          "curves": 3132,
+          "paved": 2004,
+          "unpaved": 1128
+        },
+        "Franklin": {
+          "curves": 1329,
+          "paved": 416,
+          "unpaved": 913
+        },
+        "Fulton": {
+          "curves": 2965,
+          "paved": 611,
+          "unpaved": 2354
+        },
+        "Garland": {
+          "curves": 9443,
+          "paved": 1,
+          "unpaved": 9442
+        },
+        "Grant": {
+          "curves": 703,
+          "paved": 485,
+          "unpaved": 218
+        },
+        "Greene": {
+          "curves": 1350,
+          "paved": 211,
+          "unpaved": 1139
+        },
+        "Hempstead": {
+          "curves": 732,
+          "paved": 225,
+          "unpaved": 507
+        },
+        "Hot Spring": {
+          "curves": 1885,
+          "paved": 945,
+          "unpaved": 940
+        },
+        "Howard": {
+          "curves": 1323,
+          "paved": 397,
+          "unpaved": 926
+        },
+        "Independence": {
+          "curves": 2692,
+          "paved": 1361,
+          "unpaved": 1331
+        },
+        "Izard": {
+          "curves": 2857,
+          "paved": 0,
+          "unpaved": 2857
+        },
+        "Jackson": {
+          "curves": 718,
+          "paved": 213,
+          "unpaved": 505
+        },
+        "Jefferson": {
+          "curves": 948,
+          "paved": 682,
+          "unpaved": 266
+        },
+        "Johnson": {
+          "curves": 1197,
+          "paved": 359,
+          "unpaved": 838
+        },
+        "Lafayette": {
+          "curves": 316,
+          "paved": 178,
+          "unpaved": 138
+        },
+        "Lawrence": {
+          "curves": 386,
+          "paved": 156,
+          "unpaved": 230
+        },
+        "Lee": {
+          "curves": 756,
+          "paved": 96,
+          "unpaved": 660
+        },
+        "Lincoln": {
+          "curves": 276,
+          "paved": 144,
+          "unpaved": 132
+        },
+        "Little River": {
+          "curves": 393,
+          "paved": 111,
+          "unpaved": 282
+        },
+        "Logan": {
+          "curves": 647,
+          "paved": 274,
+          "unpaved": 373
+        },
+        "Lonoke": {
+          "curves": 930,
+          "paved": 668,
+          "unpaved": 262
+        },
+        "Madison": {
+          "curves": 3638,
+          "paved": 233,
+          "unpaved": 3405
+        },
+        "Marion": {
+          "curves": 3847,
+          "paved": 860,
+          "unpaved": 2987
+        },
+        "Miller": {
+          "curves": 778,
+          "paved": 428,
+          "unpaved": 350
+        },
+        "Mississippi": {
+          "curves": 874,
+          "paved": 444,
+          "unpaved": 430
+        },
+        "Monroe": {
+          "curves": 167,
+          "paved": 41,
+          "unpaved": 126
+        },
+        "Montgomery": {
+          "curves": 4540,
+          "paved": 645,
+          "unpaved": 3895
+        },
+        "Nevada": {
+          "curves": 789,
+          "paved": 144,
+          "unpaved": 645
+        },
+        "Newton": {
+          "curves": 3918,
+          "paved": 632,
+          "unpaved": 3286
+        },
+        "Ouachita": {
+          "curves": 1025,
+          "paved": 594,
+          "unpaved": 431
+        },
+        "Perry": {
+          "curves": 1671,
+          "paved": 393,
+          "unpaved": 1278
+        },
+        "Phillips": {
+          "curves": 822,
+          "paved": 347,
+          "unpaved": 475
+        },
+        "Pike": {
+          "curves": 4022,
+          "paved": 83,
+          "unpaved": 3939
+        },
+        "Poinsett": {
+          "curves": 1052,
+          "paved": 330,
+          "unpaved": 722
+        },
+        "Polk": {
+          "curves": 4270,
+          "paved": 734,
+          "unpaved": 3536
+        },
+        "Pope": {
+          "curves": 828,
+          "paved": 3,
+          "unpaved": 825
+        },
+        "Prairie": {
+          "curves": 422,
+          "paved": 82,
+          "unpaved": 340
+        },
+        "Pulaski": {
+          "curves": 7553,
+          "paved": 4675,
+          "unpaved": 2878
+        },
+        "Randolph": {
+          "curves": 2308,
+          "paved": 378,
+          "unpaved": 1930
+        },
+        "Saline": {
+          "curves": 5203,
+          "paved": 4623,
+          "unpaved": 580
+        },
+        "Scott": {
+          "curves": 3611,
+          "paved": 215,
+          "unpaved": 3396
+        },
+        "Searcy": {
+          "curves": 2746,
+          "paved": 470,
+          "unpaved": 2276
+        },
+        "Sebastian": {
+          "curves": 1775,
+          "paved": 1315,
+          "unpaved": 460
+        },
+        "Sevier": {
+          "curves": 668,
+          "paved": 215,
+          "unpaved": 453
+        },
+        "Sharp": {
+          "curves": 3968,
+          "paved": 1362,
+          "unpaved": 2606
+        },
+        "St. Francis": {
+          "curves": 1184,
+          "paved": 644,
+          "unpaved": 540
+        },
+        "Stone": {
+          "curves": 3536,
+          "paved": 469,
+          "unpaved": 3067
+        },
+        "Union": {
+          "curves": 1932,
+          "paved": 665,
+          "unpaved": 1267
+        },
+        "Van Buren": {
+          "curves": 4091,
+          "paved": 1234,
+          "unpaved": 2857
+        },
+        "Washington": {
+          "curves": 4902,
+          "paved": 3162,
+          "unpaved": 1740
+        },
+        "White": {
+          "curves": 2390,
+          "paved": 1205,
+          "unpaved": 1185
+        },
+        "Woodruff": {
+          "curves": 532,
+          "paved": 107,
+          "unpaved": 425
+        },
+        "Yell": {
+          "curves": 3399,
+          "paved": 0,
+          "unpaved": 3399
+        }
+      }
+    }
+  }
+}

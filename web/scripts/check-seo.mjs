@@ -3,6 +3,7 @@ import { access, readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { home, pages, site } from '../content/pages.mjs';
 import { countyPages } from '../content/counties.mjs';
+import { stats, arkansas, fmt } from '../content/stats.mjs';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const generated = countyPages();
@@ -186,4 +187,46 @@ assert.match(notFound, /<meta name="robots" content="noindex">/);
 assert.doesNotMatch(notFound, /rel="canonical"/);
 assert.equal(config.outputDirectory, 'public');
 assert(!config.rewrites, 'Do not mask missing pages or API endpoints with a homepage rewrite');
-console.log(`SEO checks passed: ${entries.length} crawlable pages (${generated.length} county pages), unique metadata, Open Graph and Twitter cards, social images, JSON-LD, FAQs, canonicals, icons, manifest, links, anchors, assets, routes, sitemap, robots.txt, and llms.txt.`);
+// Curve counts. content/stats.json (tools/stats/generate_stats.py, from the database the app ships) is the only
+// source: every page, llms.txt and the README may quote its numbers and no others.
+const stateList = Object.values(stats.states);
+for (const key of ['database_rows', 'curves', 'paved', 'unpaved']) assert.equal(stats.total[key], stateList.reduce((sum, state) => sum + state[key], 0), `stats.json: total.${key} is not the sum of its states`);
+for (const state of stateList) {
+  for (const key of ['curves', 'paved', 'unpaved']) assert.equal(Object.values(state.counties).reduce((sum, county) => sum + county[key], 0), state[key], `stats.json: ${state.name} counties do not sum to ${key}`);
+  assert.equal(state.paved + state.unpaved, state.curves, `stats.json: ${state.name} paved + unpaved is not curves`);
+  assert.equal(Object.keys(state.counties).length, state.county_count);
+}
+const quotable = new Set([stats.total.curves, ...stateList.flatMap((state) => [state.curves, ...Object.values(state.counties).map((county) => county.curves)])]);
+const hundredThousands = new Set([stats.total.curves, stats.total.unpaved, stats.total.database_rows]);
+const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
+const quoted = new Map([...htmlByPath].map(([path, html]) => [path, html.replace(/<(script|style)\b(?![^>]*ld\+json)[\s\S]*?<\/\1>/g, '')]));
+quoted.set('llms.txt', await readFile(`${publicDir}llms.txt`, 'utf8'));
+quoted.set('README.md', readme);
+for (const [where, text] of quoted) {
+  for (const [, digits] of text.matchAll(/(\d{1,3}(?:,\d{3})*)\s+(?:mapped\s+)?(?:curves|bends)\b/g)) {
+    assert(quotable.has(Number(digits.replaceAll(',', ''))), `${where}: "${digits} curves" is not a curve count in stats.json`);
+  }
+  for (const [digits] of text.matchAll(/\b\d{3},\d{3}\b/g)) {
+    assert(hundredThousands.has(Number(digits.replace(',', ''))), `${where}: ${digits} matches no count in stats.json`);
+  }
+}
+const statValue = (html, label) => html.match(new RegExp(`<dt>${label}</dt><dd>([^<]+)</dd>`))?.[1];
+const mapPage = htmlByPath.get('/arkansas-curve-map');
+assert.equal(statValue(mapPage, 'mapped curves'), fmt(arkansas.curves), 'map page: mapped curves');
+assert.equal(statValue(mapPage, 'on paved roads'), fmt(arkansas.paved), 'map page: paved');
+assert.equal(statValue(mapPage, 'unpaved or unrecorded'), fmt(arkansas.unpaved), 'map page: unpaved');
+for (const page of [home, entries.find((item) => item.path === '/arkansas-curve-map')]) {
+  assert(page.description.includes(`${fmt(arkansas.curves)} curves`), `${page.path}: description should quote ${fmt(arkansas.curves)} curves`);
+}
+assert(entries.find((item) => item.path === '/arkansas-curve-map').card.sub.includes(fmt(arkansas.curves)), 'map page card should quote the statewide count');
+const llms = quoted.get('llms.txt');
+assert(llms.includes(`${fmt(arkansas.curves)} curves on Arkansas roads`), 'llms.txt: statewide count');
+for (const page of generated) {
+  const stat = arkansas.counties[page.county];
+  assert(stat, `stats.json has no county ${page.county}`);
+  assert.equal(statValue(htmlByPath.get(page.path), 'mapped curves'), fmt(stat.curves), `${page.path}: mapped curves`);
+  assert(page.description.startsWith(`${fmt(stat.curves)} mapped curves`), `${page.path}: description should open with ${fmt(stat.curves)} mapped curves`);
+  assert(llms.includes(`[${page.county} County](${site.origin}${page.path}): ${fmt(stat.curves)} curves`), `llms.txt: ${page.county} count`);
+}
+assert.equal(generated.length, arkansas.county_count, 'one page per county in stats.json');
+console.log(`SEO checks passed: ${entries.length} crawlable pages (${generated.length} county pages), unique metadata, Open Graph and Twitter cards, social images, JSON-LD, FAQs, canonicals, icons, manifest, links, anchors, assets, routes, sitemap, robots.txt, llms.txt, and curve counts against stats.json (${fmt(arkansas.curves)} curves).`);

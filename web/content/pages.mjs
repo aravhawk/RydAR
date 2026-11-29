@@ -53,7 +53,7 @@ export const pages = [
         items: counties.map((county) => [county.path, `${county.name} County`, `${fmt(county.total)} curves`]) },
       { type: 'faq', items: [
         ['Where are the curviest roads in Arkansas?', `By count of mapped bends, the most are in ${counties.toSorted((a, b) => b.total - a.total).slice(0, 3).map((c) => `<a href="${c.path}">${c.name} County</a>`).join(', ')}. Each county page lists its curviest roads and sharpest bends.`],
-        ['What counts as a curve?', 'A bend tighter than 600 ft in radius. Loops, ramps, and corners under 50 ft are left out.'],
+        ['What counts as a curve?', 'A bend tighter than 600 ft in radius that the RydAR app can warn about. Closed loops, ramps and connector roads, private roads, corners under 50 ft, and bends on roads with too few mapped points are left out.'],
         ['Does the map show gravel roads?', 'Yes. Paved and unpaved roads are shown in different colors, and you can turn either off.'],
         ['Is the map free?', 'Yes. It works in any browser, with no account.'],
       ] },

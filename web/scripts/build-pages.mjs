@@ -78,7 +78,7 @@ function metadata(page) {
   if (page.dataset) {
     graph.push({
       '@type': 'Dataset', '@id': url('/arkansas-curve-map#dataset'), name: 'Arkansas road curves',
-      description: `Every bend tighter than 600 ft in radius on Arkansas roads, ${statewide.total.toLocaleString('en-US')} in all, measured from Arkansas GIS Office road centerlines. Each curve has its county, road name, surface, radius in feet, and turn angle in degrees.`,
+      description: `Every bend tighter than 600 ft in radius on Arkansas roads that the RydAR app can warn about, ${statewide.total.toLocaleString('en-US')} in all, measured from Arkansas GIS Office road centerlines. Each curve has its county, road name, surface, radius in feet, and turn angle in degrees.`,
       url: url('/arkansas-curve-map'), creator: ref('org'), publisher: ref('org'), isAccessibleForFree: true,
       isBasedOn: 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18',
       spatialCoverage: arkansas, keywords: ['Arkansas', 'road curves', 'horizontal curves', 'curve radius', 'road safety'],

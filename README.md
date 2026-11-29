@@ -22,7 +22,7 @@ Trips need location, Precise Location, and a fix in Arkansas (2 km margin at the
 | `web/` | Public map and the anonymous-pass API. The Vercel project root is this folder. |
 | `ml/` | Road-surface checkpoint, Core ML conversion, and the held-out scoring scripts |
 | `fixtures/` | Simulator approach for curve `007-2-3` on N Old Wire Rd |
-| `tools/` | Builders for the statewide curve database and the public map files. The shipped files are already built. |
+| `tools/` | Builders for the statewide curve database and the public map files. The shipped files are already built. `tools/stats/` generates the curve counts every page quotes. |
 | `Contracts/` | Curve table and the anonymous pass shape |
 
 ## App
@@ -46,6 +46,10 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 Pushes to `main` deploy the site. The Vercel project root is `web/`. Anonymous passes go to Neon through `DATABASE_URL`. The phone gets a challenge from `https://rydar.org/api/challenge`, registers its key once at `https://rydar.org/api/attest`, then posts one assertion-signed batch per trip to `https://rydar.org/api/pass` (shapes in `Contracts/pass.json`). Uploads need `PASS_CHALLENGE_SECRET` (32+ random characters) in Vercel; without it the challenge, attest, and pass endpoints answer 503 and nothing is stored. `APP_ATTEST_APP_ID` defaults to `XLR6H6DKHH.org.rydar.app`; `APP_ATTEST_ALLOW_DEVELOPMENT=1` also accepts development-environment keys (the app ships the production entitlement, so this is normally off). `npm run check` in `web/` type-checks the API and `npm test` runs its tests, including a real recorded attestation and assertion. `npm run build` generates the static information pages, the 75 county pages (from the shipped curve files), homepage metadata, the sitemap, and `llms.txt`; `npm run check:seo` checks metadata, structured data, FAQs, internal links, routes, and sitemap coverage. The page routes in `vercel.json` list every county slug, so a new or renamed county needs its slug added there (the check fails until it is).
 
 Run `npm run build` in `web/` to regenerate the information and county pages, the sitemap, and `llms.txt`, then check them (`scripts/check-seo.mjs`). The same build draws a 1200 by 630 social card for every page (`public/og/`, from `scripts/og-card.mjs`) and the manifest's PNG icons (`public/icons/`, from `scripts/icons.mjs`). Cards share the look of `public/og-image.png`, which the homepage keeps. A card's headline and line come from the page's `card` in `web/content/`. Card text is Liberation Sans Bold (SIL Open Font License, in `scripts/fonts/`). Canonicals, `og:url`, and the sitemap use `https://rydar.org`, set once in `site.origin` in `web/content/pages.mjs`.
+
+## Curve counts
+
+The shipped database holds 168,357 bend rows. RydAR counts 153,309 of them as curves: the ones the app can warn for (`canWarn(on:)` in `ios/RydAR/TripEngine.swift`), meaning no data-quality flag, not a closed loop, a radius of at least 50 ft, and not a Private, Ramp or connector road. Every curve count on the website, in `llms.txt` and in this file comes from `web/content/stats.json`, which `python3 tools/stats/generate_stats.py` writes from `ios/RydAR/curves.sqlite` (with the database's sha256 and a per-county table). `python3 tools/stats/generate_stats.py --check` fails if that file is stale, `--verify-public-map` compares every public map feature with the database, and `npm run check:seo` in `web/` fails if any page or this README quotes a different count. `docs/results/ws4-counts.md` reconciles the database rows to the published count step by step, and `ws4-counts.json` lists each number with the command that reproduces it. Never type a count into a page by hand; rerun the script after the database changes.
 
 ## Camera and timing
 
