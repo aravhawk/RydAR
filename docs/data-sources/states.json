@@ -1433,7 +1433,91 @@
   },
   {
    "state": "ID",
-   "status": "pending"
+   "name": "Idaho",
+   "tier": "A",
+   "status": "verified",
+   "primary": {
+    "name": "ITD Local Road Inventory (Surface Type) on the ITD Roads and Highways LRS, plus Road Network Primary",
+    "publisher": "Idaho Transportation Department (ITD) GIS, with cities, counties and highway districts (LHTAC partnership)",
+    "landing_url": "https://data-iplan.opendata.arcgis.com/",
+    "endpoint_url": "https://gisp.itd.idaho.gov/server/rest/services/GDWarehouse/LocalRoadInventory/FeatureServer/0",
+    "format": "ArcGIS Enterprise FeatureServer layer (polyline LRS events)",
+    "endpoint_check": {
+     "http_status": 200,
+     "checked": "2026-11-29",
+     "method": "GET ?f=json, /query returnCountOnly and groupByFieldsForStatistics, arcgis_probe.py"
+    },
+    "license": {
+     "stated": true,
+     "text": "Disclaimer plus attribution, no explicit reuse grant: \"Spatial Data Disclaimer - The Idaho Transportation Department (ITD) provides this geographic data and any associated metadata \\\"as is\\\" without warranty of any kind ...\" Credit: \"This dataset was developed and provided by the Idaho Transportation Department (ITD). Users should credit ITD as the original source when utilizing or referencing this information in maps, reports, or applications.\"",
+     "source_url": "https://www.arcgis.com/sharing/rest/content/items/b123677d8c8c476298e08f16592ffd69?f=json"
+    },
+    "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 22,346 surface events (12 requests). Road Network Primary (RoadNetwork_Primary/FeatureServer/7) 56,592 features. Statistics queries on this server are slow (one groupBy timed out at 120 s).",
+    "feature_count": 22346,
+    "coverage": {
+     "all_public_roads": true,
+     "evidence": "Layer description: 'Local Road Inventory (LRI) is a geospatial record of locally managed roadways collected and maintained by ITD in partnership with cities, counties, and other local agencies. The dataset includes information on roadway surface types, functional classifications, jurisdiction, and maintenance responsibility.' LRI_Jurisdiction_Primary domain lists every county and highway district (e.g. 840 Ada County Hd 1,718 events, 100 1,263, 60 Bingham County 937). IsLRI=1 on 21,543 events, ~28,000 PayMileage miles. State Highway System is in RoadNetwork_Primary/FeatureServer/6."
+    },
+    "vertex_density": {
+     "median_spacing_m": 34.1,
+     "vertices_per_km": 13.8,
+     "sample_km": 634.6,
+     "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100 (LRI surface layer; Road Network Primary gave 27.1 m / 15.1 per km over 592.3 km)"
+    },
+    "surface": {
+     "field": "SurfaceType",
+     "values": "Coded with legacy FHWA surface classes: 1 Earth (C) 1,064 events (~1,770 pay-mi), 5 Gravel (E) 7,156 (~12,230 mi), 2 F [bituminous surface-treated] 1,880 (~1,610 mi), 3 G-1 5,734 (~7,730 mi), 4 G-2 5,760 (~4,830 mi) [G = mixed bituminous], 6 J [rigid/PCC] 25, null 727. RoadStatus: 0 Unimproved / 1 Improved (layer 1)."
+    },
+    "fields": {
+     "name": "Road Names events (RoadNetwork_Other/FeatureServer/3)",
+     "class": "Road Type events (RoadNetwork_Other/FeatureServer/4); HPMS functional class",
+     "speed_limit": null,
+     "oneway": null,
+     "other": "RouteID + FromMeasure/ToMeasure, LRI_Jurisdiction_Primary/Secondary, RoadStatus, PayMileage, PayWeight, IsLRI"
+    },
+    "updated": "Item modified 2026-06-29; layer exposes no lastEditDate"
+   },
+   "fallback": {
+    "name": "ITD Road Network Primary + HPMS 2024 + OSM",
+    "endpoint_url": "https://gisp.itd.idaho.gov/server/rest/services/GDWarehouse/RoadNetwork_Primary/FeatureServer/7",
+    "reason": "Full ITD LRS (56,592 routes incl. state system) for geometry where no LRI event exists; HPMS 2024 ID reports almost no f_system 7 rows, so it cannot supply local surface; OSM for private and forest roads."
+   },
+   "curve_inventory": {
+    "available": true,
+    "name": "ITD HPMS Curves",
+    "url": "https://gisp.itd.idaho.gov/server/rest/services/GDWarehouse/HPMS/FeatureServer/4",
+    "fields": "RouteId, FromMeasure, ToMeasure, curve_a..curve_f, RouteSystemCode, RouteSystemNumber",
+    "coverage": "49,041 events; description: 'identifies and describes the curved sections of roadways across the state. Each record shows where a curve begins and ends, how long it is, how tight the turn is, and whether it bends to the left or right.' Only HPMS curve-class fields are exposed (no radius field); per-system mileage not measured (statistics query timed out). HPMS Grade (layer 7) is also published.",
+    "where_looked": "ITD gisp GDWarehouse services: HPMS (31 layers), RoadNetwork_Primary, RoadNetwork_Other, LocalRoadInventory, PavementLayers."
+   },
+   "recommendation": "Use ITD Local Road Inventory SurfaceType (earth/gravel/bituminous/rigid on all local-agency roads) overlaid on the ITD LRS (Road Network Primary + SHS) as the statewide source, OSM for private and Forest Service roads.",
+   "extra_sources": [
+    {
+     "name": "ITD Road Network Primary",
+     "url": "https://gisp.itd.idaho.gov/server/rest/services/GDWarehouse/RoadNetwork_Primary/FeatureServer/7",
+     "http_status": 200,
+     "note": "56,592 LRS routes; layer 6 is the State Highway System."
+    },
+    {
+     "name": "ITD Local Road Inventory (Road Status)",
+     "url": "https://gisp.itd.idaho.gov/server/rest/services/GDWarehouse/LocalRoadInventory/FeatureServer/1",
+     "http_status": 200,
+     "note": "Improved/Unimproved status events (listed in service, not probed)."
+    },
+    {
+     "name": "ITD HPMS Surface Type",
+     "url": "https://gisp.itd.idaho.gov/server/rest/services/GDWarehouse/HPMS/FeatureServer/21",
+     "http_status": 200,
+     "note": "HPMS surface on the state/HPMS system (listed in service, not probed)."
+    },
+    {
+     "name": "The Idaho Map (statewide NG911 road centerline)",
+     "url": "https://the-idaho-map-open-data-idaho.hub.arcgis.com/search?tags=road%2520centerline",
+     "http_status": null,
+     "note": "Idaho Geospatial Office statewide centerline for 911 call routing; endpoint not located in this pass."
+    }
+   ],
+   "notes": "SurfaceType codes are the legacy FHWA classes (C earth, E gravel/stone, F bituminous surface-treated, G mixed bituminous, J rigid); treat 1 and 5 as unpaved, 2-4 and 6 as paved. LRI events cover locally managed roads only; state highways need the HPMS Surface Type layer. LRI geometry is coarse (13.8 vertices/km), so snapping to OSM geometry may be preferable."
   },
   {
    "state": "IL",
@@ -2065,7 +2149,7 @@
     "coverage": null,
     "where_looked": "ArcGIS Online 'Maryland curves SHA' (0 hits) and owner MDOTSHA.GIS items; maps.roads.maryland.gov REST folders TRANSPORTATION, PublicEGIS, HighwayPrograms; Maryland iMAP Transportation folder incl. MD_HighwayPerformanceMonitoringSystem (access control, federal aid, functional class, maintenance, NHS only)."
    },
-   "recommendation": "Use the MDOT SHA Roadway Centerline (all public roads) as primary geometry and take surface from OSM (Maryland's public roads are overwhelmingly paved), with HPMS 2024 as the public-domain fallback.",
+   "recommendation": "Use the MDOT SHA Roadway Centerline (all public roads) as primary geometry and take surface from OSM tags, with HPMS 2024 as the public-domain fallback.",
    "extra_sources": [
     {
      "name": "Maryland Road Centerlines - Comprehensive (Maryland iMAP)",
@@ -2090,7 +2174,79 @@
   },
   {
    "state": "MA",
-   "status": "pending"
+   "name": "Massachusetts",
+   "tier": "A",
+   "status": "verified",
+   "primary": {
+    "name": "MassDOT Road Inventory (year-end LRS snapshot)",
+    "publisher": "Massachusetts Department of Transportation (MassDOT), Office of Transportation Planning",
+    "landing_url": "https://www.arcgis.com/home/item.html?id=0d89635e41ea4791ad9bbb10f46b53e9",
+    "endpoint_url": "https://gis.massdot.state.ma.us/arcgis/rest/services/Roads/RoadInventory/MapServer/0",
+    "format": "ArcGIS MapServer layer (query enabled)",
+    "endpoint_check": {
+     "http_status": 200,
+     "checked": "2026-11-29",
+     "method": "arcgis_probe.py (GET ?f=json, returnCountOnly) plus groupByFieldsForStatistics on Surface_Tp and Jurisdictn (sum of Length miles)"
+    },
+    "license": {
+     "stated": true,
+     "text": "\"This data is in the public domain and therefore can be used by anyone for any purpose. MassDOT shall not be held liable for any errors in this data.\"",
+     "source_url": "https://www.arcgis.com/sharing/rest/content/items/0d89635e41ea4791ad9bbb10f46b53e9?f=json"
+    },
+    "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 505,314 features, so about 253 requests. Year-end file downloads via Roads/RoadInventoryYearEndFiles and the MassGIS-MassDOT Roads hosted layer.",
+    "feature_count": 505314,
+    "coverage": {
+     "all_public_roads": true,
+     "evidence": "Item description: 'spatial line work for all the public and a good portion of the private roadways in Massachusetts'. Jurisdictn (records / miles): 2 City or Town accepted road 306,814 / 30,589; 0 Unaccepted by city or town 144,781 / 12,460; 1 MassDOT 30,556 / 4,763; H Private 1,102 / 84; DCR, state, federal and institutional codes the rest; null 16,945 / 1,933."
+    },
+    "vertex_density": {
+     "median_spacing_m": 15.2,
+     "vertices_per_km": 42.2,
+     "sample_km": 115.7,
+     "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+    },
+    "surface": {
+     "field": "Surface_Tp",
+     "values": "Coded (records / miles): 6 bituminous concrete 217,166 / 21,895; 5 surface-treated 119,361 / 12,640; 2 gravel or stone 21,152 / 3,348; 1 unimproved/graded earth 2,259 / 461; 7 PCC 460 / 37; 4 block 268 / 15; 3 brick 122 / 8; 8 and 9 composite 99 / 8; 10 stone dust 38 / 15; 0 (not in domain, uncoded) 101,340 / 8,912; null 43,049 / 3,284. On town-accepted roads (Jurisdictn 2, 30,590 mi) only ~911 mi are 0/null. Unpaved = 1, 2, 10."
+    },
+    "fields": {
+     "name": "St_Name",
+     "class": "F_F_Class (federal functional class), Jurisdictn, Route_System",
+     "speed_limit": "Speed_Lim (Op_Dir_SL opposite direction)",
+     "oneway": "Oneway (also Operation)",
+     "other": "route_id, from_measure, to_measure, Num_Lanes, Surface_Wd, shoulder types/widths, Curb, sidewalks, Med_Type, City, County, Toll_Road"
+    },
+    "updated": "max last_edited_date 2026-11-28 (epoch 1795921425000); item describes a year-end snapshot."
+   },
+   "fallback": {
+    "name": "MassGIS-MassDOT Roads + HPMS 2024 + OSM",
+    "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+    "reason": "MassGIS hybrid layer adds NG911 street names; HPMS is public domain but has ~0% surface on Massachusetts local miles; OSM for private roads."
+   },
+   "curve_inventory": {
+    "available": false,
+    "name": null,
+    "url": null,
+    "fields": null,
+    "coverage": null,
+    "where_looked": "gis.massdot.state.ma.us Roads folder (≈120 services: no curve/alignment layer; Intersection_MIRE_geometry covers intersections only); ArcGIS Online 'MassDOT curves' and 'MassDOT horizontal curve' (only lane-departure risk maps)."
+   },
+   "recommendation": "Use the MassDOT Road Inventory (public domain, all public roads, coded Surface_Tp) as primary; MassGIS-MassDOT Roads for names and OSM for private roads.",
+   "extra_sources": [
+    {
+     "name": "MassGIS-MassDOT Roads (hosted, MassGIS)",
+     "url": "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/MassDOTRoads_gdb/FeatureServer/0",
+     "http_status": 200,
+     "note": "409,586 features, Road Inventory attributes conflated with MassGIS NG911 street names (SURFACE_TP: 6 185,085; 5 86,283; 0 87,978; 2 17,314; 1 1,717; ...); 7.0 m median vertex spacing; licenseInfo: 'This GIS web service is a public resource and may be used by anyone for their purposes', credit 'MassGIS (Bureau of Geographic Information), Commonwealth of Massachusetts EOTSS'. lastEditDate 2026-02-04."
+    },
+    {
+     "name": "MassDOT Road Inventory year-end files",
+     "url": "https://gis.massdot.state.ma.us/arcgis/rest/services/Roads/RoadInventoryYearEndFiles/MapServer",
+     "http_status": null,
+     "note": "Listed in the Roads folder; not probed."
+    }
+   ],
+   "notes": "Surface code 0 is not in the coded domain and sits mostly outside town-accepted roads (only 101 of its 8,912 mi are on Jurisdictn 2); treat 0/null as unknown. Out-statistics use the Length field (miles)."
   },
   {
    "state": "MI",

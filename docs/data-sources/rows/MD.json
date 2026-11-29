@@ -54,7 +54,7 @@
   "coverage": null,
   "where_looked": "ArcGIS Online 'Maryland curves SHA' (0 hits) and owner MDOTSHA.GIS items; maps.roads.maryland.gov REST folders TRANSPORTATION, PublicEGIS, HighwayPrograms; Maryland iMAP Transportation folder incl. MD_HighwayPerformanceMonitoringSystem (access control, federal aid, functional class, maintenance, NHS only)."
  },
- "recommendation": "Use the MDOT SHA Roadway Centerline (all public roads) as primary geometry and take surface from OSM (Maryland's public roads are overwhelmingly paved), with HPMS 2024 as the public-domain fallback.",
+ "recommendation": "Use the MDOT SHA Roadway Centerline (all public roads) as primary geometry and take surface from OSM tags, with HPMS 2024 as the public-domain fallback.",
  "extra_sources": [
   {
    "name": "Maryland Road Centerlines - Comprehensive (Maryland iMAP)",

@@ -1,0 +1,76 @@
+{
+ "state": "MA",
+ "name": "Massachusetts",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "MassDOT Road Inventory (year-end LRS snapshot)",
+  "publisher": "Massachusetts Department of Transportation (MassDOT), Office of Transportation Planning",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=0d89635e41ea4791ad9bbb10f46b53e9",
+  "endpoint_url": "https://gis.massdot.state.ma.us/arcgis/rest/services/Roads/RoadInventory/MapServer/0",
+  "format": "ArcGIS MapServer layer (query enabled)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly) plus groupByFieldsForStatistics on Surface_Tp and Jurisdictn (sum of Length miles)"
+  },
+  "license": {
+   "stated": true,
+   "text": "\"This data is in the public domain and therefore can be used by anyone for any purpose. MassDOT shall not be held liable for any errors in this data.\"",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/0d89635e41ea4791ad9bbb10f46b53e9?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 505,314 features, so about 253 requests. Year-end file downloads via Roads/RoadInventoryYearEndFiles and the MassGIS-MassDOT Roads hosted layer.",
+  "feature_count": 505314,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Item description: 'spatial line work for all the public and a good portion of the private roadways in Massachusetts'. Jurisdictn (records / miles): 2 City or Town accepted road 306,814 / 30,589; 0 Unaccepted by city or town 144,781 / 12,460; 1 MassDOT 30,556 / 4,763; H Private 1,102 / 84; DCR, state, federal and institutional codes the rest; null 16,945 / 1,933."
+  },
+  "vertex_density": {
+   "median_spacing_m": 15.2,
+   "vertices_per_km": 42.2,
+   "sample_km": 115.7,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "Surface_Tp",
+   "values": "Coded (records / miles): 6 bituminous concrete 217,166 / 21,895; 5 surface-treated 119,361 / 12,640; 2 gravel or stone 21,152 / 3,348; 1 unimproved/graded earth 2,259 / 461; 7 PCC 460 / 37; 4 block 268 / 15; 3 brick 122 / 8; 8 and 9 composite 99 / 8; 10 stone dust 38 / 15; 0 (not in domain, uncoded) 101,340 / 8,912; null 43,049 / 3,284. On town-accepted roads (Jurisdictn 2, 30,590 mi) only ~911 mi are 0/null. Unpaved = 1, 2, 10."
+  },
+  "fields": {
+   "name": "St_Name",
+   "class": "F_F_Class (federal functional class), Jurisdictn, Route_System",
+   "speed_limit": "Speed_Lim (Op_Dir_SL opposite direction)",
+   "oneway": "Oneway (also Operation)",
+   "other": "route_id, from_measure, to_measure, Num_Lanes, Surface_Wd, shoulder types/widths, Curb, sidewalks, Med_Type, City, County, Toll_Road"
+  },
+  "updated": "max last_edited_date 2026-11-28 (epoch 1795921425000); item describes a year-end snapshot."
+ },
+ "fallback": {
+  "name": "MassGIS-MassDOT Roads + HPMS 2024 + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "MassGIS hybrid layer adds NG911 street names; HPMS is public domain but has ~0% surface on Massachusetts local miles; OSM for private roads."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "gis.massdot.state.ma.us Roads folder (≈120 services: no curve/alignment layer; Intersection_MIRE_geometry covers intersections only); ArcGIS Online 'MassDOT curves' and 'MassDOT horizontal curve' (only lane-departure risk maps)."
+ },
+ "recommendation": "Use the MassDOT Road Inventory (public domain, all public roads, coded Surface_Tp) as primary; MassGIS-MassDOT Roads for names and OSM for private roads.",
+ "extra_sources": [
+  {
+   "name": "MassGIS-MassDOT Roads (hosted, MassGIS)",
+   "url": "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/MassDOTRoads_gdb/FeatureServer/0",
+   "http_status": 200,
+   "note": "409,586 features, Road Inventory attributes conflated with MassGIS NG911 street names (SURFACE_TP: 6 185,085; 5 86,283; 0 87,978; 2 17,314; 1 1,717; ...); 7.0 m median vertex spacing; licenseInfo: 'This GIS web service is a public resource and may be used by anyone for their purposes', credit 'MassGIS (Bureau of Geographic Information), Commonwealth of Massachusetts EOTSS'. lastEditDate 2026-02-04."
+  },
+  {
+   "name": "MassDOT Road Inventory year-end files",
+   "url": "https://gis.massdot.state.ma.us/arcgis/rest/services/Roads/RoadInventoryYearEndFiles/MapServer",
+   "http_status": null,
+   "note": "Listed in the Roads folder; not probed."
+  }
+ ],
+ "notes": "Surface code 0 is not in the coded domain and sits mostly outside town-accepted roads (only 101 of its 8,912 mi are on Jurisdictn 2); treat 0/null as unknown. Out-statistics use the Length field (miles)."
+}
