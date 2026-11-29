@@ -68,7 +68,9 @@ export const pages = [
     nav: 'iPhone app',
     art: 'warning',
     card: { title: 'A heads-up for the next bend.', sub: 'Spoken curve warnings for iPhone' },
-    intro: 'RydAR speaks a suggested speed before tight curves. It started in Arkansas and is growing to every state.',
+    intro: appCoverage.nationwide
+      ? 'RydAR speaks a suggested speed before tight curves, on roads across the United States.'
+      : 'RydAR speaks a suggested speed before tight curves. It works on Arkansas roads today. Other states are not in the app yet.',
     action: ['Download on the App Store', site.appStore],
     blocks: [
       { type: 'tiles', items: [

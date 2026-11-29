@@ -101,7 +101,7 @@ OSM versus the Arkansas GIS curves (a curve matches when at least 50% of its len
 
 Nationwide build: all 50 states and DC; 15,593,043 curves in total, 6,734,114 app-eligible, 16,539,373 ways; slowest state (CA) 429 s, peak memory 6.5 GB. 51 RYDC packs total 246,911,237 bytes (246.9 MB; largest CA 29.2 MB; 31.9 to 43.5 bytes/curve; AR 2.98 MB vs 43.2 MB as SQLite). SQLite packs for all states would be 3.80 GB. Decision from these numbers: bundle Arkansas, ship every other state as an on-demand pack verified by size and sha256 (a national file at 246.9 MB is far above the 50 MB break-even). Per-county counts: 3,144 counties.
 
-App side: `rydar.multiStateCoverage` (one constant, `MultiStateFlag.defaultEnabled`) switches the trip gate, store, Settings road-data section, and US-wide copy; "Outside coverage" stays for gaps. **On `conrad/integration` it is ON.** The pack download host is not configured (`StatePackManager.defaultManifestURL` is nil on purpose), so no network request is made until Arav sets one.
+App side: `rydar.multiStateCoverage` (one constant, `MultiStateFlag.defaultEnabled`) switches the trip gate, store, Settings road-data section, and US-wide copy; "Outside coverage" stays for gaps. **Launch decision (WS13, E4): the shipped default is OFF, Arkansas only**, because no pack host exists. The pack download host is not configured (`StatePackManager.defaultManifestURL` is nil on purpose), so no network request is made until Arav sets one.
 
 Not done: a replay of a non-Arkansas state through the app engine, and a UI pass with a real pack download.
 
