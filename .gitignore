@@ -17,3 +17,6 @@ ml/runs/
 *.pt
 
 data/raw/
+
+# RYDU whole-US file: built by tools/rydu/build_us.py (about 90 MB), never committed
+ios/RydAR/us.rydu

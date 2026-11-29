@@ -23,6 +23,7 @@ enum AppCoverage {
         defaults: UserDefaults = .standard,
         packs: StatePackStore? = StatePackStore.shared
     ) -> CoverageRegion? {
+        if OfflineUSFlag.isEnabled(defaults), let region = RydUStore.bundledCoverage { return region }
         let arkansas = CoverageRegion.bundled
         guard MultiStateFlag.isEnabled(defaults), let extra = packs?.coverage() else { return arkansas }
         return arkansas.map { $0.merged(with: extra) } ?? extra
@@ -31,22 +32,27 @@ enum AppCoverage {
 
 /// Words for the "outside coverage" path, one place so the flag switches all of them together.
 enum CoverageCopy {
+    /// US-wide wording applies with state packs on, or with the offline US file on and present.
+    private static func usWide(_ defaults: UserDefaults) -> Bool {
+        MultiStateFlag.isEnabled(defaults) || (OfflineUSFlag.isEnabled(defaults) && RydUStore.bundleURL() != nil)
+    }
+
     /// Map label for "every county we have".
     static func allRegions(_ defaults: UserDefaults = .standard) -> String {
-        MultiStateFlag.isEnabled(defaults) ? "All coverage" : "All of Arkansas"
+        usWide(defaults) ? "All coverage" : "All of Arkansas"
     }
 
     /// Settings > About > Road data.
     static func roadDataSource(_ defaults: UserDefaults = .standard) -> String {
-        MultiStateFlag.isEnabled(defaults) ? "Arkansas GIS Office, OpenStreetMap" : "Arkansas GIS Office"
+        usWide(defaults) ? "Arkansas GIS Office, OpenStreetMap" : "Arkansas GIS Office"
     }
 
     static func outsideHeadline(_ defaults: UserDefaults = .standard) -> String {
-        MultiStateFlag.isEnabled(defaults) ? "Outside coverage" : "Outside Arkansas"
+        usWide(defaults) ? "Outside coverage" : "Outside Arkansas"
     }
 
     static func homeExplanation(_ defaults: UserDefaults = .standard) -> String {
-        MultiStateFlag.isEnabled(defaults)
+        usWide(defaults)
             ? "RydAR doesn't have curve data for this area yet."
             : "RydAR covers Arkansas roads. More states are coming soon."
     }

@@ -701,13 +701,17 @@ private struct RydcBits {
     }
 }
 
-/// The one place that picks the road file. The compact file is used only when the flag is on and
-/// the file is in the bundle. Anything else opens the SQLite file as before.
+/// The one place that picks the road file. The whole-US file (us.rydu, flag rydar.offlineUS) wins when its flag is on and the
+/// file is in the bundle; it already holds every state, so installed state packs are not added to it. Next the compact
+/// Arkansas file (flag rydar.compactCurves). Anything else opens the SQLite file as before.
 enum BundledCurveStore {
     static func open(
         defaults: UserDefaults = .standard,
         packs: StatePackStore? = StatePackStore.shared
     ) throws -> any CurveStore {
+        if OfflineUSFlag.isEnabled(defaults), let offline = try? RydUStore.openBundled() {
+            return offline
+        }
         let bundled: any CurveStore
         if CompactCurveStore.isEnabled, let compact = try? CompactCurveStore.openBundled() {
             bundled = compact

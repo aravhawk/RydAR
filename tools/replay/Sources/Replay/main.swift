@@ -305,6 +305,12 @@ func loadSamples(_ path: String) throws -> [(id: String, lat: Double, lon: Doubl
     }
 }
 
+/// Every discrete output the app derives from a radius: the five advisory speeds, the band and the two labels.
+func radiusSignature(_ r: Double) -> String {
+    let speeds = [0.15, 0.12, 0.10, 0.08, 0.07].map { Int(floor(sqrt(15 * r * ($0 - 0.02)))) }
+    return "\(speeds)|\(radiusBand(feet: r))|\(String(format: "%.0f", r))|\(String(format: "%.0f", r / 3.28084))"
+}
+
 func timed(_ times: inout [Double], _ body: () -> Void) {
     let start = now()
     body()
@@ -316,9 +322,12 @@ func summary(_ times: [Double]) -> [String: Any] {
      "max_us": times.max() ?? 0, "mean_us": times.isEmpty ? 0 : times.reduce(0, +) / Double(times.count)]
 }
 
-func openStores(_ options: [String: String]) throws -> (old: SQLiteCurveStore, new: CompactCurveStore) {
-    guard let oldPath = options["old"], let newPath = options["compact"] else { fatalError("--old and --compact required") }
-    return (try SQLiteCurveStore(databaseURL: URL(fileURLWithPath: oldPath)), try CompactCurveStore(fileURL: URL(fileURLWithPath: newPath)))
+func openStores(_ options: [String: String]) throws -> (old: any CurveStore, new: any CurveStore) {
+    guard let oldPath = options["old"] else { fatalError("--old and --compact or --rydu required") }
+    let old = try SQLiteCurveStore(databaseURL: URL(fileURLWithPath: oldPath))
+    if let path = options["rydu"] { return (old, try RydUStore(fileURL: URL(fileURLWithPath: path))) }
+    guard let newPath = options["compact"] else { fatalError("--old and --compact or --rydu required") }
+    return (old, try CompactCurveStore(fileURL: URL(fileURLWithPath: newPath)))
 }
 
 let cli = arguments()
@@ -421,16 +430,20 @@ case "synth":
 
 case "bench":
     guard let which = cli.options["store"], let path = cli.options["path"], let samplePath = cli.options["samples"] else {
-        fatalError("--store old|compact --path --samples")
+        fatalError("--store old|compact|rydu --path --samples")
     }
     let samples = try loadSamples(samplePath)
     let rssBefore = residentKB()
     var openTimes: [Double] = []
     var store: (any CurveStore)!
     timed(&openTimes) {
-        store = which == "old"
-            ? try! SQLiteCurveStore(databaseURL: URL(fileURLWithPath: path))
-            : try! CompactCurveStore(fileURL: URL(fileURLWithPath: path))
+        if which == "old" {
+            store = try! SQLiteCurveStore(databaseURL: URL(fileURLWithPath: path))
+        } else if which == "rydu" {
+            store = try! RydUStore(fileURL: URL(fileURLWithPath: path))
+        } else {
+            store = try! CompactCurveStore(fileURL: URL(fileURLWithPath: path))
+        }
     }
     let rssOpen = residentKB()
     var result: [String: Any] = ["store": which, "open_ms": openTimes[0] / 1000]
@@ -515,6 +528,50 @@ case "dump":
     }
     try lines.joined(separator: "\n").write(toFile: cli.options["out"] ?? "/dev/stdout", atomically: false, encoding: .utf8)
 
+case "equal":
+    // Every curve the old store returns for a box, against the same id in the new store, field by field.
+    // The geometry comparison is bitwise: the RYDU line must be the stored polyline exactly.
+    let stores = try openStores(cli.options)
+    let box = (cli.options["box"] ?? "-90,90,-180,180").split(separator: ",").compactMap { Double($0) }
+    guard box.count == 4 else { fatalError("--box minLat,maxLat,minLon,maxLon") }
+    func everything(_ store: any CurveStore) -> [String: Curve] {
+        var all: [String: Curve] = [:]
+        let rows = 0.5
+        var lat = box[0]
+        while lat < box[1] {
+            var lon = box[2]
+            while lon < box[3] {
+                for c in store.curves(minLatitude: lat, maxLatitude: min(box[1], lat + rows), minLongitude: lon, maxLongitude: min(box[3], lon + rows), limit: 10_000_000, includeCoordinates: true) where canWarn(on: c) {
+                    all[c.id] = c
+                }
+                lon += rows
+            }
+            lat += rows
+        }
+        return all
+    }
+    let oldAll = everything(stores.old)
+    let newAll = everything(stores.new)
+    var mismatch: [String: Int] = [:]
+    var examples: [String] = []
+    var maxRadiusDelta = 0.0
+    func bump(_ key: String, _ id: String) { mismatch[key, default: 0] += 1; if examples.count < 10 { examples.append("\(key) \(id)") } }
+    for (id, a) in oldAll {
+        guard let b = newAll[id] else { bump("missing_in_new", id); continue }
+        if a.coordinates.count != b.coordinates.count || zip(a.coordinates, b.coordinates).contains(where: { $0.latitude.bitPattern != $1.latitude.bitPattern || $0.longitude.bitPattern != $1.longitude.bitPattern }) { bump("coordinates_not_bitwise_equal", id) }
+        if a.roadName != b.roadName { bump("road_name", id) }
+        if a.county != b.county { bump("county", id) }
+        if a.surface != b.surface { bump("surface_bit", id) }
+        if radiusSignature(a.radiusFeet) != radiusSignature(b.radiusFeet) { bump("radius_signature", id) }
+        maxRadiusDelta = max(maxRadiusDelta, abs(a.radiusFeet - b.radiusFeet))
+        if String(format: "%.0f", a.deflectionDegrees) != String(format: "%.0f", b.deflectionDegrees) { bump("deflection_label", id) }
+    }
+    for id in newAll.keys where oldAll[id] == nil { bump("extra_in_new", id) }
+    var result: [String: Any] = ["old_curves": oldAll.count, "new_curves": newAll.count, "mismatches": mismatch,
+                                 "max_radius_delta_ft": maxRadiusDelta, "examples": examples]
+    result["all_identical"] = mismatch.isEmpty
+    try writeJSON(result, to: cli.options["out"])
+
 default:
-    print("usage: replay sample|gpx|synth|bench|dump (see tools/replay/README.md)")
+    print("usage: replay sample|gpx|synth|bench|dump|equal (see tools/replay/README.md)")
 }
