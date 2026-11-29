@@ -70,7 +70,7 @@ func readExports(_ directory: String) -> Source {
                 let index = int(field())
                 let chain = int(field())
                 let county = string(field())
-                let name = string(field())
+                let name = unescapeName(string(field()))
                 let paved = int(field())
                 let radius = int(field())
                 let deflection = int(field())
@@ -272,6 +272,24 @@ func coverageBlob(_ path: String?) -> [UInt8] {
 
 let args = CommandLine.arguments
 let exactRadiusMode = args.contains("--exact-radius")
+
+/// The export escapes backslash, tab, newline and carriage return in road names, so a name survives the tab separated line.
+func unescapeName(_ text: String) -> String {
+    guard text.contains("\\") else { return text }
+    var out = ""
+    var escaped = false
+    for ch in text {
+        if escaped {
+            out.append(ch == "t" ? "\t" : (ch == "n" ? "\n" : (ch == "r" ? "\r" : ch)))
+            escaped = false
+        } else if ch == "\\" {
+            escaped = true
+        } else {
+            out.append(ch)
+        }
+    }
+    return out
+}
 
 func build(exportDir: String, outPath: String, blockSize: Int, statsPath: String?, coveragePath: String?, verify: Bool) {
     let started = Date()

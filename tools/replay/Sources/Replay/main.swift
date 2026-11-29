@@ -170,6 +170,9 @@ struct Totals {
     var distanceDeltas: [Double] = []
     var fixShifts: [Int] = []
     var differences: [[String: Any]] = []
+    var passListsDiffer = 0
+    var passListsDifferOnlyInOrder = 0
+    var passExamples: [[String: Any]] = []
 }
 
 func compare(name: String, speed: Double, old: RunResult, new: RunResult, totals: inout Totals) {
@@ -188,7 +191,16 @@ func compare(name: String, speed: Double, old: RunResult, new: RunResult, totals
     }
     totals.warningsOld += oldSpokes.count
     totals.warningsNew += newSpokes.count
-    if old.passes == new.passes { totals.identicalPasses += 1 }
+    if old.passes == new.passes {
+        totals.identicalPasses += 1
+    } else {
+        totals.passListsDiffer += 1
+        let onlyOrder = old.passes.sorted() == new.passes.sorted()
+        if onlyOrder { totals.passListsDifferOnlyInOrder += 1 }
+        if totals.passExamples.count < 30 {
+            totals.passExamples.append(["drive": name, "only_order_differs": onlyOrder, "old": old.passes, "new": new.passes])
+        }
+    }
     let same = oldSpokes.count == newSpokes.count && zip(oldSpokes, newSpokes).allSatisfy { $0 == $1 }
     if same {
         totals.identicalWarnings += 1
@@ -253,6 +265,9 @@ func totalsJSON(_ t: Totals) -> [String: Any] {
             "p95": percentile(t.distanceDeltas, 0.95),
             "max": t.distanceDeltas.max() ?? 0,
         ],
+        "completed_pass_lists_differing": t.passListsDiffer,
+        "completed_pass_lists_differing_only_in_order": t.passListsDifferOnlyInOrder,
+        "completed_pass_examples": t.passExamples,
         "differences": Array(t.differences.prefix(300)),
         "differences_total": t.differences.count,
     ]
@@ -556,6 +571,9 @@ case "equal":
     var examples: [String] = []
     var maxRadiusDelta = 0.0
     var radiusBitDifferences = 0
+    var maxMarkerMeters = 0.0
+    var maxBoxDeltaDegrees = 0.0
+    var markerOver1m = 0
     func bump(_ key: String, _ id: String) { mismatch[key, default: 0] += 1; if examples.count < 10 { examples.append("\(key) \(id)") } }
     for (id, a) in oldAll {
         guard let b = newAll[id] else { bump("missing_in_new", id); continue }
@@ -566,11 +584,15 @@ case "equal":
         if radiusSignature(a.radiusFeet) != radiusSignature(b.radiusFeet) { bump("radius_signature", id) }
         maxRadiusDelta = max(maxRadiusDelta, abs(a.radiusFeet - b.radiusFeet))
         if a.radiusFeet.bitPattern != b.radiusFeet.bitPattern { radiusBitDifferences += 1 }
+        let markerMeters = Geo.distanceMeters(fromLat: a.latitude, fromLon: a.longitude, toLat: b.latitude, toLon: b.longitude)
+        maxMarkerMeters = max(maxMarkerMeters, markerMeters)
+        if markerMeters > 1 { markerOver1m += 1 }
+        maxBoxDeltaDegrees = max(maxBoxDeltaDegrees, abs(a.minLatitude - b.minLatitude), abs(a.maxLatitude - b.maxLatitude), abs(a.minLongitude - b.minLongitude), abs(a.maxLongitude - b.maxLongitude))
         if String(format: "%.0f", a.deflectionDegrees) != String(format: "%.0f", b.deflectionDegrees) { bump("deflection_label", id) }
     }
     for id in newAll.keys where oldAll[id] == nil { bump("extra_in_new", id) }
     var result: [String: Any] = ["old_curves": oldAll.count, "new_curves": newAll.count, "mismatches": mismatch,
-                                 "max_radius_delta_ft": maxRadiusDelta, "radius_bit_differences": radiusBitDifferences, "examples": examples]
+                                 "max_radius_delta_ft": maxRadiusDelta, "radius_bit_differences": radiusBitDifferences, "max_marker_displacement_m": maxMarkerMeters, "markers_over_1m": markerOver1m, "max_bbox_delta_degrees": maxBoxDeltaDegrees, "examples": examples]
     result["all_identical"] = mismatch.isEmpty
     try writeJSON(result, to: cli.options["out"])
 

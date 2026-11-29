@@ -85,6 +85,13 @@ class ExportTests(unittest.TestCase):
             if exact:
                 self.assertEqual(rydc.radius_signature(code * 0.01), rydc.radius_signature(radius))
 
+    def test_road_names_with_tabs_and_backslashes_survive_the_line_format(self):
+        _, lines = self.export([{"name": "WMA Road ID\t5102"}, {"name": "back\\slash\nline"}])
+        fields = [l.split("\t") for l in lines[1:]]
+        self.assertEqual(len(fields[0]), 12)
+        self.assertEqual(fields[0][5], "WMA Road ID\\t5102")
+        self.assertEqual(fields[1][5], "back\\\\slash\\nline")
+
     def test_off_lattice_coordinates_are_refused(self):
         with self.assertRaises(ValueError):
             self.export([{"coords": [[-94.123456, 36.12345], [-94.12341, 36.12348]]}])

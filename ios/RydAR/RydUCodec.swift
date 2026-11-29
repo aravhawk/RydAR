@@ -520,6 +520,7 @@ final class RydUBlockCoder {
             ys.append(ys[k - 1] + dy)
         }
 
+        let deflectionOverflow = enc ? max(0, c.deflection - 511) : 0
         at(.radius)
         c.radius = codeRadius(enc ? c.radius : 0)
         if c.radius == 0 {
@@ -549,7 +550,8 @@ final class RydUBlockCoder {
         at(.deflection)
         let radiusBucket = c.radius < 10_000 ? 0 : (c.radius < 20_000 ? 1 : (c.radius < 30_000 ? 2 : 3))
         let lengthBucket = count <= 8 ? 0 : (count <= 13 ? 1 : 2)
-        c.deflection = codeSmall(enc ? c.deflection : 0, base: L.deflection + 32 * (radiusBucket * 3 + lengthBucket), bits: 9)
+        c.deflection = codeSmall(enc ? min(c.deflection, 511) : 0, base: L.deflection + 32 * (radiusBucket * 3 + lengthBucket), bits: 9)
+        if c.deflection == 511 { c.deflection += io.gamma(enc ? deflectionOverflow : 0, L.escape) }
         at(.marker)
         c.marker = codeSmall(enc ? c.marker : 0, base: L.marker + 32 * lengthBucket, bits: 8)
         if !enc {

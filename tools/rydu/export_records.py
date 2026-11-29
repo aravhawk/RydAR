@@ -68,12 +68,12 @@ def export(records_path: Path, out_path: Path) -> dict:
             if not exact:
                 rcode = 0
             marker = rydc._marker_code(coords, (lat, lon))
-            name = (road or "").replace("\t", " ").replace("\n", " ")
+            name = (road or "").replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n").replace("\r", "\\r")
             flat = " ".join(f"{x} {y}" for x, y in points)
             out.write("\t".join((
                 fips, zone, index, chain, county or "", name,
                 "1" if rydc.road_surface_paved(surface or "") else "0",
-                str(rcode), str(max(0, min(511, int(round(defl or 0))))), str(marker), repr(float(radius)), flat)) + "\n")
+                str(rcode), str(max(0, int(round(defl or 0)))), str(marker), repr(float(radius)), flat)) + "\n")
             kept += 1
     return {"kept": kept, "dropped": dropped, "radius_signature_not_preservable": radius_inexact}
 
