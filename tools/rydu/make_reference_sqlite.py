@@ -38,7 +38,7 @@ def main(out: str, records: list[str]) -> None:
         target.commit()
         total += len(batch)
         print(Path(path).stem, len(batch), flush=True)
-    target.execute("VACUUM")
+    target.close()
     print(total, "rows ->", out)
 
 
