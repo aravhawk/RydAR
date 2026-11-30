@@ -2,6 +2,8 @@
 
 WS19 ran everything else on a real Mac (Xcode 27.2, iOS 27.2 simulators, Apple silicon): unit tests, UI drives, Core ML on the Neural Engine, unsigned Release archive, MPS training, the labeling tool in two browser engines. Numbers and commands: `docs/results/ws19-mac.md`. What is left needs a real phone, your Apple account or your car. Each line says how.
 
+[WS18 hosted CI results](results/ws18-mac-ci.md) list the simulator/runtime matrix, unsigned size, and UI scenarios still unverified. To run just the unit suite on a Mac, open `ios/RydAR.xcodeproj`, select scheme `RydAR` and an iPhone simulator, and press Cmd-U.
+
 ## Real phone drive (hardware and sensors)
 
 - **GPS on a real road:** noise, drift, tunnels, signal loss. Install on the phone (Xcode, select the iPhone, Run), drive N Old Wire Rd or Haden Rd, Benton County (`fixtures/README.md`), have a passenger watch the screen. Expect the lines in `fixtures/old-wire-approach.expect.json` and README's Haden list, then check the Review screen.

@@ -39,6 +39,7 @@ struct ContentView: View {
             }
         }
         .tint(RydarTheme.accent)
+        .uiTestOverlay()
         .preferredColorScheme(AppearancePreference(rawValue: appearance)?.scheme)
         .alert("Sharing is your choice", isPresented: Binding(
             get: { onboarded && reconsentPending },

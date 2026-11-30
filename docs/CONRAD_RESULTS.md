@@ -150,6 +150,12 @@ Files: `docs/web-redesign.md`, `docs/web-redesign/`. The audit found that the ol
 
 Mac test command: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild test -project ios/RydAR.xcodeproj -scheme RydAR -destination 'platform=iOS Simulator,name=iPhone 17'`.
 
+## WS18: hosted Mac and iOS simulator
+
+The unsigned [hosted macOS workflow](https://github.com/aravhawk/rydar/actions/runs/46342903150) passed 425 iOS tests on each of six small/large simulator combinations (iOS 17.5, 18.6, 26.5). The Release app was 104.50 MB uncompressed and 42.78 MB in an IPA-like zip; on the simulator it launched to a responsive first frame in 4.795 s on average and used 107.60 MB peak physical memory. The seven-image Core ML check had no argmax flips and a maximum probability difference of 0.01807 versus Core ML CPU-only on the Mac.
+
+UI coverage is partial: [8/9 drive cases](https://github.com/aravhawk/rydar/actions/runs/46360317934) passed and hosted runners published screenshot contact sheets. Oklahoma pack download, some onboarding and audio interactions, study consent, and the full Dynamic Type screenshot matrix are not verified. See [the WS18 report](results/ws18-mac-ci.md), [machine-readable results](results/ws18-mac-ci.json) and [the Mac and iPhone checklist](MAC_CHECKLIST.md) for evidence and on-device follow-up.
+
 ## Limitations (honest list)
 
 - **No Arkansas ground truth yet** for either the radius/advisory speeds (no sign photos) or the surface model (no labeled Arkansas video). The New Zealand check is out of country and OSM-based.
@@ -162,4 +168,3 @@ Mac test command: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcod
 - **Nationwide app:** untested on a real device or with a real pack download; no host exists yet; passes from non-Arkansas trips need the national validation to be deployed with the matching server data.
 - **Website:** not deployed; imagery for non-Arkansas states is not yet drawn; the nationwide map's detailed tiles (about 1.9 GB of PMTiles) are generated but not hosted.
 - **CI:** the temporary macOS workflow must be deleted before merging to main.
-

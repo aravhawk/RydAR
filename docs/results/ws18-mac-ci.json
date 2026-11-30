@@ -1,0 +1,64 @@
+{
+  "workstream": "WS18",
+  "runs": {
+    "matrix_release_coreml": "https://github.com/aravhawk/rydar/actions/runs/46342903150",
+    "drive_and_large_screenshot_evidence": "https://github.com/aravhawk/rydar/actions/runs/46360317934",
+    "flow_study_and_small_screenshot_evidence": "https://github.com/aravhawk/rydar/actions/runs/46372203981",
+    "cancelled_follow_up": "https://github.com/aravhawk/rydar/actions/runs/46381777221",
+    "current_checks": "https://github.com/aravhawk/rydar/pull/29/checks"
+  },
+  "matrix": {
+    "status": "done",
+    "passed_per_entry": 425,
+    "failed_per_entry": 0,
+    "skipped_per_entry": 0,
+    "entries": [
+      ["17.5", "iPhone SE (3rd generation)", "iPhone 15 Pro Max"],
+      ["18.6", "iPhone SE (3rd generation)", "iPhone 16 Pro Max"],
+      ["26.5", "iPhone SE (3rd generation)", "iPhone 17 Pro Max"]
+    ]
+  },
+  "xcuitest": {
+    "status": "partial",
+    "flows": {"passed": 12, "failed": 4, "skipped": 1},
+    "failed_flows": ["onboarding km/h selection", "audio-unavailable banner", "interruption and route loss", "Oklahoma pack download and delete"],
+    "study": {"passed": 1, "failed": 1, "failed_flow": "consent opens after tapping study mode"}
+  },
+  "drives": {
+    "status": "partial",
+    "passed": 8,
+    "failed": 1,
+    "failed_case": "Oklahoma downloaded-pack drive: no pack prompt",
+    "live_advisory_mph": {"old_wire_adult": [11, 12], "old_wire_teen": [11, 12], "old_wire_passenger": [], "haden": [17, 10, 13, 12], "dc_morrow": [14], "dc_sycamore": [10], "ri_billington": [8], "ri_poppin_john": [11]},
+    "haden_reference_mph": [10, 17, 13, 12],
+    "haden_live_grouped_mph": 10
+  },
+  "screenshots": {
+    "status": "partial",
+    "artifact_index": "ws18/screens/index.html",
+    "large": {"passed": 4, "failed": 4, "png_count": 54},
+    "small": {"passed": 2, "failed": 6}
+  },
+  "release": {
+    "status": "done",
+    "uncompressed_bytes": 104499189,
+    "ipa_like_zip_bytes": 42775990,
+    "comparison_threshold_mb": 200,
+    "headroom_mb": 157.22,
+    "production_us_rydu_included": false,
+    "release_simulator_mean": {"launch_s": 4.795, "peak_physical_memory_kb": 107600.085, "absolute_physical_memory_kb": 75105.131, "cpu_time_s": 3.980},
+    "debug_simulator_mean": {"launch_s": 4.710, "peak_physical_memory_kb": 113481.920, "absolute_physical_memory_kb": 75498.347, "cpu_time_s": 3.696},
+    "rydu_measure_se_ios_26_5": {"file_bytes": 219252, "curves": 13334, "open_ms": 9.65, "cold_lookup_p50_ms": 0.952, "cold_lookup_p95_ms": 2.922, "warm_lookup_p50_ms": 0.945, "warm_lookup_p95_ms": 2.205, "id_lookup_ms": 0.08}
+  },
+  "coreml": {
+    "status": "done",
+    "tested_package_sha256": "4b98075a3858dcb9899e2854011ce86fc9ad0e1de723db06332bb902f7e75e40",
+    "synthetic_images": 7,
+    "argmax_flips": 0,
+    "cpu_only_tolerance": 0.02,
+    "all_tolerance": 0.05,
+    "max_absolute_difference_both_configurations": {"material": 0.00354, "friction": 0.01807, "uneven": 0.00342},
+    "cleared_package_hosted_ci_verified": false
+  },
+  "manual_checklist": "../MAC_CHECKLIST.md"
+}

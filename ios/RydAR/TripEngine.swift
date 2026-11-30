@@ -1256,6 +1256,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         if !paused, matcher.driverMode != .passenger, update.prompt == .speak {
             speech.playCurveTap()
             if let line = update.spokenLine {
+                UITestHook.spoken(line, update: update)
                 try? speech.speakWarning(line)
             }
         }
@@ -1308,6 +1309,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
             guard sounds else { continue }
             speech.playCurveTap()
             if let line = notice.spokenLine {
+                UITestHook.notice(line)
                 try? speech.speakWarning(line)
             }
         }
@@ -1393,7 +1395,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
             }
         }
         previousLocation = location
-        let fix = LocationFix(location)
+        let fix = UITestHook.completed(LocationFix(location))
         let braking = detectBraking(fix)
         handle(fix: fix, braking: braking, now: Date())
     }
