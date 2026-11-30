@@ -51,8 +51,9 @@ grep -q 'bundled: DashModelChoice = .clearedOnly' "$CHOICE"
 
 rm -rf "$APP_MODEL"
 cp -R "$CLEARED_MODEL" "$APP_MODEL"
+git rm -r -q -f --ignore-unmatch -- "$OLD_MODEL"
 rm -rf "$OLD_MODEL"
-git add -A "$CHOICE" "$APP_MODEL" "$OLD_MODEL"
+git add -A -- "$CHOICE" "$APP_MODEL"
 
 if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
   echo "unresolved conflicts outside the files this script owns:" >&2

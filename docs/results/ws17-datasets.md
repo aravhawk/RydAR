@@ -58,3 +58,7 @@ All candidate backbones are the timm checkpoints trained on ImageNet-1k (one on 
 | unevenness (smooth, slight, severe) | RTK-Q quality as a proxy | 6,297 frames | The proxy is surface quality (cracks, potholes), not ride roughness; its fit to RSCD's definition is unmeasured. |
 
 Counts after the train, validation and test cut are in `ml/ws17` run output (`cleared_report.json`) and in docs/results/ws17-dash-model.md.
+
+## Re-check of the two Kaggle-hosted cleared sets (2026-11-30)
+
+Read again through the Kaggle API (dataset metadata): goldfinch/cycling-images lists license MIT and has no description or source text, so the license field is all there is (the stills come from a cyclist's GoPro rides on public roads; nothing in the metadata says more about the rights to the footage). lauraparejaprieto/weather-adverse-road-defect-semantic-segmentation lists apache-2.0 and a description that says the footage is the author's own anonymized GoPro recordings made for a Master's thesis. The MIT entry is the thinner one; if the provenance of the cycling frames matters for shipping, ask the uploader. Both are used by every WS17 variant that uses cleared data, including the cleared-only candidate.
