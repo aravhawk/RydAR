@@ -4,9 +4,8 @@
     python3 ml/check_coreml.py ml/runs/multi.pt /tmp/RoadSurface.mlpackage
 
 Always: reads the package's model description (protobuf, no Core ML runtime
-needed, so it works on Linux) and verifies the input is a 224x224 RGB image
-with the scale and bias convert_coreml.py derives from the checkpoint, that the
-outputs are material, friction, uneven, and that the label metadata matches.
+needed, so it works on Linux) and verifies the 224x224 RGB input, output
+names, and label metadata.
 
 Only on macOS (where Core ML can run): feeds random images through both models
 and reports the largest probability difference per head. On Linux that part
@@ -33,7 +32,7 @@ def main() -> int:
 
     import coremltools as ct
     import torch
-    from roadnet import RoadNet
+    from roadnet import BACKBONE, RoadNet
 
     blob = torch.load(args.checkpoint, map_location="cpu")
     model_file = args.package / "Data" / "com.apple.CoreML" / "model.mlmodel"
@@ -49,7 +48,8 @@ def main() -> int:
         "metadata": dict(desc.metadata.userDefined),
     }
     expect = {
-        "input_ok": desc.input[0].name == "image" and image.width == 224 and image.height == 224,
+        "input_ok": desc.input[0].name == "image" and image.width == 224 and image.height == 224
+        and image.colorSpace == ct.proto.FeatureTypes_pb2.ImageFeatureType.RGB,
         "outputs_ok": [o.name for o in desc.output] == ["material", "friction", "uneven"],
         "labels_ok": report["metadata"].get("material_labels") == ",".join(blob["material_labels"])
         and report["metadata"].get("friction_labels") == ",".join(blob["friction_labels"])
@@ -68,9 +68,10 @@ def main() -> int:
     else:
         from PIL import Image
 
-        net = RoadNet(pretrained=False)
+        net = RoadNet(pretrained=False, backbone=blob.get("backbone", BACKBONE))
         net.load_state_dict(blob["state_dict"])
         net.eval()
+        temperatures = blob.get("temperature", (1.0, 1.0, 1.0)) if "temperature" in report["metadata"] else (1.0, 1.0, 1.0)
         rng = np.random.default_rng(0)
         worst = [0.0, 0.0, 0.0]
         for _ in range(8):
@@ -78,7 +79,7 @@ def main() -> int:
             out = mlmodel.predict({"image": Image.fromarray(pixels)})
             x = (torch.from_numpy(pixels).permute(2, 0, 1).float() / 255.0 - torch.tensor(mean).view(3, 1, 1)) / torch.tensor(std).view(3, 1, 1)
             with torch.no_grad():
-                ref = [h.softmax(dim=1)[0].numpy() for h in net(x[None])]
+                ref = [(h / t).softmax(dim=1)[0].numpy() for h, t in zip(net(x[None]), temperatures)]
             for i, name in enumerate(("material", "friction", "uneven")):
                 worst[i] = max(worst[i], float(np.abs(np.asarray(out[name]).reshape(-1) - ref[i]).max()))
         report["numeric_parity"] = {"max_abs_prob_diff": dict(zip(("material", "friction", "uneven"), worst)), "tolerance": args.tolerance}
