@@ -1,6 +1,6 @@
 """Arkansas final records: the shipped warnable curves keep their ids and geometry, the conflated union adds what the shipped file did not have.
 
-    python3 tools/sources/ar_merge.py <union AR.sqlite> <out AR.sqlite> [shipped curves.sqlite]
+    python3 tools/sources/ar_merge.py <union AR.sqlite> <out AR.sqlite> [shipped curves.sqlite] [contested-ids.txt]
 
 Why: replaying every shipped warnable curve through the app's engine on the union alone left about 15% of drives with a changed or lost warning
 (docs/results/ws10-arkansas-continuity.md). The shipped rows are the ground truth for those warnings, so they stay as they are. A union row is
@@ -26,11 +26,13 @@ import validate  # noqa: E402
 
 BUFFER_M = 15.0
 MIN_COVER = 0.5
+NEAR_M = 60.0
 
 
 def main() -> None:
     union_path, out_path = Path(sys.argv[1]), Path(sys.argv[2])
     shipped_path = Path(sys.argv[3]) if len(sys.argv) > 3 else HERE.parents[1] / "ios" / "RydAR" / "curves.sqlite"
+    extra_ids = set(Path(sys.argv[4]).read_text().split()) if len(sys.argv) > 4 else set()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.unlink(missing_ok=True)
     old = validate.load(shipped_path, 5070)
@@ -53,6 +55,12 @@ def main() -> None:
             continue
         cover = line.intersection(shapely.union_all(shapely.buffer(shipped_geoms[c], BUFFER_M))).length / line.length
         drop[u] = cover >= MIN_COVER
+    drop_before = drop.copy()
+    if extra_ids:
+        contested = keep_old[keep_old["id"].isin(extra_ids)]
+        zone = shapely.union_all(shapely.buffer(contested["geom"].values, NEAR_M))
+        near = shapely.intersects(new["geom"].values, zone) & union_warnable
+        drop |= near
     dropped_ids = set(new["id"].values[drop])
     shutil.copy(union_path, out_path)
     db = sqlite3.connect(out_path)
@@ -76,10 +84,10 @@ def main() -> None:
     db.execute("VACUUM")
     db.close()
     stats = json.loads(Path(str(union_path).replace(".sqlite", ".stats.json")).read_text())
-    stats.update(curves=total, shipped_warnable_kept=len(keep_old), union_duplicates_dropped=int(drop.sum()), unknown_counties=missing,
+    stats.update(curves=total, shipped_warnable_kept=len(keep_old), union_duplicates_dropped=int(drop_before.sum()), union_rows_dropped_near_contested_curves=int(drop.sum() - drop_before.sum()), contested_curves=len(extra_ids), unknown_counties=missing,
                  curves_by_source_final=by_source, note="Arkansas: shipped warnable curves kept with their ids, union rows that duplicate them dropped (tools/sources/ar_merge.py)")
     Path(str(out_path).replace(".sqlite", ".stats.json")).write_text(json.dumps(stats, indent=1))
-    print(json.dumps({k: stats[k] for k in ("curves", "shipped_warnable_kept", "union_duplicates_dropped", "unknown_counties", "curves_by_source_final")}), total == extra)
+    print(json.dumps({k: stats[k] for k in ("curves", "shipped_warnable_kept", "union_duplicates_dropped", "union_rows_dropped_near_contested_curves", "unknown_counties", "curves_by_source_final")}), total == extra)
 
 
 if __name__ == "__main__":
