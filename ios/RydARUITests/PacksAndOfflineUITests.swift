@@ -13,8 +13,23 @@ final class PacksAndOfflineUITests: RydARUITestCase {
         launch(extra: Self.manifestArguments)
 
         let start = require("startTrip", timeout: 60)
-        require("statePackPrompt", timeout: 90)
         XCTAssertFalse(start.isEnabled, "Start trip must stay off outside the installed regions")
+        if !el("statePackPrompt").waitForExistence(timeout: 45) {
+            snap("statepack-home-missing")
+            tap("settings")
+            var offeredInSettings = false
+            let download = el("downloadStatePack-OK")
+            for _ in 0..<12 {
+                if download.waitForExistence(timeout: 1) {
+                    offeredInSettings = true
+                    break
+                }
+                app.swipeUp()
+            }
+            snap("statepack-settings-diagnostic")
+            XCTFail("Home did not offer Oklahoma. Settings offered it: \(offeredInSettings). Recent app events: \(probe()["events"] ?? "none")")
+            return
+        }
         snap("statepack-offered")
         tap("downloadStatePack")
 

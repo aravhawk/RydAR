@@ -14,15 +14,14 @@ final class FirstLaunchUITests: RydARUITestCase {
         allowLocationInOnboarding()
         XCTAssertTrue(app.staticTexts["Location is on"].waitForExistence(timeout: 20), "Onboarding did not notice the location grant")
 
-        let units = require("onboardingUnits")
-        scrollIntoView(units)
-        units.buttons["km/h"].tap()
-        expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: units.buttons["km/h"])
-        waitForExpectations(timeout: 8)
+        let metricSegment = reveal("onboardingUnits").buttons["km/h"]
+        scrollIntoView(metricSegment)
+        XCTAssertTrue(metricSegment.isHittable, "The km/h segment is not visible")
+        metricSegment.tap()
 
         tap("tread-Not sure")
         snap("first-launch-onboarding-bottom")
-        let finish = require("finishOnboarding")
+        let finish = reveal("finishOnboarding")
         XCTAssertTrue(finish.isEnabled, "Continue stays disabled after a tire answer")
         finish.tap()
 
@@ -30,6 +29,9 @@ final class FirstLaunchUITests: RydARUITestCase {
         require("startTrip", timeout: 60)
         snap("first-launch-home")
         XCTAssertFalse(el("allowLocation").exists, "Onboarding is still on screen")
+        tap("settings")
+        let persistedUnits = reveal("metricUnits")
+        XCTAssertEqual(persistedUnits.value as? String, "1", "Selecting km/h during onboarding did not persist in Settings")
     }
 
     func testOnboardingShowsSettingsLinkWhenLocationDenied() throws {

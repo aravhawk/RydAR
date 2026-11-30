@@ -239,9 +239,24 @@ final class LiveTripSession {
             try self.engine.deletePassHistory()
             self.publishTiming()
         }
+        #if DEBUG
+        var injectedAudioFixture = false
+        #endif
         engine.onHandled = { [weak self] update, curve in
             guard let self else { return }
             UITestHook.handled(update, curve: curve)
+            #if DEBUG
+            if UITestSupport.isOn, !injectedAudioFixture, update.prompt == .speak, update.spokenLine != nil,
+               let scenario = UserDefaults.standard.string(forKey: "rydar.uiTestAudioFixture") {
+                injectedAudioFixture = true
+                let events = scenario == "routeLoss" ? ["interruptBegan", "interruptEnded", "routeLost"] : ["audioUnavailable"]
+                for (index, event) in events.enumerated() {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4 + Double(index)) {
+                        UITestSupport.inject(event)
+                    }
+                }
+            }
+            #endif
             self.announcedSignalLoss = false
             self.lastHandledAt = Date()
             if DriveDisplayHold.canShow(update.gpsStatus) {
