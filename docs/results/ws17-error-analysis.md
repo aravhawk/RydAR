@@ -393,4 +393,3 @@ Rows are kept in order of max-softmax confidence. Coverage 100 is plain argmax. 
 | rscd_testseq | shipped RoadSurface.mlpackage (as deployed) | friction | 0.703 | 0.726 | 0.749 | 0.772 | 0.815 |
 | rscd_testseq | shipped RoadSurface.mlpackage (as deployed) | uneven | 0.676 | 0.712 | 0.740 | 0.774 | 0.846 |
 | rtk_all | shipped RoadSurface.mlpackage (as deployed) | material | 0.722 | 0.750 | 0.768 | 0.778 | 0.840 |
-

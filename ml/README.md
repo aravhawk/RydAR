@@ -119,4 +119,3 @@ python3 ml/ws17/arkansas.py --labels ml/data/arkansas/frames/labels.csv --out ml
 ```
 
 This cuts the labeled frames into train, val and test by 30-second blocks of each video (never by frame), scores every `--model` on the test blocks, and prints accuracy with 95% intervals per head and the majority-class baseline. Add `--finetune <checkpoint> [--backbone <name>] [--mix name=cache/prefix:1.0]` to also fine-tune on the train blocks (and keep the mixed data in the training set so the model does not forget it) and score the result on the same test blocks. The result is "accuracy on these test frames from N videos", not Arkansas accuracy; do not replace the model in `ios/` until the fine-tuned model beats the current one on the same test frames.
-
