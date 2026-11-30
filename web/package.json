@@ -2,6 +2,7 @@
   "name": "rydar-web",
   "private": true,
   "license": "MIT",
+  "contributors": ["Arav Jain", "Aarush Divakarla", "Heram Nagabhairu"],
   "type": "module",
   "scripts": {
     "dev": "vercel dev",
