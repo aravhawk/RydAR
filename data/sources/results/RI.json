@@ -31,6 +31,7 @@
   },
   "hpms_local_share": 0.674,
   "osm_features": 37687,
+  "tiger_county_vintage_exceptions": {},
   "tiger_features": 29924,
   "conflation": [
    {
@@ -107,21 +108,21 @@
   ],
   "withheld_sources": [],
   "redistribution": "allowed",
-  "extract_last_modified": "Mon, 30 Nov 2026 02:23:38 GMT",
-  "extract_sha256": "6ae5d6f53093e83d5376bbbb8e21ca5e3334e9767d4edf4913e5bfb538de0912",
-  "download_s": 172.9,
+  "extract_last_modified": "Mon, 30 Nov 2026 07:03:13 GMT",
+  "extract_sha256": "618d8340a78a41079d8cb167975dff7aa9fd0582d06a27d8001dc718bbcc04d2",
+  "download_s": 139.0,
   "ways": 61835,
   "way_km": 12098.235422180513,
   "vertices": 613998,
   "vertices_per_km": 50.75,
-  "t_read_s": 173.0,
+  "t_read_s": 139.1,
   "curves_detected": 22498,
   "curves_dropped_other_state_or_offshore": 221,
   "curves": 22277,
   "curves_clean": 17738,
   "records_bytes": 14528512,
-  "t_total_s": 182.3,
-  "t_detect_and_write_s": 9.3,
+  "t_total_s": 149.6,
+  "t_detect_and_write_s": 10.5,
   "curves_by_source": {
    "hpms": {
     "curves": 16820,
@@ -136,7 +137,8 @@
     "warnable": 1345
    }
   },
-  "curves_warnable": 15158
+  "curves_warnable": 15158,
+  "peak_rss_mib": 678.7
  },
  "flags": {
   "warnable": 15158,
@@ -208,7 +210,7 @@
      "agree_pct": 99.61
     }
    },
-   "seconds": 4.6
+   "seconds": 4.7
   },
   "osm_curves_total": 18513
  },
@@ -388,12 +390,12 @@
  },
  "stages": {
   "build": {
-   "seconds": 182.8,
-   "finished": "2026-11-30T02:23:47Z"
+   "seconds": 150.4,
+   "finished": "2026-11-30T07:03:24Z"
   },
   "validate": {
-   "seconds": 4.6,
-   "finished": "2026-11-30T02:23:52Z"
+   "seconds": 14.2,
+   "finished": "2026-11-30T07:03:38Z"
   }
  }
 }

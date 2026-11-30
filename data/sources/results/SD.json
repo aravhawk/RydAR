@@ -6,8 +6,12 @@
   "license": "SDDOT: redistribution for commercial use permitted with citation",
   "fallbacks": {
    "surface_from_osm_tags": {
-    "unknown_before": 23003,
-    "filled": 232
+    "unknown_before": 53326,
+    "filled": 1220
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 52106,
+    "filled": 0
    }
   },
   "primary_features": 150584,
@@ -18,7 +22,9 @@
    "unpaved": 73.83,
    "unknown": 0.0
   },
-  "osm_features": 92067,
+  "osm_features": 92066,
+  "tiger_county_vintage_exceptions": {},
+  "tiger_features": 89085,
   "conflation": [
    {
     "layer": "official",
@@ -31,19 +37,28 @@
    },
    {
     "layer": "osm",
-    "km_in": 154871.0,
-    "km_dense": 5681.2,
-    "km_kept": 27516.84,
-    "km_covered": 127228.06,
-    "km_slivers_dropped": 120.36999999999999,
-    "union_covers_pct": 99.92
+    "km_in": 154870.9,
+    "km_dense": 5681.0,
+    "km_kept": 26907.089999999997,
+    "km_covered": 127829.29,
+    "km_slivers_dropped": 129.24,
+    "union_covers_pct": 99.91
+   },
+   {
+    "layer": "tiger",
+    "km_in": 172863.8,
+    "km_dense": 18016.9,
+    "km_kept": 12670.44,
+    "km_covered": 159922.44,
+    "km_slivers_dropped": 247.3,
+    "union_covers_pct": 99.84
    }
   ],
   "layer_order": null,
   "surface_pct_km_final": {
-   "paved": 22.19,
-   "unpaved": 72.4,
-   "unknown": 5.42
+   "paved": 20.66,
+   "unpaved": 67.36,
+   "unknown": 11.98
   },
   "sources": [
    {
@@ -69,43 +84,73 @@
     "license_class": "odbl",
     "attribution": "(c) OpenStreetMap contributors",
     "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
    }
   ],
   "withheld_sources": [],
   "redistribution": "allowed",
-  "extract_last_modified": "Sun, 29 Nov 2026 22:34:39 GMT",
-  "extract_sha256": "2195b4cf2b7ef2480f7bee1b4cfd26de0cd8cd13af93f6278ec2bc54702a91f9",
-  "download_s": 92.3,
-  "ways": 179218,
-  "way_km": 161455.8566933387,
-  "vertices": 1454266,
-  "vertices_per_km": 9.01,
-  "t_read_s": 92.6,
-  "curves_detected": 81628,
-  "curves_dropped_other_state_or_offshore": 1361,
-  "curves": 80267,
-  "curves_clean": 27131,
-  "records_bytes": 53260288,
-  "t_total_s": 115.0,
-  "t_detect_and_write_s": 22.4,
+  "extract_last_modified": "Mon, 30 Nov 2026 07:37:31 GMT",
+  "extract_sha256": "bafa0bf7eda90a8ccf838ea932d5baad44af2305267fd9b310639c60665673e6",
+  "download_s": 159.1,
+  "ways": 209305,
+  "way_km": 173516.54301270575,
+  "vertices": 1763466,
+  "vertices_per_km": 10.16,
+  "t_read_s": 159.5,
+  "curves_detected": 101572,
+  "curves_dropped_other_state_or_offshore": 1363,
+  "curves": 100209,
+  "curves_clean": 35569,
+  "records_bytes": 66326528,
+  "t_total_s": 187.1,
+  "t_detect_and_write_s": 27.6,
   "curves_by_source": {
    "official": {
     "curves": 38579,
-    "app_eligible": 16455
+    "warnable": 16455
    },
    "osm": {
-    "curves": 41688,
-    "app_eligible": 10676
+    "curves": 39868,
+    "warnable": 10307
+   },
+   "tiger": {
+    "curves": 21762,
+    "warnable": 5818
    }
-  }
+  },
+  "curves_warnable": 32580,
+  "peak_rss_mib": 941.5
  },
  "flags": {
-  "curves": 80267,
-  "closed_loop": 1436,
-  "sparse_vertices": 51297,
-  "lt50ft": 2671,
-  "ramp_like": 12,
-  "private_class": 0
+  "warnable": 32580,
+  "warnable_by_source": {
+   "official": {
+    "curves": 38579,
+    "warnable": 16455
+   },
+   "osm": {
+    "curves": 39868,
+    "warnable": 10307
+   },
+   "tiger": {
+    "curves": 21762,
+    "warnable": 5818
+   }
+  },
+  "curves": 100209,
+  "closed_loop": 2767,
+  "sparse_vertices": 61205,
+  "lt50ft": 4895,
+  "ramp_like": 27,
+  "private_class": 7751,
+  "surface_known_share_pct": 67.69,
+  "single_source_warnable": null
  },
  "pack": null,
  "validation": {
@@ -115,46 +160,46 @@
    "a": "osm",
    "b": "union",
    "surface_known_share_a_pct": 63.85,
-   "surface_known_share_b_pct": 84.64,
+   "surface_known_share_b_pct": 67.69,
    "app_eligible_both": {
     "osm_curves": 25825,
-    "union_curves": 27131,
-    "osm_recalled_by_union_pct": 65.74,
-    "union_confirmed_by_osm_pct": 62.35,
+    "union_curves": 32580,
+    "osm_recalled_by_union_pct": 65.21,
+    "union_confirmed_by_osm_pct": 51.52,
     "radius_agreement": {
-     "pairs": 16977,
-     "median_abs_diff_ft": 0.05,
-     "median_abs_diff_pct": 0.03,
-     "within_10pct": 85.96,
-     "within_20pct": 94.22,
+     "pairs": 16840,
+     "median_abs_diff_ft": 0.1,
+     "median_abs_diff_pct": 0.08,
+     "within_10pct": 85.44,
+     "within_20pct": 93.95,
      "median_ratio_b_over_a": 1.0
     },
     "surface_agreement_known_both": {
-     "pairs": 10431,
-     "agree_pct": 99.6
+     "pairs": 10324,
+     "agree_pct": 99.59
     }
    },
    "a_eligible_vs_b_all": {
     "osm_curves": 25825,
-    "union_curves": 80267,
-    "osm_recalled_by_union_pct": 90.58,
-    "union_confirmed_by_osm_pct": 29.23,
+    "union_curves": 100209,
+    "osm_recalled_by_union_pct": 90.31,
+    "union_confirmed_by_osm_pct": 23.36,
     "radius_agreement": {
-     "pairs": 23393,
-     "median_abs_diff_ft": 1.75,
-     "median_abs_diff_pct": 1.22,
-     "within_10pct": 79.56,
-     "within_20pct": 91.33,
+     "pairs": 23322,
+     "median_abs_diff_ft": 1.96,
+     "median_abs_diff_pct": 1.36,
+     "within_10pct": 79.08,
+     "within_20pct": 91.04,
      "median_ratio_b_over_a": 1.0
     },
     "surface_agreement_known_both": {
-     "pairs": 14067,
+     "pairs": 13979,
      "agree_pct": 99.45
     }
    },
-   "seconds": 10.8
+   "seconds": 11.6
   },
-  "osm_curves_total": 74442
+  "osm_curves_total": 74441
  },
  "single_source": {
   "state": "SD",
@@ -338,12 +383,12 @@
  },
  "stages": {
   "build": {
-   "seconds": 115.7,
-   "finished": "2026-11-29T22:35:02Z"
+   "seconds": 187.8,
+   "finished": "2026-11-30T07:37:59Z"
   },
   "validate": {
-   "seconds": 10.9,
-   "finished": "2026-11-29T22:35:14Z"
+   "seconds": 36.0,
+   "finished": "2026-11-30T07:38:35Z"
   }
  }
 }
