@@ -9,7 +9,7 @@ enum DashModelChoice: String, CaseIterable {
     /// Trained only on datasets whose publishers allow commercial reuse. No RSCD in training, pretraining, or distillation.
     case clearedOnly
 
-    static let bundled: DashModelChoice = .best
+    static let bundled: DashModelChoice = .clearedOnly
 
     var trainedOnRSCD: Bool { self == .best }
 
