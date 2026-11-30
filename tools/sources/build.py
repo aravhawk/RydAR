@@ -18,6 +18,7 @@ import email.utils
 import hashlib
 import json
 import os
+import resource
 import sqlite3
 import sys
 import time
@@ -127,6 +128,7 @@ def build(code: str, force: bool = False, tag: str | None = None) -> dict:
             frame, label = build_state.read_highways(download.download_state(code)), "osm"
         elif layer == "tiger":
             frame, label = adapters.read_source(code, {"type": "tiger"}), "tiger"
+            stats["tiger_county_vintage_exceptions"] = {county: year for county, year in adapters.TIGER_COUNTY_YEARS.items() if county.startswith(states.fips(code))}
         elif layer == "hpms":
             frame, label = adapters.read_source(code, {"type": "hpms"}), "hpms"
         else:
@@ -173,6 +175,7 @@ def build(code: str, force: bool = False, tag: str | None = None) -> dict:
     stats["curves_by_source"] = {src: {"curves": total, "warnable": int(warnable or 0)} for src, total, warnable in connection.execute(
         f"SELECT e.source, COUNT(*), SUM({validate.WARNABLE_SQL}) FROM curves c JOIN curve_extra e ON e.id = c.id GROUP BY e.source")}
     stats["curves_warnable"] = sum(v["warnable"] for v in stats["curves_by_source"].values())
+    stats["peak_rss_mib"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 ** (2 if sys.platform == "darwin" else 1)), 1)
     connection.close()
     stats_file.write_text(json.dumps(stats, indent=1))
     return stats

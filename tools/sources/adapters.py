@@ -153,6 +153,7 @@ def read_file(code: str, cfg: dict, log=print) -> gpd.GeoDataFrame:
 
 
 TIGER_YEAR = 2025
+TIGER_COUNTY_YEARS = {"17159": 2024}
 TIGER_CLASSES = {"S1100": "Principal Arterial", "S1200": "Minor Arterial", "S1400": "Local Road", "S1630": "Ramp", "S1640": "Service Drive", "S1740": "Private Road"}
 
 
@@ -171,15 +172,20 @@ def read_tiger(code: str, log=print) -> gpd.GeoDataFrame:
     codes = sorted(counties.loc[counties["STATEFP"] == fips, "COUNTYFP"])
 
     def fetch(county: str) -> Path:
-        target = folder / f"tl_{TIGER_YEAR}_{fips}{county}_roads.zip"
+        year = TIGER_COUNTY_YEARS.get(fips + county, TIGER_YEAR)
+        target = folder / f"tl_{year}_{fips}{county}_roads.zip"
+        if target.exists() and not zipfile.is_zipfile(target):
+            target.unlink()
         if not target.exists():
             for attempt in range(4):
                 try:
-                    with requests.get(f"https://www2.census.gov/geo/tiger/TIGER{TIGER_YEAR}/ROADS/{target.name}", stream=True, headers=arcgis.HEADERS, timeout=120) as response:
+                    with requests.get(f"https://www2.census.gov/geo/tiger/TIGER{year}/ROADS/{target.name}", stream=True, headers=arcgis.HEADERS, timeout=120) as response:
                         response.raise_for_status()
                         with open(target.with_suffix(".part"), "wb") as handle:
                             for chunk in response.iter_content(1 << 20):
                                 handle.write(chunk)
+                    if not zipfile.is_zipfile(target.with_suffix(".part")):
+                        raise ValueError(f"Census returned a non-ZIP response for {target.name}")
                     target.with_suffix(".part").rename(target)
                     break
                 except requests.RequestException:

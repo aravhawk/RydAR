@@ -1,0 +1,415 @@
+{
+ "state": "CO",
+ "build": {
+  "state": "CO",
+  "primary": "cdot_roads",
+  "license": "CC BY-SA 4.0 (CDOT open data item)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 217869,
+    "filled": 14428
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 203441,
+    "filled": 0
+   }
+  },
+  "primary_features": 306152,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 150822.1,
+  "surface_pct_km_primary": {
+   "paved": 41.82,
+   "unpaved": 58.18,
+   "unknown": 0.0
+  },
+  "osm_features": 378062,
+  "tiger_features": 277649,
+  "conflation": [
+   {
+    "layer": "official",
+    "km_in": 150822.1,
+    "km_dense": 27354.8,
+    "km_kept": 150822.1,
+    "km_covered": 0.0,
+    "km_slivers_dropped": 0.0,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "osm",
+    "km_in": 264465.5,
+    "km_dense": 38261.6,
+    "km_kept": 108006.93000000001,
+    "km_covered": 155432.8,
+    "km_slivers_dropped": 1118.49,
+    "union_covers_pct": 99.61
+   },
+   {
+    "layer": "tiger",
+    "km_in": 254746.8,
+    "km_dense": 52942.3,
+    "km_kept": 53883.479999999996,
+    "km_covered": 199310.55,
+    "km_slivers_dropped": 1508.01,
+    "union_covers_pct": 99.39
+   }
+  ],
+  "layer_order": null,
+  "surface_pct_km_final": {
+   "paved": 22.77,
+   "unpaved": 57.07,
+   "unknown": 20.17
+  },
+  "sources": [
+   {
+    "name": "cdot_local",
+    "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/14",
+    "license": "CC BY-SA 4.0",
+    "license_class": "cc-by-sa",
+    "role": "geometry"
+   },
+   {
+    "name": "cdot_major",
+    "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/17",
+    "license": "CC BY-SA 4.0",
+    "license_class": "cc-by-sa",
+    "role": "geometry"
+   },
+   {
+    "name": "cdot_highways",
+    "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/7",
+    "license": "CC BY-SA 4.0",
+    "license_class": "cc-by-sa",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 23:38:06 GMT",
+  "extract_sha256": "65e8c994f1616ce6a4f203d02d09e9430fc8ddd7b9be2dbead64623f2bf10a44",
+  "download_s": 300.0,
+  "ways": 583673,
+  "way_km": 312712.5189166092,
+  "vertices": 8917856,
+  "vertices_per_km": 28.52,
+  "t_read_s": 301.5,
+  "curves_detected": 631370,
+  "curves_dropped_other_state_or_offshore": 5074,
+  "curves": 626296,
+  "curves_clean": 287175,
+  "records_bytes": 425406464,
+  "t_total_s": 432.7,
+  "t_detect_and_write_s": 131.2,
+  "curves_by_source": {
+   "official": {
+    "curves": 197350,
+    "warnable": 114522
+   },
+   "osm": {
+    "curves": 272384,
+    "warnable": 89401
+   },
+   "tiger": {
+    "curves": 156562,
+    "warnable": 73455
+   }
+  },
+  "curves_warnable": 277378
+ },
+ "flags": {
+  "warnable": 277378,
+  "warnable_by_source": {
+   "official": {
+    "curves": 197350,
+    "warnable": 114522
+   },
+   "osm": {
+    "curves": 272384,
+    "warnable": 89401
+   },
+   "tiger": {
+    "curves": 156562,
+    "warnable": 73455
+   }
+  },
+  "curves": 626296,
+  "closed_loop": 11124,
+  "sparse_vertices": 309538,
+  "lt50ft": 39569,
+  "ramp_like": 1607,
+  "private_class": 20637,
+  "surface_known_share_pct": 73.08,
+  "single_source_warnable": 114522
+ },
+ "pack": null,
+ "validation": {
+  "state": "CO",
+  "union_vs_single_source": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "single",
+   "b": "union",
+   "surface_known_share_a_pct": 100.0,
+   "surface_known_share_b_pct": 73.08,
+   "app_eligible_both": {
+    "single_curves": 114522,
+    "union_curves": 277378,
+    "single_recalled_by_union_pct": 100.0,
+    "union_confirmed_by_single_pct": 41.3,
+    "radius_agreement": {
+     "pairs": 114522,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 100.0,
+     "within_20pct": 100.0,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 114521,
+     "agree_pct": 100.0
+    }
+   },
+   "seconds": 38.6
+  },
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 81.78,
+   "surface_known_share_b_pct": 73.08,
+   "app_eligible_both": {
+    "osm_curves": 169790,
+    "union_curves": 277378,
+    "osm_recalled_by_union_pct": 79.27,
+    "union_confirmed_by_osm_pct": 48.45,
+    "radius_agreement": {
+     "pairs": 134599,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 86.33,
+     "within_20pct": 94.37,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 105376,
+     "agree_pct": 99.54
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 169790,
+    "union_curves": 626296,
+    "osm_recalled_by_union_pct": 92.21,
+    "union_confirmed_by_osm_pct": 25.13,
+    "radius_agreement": {
+     "pairs": 156564,
+     "median_abs_diff_ft": 0.25,
+     "median_abs_diff_pct": 0.2,
+     "within_10pct": 80.79,
+     "within_20pct": 91.48,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 121132,
+     "agree_pct": 99.32
+    }
+   },
+   "seconds": 79.3
+  },
+  "osm_curves_total": 478051
+ },
+ "single_source": {
+  "state": "CO",
+  "build": {
+   "state": "CO",
+   "primary": "cdot_roads",
+   "license": "CC BY-SA 4.0 (CDOT open data item)",
+   "fallbacks": {},
+   "primary_features": 306152,
+   "primary_km": 150822.1,
+   "surface_pct_km_primary": {
+    "paved": 41.82,
+    "unpaved": 58.18,
+    "unknown": 0.0
+   },
+   "surface_pct_km_final": {
+    "paved": 41.82,
+    "unpaved": 58.18,
+    "unknown": 0.0
+   },
+   "sources": [
+    {
+     "name": "cdot_local",
+     "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/14",
+     "license": "CC BY-SA 4.0",
+     "license_class": "cc-by-sa",
+     "role": "geometry"
+    },
+    {
+     "name": "cdot_major",
+     "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/17",
+     "license": "CC BY-SA 4.0",
+     "license_class": "cc-by-sa",
+     "role": "geometry"
+    },
+    {
+     "name": "cdot_highways",
+     "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/7",
+     "license": "CC BY-SA 4.0",
+     "license_class": "cc-by-sa",
+     "role": "geometry"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "allowed",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:59:48 GMT",
+   "extract_sha256": "90c2a546eaeb706ae4cbe1f1597cc6fd63d4e9b3fe9319c1365ba18c96b7b65d",
+   "download_s": 80.3,
+   "ways": 306152,
+   "way_km": 150822.10422081916,
+   "vertices": 4049189,
+   "vertices_per_km": 26.85,
+   "t_read_s": 81.3,
+   "curves_detected": 197372,
+   "curves_dropped_other_state_or_offshore": 22,
+   "curves": 197350,
+   "curves_clean": 114522,
+   "records_bytes": 143347712,
+   "t_total_s": 134.9,
+   "t_detect_and_write_s": 53.6
+  },
+  "pack": {
+   "code": "CO",
+   "format": "rydc",
+   "curves": 114522,
+   "build_stats": {
+    "records_in": 197350,
+    "records_kept": 114522,
+    "dropped_unwarnable": 82828,
+    "tiles": 14384,
+    "names": 24950,
+    "groups": 64,
+    "radius_signature_not_preservable": 0,
+    "bytes_total": 4124283,
+    "bytes_header": 64,
+    "bytes_groups": 2171,
+    "bytes_names": 284044,
+    "bytes_dir": 91754,
+    "bytes_tiles": 3746250,
+    "fit_err_over_tol": 0
+   },
+   "bytes": 4124283,
+   "sha256": "8aa17c0b838bc628f8a80d137e992081dab18e96bfedb1cc62ca3f65a309c7c8",
+   "extract_sha256": "90c2a546eaeb706ae4cbe1f1597cc6fd63d4e9b3fe9319c1365ba18c96b7b65d",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:59:48 GMT",
+   "records_curves": 197350,
+   "pack_seconds": 1781.1
+  },
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "authoritative",
+   "b": "osm",
+   "surface_known_share_a_pct": 100.0,
+   "surface_known_share_b_pct": 81.78,
+   "app_eligible_both": {
+    "authoritative_curves": 114522,
+    "osm_curves": 169790,
+    "authoritative_recalled_by_osm_pct": 39.07,
+    "osm_confirmed_by_authoritative_pct": 26.57,
+    "radius_agreement": {
+     "pairs": 44742,
+     "median_abs_diff_ft": 10.52,
+     "median_abs_diff_pct": 6.73,
+     "within_10pct": 63.29,
+     "within_20pct": 85.9,
+     "median_ratio_b_over_a": 0.9905
+    },
+    "surface_agreement_known_both": {
+     "pairs": 29553,
+     "agree_pct": 98.47
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "authoritative_curves": 114522,
+    "osm_curves": 478051,
+    "authoritative_recalled_by_osm_pct": 73.92,
+    "osm_confirmed_by_authoritative_pct": 18.13,
+    "radius_agreement": {
+     "pairs": 84653,
+     "median_abs_diff_ft": 14.75,
+     "median_abs_diff_pct": 9.58,
+     "within_10pct": 51.41,
+     "within_20pct": 76.03,
+     "median_ratio_b_over_a": 0.9732
+    },
+    "surface_agreement_known_both": {
+     "pairs": 60192,
+     "agree_pct": 98.47
+    }
+   },
+   "seconds": 47.0,
+   "state": "CO",
+   "osm_curves_total": 478051
+  },
+  "osm_baseline": {
+   "state": "CO",
+   "source": "osm",
+   "extract": "colorado-latest.osm.pbf",
+   "extract_bytes": 389686919,
+   "extract_sha256": "36ec90afabe670d327565c60adf73681cb9fa403cd18567d6329e83c1e150648",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:04:23 GMT",
+   "ways": 378062,
+   "way_km": 264465.4526996002,
+   "vertices": 6070218,
+   "vertices_per_km": 22.95,
+   "t_read_s": 138.5,
+   "curves_detected": 483130,
+   "curves_dropped_other_state_or_offshore": 5079,
+   "curves": 478051,
+   "curves_clean": 169790,
+   "records_bytes": 320540672,
+   "t_total_s": 249.3,
+   "t_detect_and_write_s": 110.8
+  },
+  "stages": {
+   "osm": {
+    "seconds": 250.3,
+    "finished": "2026-11-29T09:58:27Z"
+   },
+   "build": {
+    "seconds": 135.7,
+    "finished": "2026-11-29T10:00:43Z"
+   },
+   "validate": {
+    "seconds": 47.3,
+    "finished": "2026-11-29T10:01:30Z"
+   }
+  }
+ },
+ "stages": {
+  "osm": {
+   "seconds": 250.3,
+   "finished": "2026-11-29T09:58:27Z"
+  },
+  "build": {
+   "seconds": 434.7,
+   "finished": "2026-11-29T23:40:20Z"
+  },
+  "validate": {
+   "seconds": 238.0,
+   "finished": "2026-11-29T23:44:18Z"
+  }
+ }
+}

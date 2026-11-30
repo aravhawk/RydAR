@@ -1,0 +1,430 @@
+{
+ "state": "MN",
+ "build": {
+  "state": "MN",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 312559,
+    "filled": 32412
+   },
+   "surface_from_hpms_tags": {
+    "unknown_before": 462876,
+    "filled": 25653
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 271634,
+    "filled": 0
+   },
+   "surface_by_class": {
+    "paved_by_class": 627
+   }
+  },
+  "primary_features": 316817,
+  "primary_duplicates_dropped": 151576,
+  "primary_km": 281220.3,
+  "surface_pct_km_primary": {
+   "paved": 7.09,
+   "unpaved": 0.01,
+   "unknown": 92.89
+  },
+  "hpms_local_share": 0.557,
+  "osm_features": 309069,
+  "tiger_features": 334998,
+  "conflation": [
+   {
+    "layer": "osm",
+    "km_in": 257076.9,
+    "km_dense": 16626.3,
+    "km_kept": 245371.56,
+    "km_covered": 11730.62,
+    "km_slivers_dropped": 520.36,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "hpms",
+    "km_in": 281220.3,
+    "km_dense": 5582.8,
+    "km_kept": 12641.019999999999,
+    "km_covered": 267458.14999999997,
+    "km_slivers_dropped": 955.65,
+    "union_covers_pct": 99.6
+   },
+   {
+    "layer": "tiger",
+    "km_in": 337399.1,
+    "km_dense": 25068.7,
+    "km_kept": 44651.53,
+    "km_covered": 291564.74,
+    "km_slivers_dropped": 1096.42,
+    "union_covers_pct": 99.65
+   }
+  ],
+  "layer_order": {
+   "vertices_per_km": {
+    "osm": 14.12,
+    "hpms": 9.05
+   },
+   "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+  },
+  "surface_pct_km_final": {
+   "paved": 32.65,
+   "unpaved": 43.59,
+   "unknown": 23.75
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Mon, 30 Nov 2026 00:49:56 GMT",
+  "extract_sha256": "4e2d10b7bf508209d3ba4eb71845fe3f1754ee713a0594630a818a665611e85d",
+  "download_s": 249.1,
+  "ways": 492819,
+  "way_km": 302664.111587036,
+  "vertices": 5412914,
+  "vertices_per_km": 17.88,
+  "t_read_s": 250.6,
+  "curves_detected": 282748,
+  "curves_dropped_other_state_or_offshore": 1397,
+  "curves": 281351,
+  "curves_clean": 131934,
+  "records_bytes": 188403712,
+  "t_total_s": 342.8,
+  "t_detect_and_write_s": 92.2,
+  "curves_by_source": {
+   "hpms": {
+    "curves": 19037,
+    "warnable": 8838
+   },
+   "osm": {
+    "curves": 153030,
+    "warnable": 66176
+   },
+   "tiger": {
+    "curves": 109284,
+    "warnable": 43779
+   }
+  },
+  "curves_warnable": 118793,
+  "peak_rss_mib": 3134.9
+ },
+ "flags": {
+  "warnable": 118793,
+  "warnable_by_source": {
+   "hpms": {
+    "curves": 19037,
+    "warnable": 8838
+   },
+   "osm": {
+    "curves": 153030,
+    "warnable": 66176
+   },
+   "tiger": {
+    "curves": 109284,
+    "warnable": 43779
+   }
+  },
+  "curves": 281351,
+  "closed_loop": 12998,
+  "sparse_vertices": 130109,
+  "lt50ft": 20974,
+  "ramp_like": 3348,
+  "private_class": 33663,
+  "surface_known_share_pct": 50.41,
+  "single_source_warnable": 31106
+ },
+ "pack": null,
+ "validation": {
+  "state": "MN",
+  "union_vs_single_source": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "single",
+   "b": "union",
+   "surface_known_share_a_pct": 65.18,
+   "surface_known_share_b_pct": 50.41,
+   "app_eligible_both": {
+    "single_curves": 31106,
+    "union_curves": 118793,
+    "single_recalled_by_union_pct": 65.27,
+    "union_confirmed_by_single_pct": 16.58,
+    "radius_agreement": {
+     "pairs": 20302,
+     "median_abs_diff_ft": 3.44,
+     "median_abs_diff_pct": 2.57,
+     "within_10pct": 68.0,
+     "within_20pct": 82.23,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 9983,
+     "agree_pct": 99.2
+    }
+   },
+   "seconds": 14.8
+  },
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 77.1,
+   "surface_known_share_b_pct": 50.41,
+   "app_eligible_both": {
+    "osm_curves": 71758,
+    "union_curves": 118793,
+    "osm_recalled_by_union_pct": 94.85,
+    "union_confirmed_by_osm_pct": 57.38,
+    "radius_agreement": {
+     "pairs": 68061,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 97.43,
+     "within_20pct": 98.72,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 46680,
+     "agree_pct": 99.95
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 71758,
+    "union_curves": 281351,
+    "osm_recalled_by_union_pct": 96.49,
+    "union_confirmed_by_osm_pct": 24.74,
+    "radius_agreement": {
+     "pairs": 69237,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 96.74,
+     "within_20pct": 98.2,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 47506,
+     "agree_pct": 99.94
+    }
+   },
+   "seconds": 36.5
+  },
+  "osm_curves_total": 177211
+ },
+ "single_source": {
+  "state": "MN",
+  "build": {
+   "state": "MN",
+   "primary": "hpms",
+   "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 186295,
+     "filled": 104993
+    },
+    "surface_by_class": {
+     "paved_by_class": 4419
+    },
+    "gap_geometry_decision": "auto: hpms local share 0.557 >= 0.25"
+   },
+   "primary_features": 316817,
+   "primary_duplicates_dropped": 151576,
+   "primary_km": 281220.3,
+   "surface_pct_km_primary": {
+    "paved": 7.09,
+    "unpaved": 0.01,
+    "unknown": 92.89
+   },
+   "osm_km": 257076.9,
+   "hpms_local_share": 0.557,
+   "surface_pct_km_final": {
+    "paved": 47.72,
+    "unpaved": 38.39,
+    "unknown": 13.89
+   },
+   "sources": [
+    {
+     "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+     "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+     "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+     "license_class": "pd",
+     "role": "geometry"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "allowed",
+   "extract_last_modified": "Sun, 29 Nov 2026 12:53:09 GMT",
+   "extract_sha256": "51c9383d740b74b4c8dd41aa3cb9784b4d69d933595faab7e2601d90c7ca889c",
+   "download_s": 43.2,
+   "ways": 316817,
+   "way_km": 281220.3225791154,
+   "vertices": 2544149,
+   "vertices_per_km": 9.05,
+   "t_read_s": 44.7,
+   "curves_detected": 143393,
+   "curves_dropped_other_state_or_offshore": 22,
+   "curves": 143371,
+   "curves_clean": 31108,
+   "records_bytes": 94416896,
+   "t_total_s": 111.9,
+   "t_detect_and_write_s": 67.2
+  },
+  "pack": {
+   "code": "MN",
+   "format": "rydc",
+   "curves": 31106,
+   "build_stats": {
+    "records_in": 143371,
+    "records_kept": 31106,
+    "dropped_unwarnable": 112265,
+    "tiles": 8380,
+    "names": 7383,
+    "groups": 87,
+    "radius_signature_not_preservable": 0,
+    "bytes_total": 1193147,
+    "bytes_header": 64,
+    "bytes_groups": 2966,
+    "bytes_names": 96754,
+    "bytes_dir": 54866,
+    "bytes_tiles": 1038497,
+    "fit_err_over_tol": 0
+   },
+   "bytes": 1193147,
+   "sha256": "785ac847a17d04fecd97fbf9d8f7aff79cd9843f9fe727d800b028849c28acaf",
+   "extract_sha256": "51c9383d740b74b4c8dd41aa3cb9784b4d69d933595faab7e2601d90c7ca889c",
+   "extract_last_modified": "Sun, 29 Nov 2026 12:53:09 GMT",
+   "records_curves": 143371,
+   "pack_seconds": 462.0
+  },
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "hpms",
+   "b": "osm",
+   "surface_known_share_a_pct": 65.18,
+   "surface_known_share_b_pct": 77.1,
+   "app_eligible_both": {
+    "hpms_curves": 31108,
+    "osm_curves": 71758,
+    "hpms_recalled_by_osm_pct": 38.15,
+    "osm_confirmed_by_hpms_pct": 15.59,
+    "radius_agreement": {
+     "pairs": 11868,
+     "median_abs_diff_ft": 17.03,
+     "median_abs_diff_pct": 11.33,
+     "within_10pct": 45.9,
+     "within_20pct": 70.38,
+     "median_ratio_b_over_a": 1.0364
+    },
+    "surface_agreement_known_both": {
+     "pairs": 7215,
+     "agree_pct": 98.86
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "hpms_curves": 31108,
+    "osm_curves": 177211,
+    "hpms_recalled_by_osm_pct": 63.77,
+    "osm_confirmed_by_hpms_pct": 10.73,
+    "radius_agreement": {
+     "pairs": 19838,
+     "median_abs_diff_ft": 19.71,
+     "median_abs_diff_pct": 13.19,
+     "within_10pct": 40.51,
+     "within_20pct": 65.12,
+     "median_ratio_b_over_a": 1.0066
+    },
+    "surface_agreement_known_both": {
+     "pairs": 12801,
+     "agree_pct": 98.82
+    }
+   },
+   "seconds": 18.0,
+   "state": "MN",
+   "osm_curves_total": 177211
+  },
+  "osm_baseline": {
+   "state": "MN",
+   "source": "osm",
+   "extract": "minnesota-latest.osm.pbf",
+   "extract_bytes": 291344095,
+   "extract_sha256": "79fbd21a7849ea75d59db9382684674326364b66ba9bd59c6e979d6f4139c303",
+   "extract_last_modified": "Sun, 29 Nov 2026 08:58:19 GMT",
+   "ways": 309069,
+   "way_km": 257076.88995078846,
+   "vertices": 3630468,
+   "vertices_per_km": 14.12,
+   "t_read_s": 215.1,
+   "curves_detected": 178631,
+   "curves_dropped_other_state_or_offshore": 1420,
+   "curves": 177211,
+   "curves_clean": 71758,
+   "records_bytes": 120066048,
+   "t_total_s": 295.6,
+   "t_detect_and_write_s": 80.5
+  },
+  "stages": {
+   "osm": {
+    "seconds": 296.3,
+    "finished": "2026-11-29T12:52:25Z"
+   },
+   "build": {
+    "seconds": 113.1,
+    "finished": "2026-11-29T12:54:18Z"
+   },
+   "validate": {
+    "seconds": 18.2,
+    "finished": "2026-11-29T12:54:37Z"
+   }
+  }
+ },
+ "stages": {
+  "osm": {
+   "seconds": 296.3,
+   "finished": "2026-11-29T12:52:25Z"
+  },
+  "build": {
+   "seconds": 344.6,
+   "finished": "2026-11-30T00:51:31Z"
+  },
+  "validate": {
+   "seconds": 124.7,
+   "finished": "2026-11-30T00:53:36Z"
+  }
+ }
+}

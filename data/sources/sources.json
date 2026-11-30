@@ -1244,5 +1244,27 @@
    "osm",
    "tiger"
   ]
+ },
+ "DE@tigeronly": {
+  "primary": {
+   "type": "tiger",
+   "name": "census_tiger_roads",
+   "license": "Public domain (U.S. federal government work)",
+   "license_class": "pd"
+  },
+  "surface_donors": [],
+  "class_surface": false,
+  "conflate": []
+ },
+ "ME@tigeronly": {
+  "primary": {
+   "type": "tiger",
+   "name": "census_tiger_roads",
+   "license": "Public domain (U.S. federal government work)",
+   "license_class": "pd"
+  },
+  "surface_donors": [],
+  "class_surface": false,
+  "conflate": []
  }
 }

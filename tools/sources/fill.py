@@ -22,7 +22,7 @@ STEP_M = 30.0
 ANGLE_DEG = 30.0
 MIN_RUN_M = 60.0
 SPARSE_M = 25.0
-SAMPLES_PER_CHUNK = 1_500_000
+SAMPLES_PER_CHUNK = 250_000
 DEFER_SPARSE = {"hpms", "osm", "tiger"}
 PAVED_CLASSES = {"Interstate", "Principal Arterial - Freeway/Expressway", "Principal Arterial", "Minor Arterial"}
 
@@ -68,8 +68,10 @@ def conflate(layers: list, crs: int = METRIC, step: float = STEP_M, near: float 
          the caller fills unknown surface from every layer afterwards (fill_surface).
     Returns (union, stats) with one stats row per layer: km in, km kept, km covered by higher-ranked geometry, km dropped as slivers.
     """
+    columns = ["geometry", "highway", "surface_class", "surface_source", "design", "label", "source_id", "maxspeed"]
+    layers = [(name, frame[columns]) for name, frame in layers]
     layers = [(name, frame.explode(index_parts=False, ignore_index=True) if (frame.geom_type != "LineString").any() else frame) for name, frame in layers]
-    layers = [(name, frame[frame.geom_type == "LineString"].reset_index(drop=True)) for name, frame in layers]
+    layers = [(name, frame[frame.geom_type == "LineString"]) for name, frame in layers]
     metric, lengths, sparse = [], [], []
     for _, frame in layers:
         geoms = frame.geometry.to_crs(crs).values
@@ -79,7 +81,6 @@ def conflate(layers: list, crs: int = METRIC, step: float = STEP_M, near: float 
         sparse.append(length / np.maximum(shapely.get_num_coordinates(geoms) - 1, 1) > sparse_m)
     rad = np.deg2rad(angle)
     kept_metric: list = []
-    kept_len: list = []
     pieces_out: list = []
     stats = [{"layer": name, "km_in": round(float(lengths[i].sum()) / 1000, 1), "km_dense": round(float(lengths[i][~sparse[i]].sum()) / 1000, 1),
               "km_kept": 0.0, "km_covered": 0.0, "km_slivers_dropped": 0.0} for i, (name, _) in enumerate(layers)]
@@ -114,7 +115,7 @@ def conflate(layers: list, crs: int = METRIC, step: float = STEP_M, near: float 
                 hit_distance = shapely.line_locate_point(kept_metric_all[hit], points[sample])
                 hit_heading = _heading(kept_metric_all[hit], hit_distance, kept_len_all[hit])
                 gap = np.abs((heading[sample] - hit_heading + np.pi / 2) % np.pi - np.pi / 2)
-                agree = np.isnan(gap) | (gap <= rad)
+                agree = gap <= rad
                 covered = np.zeros(len(points), bool)
                 covered[sample[agree]] = True
                 share = np.add.reduceat(covered.astype(np.int32), starts) / n

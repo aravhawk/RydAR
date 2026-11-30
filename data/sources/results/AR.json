@@ -6,8 +6,12 @@
   "license": "No license stated by the Arkansas GIS Office (metadata only says see access and use constraints)",
   "fallbacks": {
    "surface_from_osm_tags": {
-    "unknown_before": 144292,
-    "filled": 15096
+    "unknown_before": 218393,
+    "filled": 16152
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 202241,
+    "filled": 0
    }
   },
   "primary_features": 457573,
@@ -19,6 +23,7 @@
    "unknown": 15.08
   },
   "osm_features": 237757,
+  "tiger_features": 258953,
   "conflation": [
    {
     "layer": "official",
@@ -33,16 +38,26 @@
     "layer": "osm",
     "km_in": 190080.8,
     "km_dense": 14183.4,
-    "km_kept": 43446.17,
-    "km_covered": 145484.25,
-    "km_slivers_dropped": 1032.88,
-    "union_covers_pct": 99.39
+    "km_kept": 42138.270000000004,
+    "km_covered": 146747.28,
+    "km_slivers_dropped": 1081.32,
+    "union_covers_pct": 99.37
+   },
+   {
+    "layer": "tiger",
+    "km_in": 230437.8,
+    "km_dense": 41270.5,
+    "km_kept": 23450.85,
+    "km_covered": 205841.71,
+    "km_slivers_dropped": 1003.42,
+    "union_covers_pct": 99.5
    }
   ],
+  "layer_order": null,
   "surface_pct_km_final": {
-   "paved": 34.5,
-   "unpaved": 46.04,
-   "unknown": 19.46
+   "paved": 31.3,
+   "unpaved": 41.66,
+   "unknown": 27.04
   },
   "sources": [
    {
@@ -60,43 +75,72 @@
     "license_class": "odbl",
     "attribution": "(c) OpenStreetMap contributors",
     "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
    }
   ],
   "withheld_sources": [],
   "redistribution": "unclear",
-  "extract_last_modified": "Sun, 29 Nov 2026 20:41:36 GMT",
-  "extract_sha256": "3ec35d2a06690be5eaec6dbd6d83468986ac9c78e0ba6d12090a9a52f0ab1605",
-  "download_s": 73.7,
-  "ways": 538649,
-  "way_km": 216154.54833605827,
-  "vertices": 7241483,
-  "vertices_per_km": 33.5,
-  "t_read_s": 75.0,
-  "curves_detected": 361847,
-  "curves_dropped_other_state_or_offshore": 3454,
-  "curves": 358393,
-  "curves_clean": 221590,
-  "records_bytes": 234139648,
-  "t_total_s": 167.4,
-  "t_detect_and_write_s": 92.4,
+  "extract_last_modified": "Sun, 29 Nov 2026 22:48:56 GMT",
+  "extract_sha256": "6f7dbeeae657677ca4c81cdee2ce1631c54c0da43dd946e1d31ccc9a4d034cb0",
+  "download_s": 449.2,
+  "ways": 612548,
+  "way_km": 238297.49935615086,
+  "vertices": 8033833,
+  "vertices_per_km": 33.71,
+  "t_read_s": 450.7,
+  "curves_detected": 418268,
+  "curves_dropped_other_state_or_offshore": 3431,
+  "curves": 414837,
+  "curves_clean": 248536,
+  "records_bytes": 270487552,
+  "t_total_s": 552.5,
+  "t_detect_and_write_s": 101.8,
   "curves_by_source": {
    "official": {
     "curves": 288376,
-    "app_eligible": 205110
+    "warnable": 153063
    },
    "osm": {
-    "curves": 70017,
-    "app_eligible": 16480
+    "curves": 65901,
+    "warnable": 16085
+   },
+   "tiger": {
+    "curves": 60560,
+    "warnable": 21733
    }
-  }
+  },
+  "curves_warnable": 190881
  },
  "flags": {
-  "curves": 358393,
-  "closed_loop": 6857,
-  "sparse_vertices": 123386,
-  "lt50ft": 11046,
-  "ramp_like": 4806,
-  "private_class": 75814
+  "warnable": 190881,
+  "warnable_by_source": {
+   "official": {
+    "curves": 288376,
+    "warnable": 153063
+   },
+   "osm": {
+    "curves": 65901,
+    "warnable": 16085
+   },
+   "tiger": {
+    "curves": 60560,
+    "warnable": 21733
+   }
+  },
+  "curves": 414837,
+  "closed_loop": 8751,
+  "sparse_vertices": 150270,
+  "lt50ft": 15300,
+  "ramp_like": 4837,
+  "private_class": 89876,
+  "surface_known_share_pct": 68.13,
+  "single_source_warnable": 153176
  },
  "pack": null,
  "validation": {
@@ -106,70 +150,70 @@
    "a": "single",
    "b": "union",
    "surface_known_share_a_pct": 81.55,
-   "surface_known_share_b_pct": 79.08,
+   "surface_known_share_b_pct": 68.13,
    "app_eligible_both": {
-    "single_curves": 205223,
-    "union_curves": 221590,
-    "single_recalled_by_union_pct": 99.82,
-    "union_confirmed_by_single_pct": 92.43,
+    "single_curves": 153176,
+    "union_curves": 190881,
+    "single_recalled_by_union_pct": 99.76,
+    "union_confirmed_by_single_pct": 80.05,
     "radius_agreement": {
-     "pairs": 204844,
+     "pairs": 152804,
      "median_abs_diff_ft": 0.0,
      "median_abs_diff_pct": 0.0,
-     "within_10pct": 99.89,
-     "within_20pct": 99.95,
+     "within_10pct": 99.9,
+     "within_20pct": 99.96,
      "median_ratio_b_over_a": 1.0
     },
     "surface_agreement_known_both": {
-     "pairs": 166427,
+     "pairs": 118159,
      "agree_pct": 99.98
     }
    },
-   "seconds": 51.5
+   "seconds": 43.5
   },
   "union_vs_osm": {
    "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
    "a": "osm",
    "b": "union",
    "surface_known_share_a_pct": 38.07,
-   "surface_known_share_b_pct": 79.08,
+   "surface_known_share_b_pct": 68.13,
    "app_eligible_both": {
     "osm_curves": 77157,
-    "union_curves": 221590,
-    "osm_recalled_by_union_pct": 80.33,
-    "union_confirmed_by_osm_pct": 28.13,
+    "union_curves": 190881,
+    "osm_recalled_by_union_pct": 73.51,
+    "union_confirmed_by_osm_pct": 29.87,
     "radius_agreement": {
-     "pairs": 61978,
-     "median_abs_diff_ft": 3.69,
-     "median_abs_diff_pct": 2.61,
-     "within_10pct": 74.41,
-     "within_20pct": 89.36,
+     "pairs": 56718,
+     "median_abs_diff_ft": 3.5,
+     "median_abs_diff_pct": 2.46,
+     "within_10pct": 74.95,
+     "within_20pct": 89.7,
      "median_ratio_b_over_a": 1.0
     },
     "surface_agreement_known_both": {
-     "pairs": 23685,
-     "agree_pct": 97.29
+     "pairs": 22329,
+     "agree_pct": 97.58
     }
    },
    "a_eligible_vs_b_all": {
     "osm_curves": 77157,
-    "union_curves": 358393,
-    "osm_recalled_by_union_pct": 90.09,
-    "union_confirmed_by_osm_pct": 19.57,
+    "union_curves": 414837,
+    "osm_recalled_by_union_pct": 90.0,
+    "union_confirmed_by_osm_pct": 16.91,
     "radius_agreement": {
-     "pairs": 69509,
-     "median_abs_diff_ft": 4.59,
-     "median_abs_diff_pct": 3.3,
-     "within_10pct": 71.44,
-     "within_20pct": 87.41,
+     "pairs": 69443,
+     "median_abs_diff_ft": 4.68,
+     "median_abs_diff_pct": 3.37,
+     "within_10pct": 71.2,
+     "within_20pct": 87.3,
      "median_ratio_b_over_a": 1.0
     },
     "surface_agreement_known_both": {
-     "pairs": 26287,
-     "agree_pct": 97.13
+     "pairs": 26165,
+     "agree_pct": 97.12
     }
    },
-   "seconds": 38.8
+   "seconds": 43.2
   },
   "osm_curves_total": 244713
  },
@@ -282,8 +326,12 @@
  },
  "stages": {
   "validate": {
-   "seconds": 165.6,
-   "finished": "2026-11-29T20:49:18Z"
+   "seconds": 153.9,
+   "finished": "2026-11-29T22:53:15Z"
+  },
+  "build": {
+   "seconds": 554.4,
+   "finished": "2026-11-29T22:50:40Z"
   }
  }
 }
