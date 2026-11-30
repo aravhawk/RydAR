@@ -124,7 +124,7 @@ class RydARUITestCase: XCTestCase {
     func reveal(_ identifier: String, timeout: TimeInterval = 30, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let element = el(identifier)
         var swipes = 0
-        while !element.exists && swipes < 24 {
+        while !element.exists && swipes < 40 {
             if element.waitForExistence(timeout: swipes == 0 ? 3 : 0.5) { break }
             scrollPage(up: true)
             swipes += 1
@@ -170,8 +170,8 @@ class RydARUITestCase: XCTestCase {
 
     func scrollIntoView(_ element: XCUIElement, attempts: Int = 14) {
         var tries = 0
-        while !element.isHittable && tries < attempts {
-            scrollPage(up: true)
+        while (!element.exists || !element.isHittable) && tries < attempts {
+            scrollPage(up: !element.exists || element.frame.midY > app.frame.midY)
             tries += 1
         }
     }
@@ -202,10 +202,19 @@ class RydARUITestCase: XCTestCase {
     }
 
     /// The onboarding location step. The system prompt can already be up when the screen appears, so answer it first.
-    func allowLocationInOnboarding() {
-        _ = allowLocationPrompt(timeout: 10)
+    func allowLocationInOnboarding(language: String = "en") {
+        if allowLocationPrompt(timeout: 3) { return }
         let allow = el("allowLocation")
-        guard allow.exists, allow.isHittable else { return }
+        let granted = app.staticTexts[language == "es" ? "La ubicación está activada" : "Location is on"]
+        for _ in 0..<40 where !(allow.exists && allow.isHittable) && !granted.exists {
+            scrollPage(up: true)
+            if allowLocationPrompt(timeout: 0.1) { return }
+        }
+        if granted.exists { return }
+        guard allow.exists, allow.isHittable else {
+            XCTFail("Onboarding did not expose its location control after scrolling the form")
+            return
+        }
         allow.tap()
         _ = allowLocationPrompt(timeout: 8)
     }

@@ -118,13 +118,19 @@ final class DriveReplayUITests: RydARUITestCase {
     }
 
     func finishTrip() {
-        if el("pauseTrip").exists {
-            if !el("endTrip").exists {
-                tap("pauseTrip")
+        let pauseButton = app.buttons["pauseTrip"]
+        guard pauseButton.exists else { return }
+        let end = app.buttons["endTrip"]
+        for _ in 0..<3 where !end.exists {
+            if pauseButton.label == "Pause" {
+                scrollIntoView(pauseButton)
+                pauseButton.tap()
             }
-            tap("endTrip")
-            tap("debriefDone", timeout: 30)
+            if end.waitForExistence(timeout: 3) { break }
         }
+        XCTAssertTrue(end.waitForExistence(timeout: 5), "End trip did not appear after Pause; pause button: \(pauseButton.label)")
+        end.tap()
+        tap("debriefDone", timeout: 30)
     }
 
     /// The reference run and the app saw the same curve warnings, in the same order, at nearly the same place.

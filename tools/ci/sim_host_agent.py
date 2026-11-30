@@ -12,6 +12,7 @@ Endpoints (GET unless noted; every answer is JSON):
   /location/start?route=NAME&speed=10&interval=1    plays fixtures/NAME.gpx or build/ws18/gpx/NAME.gpx (or an absolute GPX path)
   /location/set?lat=..&lon=..   /location/clear
   /privacy?action=grant|revoke|reset&service=location&bundle=org.rydar.app
+  /preferences/units            reads only the simulator app's persisted display-units preference
   /ui?appearance=dark|light    /ui?content_size=accessibility-extra-extra-extra-large
   /screenshot?name=login        writes OUT_DIR/screens/<name>.png
   /events/open?name=X           the next /event lines go to OUT_DIR/events/X.jsonl
@@ -22,6 +23,7 @@ Endpoints (GET unless noted; every answer is JSON):
 import argparse
 import json
 import os
+import plistlib
 import re
 import subprocess
 import threading
@@ -115,6 +117,17 @@ class Handler(BaseHTTPRequestHandler):
     def dispatch(self, method, path, query):
         if path == "/ping":
             return {"ok": True, "udid": UDID, "uptime": round(time.time() - STATE["started"], 1)}
+        if path == "/preferences/units":
+            bundle = "org.rydar.app"
+            container = simctl("get_app_container", UDID, bundle, "data")
+            if container.returncode:
+                return {"ok": False, "error": "app data container unavailable"}
+            preferences = Path(container.stdout.strip()) / "Library" / "Preferences" / f"{bundle}.plist"
+            if not preferences.is_file():
+                return {"ok": True, "units": None}
+            with preferences.open("rb") as source:
+                units = plistlib.load(source).get("rydar.units")
+            return {"ok": True, "units": units if units in ("imperial", "metric") else None}
         if path == "/location/start":
             gpx = find_route(query["route"])
             points = gpx_points(gpx)
