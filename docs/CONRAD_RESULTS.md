@@ -16,6 +16,7 @@ Everything below was measured by a committed script or a CI run; each row names 
 | 6 | #9 | conrad/ws6-study-mode | Opt-in pilot study mode + analysis |
 | 7 | #8 | conrad/ws7-security | Pass API / App Attest audit and fixes, SECURITY.md |
 | 9 | #15 | conrad/ws9-web-redesign | Website redesign and audit |
+| 19 | #27 | conrad/ws19-mac-verify | Real-Mac verification (Xcode 27.2, Core ML on the ANE, Release archive, drives, MPS); merged into integration |
 | - | - | conrad/integration | All of the above merged (test this build); no PR |
 
 PR #14 was opened by mistake (it carried only the temporary CI workflow) and is closed.
@@ -138,6 +139,27 @@ Files: `SECURITY.md`, `docs/results/ws7-security.{md,json}`. Reproduce: `cd web 
 
 Files: `docs/web-redesign.md`, `docs/web-redesign/`. The audit found that the old site's tells were not purple gradients but an iOS-settings look (card around every block, icon tiles, stat strip, uppercase eyebrows, system font only, no imagery of real curves). The redesign is a road-plan-sheet identity with real curves drawn from the data. Lighthouse 12.8.2 mobile and axe 4.11: all information, state and county pages 100/100/100/100 before and after, 0 axe violations in light and dark; the Arkansas map page performance is 58 before and 65 after (about 13 MB gzipped of GeoJSON). Page weight rose from about 8 KB to about 91 KB (fonts, figures); LCP about 0.9 s to 1.5 s. Not tested on real iOS Safari or Android Chrome.
 
+## WS19: real-Mac verification (PR: conrad/ws19-mac-verify)
+
+Measured on an M1 Pro MacBook with Xcode 27.2 and iOS 27.2 simulators; details, commands and raw outputs in `docs/results/ws19-mac.md`, `ws19-mac.json` and `ws19-raw/` (on `conrad/integration`). **Simulator and Mac-process numbers are not iPhone numbers**; they compare builds with each other and do not predict an iPhone's speed, memory or battery.
+
+| What | Result |
+|---|---|
+| Unit suite, Xcode 27.2 | 422 of 422 pass on iPhone 17 (70.9 s) and iPhone 18 Pro Max (65.9 s), iOS 27.2; CI on Xcode 26.6 / iOS 26.5 also 422 of 422 (152.4 s) |
+| Compiler warnings | 2, both older than this work (`CurveHaptic.swift:96`, `SpeechPrompt.swift:35`); same in Release |
+| Core ML, bundled RoadSurface, per frame | ANE 0.57 ms, default 0.86 ms, CPU 1.70 ms, GPU 3.06 ms (p50); first load 0.39 s, later loads 18 ms; on the ANE 79% of the plan cost, only the six input/output edge ops (mul, add, 4 cast) on CPU |
+| Core ML parity vs fp32 torch evaluation | max probability difference 0.006 on ANE and GPU, 0.018 CPU-only; no argmax flips |
+| WS17 architecture, random weights (conv_small, conv_medium, hybrid_medium) | all ops on the ANE; ANE p50 0.43 / 0.85 / 1.01 ms; parity to PyTorch within 0.005 (ANE) |
+| Finding: shipped package normalization | all channels scaled by 1/(255 x 0.229) against training's per-channel std; old converter up to 0.033 probability off PyTorch with one argmax flip, WS17's converter 0.005 or less; reconvert with `ml/ws17/convert.py` |
+| Unsigned Release archive | 104.55 MB, 42.80 MB zipped; `curves.sqlite` 92.47 MB; no `us.rydu` in the bundle (about 130 MB more); real thinning size needs your signed export |
+| Simulator memory and CPU (Debug app, 10-minute drive, 578 fixes) | CPU mean 21% of one core; memory 54 MB then 88 to 90 MB from minute 3 to the end (flat) |
+| Real-simulator drives (WS18's harness) | Old Wire Rd passes as Driver (spoken line), Teen and Passenger; DC and RI routes pass; Haden Rd, the Oklahoma pack and the old-wire distance tolerance fail on live playback (causes in the results file) |
+| MPS smoke test | `ml/train_multi.py` crashed on macOS (spawn pickling), fixed; 5 epochs in 129 to 168 s on MPS against 409 to 441 s on the CPU smoke run |
+| Labeling tool | passes in Chromium and WebKit 26.0 with screenshots |
+| What still needs you | `docs/MAC_CHECKLIST.md`: a real phone drive, signing, upload, thinning size, TestFlight, Siri and calls |
+
+Failures found by the real-Mac run, not fixed (diagnosis in `docs/results/ws19-mac.md` section 4): Haden Rd live playback speaks 17, a grouped "Curves ahead" line, 13, 12 where the engine reference expects 10, 17, 13, 12; the Oklahoma state-pack prompt never appears in the UI test although the manifest is fetched; five of 15 UI flow tests fail (`allowLocation`, `treadSetting` and `statePackPrompt` not found without scrolling, two audio-banner tests that find the drive screen Paused); four largest-text screenshot tours fail before any screenshot.
+
 ## How to flip each flag (on `conrad/integration`)
 
 | Feature | How |
@@ -160,12 +182,13 @@ Mac test command: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcod
 
 - **No Arkansas ground truth yet** for either the radius/advisory speeds (no sign photos) or the surface model (no labeled Arkansas video). The New Zealand check is out of country and OSM-based.
 - **Arkansas versus other states are different sources.** Arkansas is state GIS (153,309 curves); the other states are OpenStreetMap. OSM Arkansas gives 77,144 curves under the same filter and recalls 61.6% of the GIS curves, so counts are not comparable across states. 62% of OSM curves fail the app's sparse-vertex flag; whether to loosen it for OSM packs is undecided.
-- **Compact format is not bit-identical**: 96 to 99% of replayed drives are identical depending on tolerance, and rejected curves are not stored. Device/simulator latency and memory are unmeasured.
+- **Compact format is not bit-identical**: 96 to 99% of replayed drives are identical depending on tolerance, and rejected curves are not stored. Simulator latency and memory were measured by WS19 on a Mac; device (iPhone) numbers are still unmeasured.
 - **The guarded radius fit only ever raises speeds** (about 1 in 5 Arkansas curves, up to +12 mph); it is tuned on synthetic data and is not applied to shipped data without a decision.
-- **Surface model:** one seed per experiment; cross-dataset results are barely above the trivial baseline; RSCD is research-only licensed (see above); Core ML numeric parity and MPS training were not run.
+- **Surface model:** one seed per experiment; cross-dataset results are barely above the trivial baseline; RSCD is research-only licensed (see above); Core ML parity and MPS training were run by WS19 (see above); the shipped package's input normalization differs from training (per-channel std), with up to 0.033 probability difference from PyTorch on a trained checkpoint, and its accuracy impact is unmeasured.
 - **Study mode** has no real data and the timing-memory confound above.
 - **Security:** nothing was run against production Neon or Vercel; the residual F-12 risks above remain; infra recommendations are not applied.
 - **Nationwide app:** untested on a real device or with a real pack download; no host exists yet; passes from non-Arkansas trips need the national validation to be deployed with the matching server data.
 - **Website:** not deployed; imagery for non-Arkansas states is not yet drawn; the nationwide map's detailed tiles (about 1.9 GB of PMTiles) are generated but not hosted.
+- **Real-Mac run (WS19):** all simulator and Mac-process numbers are not iPhone numbers. Live simulator drives of Haden Rd, the Oklahoma pack prompt, five UI flow tests and four largest-text screenshot tours fail in WS18's harness on Xcode 27.2 (causes undiagnosed or harness-side; see the WS19 section). The shipped Core ML package needs reconverting with `ml/ws17/convert.py`. The app-size measurement excludes `us.rydu` (about 130 MB). Launch time, energy, thermals, haptics, GPS, camera on a real road and App Store thinning remain unmeasured (`docs/MAC_CHECKLIST.md`).
 - **CI:** the temporary macOS workflow must be deleted before merging to main.
 
