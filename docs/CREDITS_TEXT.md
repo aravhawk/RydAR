@@ -1,0 +1,12 @@
+# Dash camera model credits text
+
+Suggested Settings → About → Camera model credits text. Show the RSCD entry only when an RSCD-trained model is bundled or available as a fallback. Confirm the remaining entries against the datasets actually used by the selected model.
+
+- Road Surface Classification Dataset (RSCD): Zhao et al., *IEEE Transactions on Intelligent Transportation Systems*, 2023, doi [10.1109/TITS.2023.3264588](https://doi.org/10.1109/TITS.2023.3264588).
+- Road Traversing Knowledge (RTK), Universidade Federal de Santa Catarina, [CC BY 4.0](https://data.mendeley.com/datasets/hssswvmjwf).
+- Road Traversing Knowledge for Quality Classification (RTK-Q), Universidade Federal de Santa Catarina, [CC BY 4.0](https://data.mendeley.com/datasets/ffwgjdfn86).
+- Unpaved and Paved Road Surface with Seasons, Bhutad and Patil, [CC BY 4.0](https://data.mendeley.com/datasets/tj2m7zz4rg).
+- Gravel Roads of Loudoun County, Virginia, Kroeker, [MIT](https://www.kaggle.com/datasets/goldfinch/cycling-images).
+- Weather Adverse Road Defect, Pareja Prieto, [Apache 2.0](https://www.kaggle.com/datasets/lauraparejaprieto/weather-adverse-road-defect-semantic-segmentation).
+
+RSCD is CC BY-NC according to the authors' site. Author permission was requested 2026-11-29; no reply yet. Shipping an RSCD-trained model depends on permission. Dataset and backbone provenance and remaining license uncertainties are documented in `docs/results/ws17-datasets.md`.
