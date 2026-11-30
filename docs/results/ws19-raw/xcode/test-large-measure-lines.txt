@@ -1,0 +1,10 @@
+	 Executed 422 tests, with 0 failures (0 unexpected) in 65.861 (66.035) seconds
+	 Executed 422 tests, with 0 failures (0 unexpected) in 65.861 (66.036) seconds
+RYDAR-PERF engine_handle_cpu_us_per_fix=185.0 fixes=2000
+RYDAR-PERF power_policy_cpu_us_per_fix=0.293 published=200000/200000
+RYDU-MEASURE decode_all_13334_curves_ms=1338.4 curve_by_id_ms=0.06
+RYDU-MEASURE file_bytes=219252 curves=13334 bytes_per_curve=16.44
+RYDU-MEASURE near550_cold_ms p50=0.762 p95=1.644 max=6.169
+RYDU-MEASURE near550_warm_ms p50=0.762 p95=1.657 max=2.675
+RYDU-MEASURE open_ms=6.02
+RYDU-MEASURE rss_kb before=343104 after_open=343152 after_queries=353104
