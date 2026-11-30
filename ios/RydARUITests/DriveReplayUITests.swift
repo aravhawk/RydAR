@@ -76,15 +76,24 @@ final class DriveReplayUITests: RydARUITestCase {
         }
         HostAgent.clearLocation()
 
-        let warnings = curve.map {
-            Warning(line: $0["line"] as? String ?? "", curve: $0["curve"] as? String ?? "", distance: number($0["distanceM"]),
-                    latitude: number($0["lat"]), longitude: number($0["lon"]), mph: number($0["mph"]))
+        var warnings: [Warning] = []
+        for event in curve {
+            let line: String = event["line"] as? String ?? ""
+            let curveID: String = event["curve"] as? String ?? ""
+            warnings.append(Warning(line: line, curve: curveID, distance: number(event["distanceM"]),
+                                    latitude: number(event["lat"]), longitude: number(event["lon"]), mph: number(event["mph"])))
         }
         snap("drive-\(route)-\(mode)-end")
-        Repo.writeJSON([
-            "route": route, "mode": mode, "speed_mps": speed, "fixes": lastFix, "seconds": info.seconds,
-            "warnings": curve, "notices": notices, "labels": Array(labels).sorted(),
-        ], to: "build/ws18/observed/\(route)-\(mode).json")
+        var record: [String: Any] = [:]
+        record["route"] = route
+        record["mode"] = mode
+        record["speed_mps"] = speed
+        record["fixes"] = lastFix
+        record["seconds"] = info.seconds
+        record["warnings"] = curve
+        record["notices"] = notices
+        record["labels"] = Array(labels).sorted()
+        Repo.writeJSON(record, to: "build/ws18/observed/\(route)-\(mode).json")
         XCTAssertGreaterThan(lastFix, Int(info.seconds / 2), "The app handled only \(lastFix) fixes for a \(Int(info.seconds)) s route")
         return (warnings, notices, labels, lastFix)
     }

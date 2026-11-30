@@ -112,16 +112,27 @@ final class GPXReferenceTests: XCTestCase {
                     .filter { Geo.distanceToCurve(latitude: fix.latitude, longitude: fix.longitude, curve: $0) <= DriveRules.searchRadiusMeters }
                 let update = matcher.ingest(fix: fix, nearby: nearby, now: fix.timestamp)
                 guard update.prompt == .speak, let line = update.spokenLine else { continue }
-                warnings.append([
-                    "fix": index, "line": line, "curve": update.matchedCurveID ?? NSNull(),
-                    "distanceM": update.distanceMeters.map { ($0 * 10).rounded() / 10 } ?? NSNull(),
-                    "lat": fix.latitude, "lon": fix.longitude, "mph": (fix.speedMps * 2.2369363 * 10).rounded() / 10,
-                ])
+                var warning: [String: Any] = [:]
+                warning["fix"] = index
+                warning["line"] = line
+                warning["curve"] = update.matchedCurveID ?? NSNull()
+                let distance: Double? = update.distanceMeters.map { ($0 * 10).rounded() / 10 }
+                warning["distanceM"] = distance ?? NSNull()
+                warning["lat"] = fix.latitude
+                warning["lon"] = fix.longitude
+                let mph: Double = (fix.speedMps * 2.2369363 * 10).rounded() / 10
+                warning["mph"] = mph
+                warnings.append(warning)
             }
-            let record: [String: Any] = [
-                "route": route.name, "speed_mps": route.speed, "source": route.source, "fixes": path1.count,
-                "driver_mode": "adult", "tread": "unsure", "camera": "off", "warnings": warnings,
-            ]
+            var record: [String: Any] = [:]
+            record["route"] = route.name
+            record["speed_mps"] = route.speed
+            record["source"] = route.source
+            record["fixes"] = path1.count
+            record["driver_mode"] = "adult"
+            record["tread"] = "unsure"
+            record["camera"] = "off"
+            record["warnings"] = warnings
             let data = try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys])
             try data.write(to: outDirectory.appendingPathComponent("\(route.name).json"))
             summary.append("\(route.name): \(warnings.count) warning(s) \(warnings.compactMap { $0["line"] as? String })")

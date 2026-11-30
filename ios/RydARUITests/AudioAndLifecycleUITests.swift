@@ -66,9 +66,12 @@ final class AudioAndLifecycleUITests: RydARUITestCase {
             pause(0.7)
         }
         HostAgent.clearLocation()
-        Repo.writeJSON(["warning_spoken": spoke, "interrupted_banner_shown": banner, "banner": text,
-                        "note": "AVSpeechSynthesizer may finish before the 0.4 s interruption on a simulator without audio hardware, so the banner is best effort."],
-                       to: "build/ws18/observed/audio-interrupt-while-speaking.json")
+        var record: [String: Any] = [:]
+        record["warning_spoken"] = spoke
+        record["interrupted_banner_shown"] = banner
+        record["banner"] = text
+        record["note"] = "AVSpeechSynthesizer may finish before the 0.4 s interruption on a simulator without audio hardware, so the banner is best effort."
+        Repo.writeJSON(record, to: "build/ws18/observed/audio-interrupt-while-speaking.json")
         XCTAssertTrue(spoke, "No warning was spoken, so the interruption path was never reached")
     }
 

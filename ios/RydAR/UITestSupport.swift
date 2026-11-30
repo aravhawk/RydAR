@@ -111,40 +111,46 @@ final class UITestProbe: ObservableObject {
     private var pendingInterrupt = UserDefaults.standard.bool(forKey: "rydar.uiTestInterruptOnWarning")
     private let started = Date()
 
-    private func round(_ value: Double?, _ places: Double = 100_000) -> Any {
+    private func rounded(_ value: Double?, _ scale: Double = 100_000) -> Any {
         guard let value, value.isFinite else { return NSNull() }
-        return (value * places).rounded() / places
+        return (value * scale).rounded() / scale
+    }
+
+    private func elapsed() -> Double {
+        (Date().timeIntervalSince(started) * 1000).rounded() / 1000
     }
 
     func noteHandled(_ update: TripUpdate, curve: Curve?) {
         fixes += 1
-        last = [
-            "fix": fixes,
-            "t": round(Date().timeIntervalSince(started), 1000),
-            "lat": round(update.latitude),
-            "lon": round(update.longitude),
-            "mph": round(update.measuredSpeedMPH, 10),
-            "gps": update.gpsStatus,
-            "curve": update.matchedCurveID ?? NSNull(),
-            "distanceM": round(update.distanceMeters, 10),
-            "advisory": update.advisoryNotice ?? NSNull(),
-        ]
-        post(last.merging(["type": "fix"]) { $1 })
+        var record: [String: Any] = [:]
+        record["fix"] = fixes
+        record["t"] = elapsed()
+        record["lat"] = rounded(update.latitude)
+        record["lon"] = rounded(update.longitude)
+        record["mph"] = rounded(update.measuredSpeedMPH, 10)
+        record["gps"] = update.gpsStatus
+        record["curve"] = update.matchedCurveID ?? NSNull()
+        record["distanceM"] = rounded(update.distanceMeters, 10)
+        record["advisory"] = update.advisoryNotice ?? NSNull()
+        last = record
+        var posted = record
+        posted["type"] = "fix"
+        post(posted)
         publish()
     }
 
     func noteSpoken(_ line: String, update: TripUpdate) {
-        var event = last
-        event["fix"] = fixes
+        var event: [String: Any] = [:]
         event["type"] = "curve"
+        event["fix"] = fixes
         event["line"] = line
-        event["lat"] = round(update.latitude)
-        event["lon"] = round(update.longitude)
-        event["mph"] = round(update.measuredSpeedMPH, 10)
+        event["lat"] = rounded(update.latitude)
+        event["lon"] = rounded(update.longitude)
+        event["mph"] = rounded(update.measuredSpeedMPH, 10)
         event["curve"] = update.matchedCurveID ?? NSNull()
-        event["distanceM"] = round(update.distanceMeters, 10)
-        event["promptMph"] = round(update.promptSpeedMPH, 10)
-        event["t"] = round(Date().timeIntervalSince(started), 1000)
+        event["distanceM"] = rounded(update.distanceMeters, 10)
+        event["promptMph"] = rounded(update.promptSpeedMPH, 10)
+        event["t"] = elapsed()
         append(event)
         guard pendingInterrupt else { return }
         pendingInterrupt = false
@@ -152,11 +158,19 @@ final class UITestProbe: ObservableObject {
     }
 
     func noteNotice(_ line: String) {
-        append(["type": "notice", "line": line, "t": round(Date().timeIntervalSince(started), 1000)])
+        var event: [String: Any] = [:]
+        event["type"] = "notice"
+        event["line"] = line
+        event["t"] = elapsed()
+        append(event)
     }
 
     func noteInjected(_ name: String) {
-        append(["type": "inject", "name": name, "t": round(Date().timeIntervalSince(started), 1000)])
+        var event: [String: Any] = [:]
+        event["type"] = "inject"
+        event["name"] = name
+        event["t"] = elapsed()
+        append(event)
     }
 
     private func append(_ event: [String: Any]) {
@@ -166,7 +180,11 @@ final class UITestProbe: ObservableObject {
     }
 
     private func publish() {
-        let body: [String: Any] = ["fixes": fixes, "last": last, "events": Array(events.suffix(12)), "eventCount": events.count]
+        var body: [String: Any] = [:]
+        body["fixes"] = fixes
+        body["last"] = last
+        body["events"] = Array(events.suffix(12))
+        body["eventCount"] = events.count
         guard let data = try? JSONSerialization.data(withJSONObject: body, options: [.sortedKeys]),
               let text = String(data: data, encoding: .utf8) else { return }
         DispatchQueue.main.async { self.summary = text }
