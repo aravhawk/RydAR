@@ -48,7 +48,7 @@ def folder(code: str) -> Path:
 
 
 def download_state(code: str, log=print) -> dict:
-    if code in {"VA", "TX", "CA", "NY", "IN", "LA"}:
+    if code in {"VA", "TX", "CA", "NY", "IN", "LA", "AZ", "OR", "PA"}:
         return download_socrata(code, log)
     return arcgis.download(LAYER, folder(code), where=f"STATE_ID={int(states.fips(code))}", fields=FIELDS, page_size=PAGE.get(code, 2000), log=log)
 
