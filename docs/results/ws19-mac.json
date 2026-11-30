@@ -1,0 +1,999 @@
+{
+ "generated_by": "WS19, Claude Sonnet 5.5 (high), docs/results/ws19-mac.md has the commands",
+ "caveat": "Simulator and Mac-process numbers are not iPhone numbers.",
+ "environment": {
+  "machine": "MacBook Pro, Apple M1 Pro, 8 cores, 16 GB",
+  "macos": "27.0.1 (26A434)",
+  "xcode": "27.2 (27B52)",
+  "ios_simulator": "27.2 (24B8117)",
+  "base": "conrad/integration 4803a4c",
+  "ci_comparison": "Xcode 26.6 (17F113), macos-26 runner, iOS 26.5"
+ },
+ "tests": {
+  "iphone17_ios27.2": {
+   "passed": 422,
+   "failed": 0,
+   "skipped": 0,
+   "xctest_seconds": 70.85
+  },
+  "iphone18promax_ios27.2": {
+   "passed": 422,
+   "failed": 0,
+   "skipped": 0,
+   "xctest_seconds": 65.86
+  },
+  "ci_xcode26.6_ios26.5": {
+   "passed": 422,
+   "failed": 0,
+   "skipped": 0,
+   "xctest_seconds": 152.36
+  }
+ },
+ "compiler_warnings": [
+  "ios/RydAR/CurveHaptic.swift:96:106 weak capture ImplicitStrongCapture",
+  "ios/RydAR/SpeechPrompt.swift:35:17 non-Sendable AVSpeechSynthesizer"
+ ],
+ "rydu_measure": {
+  "iphone17": {
+   "open_ms": 6.42,
+   "near550_p50_ms": 0.81,
+   "near550_p95_ms": 4.201,
+   "decode_all_ms": 1840.5,
+   "rss_kb_after_queries": 287664
+  },
+  "iphone18promax": {
+   "open_ms": 6.02,
+   "near550_p50_ms": 0.762,
+   "near550_p95_ms": 1.644,
+   "decode_all_ms": 1338.4,
+   "rss_kb_after_queries": 353104
+  },
+  "ci": {
+   "open_ms": 16.19,
+   "near550_p50_ms": 1.084,
+   "near550_p95_ms": 3.773,
+   "decode_all_ms": 2230.5,
+   "rss_kb_after_queries": 239360
+  }
+ },
+ "rydc_vs_sqlite_100_lookups_ms": {
+  "iphone17": {
+   "rydc": 35,
+   "sqlite": 55
+  },
+  "iphone18promax": {
+   "rydc": 34,
+   "sqlite": 54
+  }
+ },
+ "coreml": {
+  "packages": {
+   "bundled": {
+    "package_bytes": 5701345,
+    "mlmodelc_bytes": 5716081,
+    "compile_ms": 86.0,
+    "units": {
+     "all": {
+      "predict_p50_ms": 0.861,
+      "predict_p95_ms": 1.039,
+      "predict_mean_ms": 0.819,
+      "vision_path_p50_ms": 0.566,
+      "load_first_ms": 393.6,
+      "load_next_median_ms": 18.3,
+      "first_prediction_ms": 3.6
+     },
+     "cpuAndGPU": {
+      "predict_p50_ms": 3.063,
+      "predict_p95_ms": 6.142,
+      "predict_mean_ms": 3.655,
+      "vision_path_p50_ms": 4.032,
+      "load_first_ms": 155.9,
+      "load_next_median_ms": 0.6,
+      "first_prediction_ms": 2383.9
+     },
+     "cpuAndNeuralEngine": {
+      "predict_p50_ms": 0.567,
+      "predict_p95_ms": 0.922,
+      "predict_mean_ms": 0.621,
+      "vision_path_p50_ms": 0.576,
+      "load_first_ms": 631.7,
+      "load_next_median_ms": 19.3,
+      "first_prediction_ms": 4.9
+     },
+     "cpuOnly": {
+      "predict_p50_ms": 1.7,
+      "predict_p95_ms": 2.038,
+      "predict_mean_ms": 1.726,
+      "vision_path_p50_ms": 1.672,
+      "load_first_ms": 99.0,
+      "load_next_median_ms": 0.3,
+      "first_prediction_ms": 4.0
+     }
+    },
+    "compute_plan": {
+     "operations": 104,
+     "cost_share_by_preferred_device": {
+      "ANE": 0.7881280186557172,
+      "CPU": 0.2118719813442827
+     },
+     "ops_not_supported_on_ane": [
+      "mul",
+      "add",
+      "cast",
+      "cast",
+      "cast",
+      "cast"
+     ]
+    }
+   },
+   "candidate-small": {
+    "package_bytes": 5701898,
+    "mlmodelc_bytes": 5716731,
+    "compile_ms": 57.6,
+    "units": {
+     "all": {
+      "predict_p50_ms": 0.465,
+      "predict_p95_ms": 0.6,
+      "predict_mean_ms": 0.484,
+      "vision_path_p50_ms": 0.498,
+      "load_first_ms": 399.5,
+      "load_next_median_ms": 18.3,
+      "first_prediction_ms": 3.2
+     },
+     "cpuAndGPU": {
+      "predict_p50_ms": 3.183,
+      "predict_p95_ms": 5.407,
+      "predict_mean_ms": 3.523,
+      "vision_path_p50_ms": 3.235,
+      "load_first_ms": 98.7,
+      "load_next_median_ms": 0.5,
+      "first_prediction_ms": 309.9
+     },
+     "cpuAndNeuralEngine": {
+      "predict_p50_ms": 0.426,
+      "predict_p95_ms": 0.586,
+      "predict_mean_ms": 0.442,
+      "vision_path_p50_ms": 0.515,
+      "load_first_ms": 406.7,
+      "load_next_median_ms": 17.0,
+      "first_prediction_ms": 3.0
+     },
+     "cpuOnly": {
+      "predict_p50_ms": 1.694,
+      "predict_p95_ms": 1.922,
+      "predict_mean_ms": 1.713,
+      "vision_path_p50_ms": 1.776,
+      "load_first_ms": 53.5,
+      "load_next_median_ms": 0.5,
+      "first_prediction_ms": 3.4
+     }
+    },
+    "compute_plan": {
+     "operations": 102,
+     "cost_share_by_preferred_device": {
+      "ANE": 1
+     },
+     "ops_not_supported_on_ane": []
+    }
+   },
+   "candidate-conv_medium": {
+    "package_bytes": 17588809,
+    "mlmodelc_bytes": 17612932,
+    "compile_ms": 74.4,
+    "units": {
+     "all": {
+      "predict_p50_ms": 1.431,
+      "predict_p95_ms": 2.559,
+      "predict_mean_ms": 2.116,
+      "vision_path_p50_ms": 1.057,
+      "load_first_ms": 731.2,
+      "load_next_median_ms": 24.8,
+      "first_prediction_ms": 9.2
+     },
+     "cpuAndGPU": {
+      "predict_p50_ms": 4.459,
+      "predict_p95_ms": 6.214,
+      "predict_mean_ms": 4.494,
+      "vision_path_p50_ms": 4.759,
+      "load_first_ms": 155.0,
+      "load_next_median_ms": 0.7,
+      "first_prediction_ms": 596.1
+     },
+     "cpuAndNeuralEngine": {
+      "predict_p50_ms": 0.848,
+      "predict_p95_ms": 1.543,
+      "predict_mean_ms": 1.009,
+      "vision_path_p50_ms": 0.873,
+      "load_first_ms": 548.1,
+      "load_next_median_ms": 23.2,
+      "first_prediction_ms": 5.3
+     },
+     "cpuOnly": {
+      "predict_p50_ms": 5.295,
+      "predict_p95_ms": 25.389,
+      "predict_mean_ms": 7.316,
+      "vision_path_p50_ms": 5.054,
+      "load_first_ms": 98.7,
+      "load_next_median_ms": 0.4,
+      "first_prediction_ms": 8.0
+     }
+    },
+    "compute_plan": {
+     "operations": 149,
+     "cost_share_by_preferred_device": {
+      "ANE": 1
+     },
+     "ops_not_supported_on_ane": []
+    }
+   },
+   "candidate-hybrid_medium": {
+    "package_bytes": 20388039,
+    "mlmodelc_bytes": 20426965,
+    "compile_ms": 112.5,
+    "units": {
+     "all": {
+      "predict_p50_ms": 2.142,
+      "predict_p95_ms": 3.517,
+      "predict_mean_ms": 2.398,
+      "vision_path_p50_ms": 2.214,
+      "load_first_ms": 2233.3,
+      "load_next_median_ms": 41.0,
+      "first_prediction_ms": 5.7
+     },
+     "cpuAndGPU": {
+      "predict_p50_ms": 5.133,
+      "predict_p95_ms": 6.83,
+      "predict_mean_ms": 5.413,
+      "vision_path_p50_ms": 5.316,
+      "load_first_ms": 213.5,
+      "load_next_median_ms": 0.7,
+      "first_prediction_ms": 844.5
+     },
+     "cpuAndNeuralEngine": {
+      "predict_p50_ms": 1.009,
+      "predict_p95_ms": 1.338,
+      "predict_mean_ms": 1.054,
+      "vision_path_p50_ms": 1.067,
+      "load_first_ms": 2034.7,
+      "load_next_median_ms": 33.5,
+      "first_prediction_ms": 4.5
+     },
+     "cpuOnly": {
+      "predict_p50_ms": 6.788,
+      "predict_p95_ms": 8.683,
+      "predict_mean_ms": 6.964,
+      "vision_path_p50_ms": 6.243,
+      "load_first_ms": 167.0,
+      "load_next_median_ms": 0.7,
+      "first_prediction_ms": 21.7
+     }
+    },
+    "compute_plan": {
+     "operations": 330,
+     "cost_share_by_preferred_device": {
+      "ANE": 1
+     },
+     "ops_not_supported_on_ane": []
+    }
+   },
+   "ckpt-old": {
+    "package_bytes": 5701502,
+    "mlmodelc_bytes": 5716233,
+    "compile_ms": 57.0,
+    "units": {
+     "all": {
+      "predict_p50_ms": 0.533,
+      "predict_p95_ms": 0.647,
+      "predict_mean_ms": 0.538,
+      "vision_path_p50_ms": 0.601,
+      "load_first_ms": 390.9,
+      "load_next_median_ms": 19.1,
+      "first_prediction_ms": 3.2
+     },
+     "cpuAndGPU": {
+      "predict_p50_ms": 2.668,
+      "predict_p95_ms": 4.245,
+      "predict_mean_ms": 2.89,
+      "vision_path_p50_ms": 2.715,
+      "load_first_ms": 100.6,
+      "load_next_median_ms": 0.6,
+      "first_prediction_ms": 63.7
+     },
+     "cpuAndNeuralEngine": {
+      "predict_p50_ms": 0.548,
+      "predict_p95_ms": 0.671,
+      "predict_mean_ms": 0.557,
+      "vision_path_p50_ms": 0.59,
+      "load_first_ms": 403.0,
+      "load_next_median_ms": 18.6,
+      "first_prediction_ms": 3.4
+     },
+     "cpuOnly": {
+      "predict_p50_ms": 1.68,
+      "predict_p95_ms": 1.973,
+      "predict_mean_ms": 1.72,
+      "vision_path_p50_ms": 1.759,
+      "load_first_ms": 68.8,
+      "load_next_median_ms": 0.6,
+      "first_prediction_ms": 6.8
+     }
+    },
+    "compute_plan": {
+     "operations": 104,
+     "cost_share_by_preferred_device": {
+      "ANE": 0.7881280186557175,
+      "CPU": 0.2118719813442827
+     },
+     "ops_not_supported_on_ane": [
+      "mul",
+      "add",
+      "cast",
+      "cast",
+      "cast",
+      "cast"
+     ]
+    }
+   },
+   "ckpt-new": {
+    "package_bytes": 5700947,
+    "mlmodelc_bytes": 5715641,
+    "compile_ms": 58.5,
+    "units": {
+     "all": {
+      "predict_p50_ms": 0.846,
+      "predict_p95_ms": 0.971,
+      "predict_mean_ms": 0.859,
+      "vision_path_p50_ms": 0.739,
+      "load_first_ms": 397.5,
+      "load_next_median_ms": 17.1,
+      "first_prediction_ms": 3.1
+     },
+     "cpuAndGPU": {
+      "predict_p50_ms": 2.613,
+      "predict_p95_ms": 3.813,
+      "predict_mean_ms": 2.78,
+      "vision_path_p50_ms": 2.713,
+      "load_first_ms": 98.1,
+      "load_next_median_ms": 1.0,
+      "first_prediction_ms": 321.3
+     },
+     "cpuAndNeuralEngine": {
+      "predict_p50_ms": 0.445,
+      "predict_p95_ms": 0.574,
+      "predict_mean_ms": 0.457,
+      "vision_path_p50_ms": 0.493,
+      "load_first_ms": 376.3,
+      "load_next_median_ms": 17.3,
+      "first_prediction_ms": 4.8
+     },
+     "cpuOnly": {
+      "predict_p50_ms": 1.725,
+      "predict_p95_ms": 1.901,
+      "predict_mean_ms": 1.722,
+      "vision_path_p50_ms": 1.812,
+      "load_first_ms": 58.3,
+      "load_next_median_ms": 0.6,
+      "first_prediction_ms": 4.1
+     }
+    },
+    "compute_plan": {
+     "operations": 99,
+     "cost_share_by_preferred_device": {
+      "ANE": 1
+     },
+     "ops_not_supported_on_ane": []
+    }
+   }
+  },
+  "parity": {
+   "bundled": {
+    "all": {
+     "coreml_ref_fp32_torch_eval_of_package": {
+      "max_abs_prob_diff": {
+       "material": 0.00231,
+       "friction": 0.006261,
+       "uneven": 0.001854
+      },
+      "argmax_flips": 0
+     }
+    },
+    "cpuAndGPU": {
+     "coreml_ref_fp32_torch_eval_of_package": {
+      "max_abs_prob_diff": {
+       "material": 0.000381,
+       "friction": 0.004574,
+       "uneven": 0.000932
+      },
+      "argmax_flips": 0
+     }
+    },
+    "cpuAndNeuralEngine": {
+     "coreml_ref_fp32_torch_eval_of_package": {
+      "max_abs_prob_diff": {
+       "material": 0.00231,
+       "friction": 0.006261,
+       "uneven": 0.001854
+      },
+      "argmax_flips": 0
+     }
+    },
+    "cpuOnly": {
+     "coreml_ref_fp32_torch_eval_of_package": {
+      "max_abs_prob_diff": {
+       "material": 0.015136,
+       "friction": 0.017861,
+       "uneven": 0.009995
+      },
+      "argmax_flips": 0
+     }
+    }
+   },
+   "candidate-small": {
+    "all": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.001712,
+       "friction": 0.001797,
+       "uneven": 0.002085
+      },
+      "argmax_flips": 1
+     }
+    },
+    "cpuAndGPU": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.000869,
+       "friction": 0.000424,
+       "uneven": 0.000635
+      },
+      "argmax_flips": 0
+     }
+    },
+    "cpuAndNeuralEngine": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.001712,
+       "friction": 0.001797,
+       "uneven": 0.002085
+      },
+      "argmax_flips": 1
+     }
+    },
+    "cpuOnly": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.001845,
+       "friction": 0.001146,
+       "uneven": 0.001687
+      },
+      "argmax_flips": 1
+     }
+    }
+   },
+   "candidate-conv_medium": {
+    "all": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.003086,
+       "friction": 0.00289,
+       "uneven": 0.003446
+      },
+      "argmax_flips": 0
+     }
+    },
+    "cpuAndGPU": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.001708,
+       "friction": 0.002278,
+       "uneven": 0.002266
+      },
+      "argmax_flips": 0
+     }
+    },
+    "cpuAndNeuralEngine": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.003086,
+       "friction": 0.00289,
+       "uneven": 0.003446
+      },
+      "argmax_flips": 0
+     }
+    },
+    "cpuOnly": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.009929,
+       "friction": 0.015656,
+       "uneven": 0.005839
+      },
+      "argmax_flips": 0
+     }
+    }
+   },
+   "candidate-hybrid_medium": {
+    "all": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.000232,
+       "friction": 0.000197,
+       "uneven": 0.000391
+      },
+      "argmax_flips": 0
+     }
+    },
+    "cpuAndGPU": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 6.8e-05,
+       "friction": 5.3e-05,
+       "uneven": 9.7e-05
+      },
+      "argmax_flips": 0
+     }
+    },
+    "cpuAndNeuralEngine": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.000232,
+       "friction": 0.000197,
+       "uneven": 0.000391
+      },
+      "argmax_flips": 0
+     }
+    },
+    "cpuOnly": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 6.8e-05,
+       "friction": 0.000143,
+       "uneven": 0.000198
+      },
+      "argmax_flips": 0
+     }
+    }
+   },
+   "ckpt-old": {
+    "all": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.025787,
+       "friction": 0.033158,
+       "uneven": 0.013294
+      },
+      "argmax_flips": 1
+     }
+    },
+    "cpuAndGPU": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.025823,
+       "friction": 0.033309,
+       "uneven": 0.013788
+      },
+      "argmax_flips": 1
+     }
+    },
+    "cpuAndNeuralEngine": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.025787,
+       "friction": 0.033158,
+       "uneven": 0.013294
+      },
+      "argmax_flips": 1
+     }
+    },
+    "cpuOnly": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.025787,
+       "friction": 0.032426,
+       "uneven": 0.012318
+      },
+      "argmax_flips": 1
+     }
+    }
+   },
+   "ckpt-new": {
+    "all": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.001253,
+       "friction": 0.000853,
+       "uneven": 0.001843
+      },
+      "argmax_flips": 0
+     }
+    },
+    "cpuAndGPU": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.001253,
+       "friction": 0.000935,
+       "uneven": 0.00146
+      },
+      "argmax_flips": 0
+     }
+    },
+    "cpuAndNeuralEngine": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.001253,
+       "friction": 0.000853,
+       "uneven": 0.001843
+      },
+      "argmax_flips": 0
+     }
+    },
+    "cpuOnly": {
+     "pytorch_module_fp32": {
+      "max_abs_prob_diff": {
+       "material": 0.002594,
+       "friction": 0.004009,
+       "uneven": 0.004878
+      },
+      "argmax_flips": 0
+     }
+    }
+   }
+  },
+  "finding": "shipped package scales all channels by 1/(255*0.229); training used per-channel std; old converter vs PyTorch up to 0.033 prob diff with an argmax flip, ws17 converter up to 0.005"
+ },
+ "release_archive": {
+  "uncompressed_mb": 104.55,
+  "zipped_mb": 42.8,
+  "files": 24,
+  "by_category": [
+   {
+    "category": "curves.sqlite (Arkansas road data)",
+    "bytes": 92467200,
+    "mb": 92.47,
+    "compressed_mb": 32.96
+   },
+   {
+    "category": "Core ML model (RoadSurface.mlmodelc)",
+    "bytes": 5718891,
+    "mb": 5.72,
+    "compressed_mb": 5.25
+   },
+   {
+    "category": "curves.rydc (compact Arkansas file)",
+    "bytes": 4017244,
+    "mb": 4.02,
+    "compressed_mb": 3.65
+   },
+   {
+    "category": "executable and frameworks",
+    "bytes": 2115488,
+    "mb": 2.12,
+    "compressed_mb": 0.85
+   },
+   {
+    "category": "app extension (Live Activity)",
+    "bytes": 95848,
+    "mb": 0.1,
+    "compressed_mb": 0.02
+   },
+   {
+    "category": "localizations",
+    "bytes": 82384,
+    "mb": 0.08,
+    "compressed_mb": 0.03
+   },
+   {
+    "category": "asset catalog and images",
+    "bytes": 33254,
+    "mb": 0.03,
+    "compressed_mb": 0.01
+   },
+   {
+    "category": "JSON data",
+    "bytes": 16104,
+    "mb": 0.02,
+    "compressed_mb": 0.0
+   },
+   {
+    "category": "other",
+    "bytes": 4921,
+    "mb": 0.0,
+    "compressed_mb": 0.0
+   }
+  ],
+  "signed": false,
+  "us_rydu_in_bundle": false
+ },
+ "ui_perf_simulator": {
+  "release": [
+   {
+    "test": "testLaunchTime",
+    "metric": "Duration (ApplicationFirstFramePresentationResponsive)",
+    "unit": "s",
+    "average": 4.415,
+    "rsd_percent": 10.096,
+    "values": [
+     3.99113,
+     5.265047,
+     4.266283,
+     4.15235,
+     4.400653
+    ]
+   },
+   {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Memory Physical (app)",
+    "unit": "kB",
+    "average": 4281.685,
+    "rsd_percent": 167.403,
+    "values": [
+     14303.232,
+     -2048.0,
+     589.824
+    ]
+   },
+   {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Clock Monotonic Time",
+    "unit": "s",
+    "average": 8.128,
+    "rsd_percent": 0.547,
+    "values": [
+     8.168014,
+     8.066149,
+     8.15025
+    ]
+   },
+   {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Memory Peak Physical (app)",
+    "unit": "kB",
+    "average": 98191.88,
+    "rsd_percent": 15.369,
+    "values": [
+     119491.08,
+     86379.016,
+     88705.544
+    ]
+   },
+   {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "CPU Instructions Retired (app)",
+    "unit": "kI",
+    "average": 8141425.252,
+    "rsd_percent": 0.258,
+    "values": [
+     8115238.726,
+     8142457.125,
+     8166579.906
+    ]
+   },
+   {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "CPU Cycles (app)",
+    "unit": "kC",
+    "average": 4869550.91,
+    "rsd_percent": 2.273,
+    "values": [
+     4810219.636,
+     4773762.103,
+     5024670.99
+    ]
+   },
+   {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "CPU Time (app)",
+    "unit": "s",
+    "average": 1.609,
+    "rsd_percent": 1.923,
+    "values": [
+     1.603459,
+     1.57368,
+     1.648925
+    ]
+   },
+   {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Absolute Memory Physical (app)",
+    "unit": "kB",
+    "average": 64648.371,
+    "rsd_percent": 1.331,
+    "values": [
+     65817.096,
+     63769.096,
+     64358.92
+    ]
+   }
+  ],
+  "debug": [
+   {
+    "test": "testLaunchTime",
+    "metric": "Duration (ApplicationFirstFramePresentationResponsive)",
+    "unit": "s",
+    "average": 3.751,
+    "rsd_percent": 1.712,
+    "values": [
+     3.871171,
+     3.707452,
+     3.763673,
+     3.696696,
+     3.716793
+    ]
+   },
+   {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Memory Physical (app)",
+    "unit": "kB",
+    "average": 1425.408,
+    "rsd_percent": 217.569,
+    "values": [
+     -1179.648,
+     -327.68,
+     5783.552
+    ]
+   },
+   {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Clock Monotonic Time",
+    "unit": "s",
+    "average": 7.997,
+    "rsd_percent": 0.272,
+    "values": [
+     8.001014,
+     7.968704,
+     8.02164
+    ]
+   },
+   {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Memory Peak Physical (app)",
+    "unit": "kB",
+    "average": 82146.507,
+    "rsd_percent": 7.635,
+    "values": [
+     80480.8,
+     75434.528,
+     90524.192
+    ]
+   },
+   {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "CPU Instructions Retired (app)",
+    "unit": "kI",
+    "average": 8068412.538,
+    "rsd_percent": 0.806,
+    "values": [
+     8159092.341,
+     8009668.746,
+     8036476.526
+    ]
+   },
+   {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "CPU Cycles (app)",
+    "unit": "kC",
+    "average": 4392534.364,
+    "rsd_percent": 0.913,
+    "values": [
+     4342911.789,
+     4393588.923,
+     4441102.379
+    ]
+   },
+   {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "CPU Time (app)",
+    "unit": "s",
+    "average": 1.537,
+    "rsd_percent": 0.211,
+    "values": [
+     1.535893,
+     1.533146,
+     1.540956
+    ]
+   },
+   {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Absolute Memory Physical (app)",
+    "unit": "kB",
+    "average": 56008.565,
+    "rsd_percent": 4.736,
+    "values": [
+     54299.168,
+     53971.488,
+     59755.04
+    ]
+   }
+  ]
+ },
+ "drive_10min_debug_app_iphone17": {
+  "fixes": 578,
+  "route_seconds": 597,
+  "spoken_warnings": 18,
+  "samples": 297,
+  "cpu_percent_of_one_core": {
+   "mean": 21.1,
+   "p50": 20.0,
+   "p95": 29.4,
+   "max": 49.5
+  },
+  "mem_mb": {
+   "start": 54.0,
+   "max": 90.0,
+   "end": 57.0
+  }
+ },
+ "ui_drives": {
+  "head_f82397f": {
+   "pass": [
+    "old-wire driver",
+    "old-wire teen",
+    "old-wire passenger"
+   ],
+   "fail": [
+    "haden",
+    "oklahoma pack",
+    "dc morrow",
+    "dc sycamore",
+    "ri billington",
+    "ri poppin john"
+   ]
+  },
+  "head_6b0ca3b": {
+   "pass": [
+    "old-wire teen",
+    "old-wire passenger",
+    "dc morrow",
+    "dc sycamore",
+    "ri billington",
+    "ri poppin john"
+   ],
+   "fail": [
+    "old-wire driver (distance 160 vs 110 m)",
+    "haden",
+    "oklahoma pack"
+   ]
+  }
+ },
+ "ui_flows_head_6b0ca3b": {
+  "passed": 10,
+  "failed": 5
+ },
+ "screenshot_tours": {
+  "iphone17": {
+   "passed": 4,
+   "failed": 4
+  },
+  "iphone18promax": {
+   "passed": 4,
+   "failed": 4
+  },
+  "failed_variants": "largest accessibility text (allowLocation not found without scrolling)"
+ },
+ "mps_smoke": {
+  "mps_train_seconds": {
+   "r1": 167.9,
+   "r2": 129.1,
+   "r3": 158.4
+  },
+  "cpu_train_seconds_linux_x86": {
+   "r1": 416.5,
+   "r2": 409.1,
+   "r3": 440.6
+  },
+  "script_seconds_to_r3": 631,
+  "cpu_script_seconds_to_r3": 870,
+  "fixed": "ml/train_multi.py spawn pickling of local Dataset class",
+  "check_coreml_exit": 1,
+  "check_coreml_max_prob_diff": {
+   "material": 0.01284,
+   "friction": 0.02105,
+   "uneven": 0.02184,
+   "tolerance": 0.02
+  }
+ },
+ "labeling_browser_smoke": {
+  "chromium": "pass",
+  "webkit_26.0": "pass"
+ }
+}

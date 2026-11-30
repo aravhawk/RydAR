@@ -119,16 +119,16 @@ struct AudioRecovery: Equatable {
     }
 }
 
-/// Where the alert is heard. CarPlay and Bluetooth routes use the same playback session as the speaker.
+/// Where the alert is heard. Car-stereo, Bluetooth and AirPlay routes use the same playback session as the speaker.
 enum AudioRouteKind: Equatable {
     case builtIn
     case headphones
     case bluetooth
-    case carPlay
+    case carAudio
     case airPlay
 
     static func kind(of ports: [AVAudioSession.Port]) -> AudioRouteKind {
-        if ports.contains(.carAudio) { return .carPlay }
+        if ports.contains(.carAudio) { return .carAudio }
         if ports.contains(where: { [.bluetoothA2DP, .bluetoothHFP, .bluetoothLE].contains($0) }) { return .bluetooth }
         if ports.contains(.airPlay) { return .airPlay }
         if ports.contains(where: { [.headphones, .usbAudio, .lineOut].contains($0) }) { return .headphones }
@@ -184,7 +184,7 @@ final class AlertAudioSession {
         switch route {
         case .builtIn, .headphones:
             return String(localized: "Phone volume is low. Spoken warnings may be hard to hear.")
-        case .bluetooth, .carPlay, .airPlay:
+        case .bluetooth, .carAudio, .airPlay:
             return nil
         }
     }

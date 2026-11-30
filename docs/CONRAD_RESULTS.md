@@ -136,7 +136,7 @@ Files: `SECURITY.md`, `docs/results/ws7-security.{md,json}`. Reproduce: `cd web 
 
 ## WS9: website (PR #15)
 
-Files: `docs/web-redesign.md`, `docs/web-redesign/`. The audit found that the old site's tells were not purple gradients but an iOS-settings look (card around every block, icon tiles, stat strip, uppercase eyebrows, system font only, no imagery of real curves). The redesign is a road-plan-sheet identity with real curves drawn from the data. Lighthouse 12.8.2 mobile and axe 4.11: all information, state and county pages 100/100/100/100 before and after, 0 axe violations in light and dark; the Arkansas map page performance is 58 before and 65 after (about 13 MB gzipped of GeoJSON). Page weight rose from about 8 KB to about 91 KB (fonts, figures); LCP about 0.9 s to 1.5 s. Not tested on real iOS Safari or Android Chrome.
+Files: `docs/web-redesign.md`, `docs/web-redesign/`. The audit found that the old site's tells were not purple gradients but an iOS-settings look (card around every block, icon tiles, stat strip, uppercase eyebrows, system font only, no imagery of real curves). The redesign is a road-plan-sheet identity with real curves drawn from the data. Lighthouse 12.8.2 mobile and axe 4.11: all information, state and county pages 100/100/100/100 before and after, 0 axe violations in light and dark; the Arkansas map page performance is 58 before and 65 after (about 13 MB gzipped of GeoJSON). Page weight rose from about 8 KB to about 91 KB (fonts, figures); LCP about 0.9 s to 1.5 s. Not tested on real iOS Safari or other phone browsers.
 
 ## How to flip each flag (on `conrad/integration`)
 

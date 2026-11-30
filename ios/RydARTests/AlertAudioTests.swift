@@ -158,20 +158,20 @@ final class AlertAudioTests: XCTestCase {
         XCTAssertNil(note(AVAudioSession.interruptionNotification, [:]))
     }
 
-    // MARK: Routes (CarPlay, Bluetooth, headphones)
+    // MARK: Routes (car audio, Bluetooth, headphones)
 
     func testRoutesAreNamedFromTheirPorts() {
         XCTAssertEqual(AudioRouteKind.kind(of: [.builtInSpeaker]), .builtIn)
         XCTAssertEqual(AudioRouteKind.kind(of: [.headphones]), .headphones)
         XCTAssertEqual(AudioRouteKind.kind(of: [.bluetoothA2DP]), .bluetooth)
         XCTAssertEqual(AudioRouteKind.kind(of: [.bluetoothHFP]), .bluetooth)
-        XCTAssertEqual(AudioRouteKind.kind(of: [.carAudio]), .carPlay)
+        XCTAssertEqual(AudioRouteKind.kind(of: [.carAudio]), .carAudio)
         XCTAssertEqual(AudioRouteKind.kind(of: [.airPlay]), .airPlay)
         XCTAssertEqual(AudioRouteKind.kind(of: []), .builtIn)
     }
 
     /// Alerts use the playback category with voice-prompt mode on every route, so the system sends them to
-    /// whatever output the driver is already using, including a CarPlay or Bluetooth car stereo.
+    /// whatever output the driver is already using, including a Bluetooth or wired car stereo.
     func testTheSameSessionSettingsAreUsedOnEveryRoute() {
         for ports in [[AVAudioSession.Port.builtInSpeaker], [.carAudio], [.bluetoothA2DP], [.headphones], [.airPlay]] {
             let session = FakeSession()

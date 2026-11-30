@@ -21,6 +21,7 @@ leak between neighboring frames). Neither is an Arkansas result.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import platform
 import random
@@ -57,6 +58,7 @@ def class_weights(samples, head: int, n_classes: int):
     return torch.tensor([0.0 if c == 0 else total / (present * c) for c in counts], dtype=torch.float)
 
 
+@functools.cache
 def build_dataset_class():
     import torch
     from PIL import Image
@@ -88,7 +90,17 @@ def build_dataset_class():
             tensor = torch.from_numpy(np.asarray(image, dtype=np.float32) / 255.0).permute(2, 0, 1)
             return (tensor - mean) / std, torch.tensor(sample.target, dtype=torch.long), index
 
+    # macOS starts DataLoader workers with spawn, which pickles the dataset by class name, so the class must be
+    # reachable as an attribute of this module (see __getattr__ below). functools.cache keeps it one object.
+    Roads.__module__ = __name__
+    Roads.__qualname__ = "Roads"
     return Roads
+
+
+def __getattr__(name: str):
+    if name == "Roads":
+        return build_dataset_class()
+    raise AttributeError(name)
 
 
 def main() -> int:

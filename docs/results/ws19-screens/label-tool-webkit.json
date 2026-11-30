@@ -1,0 +1,46 @@
+{
+  "browser": "webkit",
+  "port": 50114,
+  "browser_version": "26.0",
+  "page_errors": [],
+  "labels_jsonl": [
+    {
+      "image": "f0.jpg",
+      "material": "paved",
+      "friction": "dry",
+      "uneven": "smooth"
+    },
+    {
+      "image": "f1.jpg",
+      "material": "unpaved",
+      "friction": "wet",
+      "uneven": "severe"
+    },
+    {
+      "image": "f2.jpg",
+      "material": "paved",
+      "friction": "dry",
+      "uneven": "slight"
+    }
+  ],
+  "labels_csv_rows": 3,
+  "expected": [
+    [
+      "paved",
+      "dry",
+      "smooth"
+    ],
+    [
+      "unpaved",
+      "wet",
+      "severe"
+    ],
+    [
+      "paved",
+      "dry",
+      "slight"
+    ]
+  ],
+  "pass": true,
+  "server_log": ""
+}
