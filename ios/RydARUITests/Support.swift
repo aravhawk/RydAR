@@ -176,12 +176,12 @@ class RydARUITestCase: XCTestCase {
         }
     }
 
-    private func scrollPage(up: Bool) {
+    private func scrollPage(up: Bool, aboveOnboardingBar: Bool = false) {
         let collection = app.collectionViews.firstMatch
         let scroll = app.scrollViews.firstMatch
         let viewport = collection.exists ? collection : (scroll.exists ? scroll : app)
         let top = viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
-        let bottom = viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.70))
+        let bottom = viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: aboveOnboardingBar ? 0.58 : 0.70))
         if up {
             bottom.press(forDuration: 0.05, thenDragTo: top)
         } else {
@@ -201,21 +201,42 @@ class RydARUITestCase: XCTestCase {
         for _ in 0..<6 { scrollPage(up: false) }
     }
 
+    func revealAboveOnboardingBar(_ element: XCUIElement, until done: () -> Bool = { false }) -> Bool {
+        let continueButton = el("finishOnboarding")
+        for attempt in 0...40 {
+            if done() { return false }
+            let window = app.frame
+            let barBoundary = window.maxY - 200
+            let bottom = continueButton.exists ? min(barBoundary, continueButton.frame.minY - 24) : barBoundary
+            let top = window.minY + 80
+            let frame = element.exists ? element.frame : .zero
+            if !frame.isEmpty, frame.minY >= top, frame.maxY < bottom, element.isHittable {
+                return true
+            }
+            if attempt < 40 {
+                scrollPage(up: frame.isEmpty || frame.midY >= (top + bottom) / 2, aboveOnboardingBar: true)
+            }
+        }
+        return false
+    }
+
     /// The onboarding location step. The system prompt can already be up when the screen appears, so answer it first.
     func allowLocationInOnboarding(language: String = "en") {
         if allowLocationPrompt(timeout: 3) { return }
         let allow = el("allowLocation")
         let granted = app.staticTexts[language == "es" ? "La ubicación está activada" : "Location is on"]
-        for _ in 0..<40 where !(allow.exists && allow.isHittable) && !granted.exists {
-            scrollPage(up: true)
-            if allowLocationPrompt(timeout: 0.1) { return }
+        var acceptedSystemPrompt = false
+        let revealed = revealAboveOnboardingBar(allow) {
+            if granted.exists { return true }
+            acceptedSystemPrompt = allowLocationPrompt(timeout: 0.1)
+            return acceptedSystemPrompt
         }
-        if granted.exists { return }
-        guard allow.exists, allow.isHittable else {
-            XCTFail("Onboarding did not expose its location control after scrolling the form")
+        if granted.exists || acceptedSystemPrompt { return }
+        guard revealed else {
+            XCTFail("Onboarding location control did not clear the floating Continue bar")
             return
         }
-        allow.tap()
+        allow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         _ = allowLocationPrompt(timeout: 8)
     }
 

@@ -14,11 +14,10 @@ final class FirstLaunchUITests: RydARUITestCase {
         allowLocationInOnboarding()
         XCTAssertTrue(app.staticTexts["Location is on"].waitForExistence(timeout: 20), "Onboarding did not notice the location grant")
 
-        let metricSegment = reveal("onboardingUnits").buttons["km/h"]
-        scrollIntoView(metricSegment)
-        XCTAssertTrue(metricSegment.isHittable, "The km/h segment is not visible")
+        let metricSegment = el("onboardingUnits").buttons["km/h"]
+        XCTAssertTrue(revealAboveOnboardingBar(metricSegment), "The km/h segment did not clear the floating Continue bar")
         let beforeTap = HostAgent.call("/preferences/units")
-        metricSegment.tap()
+        metricSegment.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let afterTap = HostAgent.call("/preferences/units")
 
         tap("tread-Not sure")
