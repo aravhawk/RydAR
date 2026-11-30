@@ -23,10 +23,15 @@ swift build -c release --scratch-path ~/.capy/work/ws1/build        # in tools/r
 R=~/.capy/work/ws1/build/release/replay
 $R sample --old ios/RydAR/curves.sqlite --seed 1 --count 3000 --out samples.tsv
 $R gpx    --old ios/RydAR/curves.sqlite --compact ios/RydAR/curves.rydc --out gpx.json fixtures/*.gpx
+$R trace  --old ios/RydAR/curves.sqlite --speed 15 --spacing 10 --course-noise 27 fixtures/haden-rd.gpx
 $R synth  --old ... --compact ... --samples samples.tsv --count 1000 --seed 1 [--jitter 3] [--speeds 8,13,18,24] --out synth.json
 $R bench  --store old|compact --path <file> --samples samples.tsv --out bench.json
 swift test --scratch-path ~/.capy/work/ws1/build-test   # RYDAR_CURVES_SQLITE=... RYDAR_CURVES_RYDC=... ; runs ios/RydARTests/CompactCurveStoreTests.swift
 ```
+
+`trace` lists the engine's spoken lines and all warned curve IDs at each announcement. Omit
+`--spacing` to use the original waypoints; `--speed` is the reported speed, independent of spacing.
+See [WS21](../../docs/results/ws21-haden.md) for timestamp jitter and simulator capture examples.
 
 `run_all.sh` runs the whole chain and writes `docs/results/ws1-compact-format.json`.
 

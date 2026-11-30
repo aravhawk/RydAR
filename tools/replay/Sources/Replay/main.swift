@@ -30,6 +30,9 @@ struct DriveFix {
     var longitude: Double
     var speed: Double
     var course: Double
+    var elapsed: Double? = nil
+    var age: Double = 0
+    var speedAccuracy: Double = 1
 }
 
 struct Drive {
@@ -44,6 +47,7 @@ struct FixRecord {
     var notice: String?
     var spoke: String?
     var lookAhead: Double?
+    var warned: [StudyWarnedCurve]
 }
 
 struct RunResult {
@@ -112,13 +116,13 @@ func parseGPX(_ path: String) throws -> [(Double, Double)] {
 
 var runCounter = 0
 
-func run(store: any CurveStore, drive: Drive, scratch: String, jitter: Double, seed: UInt64) throws -> RunResult {
+func run(store: any CurveStore, drive: Drive, scratch: String, jitter: Double, seed: UInt64,
+         start: Date = Date(timeIntervalSince1970: 1_800_000_000)) throws -> RunResult {
     runCounter += 1
     let url = URL(fileURLWithPath: "\(scratch)/run-\(runCounter).sqlite")
     defer { for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: url.path + suffix) } }
     let log = try PassLog(databaseURL: url)
     let engine = TripEngine(store: store, passLog: log, speech: RecordingSpeech())
-    let start = Date(timeIntervalSince1970: 1_800_000_000)
     try engine.beginTrip(driverMode: .adult, at: start, startSensors: false)
     var noise = SplitMix64(state: seed)
     var records: [FixRecord] = []
@@ -130,11 +134,11 @@ func run(store: any CurveStore, drive: Drive, scratch: String, jitter: Double, s
             lat += noise.gauss() * jitter / mPerDegLat
             lon += noise.gauss() * jitter / Geo.metersPerDegreeLongitude(lat)
         }
-        let moment = start.addingTimeInterval(Double(index))
+        let moment = start.addingTimeInterval(fix.elapsed ?? Double(index))
         let update = engine.handle(
             fix: LocationFix(
-                latitude: lat, longitude: lon, speedMps: fix.speed, speedAccuracyMps: 1.0,
-                courseDegrees: fix.course, horizontalAccuracyMeters: 5, timestamp: moment
+                latitude: lat, longitude: lon, speedMps: fix.speed, speedAccuracyMps: fix.speedAccuracy,
+                courseDegrees: fix.course, horizontalAccuracyMeters: 5, timestamp: moment.addingTimeInterval(-fix.age)
             ),
             braking: false,
             now: moment
@@ -144,7 +148,8 @@ func run(store: any CurveStore, drive: Drive, scratch: String, jitter: Double, s
             distance: update.distanceMeters,
             notice: update.advisoryNotice,
             spoke: update.prompt == .speak ? update.spokenLine : nil,
-            lookAhead: update.lookAheadMeters
+            lookAhead: update.lookAheadMeters,
+            warned: update.warnedCurves
         ))
         passes.append(contentsOf: update.completed.map(\.curveID))
     }
@@ -383,6 +388,9 @@ case "sample":
 
 case "personalize":
     try runPersonalizationEval(options: cli.options, gpxPaths: cli.positional)
+
+case "trace":
+    try runTrace(options: cli.options, routePath: cli.positional.first, scratch: scratch)
 
 case "gpx":
     let stores = try openStores(cli.options)
@@ -637,5 +645,5 @@ case "equal":
     try writeJSON(result, to: cli.options["out"])
 
 default:
-    print("usage: replay sample|gpx|synth|bench|continuity|dump|equal (see tools/replay/README.md)")
+    print("usage: replay sample|gpx|trace|synth|bench|continuity|dump|equal (see tools/replay/README.md)")
 }
