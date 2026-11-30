@@ -1,0 +1,388 @@
+{
+ "state": "DC",
+ "build": {
+  "state": "DC",
+  "primary": "ddot_roadway_block",
+  "license": "CC BY 4.0",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 8963,
+    "filled": 7118
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 1845,
+    "filled": 0
+   },
+   "surface_by_class": {
+    "paved_by_class": 0
+   },
+   "assumed_surface": {
+    "value": "paved",
+    "ways": 1731
+   }
+  },
+  "primary_features": 13833,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 1898.3,
+  "surface_pct_km_primary": {
+   "paved": 41.09,
+   "unpaved": 0.0,
+   "unknown": 58.91
+  },
+  "osm_features": 15604,
+  "tiger_features": 4248,
+  "conflation": [
+   {
+    "layer": "official",
+    "km_in": 1898.3,
+    "km_dense": 1595.5,
+    "km_kept": 1898.31,
+    "km_covered": 0.0,
+    "km_slivers_dropped": 0.0,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "osm",
+    "km_in": 2175.8,
+    "km_dense": 1173.8,
+    "km_kept": 144.62,
+    "km_covered": 2010.49,
+    "km_slivers_dropped": 24.08,
+    "union_covers_pct": 99.05
+   },
+   {
+    "layer": "tiger",
+    "km_in": 2155.4,
+    "km_dense": 873.5,
+    "km_kept": 31.259999999999998,
+    "km_covered": 2112.98,
+    "km_slivers_dropped": 10.899999999999999,
+    "union_covers_pct": 99.48
+   }
+  ],
+  "layer_order": null,
+  "surface_pct_km_final": {
+   "paved": 99.65,
+   "unpaved": 0.35,
+   "unknown": 0.0
+  },
+  "sources": [
+   {
+    "name": "ddot_roadway_block",
+    "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_WebMercator/MapServer/163",
+    "license": "CC BY 4.0",
+    "license_class": "cc-by",
+    "attribution": "District Department of Transportation (DDOT), Open Data DC",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 21:50:24 GMT",
+  "extract_sha256": "80950ae82a4e6da633f607cb0d32a13852208bd1ee0021332192dc735220c279",
+  "download_s": 3.4,
+  "ways": 15198,
+  "way_km": 2074.1931554358675,
+  "vertices": 212583,
+  "vertices_per_km": 102.49,
+  "t_read_s": 3.4,
+  "curves_detected": 1947,
+  "curves_dropped_other_state_or_offshore": 87,
+  "curves": 1860,
+  "curves_clean": 1529,
+  "records_bytes": 1339392,
+  "t_total_s": 4.4,
+  "t_detect_and_write_s": 1.0,
+  "curves_by_source": {
+   "official": {
+    "curves": 1565,
+    "app_eligible": 1438
+   },
+   "osm": {
+    "curves": 230,
+    "app_eligible": 66
+   },
+   "tiger": {
+    "curves": 65,
+    "app_eligible": 25
+   }
+  }
+ },
+ "flags": {
+  "curves": 1860,
+  "closed_loop": 127,
+  "sparse_vertices": 90,
+  "lt50ft": 112,
+  "ramp_like": 109,
+  "private_class": 0,
+  "surface_known_share_pct": 100.0
+ },
+ "pack": null,
+ "validation": {
+  "state": "DC",
+  "union_vs_single_source": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "single",
+   "b": "union",
+   "surface_known_share_a_pct": 100.0,
+   "surface_known_share_b_pct": 100.0,
+   "app_eligible_both": {
+    "single_curves": 1438,
+    "union_curves": 1529,
+    "single_recalled_by_union_pct": 100.0,
+    "union_confirmed_by_single_pct": 94.05,
+    "radius_agreement": {
+     "pairs": 1438,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 99.93,
+     "within_20pct": 100.0,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 1438,
+     "agree_pct": 100.0
+    }
+   },
+   "seconds": 0.4
+  },
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 84.12,
+   "surface_known_share_b_pct": 100.0,
+   "app_eligible_both": {
+    "osm_curves": 1360,
+    "union_curves": 1529,
+    "osm_recalled_by_union_pct": 82.87,
+    "union_confirmed_by_osm_pct": 72.47,
+    "radius_agreement": {
+     "pairs": 1127,
+     "median_abs_diff_ft": 3.23,
+     "median_abs_diff_pct": 1.59,
+     "within_10pct": 82.25,
+     "within_20pct": 93.61,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 962,
+     "agree_pct": 100.0
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 1360,
+    "union_curves": 1860,
+    "osm_recalled_by_union_pct": 84.63,
+    "union_confirmed_by_osm_pct": 60.75,
+    "radius_agreement": {
+     "pairs": 1151,
+     "median_abs_diff_ft": 3.31,
+     "median_abs_diff_pct": 1.6,
+     "within_10pct": 81.84,
+     "within_20pct": 93.22,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 979,
+     "agree_pct": 100.0
+    }
+   },
+   "seconds": 0.6
+  },
+  "osm_curves_total": 2003
+ },
+ "single_source": {
+  "state": "DC",
+  "build": {
+   "state": "DC",
+   "primary": "ddot_roadway_block",
+   "license": "CC BY 4.0",
+   "fallbacks": {
+    "surface_by_class": {
+     "paved_by_class": 2
+    },
+    "assumed_surface": {
+     "value": "paved",
+     "ways": 8328
+    }
+   },
+   "primary_features": 13833,
+   "primary_duplicates_dropped": 0,
+   "primary_km": 1898.3,
+   "surface_pct_km_primary": {
+    "paved": 41.09,
+    "unpaved": 0.0,
+    "unknown": 58.91
+   },
+   "surface_pct_km_final": {
+    "paved": 100.0,
+    "unpaved": 0.0,
+    "unknown": 0.0
+   },
+   "sources": [
+    {
+     "name": "ddot_roadway_block",
+     "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_WebMercator/MapServer/163",
+     "license": "CC BY 4.0",
+     "license_class": "cc-by",
+     "attribution": "District Department of Transportation (DDOT), Open Data DC",
+     "role": "geometry"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "allowed",
+   "extract_last_modified": "Sun, 29 Nov 2026 11:27:48 GMT",
+   "extract_sha256": "0e13bfe3e2fb761d741236061b926dc18affd8544c0545f973bff766db2591b1",
+   "download_s": 5.5,
+   "ways": 13833,
+   "way_km": 1898.3106708601435,
+   "vertices": 200419,
+   "vertices_per_km": 105.58,
+   "t_read_s": 5.5,
+   "curves_detected": 1568,
+   "curves_dropped_other_state_or_offshore": 3,
+   "curves": 1565,
+   "curves_clean": 1438,
+   "records_bytes": 1167360,
+   "t_total_s": 6.7,
+   "t_detect_and_write_s": 1.2
+  },
+  "pack": {
+   "code": "DC",
+   "format": "rydc",
+   "curves": 1438,
+   "build_stats": {
+    "records_in": 1565,
+    "records_kept": 1438,
+    "dropped_unwarnable": 127,
+    "tiles": 57,
+    "names": 693,
+    "groups": 1,
+    "radius_signature_not_preservable": 0,
+    "bytes_total": 55462,
+    "bytes_header": 64,
+    "bytes_groups": 47,
+    "bytes_names": 9940,
+    "bytes_dir": 396,
+    "bytes_tiles": 45015,
+    "fit_err_over_tol": 0
+   },
+   "bytes": 55462,
+   "sha256": "d877f41f02c768aedb75585fd19c53c5ae0b40969f4feca0122825e83ce84c4f",
+   "extract_sha256": "0e13bfe3e2fb761d741236061b926dc18affd8544c0545f973bff766db2591b1",
+   "extract_last_modified": "Sun, 29 Nov 2026 11:27:48 GMT",
+   "records_curves": 1565,
+   "pack_seconds": 22.2
+  },
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "authoritative",
+   "b": "osm",
+   "surface_known_share_a_pct": 100.0,
+   "surface_known_share_b_pct": 84.12,
+   "app_eligible_both": {
+    "authoritative_curves": 1438,
+    "osm_curves": 1360,
+    "authoritative_recalled_by_osm_pct": 72.67,
+    "osm_confirmed_by_authoritative_pct": 78.24,
+    "radius_agreement": {
+     "pairs": 1045,
+     "median_abs_diff_ft": 3.7,
+     "median_abs_diff_pct": 1.72,
+     "within_10pct": 82.87,
+     "within_20pct": 93.21,
+     "median_ratio_b_over_a": 1.0002
+    },
+    "surface_agreement_known_both": {
+     "pairs": 897,
+     "agree_pct": 100.0
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "authoritative_curves": 1438,
+    "osm_curves": 2003,
+    "authoritative_recalled_by_osm_pct": 79.14,
+    "osm_confirmed_by_authoritative_pct": 58.91,
+    "radius_agreement": {
+     "pairs": 1138,
+     "median_abs_diff_ft": 4.32,
+     "median_abs_diff_pct": 1.96,
+     "within_10pct": 79.0,
+     "within_20pct": 90.51,
+     "median_ratio_b_over_a": 0.9995
+    },
+    "surface_agreement_known_both": {
+     "pairs": 964,
+     "agree_pct": 100.0
+    }
+   },
+   "seconds": 0.5,
+   "state": "DC",
+   "osm_curves_total": 2003
+  },
+  "osm_baseline": {
+   "state": "DC",
+   "source": "osm",
+   "extract": "district-of-columbia-latest.osm.pbf",
+   "extract_bytes": 21070958,
+   "extract_sha256": "251d0fff31d4ff7c83d9cac4e3c5913365408421c25ef87d4d83622aa25f70b6",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:00:01 GMT",
+   "ways": 15604,
+   "way_km": 2175.7821969260253,
+   "vertices": 129928,
+   "vertices_per_km": 59.72,
+   "t_read_s": 11.1,
+   "curves_detected": 2112,
+   "curves_dropped_other_state_or_offshore": 109,
+   "curves": 2003,
+   "curves_clean": 1360,
+   "records_bytes": 1474560,
+   "t_total_s": 12.5,
+   "t_detect_and_write_s": 1.4
+  },
+  "stages": {
+   "osm": {
+    "seconds": 12.9,
+    "finished": "2026-11-29T11:27:43Z"
+   },
+   "build": {
+    "seconds": 7.1,
+    "finished": "2026-11-29T11:27:50Z"
+   },
+   "validate": {
+    "seconds": 0.5,
+    "finished": "2026-11-29T11:27:50Z"
+   }
+  }
+ },
+ "stages": {
+  "osm": {
+   "seconds": 12.9,
+   "finished": "2026-11-29T11:27:43Z"
+  },
+  "build": {
+   "seconds": 4.9,
+   "finished": "2026-11-29T21:50:25Z"
+  },
+  "validate": {
+   "seconds": 3.5,
+   "finished": "2026-11-29T21:50:29Z"
+  }
+ }
+}

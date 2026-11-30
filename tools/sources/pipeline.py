@@ -89,12 +89,25 @@ def pipeline(code: str, do_validate: bool, force: bool, keep_raw: bool, do_pack:
         mark(code, "pack", run([PY, str(HERE.parent / "osm" / "make_packs.py"), code, "--jobs", "1", "--force"], {"RYDAR_PACK_WORK": str(W10)}, log))
     import sqlite3
 
+    import validate
+
     connection = sqlite3.connect(f"file:{W10 / 'records' / (code + '.sqlite')}?mode=ro", uri=True)
-    total, closed, sparse, small, ramp, private = connection.execute(
+    total, closed, sparse, small, ramp, private, known = connection.execute(
         "SELECT COUNT(*), SUM(closed_loop), SUM(quality_flags LIKE '%sparse%'), SUM(quality_flags LIKE '%lt50%'), SUM(quality_flags LIKE '%ramp%'), "
-        "SUM(LOWER(COALESCE(rd_class, '')) LIKE '%private%') FROM curves").fetchone()
+        "SUM(LOWER(COALESCE(rd_class, '')) LIKE '%private%'), SUM(LOWER(COALESCE(surface, 'unknown')) NOT IN ('unknown', '')) FROM curves").fetchone()
+    warnable = connection.execute(f"SELECT COUNT(*), SUM({validate.WARNABLE_SQL}) FROM curves").fetchone()[1]
+    by_source = {src: {"curves": n, "warnable": int(w or 0)} for src, n, w in connection.execute(
+        f"SELECT e.source, COUNT(*), SUM({validate.WARNABLE_SQL}) FROM curves c JOIN curve_extra e ON e.id = c.id GROUP BY e.source")}
     connection.close()
-    flags = {"curves": total, "closed_loop": closed, "sparse_vertices": sparse, "lt50ft": small, "ramp_like": ramp, "private_class": private}
+    flags = {"warnable": int(warnable or 0), "warnable_by_source": by_source, "curves": total, "closed_loop": closed, "sparse_vertices": sparse, "lt50ft": small, "ramp_like": ramp, "private_class": private,
+             "surface_known_share_pct": round(100 * known / max(total, 1), 2)}
+    single_db = W10 / "records" / f"{code}-single.sqlite"
+    single_warnable = None
+    if single_db.exists():
+        connection = sqlite3.connect(f"file:{single_db}?mode=ro", uri=True)
+        single_warnable = int(connection.execute(f"SELECT SUM({validate.WARNABLE_SQL}) FROM curves").fetchone()[0] or 0)
+        connection.close()
+    flags["single_source_warnable"] = single_warnable
     single_summary = REPO / "data" / "sources" / "results-single" / f"{code}.json"
     summary = {"state": code, "build": stats, "flags": flags, "pack": json.loads(pack_meta.read_text()) if pack_meta.exists() and pack_fresh else None,
                

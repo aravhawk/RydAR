@@ -113,7 +113,33 @@
   "ramp_like": 1079,
   "private_class": 10188
  },
- "pack": null,
+ "pack": {
+  "code": "NM",
+  "format": "rydc",
+  "curves": 89666,
+  "build_stats": {
+   "records_in": 342942,
+   "records_kept": 89666,
+   "dropped_unwarnable": 253276,
+   "tiles": 15078,
+   "names": 13896,
+   "groups": 33,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 3015928,
+   "bytes_header": 64,
+   "bytes_groups": 1114,
+   "bytes_names": 229161,
+   "bytes_dir": 95097,
+   "bytes_tiles": 2690492,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 3015928,
+  "sha256": "639e32d7177014bf667515dfefb7ccad7d14b141dbd2e5a389aedb0355fe32ee",
+  "extract_sha256": "8f4c974ab47c9771ed98ffbbe992b4e51877486d824d865b2337ea5b413a223a",
+  "extract_last_modified": "Sun, 29 Nov 2026 21:00:49 GMT",
+  "records_curves": 342942,
+  "pack_seconds": 585.2
+ },
  "validation": {
   "state": "NM",
   "union_vs_single_source": {
