@@ -1,0 +1,329 @@
+# TEMPORARY, conrad/** only, delete before merging to main.
+# WS18: Mac and iPhone test simulation on GitHub-hosted macOS runners (free for this public repo).
+# Nothing here signs, deploys, uploads to App Store Connect, or touches secrets.
+name: Conrad temp CI (WS18 Mac/iOS simulation)
+
+on:
+  push:
+    branches: ["conrad/ws18-**", "conrad/integration", "conrad/integration-cleared-model"]
+  workflow_dispatch:
+
+concurrency:
+  group: conrad-temp-ui-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # 1. The whole unit suite on a matrix: small and large iPhone, newest iOS and an older iOS.
+  matrix:
+    name: Unit tests (${{ matrix.id }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: small-ios26,  runner: macos-26, xcode: "26.6", device: "iPhone SE (3rd generation)", ios: "26" }
+          - { id: large-ios26,  runner: macos-26, xcode: "26.6", device: "iPhone 17 Pro Max",           ios: "26" }
+          - { id: small-ios18,  runner: macos-15, xcode: "26.3", device: "iPhone SE (3rd generation)", ios: "18" }
+          - { id: large-ios18,  runner: macos-15, xcode: "26.3", device: "iPhone 16 Pro Max",           ios: "18" }
+          - { id: small-ios17,  runner: macos-26, xcode: "26.6", device: "iPhone SE (3rd generation)", ios: "17", install: "17" }
+          - { id: large-ios17,  runner: macos-26, xcode: "26.6", device: "iPhone 15 Pro Max",           ios: "17", install: "17" }
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.install == '17' }}
+    timeout-minutes: 75
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
+      NSUnbufferedIO: "YES"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          sw_vers
+          xcrun simctl list runtimes available | grep -i "iOS "
+
+      - name: Install an iOS 17 simulator runtime (not preinstalled on any hosted image)
+        if: matrix.install == '17'
+        run: |
+          set +e
+          for v in 17.5 17.4 17.2 17.0; do
+            echo "== trying iOS $v"
+            xcodebuild -downloadPlatform iOS -buildVersion "$v" && break
+          done
+          xcrun simctl list runtimes available | grep -i "iOS "
+          df -h / | tail -1
+
+      - name: Pick the simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          UDID=$(python3 tools/ci/pick_sim.py --device "${{ matrix.device }}" --ios "${{ matrix.ios }}" 2> sim.txt) || { cat sim.txt; xcrun simctl list runtimes; exit 1; }
+          cat sim.txt
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "desc=$(tail -1 sim.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and test
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild test \
+            -project ios/RydAR.xcodeproj \
+            -scheme RydAR \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -resultBundlePath build/RydAR.xcresult \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tee build/xcodebuild.log | tail -n 60
+
+      - name: Summarize
+        if: always()
+        run: |
+          mkdir -p build
+          if [ -d build/RydAR.xcresult ]; then
+            xcrun xcresulttool get test-results summary --path build/RydAR.xcresult --compact > build/summary.json || true
+          fi
+          python3 tools/ci/summarize_xcresult.py --id "${{ matrix.id }}" --summary build/summary.json --log build/xcodebuild.log \
+            --extra "${{ steps.sim.outputs.desc }}; Xcode ${{ matrix.xcode }}; runner ${{ matrix.runner }}" --out build/matrix-${{ matrix.id }}.json || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matrix-${{ matrix.id }}
+          path: |
+            build/matrix-${{ matrix.id }}.json
+            build/summary.json
+            build/xcodebuild.log
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: matrix-${{ matrix.id }}-xcresult
+          path: build/RydAR.xcresult
+          if-no-files-found: ignore
+
+  # 2 and 3. XCUITest flows, simulated drives, study on and off, and the screenshot tour. One job definition, five entries.
+  ui:
+    name: UI (${{ matrix.id }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: flows
+            device: "iPhone 17 Pro"
+            tag: flows
+            only: >-
+              -only-testing:RydARUITests/FirstLaunchUITests
+              -only-testing:RydARUITests/ModesAndSettingsUITests
+              -only-testing:RydARUITests/StudyModeUITests
+              -only-testing:RydARUITests/PacksAndOfflineUITests
+              -only-testing:RydARUITests/AudioAndLifecycleUITests
+          - id: drives
+            device: "iPhone 17 Pro"
+            tag: drives
+            reference: "1"
+            only: >-
+              -only-testing:RydARUITests/DriveReplayUITests
+          - id: study
+            device: "iPhone 17 Pro"
+            tag: study
+            study: "1"
+            only: >-
+              -only-testing:RydARUITests/StudyModeUITests
+          - id: screens-small
+            device: "iPhone SE (3rd generation)"
+            tag: se3
+            only: >-
+              -only-testing:RydARUITests/ScreenshotTourUITests
+          - id: screens-large
+            device: "iPhone 17 Pro Max"
+            tag: promax
+            only: >-
+              -only-testing:RydARUITests/ScreenshotTourUITests
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick and boot the simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          UDID=$(python3 tools/ci/pick_sim.py --device "${{ matrix.device }}" --ios 26 --boot 2> sim.txt)
+          cat sim.txt
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "desc=$(tail -1 sim.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Test assets (whole-US test file, state pack, certificate)
+        run: bash tools/ci/prepare_sim_assets.sh "${{ steps.sim.outputs.udid }}"
+
+      - name: Engine reference for every GPX route (no simulator location involved)
+        if: matrix.reference == '1'
+        run: |
+          bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" reference -only-testing:RydARTests/GPXReferenceTests
+          ls -la build/ws18/reference
+          grep -h "WS18-REFERENCE" build/reference.log || true
+
+      - name: UI tests
+        env:
+          TAG: ${{ matrix.tag }}
+          STUDY: ${{ matrix.study }}
+        run: |
+          EXTRA=""
+          if [ "${{ matrix.study }}" = "1" ]; then EXTRA="OTHER_SWIFT_FLAGS=-DSTUDY_ENABLED"; fi
+          bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" "ui-${{ matrix.id }}" ${{ matrix.only }} $EXTRA
+
+      - name: Summarize
+        if: always()
+        run: |
+          for f in build/ui-${{ matrix.id }}.xcresult build/reference.xcresult; do
+            [ -d "$f" ] && xcrun xcresulttool get test-results summary --path "$f" --compact > "${f%.xcresult}.summary.json" || true
+          done
+          python3 tools/ci/summarize_xcresult.py --id "ui-${{ matrix.id }}" --summary build/ui-${{ matrix.id }}.summary.json --log build/ui-${{ matrix.id }}.log \
+            --extra "${{ steps.sim.outputs.desc }}" --out build/ui-${{ matrix.id }}.json || true
+          [ -d build/ws18/screens ] && python3 tools/ci/make_contact_sheet.py build/ws18/screens --out build/ws18/screens/index.html || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-${{ matrix.id }}
+          path: |
+            build/ui-${{ matrix.id }}.json
+            build/ui-${{ matrix.id }}.summary.json
+            build/ui-${{ matrix.id }}.log
+            build/reference.log
+            build/agent-*.log
+            build/packs-*.log
+            build/ws18/reference
+            build/ws18/observed
+            build/ws18/events
+            build/ws18/screens
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-${{ matrix.id }}-xcresult
+          path: build/ui-${{ matrix.id }}.xcresult
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # 5. Unsigned Release archive: sizes, then launch time, memory and CPU on the simulator with a Release app.
+  release:
+    name: Release archive, size, launch and memory
+    runs-on: macos-26
+    timeout-minutes: 75
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unsigned Release archive (generic iOS device)
+        run: |
+          set -o pipefail
+          mkdir -p build/ws18
+          xcodebuild archive \
+            -project ios/RydAR.xcodeproj -scheme RydAR -configuration Release \
+            -destination "generic/platform=iOS" -archivePath build/RydAR.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tee build/archive.log | tail -n 25
+          ls build/RydAR.xcarchive/Products/Applications
+
+      - name: App size, compressed size, per-resource breakdown
+        run: |
+          python3 tools/ci/app_size_report.py --app build/RydAR.xcarchive/Products/Applications/RydAR.app --out build/ws18/size.json | tee build/ws18/size.txt
+          ls -la build/RydAR.xcarchive/dSYMs 2>/dev/null | head -5 || true
+
+      - name: Pick and boot the simulator
+        id: sim
+        run: |
+          UDID=$(python3 tools/ci/pick_sim.py --device "iPhone 17 Pro" --ios 26 --boot 2> sim.txt) || { cat sim.txt; exit 1; }
+          cat sim.txt
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Launch time, memory and CPU with a Release app on the simulator
+        run: |
+          set -o pipefail
+          bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" perf-release \
+            -configuration Release ENABLE_TESTABILITY=YES \
+            -only-testing:RydARUITests/PerformanceUITests
+          python3 tools/ci/parse_perf.py build/perf-release.log --out build/ws18/perf-release.json
+
+      - name: Same measurements with the Debug app (for the ratio)
+        run: |
+          set -o pipefail
+          bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" perf-debug -only-testing:RydARUITests/PerformanceUITests
+          python3 tools/ci/parse_perf.py build/perf-debug.log --out build/ws18/perf-debug.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release
+          path: |
+            build/ws18/size.json
+            build/ws18/size.txt
+            build/ws18/perf-release.json
+            build/ws18/perf-debug.json
+            build/archive.log
+            build/perf-*.log
+          if-no-files-found: ignore
+
+  # 6. Core ML: the app's bundled model on the simulator against coremltools on the Mac, same fixed images.
+  coreml:
+    name: Core ML parity (bundled model)
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Reference predictions with coremltools (CPU only, float32)
+        run: |
+          python -m pip install --upgrade pip
+          pip install coremltools numpy pillow
+          shopt -s nullglob
+          packages=(ios/RydAR/RoadSurface*.mlpackage)
+          if (( ${#packages[@]} == 0 )); then
+            echo 'No bundled road-surface model package' >&2
+            exit 1
+          fi
+          for package in "${packages[@]}"; do
+            model=$(basename "$package" .mlpackage)
+            python ml/parity/predict_coreml.py --package "$package" --images ml/parity/images --out "build/ws18/coreml/$model/python.json"
+          done
+      - name: Pick and boot the simulator
+        id: sim
+        run: |
+          UDID=$(python3 tools/ci/pick_sim.py --device "iPhone 17 Pro" --ios 26 --boot 2> sim.txt) || { cat sim.txt; exit 1; }
+          cat sim.txt
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: The same images through the app's model on the simulator
+        run: |
+          set -o pipefail
+          xcodebuild test -project ios/RydAR.xcodeproj -scheme RydAR -destination "id=${{ steps.sim.outputs.udid }}" \
+            -only-testing:RydARTests/CoreMLParityTests -resultBundlePath build/coreml.xcresult \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tee build/coreml.log | tail -n 30
+      - name: Compare
+        run: |
+          status=0
+          for reference in build/ws18/coreml/*/python.json; do
+            model_dir=${reference%/*}
+            python ml/parity/compare.py --reference "$reference" \
+              --candidate "$model_dir/sim-cpuOnly.json" --candidate "$model_dir/sim-all.json" \
+              --out "$model_dir/report.json" || status=1
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coreml
+          path: |
+            build/ws18/coreml
+            build/coreml.log
+          if-no-files-found: ignore

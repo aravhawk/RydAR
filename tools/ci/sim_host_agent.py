@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Host side of the simulator UI tests (CI only, binds to 127.0.0.1).
+
+An XCUITest cannot run simctl, so the tests ask this process to do the things only the Mac can do: play a GPX
+through the simulator's location (the real Core Location path, not a mock), change privacy grants, take screenshots,
+and collect the JSON lines the debug build posts for every fix and every spoken warning.
+
+  SIM_UDID=<udid> OUT_DIR=build/ws18 python3 tools/ci/sim_host_agent.py --port 8765
+
+Endpoints (GET unless noted; every answer is JSON):
+  /ping
+  /location/start?route=NAME&speed=10&interval=1    plays fixtures/NAME.gpx or build/ws18/gpx/NAME.gpx (or an absolute GPX path)
+  /location/set?lat=..&lon=..   /location/clear
+  /privacy?action=grant|revoke|reset&service=location&bundle=org.rydar.app
+  /ui?appearance=dark|light    /ui?content_size=accessibility-extra-extra-extra-large
+  /screenshot?name=login        writes OUT_DIR/screens/<name>.png
+  /events/open?name=X           the next /event lines go to OUT_DIR/events/X.jsonl
+  /event  (POST, one JSON object)
+  /artifact?name=a/b.json (POST, raw bytes)   writes OUT_DIR/artifacts/a/b.json
+  /artifact?name=a/b.json (GET)               reads it back
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import threading
+import time
+import xml.etree.ElementTree as ET
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+ROOT = Path(__file__).resolve().parents[2]
+UDID = os.environ.get("SIM_UDID", "booted")
+OUT = Path(os.environ.get("OUT_DIR", ROOT / "build" / "ws18")).resolve()
+GPX_DIRS = [ROOT / "fixtures", OUT / "gpx", ROOT / "fixtures" / "synthetic"]
+STATE = {"player": None, "events": None, "lock": threading.Lock(), "started": time.time()}
+SAFE = re.compile(r"^[A-Za-z0-9._/-]+$")
+SERVICES = {"location", "camera", "microphone", "photos", "all", "location-always"}
+APPEARANCES = {"light", "dark"}
+
+
+def simctl(*args, stdin=None, timeout=60):
+    return subprocess.run(["xcrun", "simctl", *args], input=stdin, capture_output=True, text=True, timeout=timeout)
+
+
+def gpx_points(path):
+    root = ET.parse(path).getroot()
+    points = []
+    for element in root.iter():
+        if element.tag.split("}")[-1] in ("wpt", "trkpt", "rtept"):
+            points.append((float(element.attrib["lat"]), float(element.attrib["lon"])))
+    return points
+
+
+def find_route(name):
+    if os.path.isabs(name) and Path(name).exists():
+        return Path(name)
+    if not SAFE.match(name) or ".." in name:
+        raise ValueError("bad route name")
+    for directory in GPX_DIRS:
+        candidate = directory / (name if name.endswith(".gpx") else name + ".gpx")
+        if candidate.exists():
+            return candidate
+    raise FileNotFoundError(name)
+
+
+def stop_player():
+    player = STATE["player"]
+    STATE["player"] = None
+    if player and player.poll() is None:
+        player.terminate()
+        try:
+            player.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            player.kill()
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        pass
+
+    def reply(self, status, body):
+        data = json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def body(self):
+        length = int(self.headers.get("Content-Length") or 0)
+        return self.rfile.read(length) if length else b""
+
+    def do_GET(self):
+        self.route("GET")
+
+    def do_POST(self):
+        self.route("POST")
+
+    def route(self, method):
+        url = urlparse(self.path)
+        query = {k: v[0] for k, v in parse_qs(url.query).items()}
+        try:
+            result = self.dispatch(method, url.path, query)
+            if url.path in ("/privacy", "/location/start", "/location/set", "/location/clear"):
+                print(f"{time.strftime('%H:%M:%S')} {url.path} {query} -> {str(result)[:160]}", flush=True)
+            self.reply(200, result)
+        except FileNotFoundError as error:
+            self.reply(404, {"ok": False, "error": f"not found: {error}"})
+        except Exception as error:  # the test reads the message
+            self.reply(500, {"ok": False, "error": f"{type(error).__name__}: {error}"})
+
+    def dispatch(self, method, path, query):
+        if path == "/ping":
+            return {"ok": True, "udid": UDID, "uptime": round(time.time() - STATE["started"], 1)}
+        if path == "/location/start":
+            gpx = find_route(query["route"])
+            points = gpx_points(gpx)
+            speed, interval = float(query.get("speed", 10)), float(query.get("interval", 1))
+            stop_player()
+            simctl("location", UDID, "clear")
+            text = "".join(f"{lat:.7f},{lon:.7f}\n" for lat, lon in points)
+            STATE["player"] = subprocess.Popen(
+                ["xcrun", "simctl", "location", UDID, "start", f"--speed={speed}", f"--interval={interval}", "-"],
+                stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True)
+            STATE["player"].stdin.write(text)
+            STATE["player"].stdin.close()
+            return {"ok": True, "route": gpx.name, "points": len(points), "speed": speed, "interval": interval, "first": points[0], "last": points[-1]}
+        if path == "/location/set":
+            stop_player()
+            done = simctl("location", UDID, "set", f"{float(query['lat'])},{float(query['lon'])}")
+            return {"ok": done.returncode == 0, "stderr": done.stderr[-300:]}
+        if path == "/location/clear":
+            stop_player()
+            done = simctl("location", UDID, "clear")
+            return {"ok": done.returncode == 0}
+        if path == "/privacy":
+            action, service = query["action"], query.get("service", "location")
+            if action not in ("grant", "revoke", "reset") or service not in SERVICES:
+                raise ValueError("bad privacy request")
+            args = ["privacy", UDID, action, service]
+            if query.get("bundle") and service != "all":
+                args.append(query["bundle"])
+            elif query.get("bundle"):
+                args.append(query["bundle"])
+            done = simctl(*args)
+            return {"ok": done.returncode == 0, "stderr": done.stderr[-300:]}
+        if path == "/ui":
+            out = {}
+            if "appearance" in query:
+                if query["appearance"] not in APPEARANCES:
+                    raise ValueError("bad appearance")
+                out["appearance"] = simctl("ui", UDID, "appearance", query["appearance"]).returncode
+            if "content_size" in query:
+                if not re.match(r"^[a-z-]+$", query["content_size"]):
+                    raise ValueError("bad content size")
+                out["content_size"] = simctl("ui", UDID, "content_size", query["content_size"]).returncode
+            return {"ok": all(v == 0 for v in out.values()), **out}
+        if path == "/screenshot":
+            name = query["name"]
+            if not SAFE.match(name) or ".." in name:
+                raise ValueError("bad name")
+            target = OUT / "screens" / f"{name}.png"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            done = simctl("io", UDID, "screenshot", "--type=png", str(target))
+            return {"ok": done.returncode == 0, "path": str(target), "stderr": done.stderr[-300:]}
+        if path == "/events/open":
+            name = query["name"]
+            if not SAFE.match(name) or ".." in name:
+                raise ValueError("bad name")
+            target = OUT / "events" / f"{name}.jsonl"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with STATE["lock"]:
+                if STATE["events"]:
+                    STATE["events"].close()
+                STATE["events"] = open(target, "w", buffering=1)
+            return {"ok": True, "path": str(target)}
+        if path == "/event":
+            record = json.loads(self.body() or b"{}")
+            record["host_t"] = round(time.time() - STATE["started"], 3)
+            with STATE["lock"]:
+                if STATE["events"] is None:
+                    target = OUT / "events" / "unscoped.jsonl"
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    STATE["events"] = open(target, "a", buffering=1)
+                STATE["events"].write(json.dumps(record, sort_keys=True) + "\n")
+            return {"ok": True}
+        if path == "/artifact":
+            name = query["name"]
+            if not SAFE.match(name) or ".." in name:
+                raise ValueError("bad name")
+            target = OUT / "artifacts" / name
+            if method == "POST":
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(self.body())
+                return {"ok": True, "bytes": target.stat().st_size}
+            if not target.exists():
+                raise FileNotFoundError(name)
+            return json.loads(target.read_text())
+        raise FileNotFoundError(path)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=8765)
+    args = parser.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    print(f"sim host agent on 127.0.0.1:{args.port}, udid {UDID}, out {OUT}", flush=True)
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
