@@ -1395,7 +1395,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
             }
         }
         previousLocation = location
-        let fix = LocationFix(location)
+        let fix = UITestHook.completed(LocationFix(location))
         let braking = detectBraking(fix)
         handle(fix: fix, braking: braking, now: Date())
     }

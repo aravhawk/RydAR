@@ -7,7 +7,7 @@ final class StudyModeUITests: RydARUITestCase {
         HostAgent.privacy("grant")
         HostAgent.setLocation(36.2719, -94.1162)
         launch()
-        require("startTrip", timeout: 60)
+        waitForStartTrip()
         tap("settings")
         require("appearance")
     }

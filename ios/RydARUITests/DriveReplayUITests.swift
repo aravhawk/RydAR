@@ -198,8 +198,7 @@ final class DriveReplayUITests: RydARUITestCase {
         launch(extra: PacksAndOfflineUITests.manifestArguments)
         require("statePackPrompt", timeout: 90)
         tap("downloadStatePack")
-        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: el("startTrip"))
-        waitForExpectations(timeout: 90)
+        waitForStartTrip()
         app.terminate()
 
         let result = drive(route: "ok-north-shartel-avenue", speed: 12, flags: PacksAndOfflineUITests.manifestArguments, reset: false)

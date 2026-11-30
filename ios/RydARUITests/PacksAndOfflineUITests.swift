@@ -20,8 +20,7 @@ final class PacksAndOfflineUITests: RydARUITestCase {
 
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: el("statePackPrompt"))
         waitForExpectations(timeout: 90)
-        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: el("startTrip"))
-        waitForExpectations(timeout: 60)
+        waitForStartTrip(timeout: 60)
         snap("statepack-installed-home")
 
         tap("settings")
@@ -38,9 +37,7 @@ final class PacksAndOfflineUITests: RydARUITestCase {
         HostAgent.setLocation(washington.latitude, washington.longitude)
         launch(extra: ["-rydar.offlineUS", "YES"] + Self.manifestArguments)
 
-        let start = require("startTrip", timeout: 60)
-        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: start)
-        waitForExpectations(timeout: 90)
+        waitForStartTrip()
         XCTAssertFalse(el("statePackPrompt").exists, "The whole-US file is bundled, so no state pack should be offered")
         snap("offline-us-home-dc")
         tap("settings")

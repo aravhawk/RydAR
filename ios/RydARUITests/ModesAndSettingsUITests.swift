@@ -8,15 +8,12 @@ final class ModesAndSettingsUITests: RydARUITestCase {
         HostAgent.privacy("grant")
         HostAgent.setLocation(benton.latitude, benton.longitude)
         launch(language: language, extra: extra)
-        require("startTrip", timeout: 60)
+        waitForStartTrip()
     }
 
     func testDriverGateOffersAllThreeChoicesAndNeedsOne() throws {
         readyHome()
-        let start = require("startTrip", timeout: 90)
-        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: start)
-        waitForExpectations(timeout: 90)
-        start.tap()
+        waitForStartTrip().tap()
 
         require("driver-adult")
         require("driver-under18")

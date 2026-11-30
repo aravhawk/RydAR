@@ -110,9 +110,39 @@ class RydARUITestCase: XCTestCase {
     }
 
     func tap(_ identifier: String, timeout: TimeInterval = 30, file: StaticString = #filePath, line: UInt = #line) {
-        let element = require(identifier, timeout: timeout, file: file, line: line)
+        let element = el(identifier)
+        var swipes = 0
+        while !element.exists && swipes < 8 {
+            if element.waitForExistence(timeout: swipes == 0 ? 3 : 0.5) { break }
+            app.swipeUp()
+            swipes += 1
+        }
+        if !element.exists { require(identifier, timeout: timeout, file: file, line: line) }
         scrollIntoView(element)
         element.tap()
+    }
+
+    /// Waits for an enabled Start trip button. A rider who has not allowed location yet taps Allow location and answers
+    /// the system prompt, so this does too. A timeout names what the Home screen said instead.
+    @discardableResult
+    func waitForStartTrip(timeout: TimeInterval = 90, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        let start = el("startTrip")
+        let deadline = Date().addingTimeInterval(timeout)
+        var asked = false
+        while Date() < deadline {
+            if start.exists, start.isEnabled { return start }
+            let allow = el("allowTripLocation")
+            if !asked, allow.exists, allow.isHittable {
+                asked = true
+                allow.tap()
+                _ = allowLocationPrompt()
+            }
+            pause(1)
+        }
+        let readiness = el("tripReadiness")
+        XCTFail("Start trip never became enabled. startTrip exists \(start.exists), readiness text: \(readiness.exists ? readiness.label : "none")",
+                file: file, line: line)
+        return start
     }
 
     func scrollIntoView(_ element: XCUIElement, attempts: Int = 14) {
@@ -170,11 +200,7 @@ class RydARUITestCase: XCTestCase {
 
     /// Opens the trip: Start trip, a driver choice, Start. Returns once the drive screen is up.
     func startTrip(as mode: String) {
-        let start = require("startTrip", timeout: 90)
-        let enabled = NSPredicate(format: "isEnabled == true")
-        expectation(for: enabled, evaluatedWith: start)
-        waitForExpectations(timeout: 90)
-        start.tap()
+        waitForStartTrip().tap()
         tap("driver-\(mode)")
         tap("confirmDriver")
     }

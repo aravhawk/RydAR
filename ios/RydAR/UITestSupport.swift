@@ -27,6 +27,16 @@ enum UITestHook {
         #endif
     }
 
+    /// The simulator's GPX playback reports speed but no course and no speed accuracy, which the engine reads as
+    /// "Direction unknown". A real phone supplies both, so the UI tests fill them in from consecutive fixes.
+    static func completed(_ fix: LocationFix) -> LocationFix {
+        #if DEBUG
+        return UITestProbe.shared.complete(fix)
+        #else
+        return fix
+        #endif
+    }
+
     /// Every fix the engine handled during a trip.
     static func handled(_ update: TripUpdate, curve: Curve?) {
         #if DEBUG
@@ -120,10 +130,39 @@ final class UITestProbe: ObservableObject {
         (Date().timeIntervalSince(started) * 1000).rounded() / 1000
     }
 
+    private var previousFix: (latitude: Double, longitude: Double)?
+    private var lastBearing = -1.0
+    private var rawCourse = -1.0
+    private var rawSpeedAccuracy = -1.0
+
+    func complete(_ fix: LocationFix) -> LocationFix {
+        guard UITestSupport.isOn else { return fix }
+        rawCourse = fix.courseDegrees
+        rawSpeedAccuracy = fix.speedAccuracyMps
+        var out = fix
+        if let previous = previousFix {
+            let dLat = fix.latitude - previous.latitude
+            let dLon = (fix.longitude - previous.longitude) * cos(fix.latitude * .pi / 180)
+            if dLat != 0 || dLon != 0 {
+                var degrees = atan2(dLon, dLat) * 180 / .pi
+                if degrees < 0 { degrees += 360 }
+                lastBearing = degrees
+            }
+        }
+        previousFix = (fix.latitude, fix.longitude)
+        if (out.courseDegrees < 0 || out.courseDegrees > 360), lastBearing >= 0 {
+            out.courseDegrees = lastBearing
+        }
+        if out.speedAccuracyMps < 0 { out.speedAccuracyMps = 1 }
+        return out
+    }
+
     func noteHandled(_ update: TripUpdate, curve: Curve?) {
         fixes += 1
         var record: [String: Any] = [:]
         record["fix"] = fixes
+        record["rawCourse"] = rounded(rawCourse, 10)
+        record["rawSpeedAccuracy"] = rounded(rawSpeedAccuracy, 10)
         record["t"] = elapsed()
         record["lat"] = rounded(update.latitude)
         record["lon"] = rounded(update.longitude)

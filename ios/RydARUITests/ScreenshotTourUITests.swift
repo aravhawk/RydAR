@@ -43,9 +43,7 @@ final class ScreenshotTourUITests: RydARUITestCase {
         app.terminate()
 
         launch(onboarded: true, language: variant.language)
-        let start = require("startTrip", timeout: 60)
-        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: start)
-        waitForExpectations(timeout: 90)
+        waitForStartTrip()
         snap("\(variant.name)/03-home")
 
         tap("openMap")

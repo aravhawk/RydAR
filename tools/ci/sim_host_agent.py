@@ -104,6 +104,8 @@ class Handler(BaseHTTPRequestHandler):
         query = {k: v[0] for k, v in parse_qs(url.query).items()}
         try:
             result = self.dispatch(method, url.path, query)
+            if url.path in ("/privacy", "/location/start", "/location/set", "/location/clear"):
+                print(f"{time.strftime('%H:%M:%S')} {url.path} {query} -> {str(result)[:160]}", flush=True)
             self.reply(200, result)
         except FileNotFoundError as error:
             self.reply(404, {"ok": False, "error": f"not found: {error}"})
