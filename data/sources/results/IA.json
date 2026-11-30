@@ -444,5 +444,92 @@
    "seconds": 31.7,
    "finished": "2026-11-30T02:36:26Z"
   }
+ },
+ "curve_inventory": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "ours",
+  "b": "inventory",
+  "surface_known_share_a_pct": 54.7,
+  "surface_known_share_b_pct": 0.0,
+  "app_eligible_both": {
+   "ours_curves": 61934,
+   "inventory_curves": 106035,
+   "ours_recalled_by_inventory_pct": 26.82,
+   "inventory_confirmed_by_ours_pct": 19.61,
+   "radius_agreement": {
+    "pairs": 16612,
+    "median_abs_diff_ft": 42.46,
+    "median_abs_diff_pct": 25.9,
+    "within_10pct": 16.04,
+    "within_20pct": 36.85,
+    "median_ratio_b_over_a": 1.2434
+   },
+   "surface_agreement_known_both": {
+    "pairs": 0,
+    "agree_pct": null
+   }
+  },
+  "seconds": 9.6,
+  "by_source": {
+   "official": {
+    "ours_curves": 43097,
+    "inventory_curves": 106035,
+    "ours_recalled_by_inventory_pct": 38.43,
+    "inventory_confirmed_by_ours_pct": 19.55,
+    "radius_agreement": {
+     "pairs": 16562,
+     "median_abs_diff_ft": 42.48,
+     "median_abs_diff_pct": 25.9,
+     "within_10pct": 16.04,
+     "within_20pct": 36.86,
+     "median_ratio_b_over_a": 1.2434
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   },
+   "osm": {
+    "ours_curves": 11154,
+    "inventory_curves": 106035,
+    "ours_recalled_by_inventory_pct": 0.28,
+    "inventory_confirmed_by_ours_pct": 0.04,
+    "radius_agreement": {
+     "pairs": 31,
+     "median_abs_diff_ft": 42.39,
+     "median_abs_diff_pct": 24.63,
+     "within_10pct": 16.13,
+     "within_20pct": 38.71,
+     "median_ratio_b_over_a": 1.1714
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   },
+   "tiger": {
+    "ours_curves": 7683,
+    "inventory_curves": 106035,
+    "ours_recalled_by_inventory_pct": 0.25,
+    "inventory_confirmed_by_ours_pct": 0.02,
+    "radius_agreement": {
+     "pairs": 19,
+     "median_abs_diff_ft": 34.16,
+     "median_abs_diff_pct": 31.47,
+     "within_10pct": 15.79,
+     "within_20pct": 26.32,
+     "median_ratio_b_over_a": 1.3147
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   }
+  },
+  "state": "IA",
+  "inventory": "Iowa DOT RAMS Pathway 2018-2019 Horizontal Curvature (van-measured)",
+  "inventory_url": "https://gis.iowadot.gov/agshost/rest/services/RAMS/Pathway_2018_2019_Asset_Collection/MapServer/0",
+  "inventory_curves_under_600ft": 108521,
+  "seconds_total": 29.4
  }
 }

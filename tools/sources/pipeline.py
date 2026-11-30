@@ -114,6 +114,9 @@ def pipeline(code: str, do_validate: bool, force: bool, keep_raw: bool, do_pack:
                "validation": json.loads(result_path.read_text()) if result_path.exists() else None,
                "single_source": json.loads(single_summary.read_text()) if single_summary.exists() else None,
                "stages": json.loads((W10 / "state" / f"{code}.json").read_text())}
+    inventory = W10 / "results" / f"{code}.inventory.json"
+    if inventory.exists() and inventory.stat().st_mtime >= (W10 / "records" / f"{code}.sqlite").stat().st_mtime:
+        summary["curve_inventory"] = json.loads(inventory.read_text())
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / f"{code}.json").write_text(json.dumps(summary, indent=1))
     if not keep_raw:
