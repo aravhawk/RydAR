@@ -160,3 +160,14 @@ The PA build pre-staged the full 1,042,201-feature Socrata HPMS cache and the ve
 | VT | Kaggle | 10:22:30.749–10:28:18.969 | 348.2 s | 976.6 | 86,502 | 55,197 | 30,495 / 38,841 / 17,166 | `8faf047dc4bdbb708a1fd3ebd2a31ac49752c290380b366ea301d4419159fc8f` / `57f218fed1635b63a00c73356931efad6625a67a5f4edec1973850227895bd3c` |
 | WI | Additional Linux VM | 10:23:03–10:43:25 | 1,222 s | 3,764.2 | 296,509 | 120,435 | 18,742 / 208,288 / 69,479 | `000593cd50c6eee00c4970121ef69a6132b8076eff29e008d6c30f55acdc5573` / `f403f189b38d6265d5d327c9482431815403ee6caa4260b2b07d482649afa9e9` |
 | WV | Additional Linux VM | 10:43:46–10:51:32 | 466 s | 3,539.9 | 440,800 | 267,721 | 147,570 / 90,594 / 202,636 | `e3cf7f48e093f7b55167f8c5a9261c333aef11d0eab8d1dbcd2280e0718ecc58` / `e83553c4c23673ce8796ea4dfaa9e8c64a3570d1561e5f0613f177dcc28f4ca6` |
+
+### Additional APP variants: IN, LA, AZ, MI
+
+The follow-up used the same pinned commit, runtime and verification. After the earlier VM's ArcGIS pagination failures, the IN, LA and AZ jobs pre-staged Socrata HPMS data and checked it against the ArcGIS full-state counts: IN 530,981, LA 391,787, AZ 487,034. MI used native ArcGIS. The additional private Kaggle slugs are `aravhawk/ws10c-app-in`, `aravhawk/ws10c-app-la`, `aravhawk/ws10c-app-az` and `aravhawk/ws10c-app-mi`.
+
+| State | Builder | Start–finish (UTC) | Wall | Peak RSS (MiB) | Curves | Warnable | HPMS / OSM / TIGER | SQLite / stats SHA-256 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| IN | Kaggle | 11:11:56.131–11:35:17.728 | 1,401.6 s | 3,358.6 | 221,607 | 112,814 | 13,199 / 131,617 / 76,791 | `0172ef2f0c2dc47aee1c34eca616c468c34b06db125f45430b35b9e6e8bb3e75` / `f2b98e36db433f58634eb02d1ffce332ac91ae9b99792150074cf4580d87aa9f` |
+| LA | Kaggle | 11:11:58.128–11:32:34.524 | 1,236.4 s | 2,905.5 | 211,657 | 126,069 | 98,486 / 68,365 / 44,806 | `141692d6aacc0af4a2767650c4ed2aecd56be468e62567322d2ef9bda7fc68b6` / `0f928b694803777b3b95d5da39ac346417feed70addd82178d8506aa671c306e` |
+| AZ | Kaggle | 11:12:00.611–11:39:26.613 | 1,646.0 s | 4,489.9 | 628,788 | 247,753 | 51,507 / 375,227 / 202,054 | `789348674a1b344de030972d052115d5f6ef85fbe259714319e018df26205659` / `06fe5084c0a7db4311dfd664aba5c5e16aecfaabe54690acc9222943f15bcdff` |
+| MI | Kaggle | 11:12:00.902–11:35:44.025 | 1,423.1 s | 3,237.4 | 423,754 | 151,844 | 9,822 / 322,069 / 91,863 | `7be32ae3a2109fb8562418be8d1c49220f83e481883fd527b861926e43528431` / `249464311c895b4f883fd3831e0e8be026227a38b9bb12a6bafe4eabeda82a34` |
