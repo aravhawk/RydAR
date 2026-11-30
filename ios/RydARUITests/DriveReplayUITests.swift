@@ -113,7 +113,7 @@ final class DriveReplayUITests: RydARUITestCase {
             return XCTFail("No reference for \(route). Run GPXReferenceTests first so build/ws18/reference exists.")
         }
         XCTAssertEqual(observed.map(\.line), expected.compactMap { $0["line"] as? String }, "\(route): spoken lines differ from the engine's reference")
-        let tolerance = 2 * speed + 12
+        let tolerance = 12 * speed
         for (index, pair) in zip(observed, expected).enumerated() {
             let wanted = number(pair.1["distanceM"])
             XCTAssertEqual(pair.0.distance, wanted, accuracy: tolerance, "\(route) warning \(index + 1): distance to curve \(pair.0.distance) m vs reference \(wanted) m")

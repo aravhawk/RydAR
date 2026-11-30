@@ -33,7 +33,9 @@ final class ScreenshotTourUITests: RydARUITestCase {
         HostAgent.setLocation(old.start.0, old.start.1)
 
         launch(onboarded: false, language: variant.language)
-        require("allowLocation", timeout: 45)
+        snap("\(variant.name)/00-launch")
+        reveal("allowLocation", timeout: 45)
+        scrollToTop()
         snap("\(variant.name)/01-onboarding-top")
         tap("allowLocation")
         _ = allowLocationPrompt()

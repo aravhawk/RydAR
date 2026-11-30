@@ -116,15 +116,22 @@ class RydARUITestCase: XCTestCase {
         return element
     }
 
-    func tap(_ identifier: String, timeout: TimeInterval = 30, file: StaticString = #filePath, line: UInt = #line) {
+    /// Lazy lists draw only the rows near the screen, so a row below the fold does not exist yet. Scrolls until it does.
+    @discardableResult
+    func reveal(_ identifier: String, timeout: TimeInterval = 30, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let element = el(identifier)
         var swipes = 0
-        while !element.exists && swipes < 8 {
+        while !element.exists && swipes < 10 {
             if element.waitForExistence(timeout: swipes == 0 ? 3 : 0.5) { break }
             app.swipeUp()
             swipes += 1
         }
-        if !element.exists { require(identifier, timeout: timeout, file: file, line: line) }
+        if !element.exists { return require(identifier, timeout: timeout, file: file, line: line) }
+        return element
+    }
+
+    func tap(_ identifier: String, timeout: TimeInterval = 30, file: StaticString = #filePath, line: UInt = #line) {
+        let element = reveal(identifier, timeout: timeout, file: file, line: line)
         scrollIntoView(element)
         element.tap()
     }
