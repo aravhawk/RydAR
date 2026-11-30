@@ -1,5 +1,20 @@
 {
   "workstream": "WS18",
+  "integration_verification": {
+    "commit": "343371d3991323392797a36fff7fc07d40b96c3b",
+    "companion_run": "https://github.com/aravhawk/rydar/actions/runs/46418357081",
+    "dedicated_run": "https://github.com/aravhawk/rydar/actions/runs/46418357151",
+    "unit_runs": 6,
+    "unit_passed_per_run": 437,
+    "unit_failed_per_run": 0,
+    "unit_skipped_per_run": 0,
+    "release_passed": true,
+    "coreml_packages_passed": 2,
+    "study": {"passed": 2, "failed": 0},
+    "flows": {"passed": 13, "failed": 3, "skipped": 1, "failures": ["audio unavailable banner", "onboarding km/h persistence", "Oklahoma delete row lookup"]},
+    "drives": {"passed": 8, "failed": 1, "failures": ["Haden Rd fourth warning outside observation window"], "oklahoma_advisory_mph": [15, 16]},
+    "screenshots": {"small_passed": 4, "small_failed": 4, "large_passed": 4, "large_failed": 4, "png_count": 154, "all_failures_at_largest_text_size": true}
+  },
   "runs": {
     "matrix_release_coreml": "https://github.com/aravhawk/rydar/actions/runs/46342903150",
     "drive_and_large_screenshot_evidence": "https://github.com/aravhawk/rydar/actions/runs/46360317934",

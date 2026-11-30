@@ -39,11 +39,13 @@ final class PacksAndOfflineUITests: RydARUITestCase {
         snap("statepack-installed-home")
 
         tap("settings")
-        require("deleteStatePack-OK", timeout: 30)
+        let delete = reveal("deleteStatePack-OK")
+        scrollIntoView(delete)
         snap("statepack-installed-settings")
         tap("deleteStatePack-OK")
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: el("deleteStatePack-OK"))
         waitForExpectations(timeout: 30)
+        reveal("downloadStatePack-OK")
         snap("statepack-deleted")
     }
 

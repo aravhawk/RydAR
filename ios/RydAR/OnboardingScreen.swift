@@ -285,6 +285,7 @@ struct DriverGateScreen: View {
     }
 
     var body: some View {
+        ScrollView {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Who's driving?")
@@ -346,6 +347,8 @@ struct DriverGateScreen: View {
             }
         )
         .onPreferenceChange(SheetHeightKey.self) { contentHeight = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .rydarSheetSurface()
         .presentationDetents([.height(contentHeight + bottomInset)])
