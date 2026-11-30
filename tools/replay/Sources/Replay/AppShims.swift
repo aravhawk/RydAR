@@ -42,3 +42,10 @@ func localizedText(_ key: String) -> String { key }
 extension String {
     init(localized key: String) { self = key }
 }
+
+/// ios/RydAR/UITestSupport.swift needs SwiftUI. The engine only calls these, and the replay never speaks.
+enum UITestHook {
+    static func spoken(_ line: String, update: TripUpdate) {}
+    static func notice(_ line: String) {}
+    static func handled(_ update: TripUpdate, curve: Curve?) {}
+}

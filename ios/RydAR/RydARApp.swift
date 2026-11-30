@@ -8,6 +8,9 @@ struct RydARApp: App {
     private let startupFailure: String?
 
     init() {
+        #if DEBUG
+        UITestSupport.configure()
+        #endif
         UnitDefaults.migrate()
         // No trip survives a relaunch. A Lock Screen card left by a trip the system ended
         // would still read "Watching for curves" while nothing is watching, so clear it.

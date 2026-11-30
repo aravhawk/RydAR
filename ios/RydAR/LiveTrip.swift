@@ -241,6 +241,7 @@ final class LiveTripSession {
         }
         engine.onHandled = { [weak self] update, curve in
             guard let self else { return }
+            UITestHook.handled(update, curve: curve)
             self.announcedSignalLoss = false
             self.lastHandledAt = Date()
             if DriveDisplayHold.canShow(update.gpsStatus) {

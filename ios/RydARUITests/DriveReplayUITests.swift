@@ -1,0 +1,201 @@
+import XCTest
+
+/// Simulated drives. Each test plays a GPX through the simulator's location (the real Core Location path, driven by
+/// `simctl location start` on the host agent) while the app runs a trip, then compares what the app spoke with the
+/// engine's own answer for the same route (build/ws18/reference/<route>.json, written by GPXReferenceTests).
+final class DriveReplayUITests: RydARUITestCase {
+    struct Warning {
+        let line: String
+        let curve: String
+        let distance: Double
+        let latitude: Double
+        let longitude: Double
+        let mph: Double
+    }
+
+    static func gpxPath(_ route: String) -> String {
+        FileManager.default.fileExists(atPath: Repo.url("fixtures/\(route).gpx").path) ? "fixtures/\(route).gpx" : "fixtures/synthetic/\(route).gpx"
+    }
+
+    /// First waypoint and the seconds the route takes at `speed`.
+    static func routeInfo(_ route: String, speed: Double) -> (start: (Double, Double), seconds: Double) {
+        let text = (try? String(contentsOf: Repo.url(gpxPath(route)), encoding: .utf8)) ?? ""
+        var points: [(Double, Double)] = []
+        for chunk in text.components(separatedBy: "<wpt ").dropFirst() {
+            guard let lat = chunk.components(separatedBy: "lat=\"").dropFirst().first?.components(separatedBy: "\"").first,
+                  let lon = chunk.components(separatedBy: "lon=\"").dropFirst().first?.components(separatedBy: "\"").first,
+                  let a = Double(lat), let b = Double(lon) else { continue }
+            points.append((a, b))
+        }
+        var meters = 0.0
+        for index in 1..<max(points.count, 1) {
+            let dy = (points[index].0 - points[index - 1].0) * 111_320
+            let dx = (points[index].1 - points[index - 1].1) * 111_320 * cos(points[index].0 * .pi / 180)
+            meters += (dx * dx + dy * dy).squareRoot()
+        }
+        return (points.first ?? (0, 0), meters / speed)
+    }
+
+    private func number(_ any: Any?) -> Double { (any as? NSNumber)?.doubleValue ?? .nan }
+
+    /// Plays one route and returns the warnings the app spoke, in order, plus the screen labels it showed.
+    @discardableResult
+    func drive(route: String, speed: Double, mode: String = "adult", flags: [String] = [], reset: Bool = true, prepare: (() -> Void)? = nil,
+               tail: TimeInterval = 20) -> (warnings: [Warning], notices: [String], labels: Set<String>, fixes: Int) {
+        let info = Self.routeInfo(route, speed: speed)
+        HostAgent.privacy("grant")
+        HostAgent.setLocation(info.start.0, info.start.1)
+        launch(reset: reset, extra: flags)
+        prepare?()
+        startTrip(as: mode)
+        require("pauseTrip", timeout: 45)
+        pause(2)
+
+        HostAgent.call("/events/open", ["name": "\(route)-\(mode)"])
+        let played = HostAgent.call("/location/start", ["route": route, "speed": "\(speed)", "interval": "1"])
+        XCTAssertEqual(played["ok"] as? Bool, true, "simctl could not play \(route): \(played)")
+
+        var seen = Set<String>()
+        var curve: [[String: Any]] = []
+        var notices: [String] = []
+        var labels = Set<String>()
+        let deadline = Date().addingTimeInterval(info.seconds + tail)
+        var lastFix = 0
+        while Date() < deadline {
+            let state = probe()
+            lastFix = state["fixes"] as? Int ?? lastFix
+            for event in state["events"] as? [[String: Any]] ?? [] {
+                let key = "\(event["type"] ?? "")|\(event["t"] ?? "")|\(event["line"] ?? "")"
+                guard seen.insert(key).inserted else { continue }
+                if event["type"] as? String == "curve" { curve.append(event) }
+                if event["type"] as? String == "notice", let line = event["line"] as? String { notices.append(line) }
+            }
+            let readout = el("driveReadout")
+            if readout.exists, !readout.label.isEmpty { labels.insert(readout.label) }
+            pause(0.7)
+        }
+        HostAgent.clearLocation()
+
+        let warnings = curve.map {
+            Warning(line: $0["line"] as? String ?? "", curve: $0["curve"] as? String ?? "", distance: number($0["distanceM"]),
+                    latitude: number($0["lat"]), longitude: number($0["lon"]), mph: number($0["mph"]))
+        }
+        snap("drive-\(route)-\(mode)-end")
+        Repo.writeJSON([
+            "route": route, "mode": mode, "speed_mps": speed, "fixes": lastFix, "seconds": info.seconds,
+            "warnings": curve, "notices": notices, "labels": Array(labels).sorted(),
+        ], to: "build/ws18/observed/\(route)-\(mode).json")
+        XCTAssertGreaterThan(lastFix, Int(info.seconds / 2), "The app handled only \(lastFix) fixes for a \(Int(info.seconds)) s route")
+        return (warnings, notices, labels, lastFix)
+    }
+
+    func finishTrip() {
+        if el("pauseTrip").exists {
+            tap("pauseTrip")
+            tap("endTrip")
+            tap("debriefDone", timeout: 30)
+        }
+    }
+
+    /// The reference run and the app saw the same curve warnings, in the same order, at nearly the same place.
+    func compare(_ route: String, _ observed: [Warning], speed: Double) {
+        guard let reference = Repo.readJSON("build/ws18/reference/\(route).json"),
+              let expected = reference["warnings"] as? [[String: Any]] else {
+            return XCTFail("No reference for \(route). Run GPXReferenceTests first so build/ws18/reference exists.")
+        }
+        XCTAssertEqual(observed.map(\.line), expected.compactMap { $0["line"] as? String }, "\(route): spoken lines differ from the engine's reference")
+        let tolerance = 2 * speed + 12
+        for (index, pair) in zip(observed, expected).enumerated() {
+            let wanted = number(pair.1["distanceM"])
+            XCTAssertEqual(pair.0.distance, wanted, accuracy: tolerance, "\(route) warning \(index + 1): distance to curve \(pair.0.distance) m vs reference \(wanted) m")
+            if let id = pair.1["curve"] as? String { XCTAssertEqual(pair.0.curve, id, "\(route) warning \(index + 1): curve id") }
+            let mph = number(pair.1["mph"])
+            XCTAssertEqual(pair.0.mph, mph, accuracy: 4, "\(route) warning \(index + 1): measured speed at the warning")
+        }
+    }
+
+    // MARK: Arkansas fixtures
+
+    func testOldWireApproachAsDriver() throws {
+        let result = drive(route: "old-wire-approach", speed: 10)
+        let expect = try XCTUnwrap(Repo.readJSON("fixtures/old-wire-approach.expect.json"))
+        XCTAssertEqual(result.warnings.map(\.line), [try XCTUnwrap(expect["spoken_line"] as? String)])
+        XCTAssertEqual(result.warnings.first?.curve, expect["curve_id"] as? String)
+        compare("old-wire-approach", result.warnings, speed: 10)
+        XCTAssertTrue(result.labels.contains { $0.contains("mph") }, "The drive screen never showed an advisory speed: \(result.labels)")
+        finishTrip()
+    }
+
+    func testOldWireApproachAsTeenHearsTheSameLine() throws {
+        let result = drive(route: "old-wire-approach", speed: 10, mode: "under18")
+        let expect = try XCTUnwrap(Repo.readJSON("fixtures/old-wire-approach.expect.json"))
+        XCTAssertEqual(result.warnings.map(\.line), [try XCTUnwrap(expect["spoken_line"] as? String)])
+        finishTrip()
+    }
+
+    func testOldWireApproachAsPassengerIsSilent() throws {
+        let result = drive(route: "old-wire-approach", speed: 10, mode: "passenger")
+        XCTAssertTrue(result.warnings.isEmpty, "Passenger mode must not speak: \(result.warnings.map(\.line))")
+        finishTrip()
+    }
+
+    func testHadenRoadFourCurves() throws {
+        let result = drive(route: "haden-rd", speed: 15, tail: 25)
+        XCTAssertEqual(result.warnings.map(\.line), [
+            "Slow to 10 mph for the curve ahead.", "Slow to 17 mph for the curve ahead.",
+            "Slow to 13 mph for the curve ahead.", "Slow to 12 mph for the curve ahead.",
+        ])
+        compare("haden-rd", result.warnings, speed: 15)
+        finishTrip()
+    }
+
+    // MARK: Other states (whole-US test file, flag on)
+
+    private let whole = ["-rydar.offlineUS", "YES"]
+
+    func testWashingtonDCMorrowDrive() throws {
+        let result = drive(route: "dc-morrow-drive-northwest", speed: 12, flags: whole)
+        compare("dc-morrow-drive-northwest", result.warnings, speed: 12)
+        XCTAssertGreaterThanOrEqual(result.warnings.count, 1)
+        finishTrip()
+    }
+
+    func testWashingtonDCSycamoreStreet() throws {
+        let result = drive(route: "dc-sycamore-street", speed: 12, flags: whole)
+        compare("dc-sycamore-street", result.warnings, speed: 12)
+        XCTAssertGreaterThanOrEqual(result.warnings.count, 1)
+        finishTrip()
+    }
+
+    func testRhodeIslandBillingtonAvenue() throws {
+        let result = drive(route: "ri-billington-avenue", speed: 12, flags: whole)
+        compare("ri-billington-avenue", result.warnings, speed: 12)
+        XCTAssertGreaterThanOrEqual(result.warnings.count, 1)
+        finishTrip()
+    }
+
+    func testRhodeIslandPoppinJohnLane() throws {
+        let result = drive(route: "ri-poppin-john-lane", speed: 12, flags: whole)
+        compare("ri-poppin-john-lane", result.warnings, speed: 12)
+        XCTAssertGreaterThanOrEqual(result.warnings.count, 1)
+        finishTrip()
+    }
+
+    /// Download the Oklahoma pack from the local server, then drive its curve: the pack is used for real.
+    func testOklahomaDownloadedPackThenDrive() throws {
+        let info = Self.routeInfo("ok-north-shartel-avenue", speed: 12)
+        HostAgent.privacy("grant")
+        HostAgent.setLocation(info.start.0, info.start.1)
+        launch(extra: PacksAndOfflineUITests.manifestArguments)
+        require("statePackPrompt", timeout: 90)
+        tap("downloadStatePack")
+        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: el("startTrip"))
+        waitForExpectations(timeout: 90)
+        app.terminate()
+
+        let result = drive(route: "ok-north-shartel-avenue", speed: 12, flags: PacksAndOfflineUITests.manifestArguments, reset: false)
+        compare("ok-north-shartel-avenue", result.warnings, speed: 12)
+        XCTAssertGreaterThanOrEqual(result.warnings.count, 1)
+        finishTrip()
+    }
+}

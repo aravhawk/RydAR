@@ -1,0 +1,181 @@
+import XCTest
+import Foundation
+
+/// WS18 UI test support. These tests need tools/ci/sim_host_agent.py running on the Mac, because an XCUITest cannot
+/// call simctl. tools/ci/run_ui_tests.sh starts it and passes its address as TEST_RUNNER_RYDAR_AGENT.
+enum Env {
+    static let agent = ProcessInfo.processInfo.environment["RYDAR_AGENT"] ?? "http://127.0.0.1:8765"
+    static let packServer = ProcessInfo.processInfo.environment["RYDAR_PACKS"] ?? "https://127.0.0.1:8766"
+    static let study = ProcessInfo.processInfo.environment["RYDAR_STUDY"] == "1"
+    static let tag = ProcessInfo.processInfo.environment["RYDAR_TAG"] ?? "local"
+    static let bundleID = "org.rydar.app"
+}
+
+enum Repo {
+    static let root: URL = {
+        var directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        while directory.path != "/", !FileManager.default.fileExists(atPath: directory.appendingPathComponent("fixtures").path) {
+            directory.deleteLastPathComponent()
+        }
+        return directory
+    }()
+
+    static func url(_ relative: String) -> URL { root.appendingPathComponent(relative) }
+
+    static func writeJSON(_ object: Any, to relative: String) {
+        let url = Repo.url(relative)
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        if let data = try? JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys]) {
+            try? data.write(to: url)
+        }
+    }
+
+    static func readJSON(_ relative: String) -> [String: Any]? {
+        guard let data = try? Data(contentsOf: url(relative)) else { return nil }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+    }
+}
+
+enum HostAgent {
+    @discardableResult
+    static func call(_ path: String, _ query: [String: String] = [:], method: String = "GET", body: Data? = nil) -> [String: Any] {
+        guard var components = URLComponents(string: Env.agent + path) else { return ["ok": false, "error": "bad url"] }
+        if !query.isEmpty { components.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) } }
+        guard let url = components.url else { return ["ok": false, "error": "bad url"] }
+        var request = URLRequest(url: url)
+        request.httpMethod = method
+        request.httpBody = body
+        request.timeoutInterval = 60
+        let done = DispatchSemaphore(value: 0)
+        var result: [String: Any] = ["ok": false, "error": "no response"]
+        URLSession.shared.dataTask(with: request) { data, _, error in
+            if let data, let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+                result = object
+            } else if let error {
+                result = ["ok": false, "error": "\(error)"]
+            }
+            done.signal()
+        }.resume()
+        done.wait()
+        return result
+    }
+
+    static func setLocation(_ latitude: Double, _ longitude: Double) {
+        call("/location/set", ["lat": "\(latitude)", "lon": "\(longitude)"])
+    }
+    static func clearLocation() { call("/location/clear") }
+    static func privacy(_ action: String, service: String = "location") {
+        call("/privacy", ["action": action, "service": service, "bundle": Env.bundleID])
+    }
+}
+
+class RydARUITestCase: XCTestCase {
+    var app = XCUIApplication()
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        let ping = HostAgent.call("/ping")
+        XCTAssertEqual(ping["ok"] as? Bool, true, "The host agent is not reachable at \(Env.agent): \(ping). Start tools/ci/sim_host_agent.py.")
+        HostAgent.clearLocation()
+        HostAgent.call("/ui", ["appearance": "light", "content_size": "large"])
+    }
+
+    override func tearDownWithError() throws {
+        HostAgent.clearLocation()
+        HostAgent.call("/ui", ["appearance": "light", "content_size": "large"])
+    }
+
+    /// Launches the debug build with the test hooks on. `reset` clears defaults and installed packs first.
+    func launch(onboarded: Bool = true, reset: Bool = true, language: String = "en", extra: [String] = []) {
+        app = XCUIApplication()
+        var arguments = [
+            "-rydar.uiTest", "YES", "-rydar.uiTestAgent", Env.agent, "-rydar.uiTestReset", reset ? "YES" : "NO",
+            "-rydar.dashEnabled", "NO",
+            "-AppleLanguages", "(\(language))", "-AppleLocale", language == "es" ? "es_US" : "en_US",
+        ]
+        if onboarded { arguments += ["-rydar.uiTestSeed", "onboarded"] }
+        app.launchArguments = arguments + extra
+        app.launch()
+    }
+
+    func el(_ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    @discardableResult
+    func require(_ identifier: String, timeout: TimeInterval = 30, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        let element = el(identifier)
+        XCTAssertTrue(element.waitForExistence(timeout: timeout), "\(identifier) never appeared. Screen:\n\(app.debugDescription.prefix(3000))", file: file, line: line)
+        return element
+    }
+
+    func tap(_ identifier: String, timeout: TimeInterval = 30, file: StaticString = #filePath, line: UInt = #line) {
+        let element = require(identifier, timeout: timeout, file: file, line: line)
+        scrollIntoView(element)
+        element.tap()
+    }
+
+    func scrollIntoView(_ element: XCUIElement, attempts: Int = 14) {
+        var tries = 0
+        while !element.isHittable && tries < attempts {
+            app.swipeUp()
+            tries += 1
+        }
+    }
+
+    func scrollToTop() {
+        for _ in 0..<6 { app.swipeDown() }
+    }
+
+    func allowLocationPrompt(timeout: TimeInterval = 15) -> Bool {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let alert = springboard.alerts.firstMatch
+        guard alert.waitForExistence(timeout: timeout) else { return false }
+        for label in ["Allow While Using App", "Allow Once", "Allow", "Permitir al usar la app", "Permitir una vez"] {
+            let button = alert.buttons[label]
+            if button.exists {
+                button.tap()
+                return true
+            }
+        }
+        alert.buttons.element(boundBy: 1).tap()
+        return true
+    }
+
+    func snap(_ name: String) {
+        let screenshot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        HostAgent.call("/screenshot", ["name": "\(Env.tag)/\(name)"])
+    }
+
+    // MARK: probe
+
+    var probeElement: XCUIElement { el("uiTestProbe") }
+
+    func probe() -> [String: Any] {
+        guard probeElement.exists, let text = probeElement.value as? String,
+              let data = text.data(using: .utf8),
+              let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return [:] }
+        return object
+    }
+
+    func fixCount() -> Int { probe()["fixes"] as? Int ?? 0 }
+
+    func pause(_ seconds: TimeInterval) {
+        RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    /// Opens the trip: Start trip, a driver choice, Start. Returns once the drive screen is up.
+    func startTrip(as mode: String) {
+        let start = require("startTrip", timeout: 90)
+        let enabled = NSPredicate(format: "isEnabled == true")
+        expectation(for: enabled, evaluatedWith: start)
+        waitForExpectations(timeout: 90)
+        start.tap()
+        tap("driver-\(mode)")
+        tap("confirmDriver")
+    }
+}

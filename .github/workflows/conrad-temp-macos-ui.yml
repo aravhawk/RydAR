@@ -101,3 +101,111 @@ jobs:
           name: matrix-${{ matrix.id }}-xcresult
           path: build/RydAR.xcresult
           if-no-files-found: ignore
+
+  # 2 and 3. XCUITest flows, simulated drives, study on and off, and the screenshot tour. One job definition, five entries.
+  ui:
+    name: UI (${{ matrix.id }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: flows
+            device: "iPhone 17 Pro"
+            tag: flows
+            only: >-
+              -only-testing:RydARUITests/FirstLaunchUITests
+              -only-testing:RydARUITests/ModesAndSettingsUITests
+              -only-testing:RydARUITests/StudyModeUITests
+              -only-testing:RydARUITests/PacksAndOfflineUITests
+              -only-testing:RydARUITests/AudioAndLifecycleUITests
+          - id: drives
+            device: "iPhone 17 Pro"
+            tag: drives
+            reference: "1"
+            only: >-
+              -only-testing:RydARUITests/DriveReplayUITests
+          - id: study
+            device: "iPhone 17 Pro"
+            tag: study
+            study: "1"
+            only: >-
+              -only-testing:RydARUITests/StudyModeUITests
+          - id: screens-small
+            device: "iPhone SE (3rd generation)"
+            tag: se3
+            only: >-
+              -only-testing:RydARUITests/ScreenshotTourUITests
+          - id: screens-large
+            device: "iPhone 17 Pro Max"
+            tag: promax
+            only: >-
+              -only-testing:RydARUITests/ScreenshotTourUITests
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick and boot the simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          UDID=$(python3 tools/ci/pick_sim.py --device "${{ matrix.device }}" --ios 26 --boot 2> sim.txt)
+          cat sim.txt
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "desc=$(tail -1 sim.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Test assets (whole-US test file, state pack, certificate)
+        run: bash tools/ci/prepare_sim_assets.sh "${{ steps.sim.outputs.udid }}"
+
+      - name: Engine reference for every GPX route (no simulator location involved)
+        if: matrix.reference == '1'
+        run: |
+          bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" reference -only-testing:RydARTests/GPXReferenceTests
+          ls -la build/ws18/reference
+          grep -h "WS18-REFERENCE" build/reference.log || true
+
+      - name: UI tests
+        env:
+          TAG: ${{ matrix.tag }}
+          STUDY: ${{ matrix.study }}
+        run: |
+          EXTRA=""
+          if [ "${{ matrix.study }}" = "1" ]; then EXTRA="OTHER_SWIFT_FLAGS=-DSTUDY_ENABLED"; fi
+          bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" "ui-${{ matrix.id }}" ${{ matrix.only }} $EXTRA
+
+      - name: Summarize
+        if: always()
+        run: |
+          for f in build/ui-${{ matrix.id }}.xcresult build/reference.xcresult; do
+            [ -d "$f" ] && xcrun xcresulttool get test-results summary --path "$f" --compact > "${f%.xcresult}.summary.json" || true
+          done
+          python3 tools/ci/summarize_xcresult.py --id "ui-${{ matrix.id }}" --summary build/ui-${{ matrix.id }}.summary.json --log build/ui-${{ matrix.id }}.log \
+            --extra "${{ steps.sim.outputs.desc }}" --out build/ui-${{ matrix.id }}.json || true
+          [ -d build/ws18/screens ] && python3 tools/ci/make_contact_sheet.py build/ws18/screens --out build/ws18/screens/index.html || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-${{ matrix.id }}
+          path: |
+            build/ui-${{ matrix.id }}.json
+            build/ui-${{ matrix.id }}.summary.json
+            build/ui-${{ matrix.id }}.log
+            build/reference.log
+            build/agent-*.log
+            build/packs-*.log
+            build/ws18/reference
+            build/ws18/observed
+            build/ws18/events
+            build/ws18/screens
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-${{ matrix.id }}-xcresult
+          path: build/ui-${{ matrix.id }}.xcresult
+          retention-days: 7
+          if-no-files-found: ignore
