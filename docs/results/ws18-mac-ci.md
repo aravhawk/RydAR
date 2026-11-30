@@ -2,7 +2,23 @@
 
 The unit matrix, unsigned Release archive and bundled-model parity passed. The UI harness ran on hosted simulators and produced screenshots and drive traces, but not all UI scenarios passed.
 
-## Integration verification after PR #31
+## Final integration run
+
+On `06312ac`, [companion CI 46480677130](https://github.com/aravhawk/rydar/actions/runs/46480677130) passed. [WS18 run 46480677057](https://github.com/aravhawk/rydar/actions/runs/46480677057) passed 439 tests on each of six simulator configurations, with no unit failures or skips. The unsigned Release and both Core ML parity checks passed.
+
+| UI job | Result | Remaining failures |
+|---|---|---|
+| Flows | 15 passed, 1 failed, 1 skipped | First-launch km/h. The simulator app's `rydar.units` preference was `imperial` before the XCUI tap, after it, and after relaunch; Settings showed the switch off. This proves the observed interaction did not persist, not that the accessibility trait is wrong. Inspect the segmented Picker hit target and its binding setter in `ios/RydAR/OnboardingScreen.swift`; the harness did not establish whether the setter was called. |
+| Drives | 8 passed, 1 failed | Haden reached within 10.54 m of the endpoint at 216 fixes. The raw trace contains a 400 ft grouped warning at 10 mph, then 13 and 12 mph, but no standalone spoken 17 mph despite a matched 17 mph advisory at fix 14. The assertion also misparsed the group distance (400) as a speed. RI Poppin John Lane teardown passed. |
+| Study | 2 passed | None. |
+| Small screenshots | 6 passed, 2 failed | Dark English and light Spanish at largest text: Home still needed location after onboarding; Start trip did not appear. |
+| Large screenshots | 6 passed, 2 failed | Dark and light Spanish at largest text: same Home location failure. |
+
+**Safety follow-up: Haden.** [Run 46442273553](https://github.com/aravhawk/rydar/actions/runs/46442273553) completed the route and logged all four spoken advisories. The final run completed it but grouped the first part and omitted the standalone 17 mph speech. The stricter 10 mph message was present. This is consistent with simulator course/cadence affecting grouping, but neither that cause nor behavior on a real road is proven. Have the engine owner replay the recorded fixes and check the grouping decision in `TripEngine.swift`; verify warning timing on a real phone before treating it as resolved.
+
+Oklahoma download/delete and the audio-unavailable banner passed after their fixes. For manual follow-up, see [the Mac checklist](../MAC_CHECKLIST.md).
+
+## Earlier integration verification after PR #31
 
 On integration commit `343371d`, [companion CI 46418357081](https://github.com/aravhawk/rydar/actions/runs/46418357081) passed all jobs, including **437 iOS tests, 0 failures or skips**. In the [dedicated run 46418357151](https://github.com/aravhawk/rydar/actions/runs/46418357151), each of the six unit jobs passed 437 tests; Release and both bundled Core ML models passed. UI jobs published 154 tour PNGs and contact sheets.
 

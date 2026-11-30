@@ -8,16 +8,17 @@ final class FirstLaunchUITests: RydARUITestCase {
         HostAgent.setLocation(36.2719, -94.1162)
         launch(onboarded: false)
 
-        require("allowLocation", timeout: 45)
+        XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 45), "The app never drew onboarding")
         snap("first-launch-onboarding-top")
 
         allowLocationInOnboarding()
         XCTAssertTrue(app.staticTexts["Location is on"].waitForExistence(timeout: 20), "Onboarding did not notice the location grant")
 
-        let metricSegment = reveal("onboardingUnits").buttons["km/h"]
-        scrollIntoView(metricSegment)
-        XCTAssertTrue(metricSegment.isHittable, "The km/h segment is not visible")
-        metricSegment.tap()
+        let metricSegment = el("onboardingUnits").buttons["km/h"]
+        XCTAssertTrue(revealAboveOnboardingBar(metricSegment), "The km/h segment did not clear the floating Continue bar")
+        let beforeTap = HostAgent.call("/preferences/units")
+        metricSegment.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let afterTap = HostAgent.call("/preferences/units")
 
         tap("tread-Not sure")
         snap("first-launch-onboarding-bottom")
@@ -29,9 +30,17 @@ final class FirstLaunchUITests: RydARUITestCase {
         require("startTrip", timeout: 60)
         snap("first-launch-home")
         XCTAssertFalse(el("allowLocation").exists, "Onboarding is still on screen")
+        app.terminate()
+        launch(onboarded: false, reset: false)
+        let afterRelaunch = HostAgent.call("/preferences/units")
         tap("settings")
         let persistedUnits = reveal("metricUnits")
-        XCTAssertEqual(persistedUnits.value as? String, "1", "Selecting km/h during onboarding did not persist in Settings")
+        let settingsValue = persistedUnits.value as? String ?? "unavailable"
+        let evidence: [String: Any] = ["before_tap": beforeTap, "after_tap": afterTap,
+                                       "after_relaunch": afterRelaunch, "settings_switch": settingsValue]
+        Repo.writeJSON(evidence, to: "build/ws18/observed/onboarding-units.json")
+        XCTAssertEqual(afterRelaunch["units"] as? String, "metric", "Expected metric in the persisted app preference: \(evidence)")
+        XCTAssertEqual(settingsValue, "1", "Settings did not reflect the persisted preference: \(evidence)")
     }
 
     func testOnboardingShowsSettingsLinkWhenLocationDenied() throws {

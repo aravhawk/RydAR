@@ -17,6 +17,12 @@ WS19 ran everything else on a real Mac (Xcode 27.2, iOS 27.2 simulators, Apple s
 - **Background and lock for an hour:** start a trip, lock the phone, drive; check the trip keeps running and the Lock Screen Live Activity updates (Dynamic Island iPhone).
 - **Voice quality:** Settings → Accessibility → Spoken Content → Voices, download an Enhanced voice, listen to one warning.
 
+## Known simulator limitations to retest on a phone
+
+- **First-launch units:** Select km/h, finish onboarding, relaunch without resetting data, and check Settings → Use metric. In the hosted UI test the persisted preference stayed imperial after the automated tap. Verify whether a direct tap on the segmented Picker writes the preference.
+- **Location at Largest Accessibility Text:** In both English and Spanish, scroll onboarding to the location row, grant location, then confirm Start trip is enabled on Home. Four hosted tours still reached Home without a grant.
+- **Haden warning sequence (safety follow-up):** With a passenger observing, verify the time and content of the curve warning, especially at the beginning of the group. One complete simulator trace spoke grouped 10 mph, then 13 and 12 mph, without a standalone 17 mph warning. Simulator grouping and timing do not establish what happens on the road.
+
 ## Your Apple account and certificates
 
 - **Signing and device install:** team XLR6H6DKHH and automatic signing are in the project. Xcode → select your iPhone → Run. No certificate or profile is in the repo.

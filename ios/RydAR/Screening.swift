@@ -298,6 +298,8 @@ struct CurveApproach: Equatable {
     var id: String
     var distanceMeters: Double
     var advisoryMPH: Int
+    /// How far the bend's far end is. A grouped cue's spoken range covers it; nil means distanceMeters.
+    var reachMeters: Double? = nil
 }
 
 /// Back-to-back bends become one warning. A bend notably sharper than the one
@@ -327,11 +329,11 @@ enum CurveAlerts {
 
     static func spokenLine(stretch: [CurveApproach], counted: Bool = false) -> String {
         let limit = stretch.map(\.advisoryMPH).min() ?? 0
-        guard stretch.count >= 2, let end = stretch.last else {
+        guard stretch.count >= 2, let end = stretch.map({ $0.reachMeters ?? $0.distanceMeters }).max() else {
             return spokenCurveWarning(advisoryMPH: limit)
         }
         return SpokenCopy.current.groupedWarning(
-            limitMPH: limit, endMeters: end.distanceMeters, count: counted ? stretch.count : nil)
+            limitMPH: limit, endMeters: end, count: counted ? stretch.count : nil)
     }
 
     static func displayNotice(stretch: [CurveApproach], overAdvisory: Bool, counted: Bool = false) -> String {
