@@ -1,0 +1,2734 @@
+[
+  {
+    "state": "AK",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 80678,
+      "warnable": 37918,
+      "by_source": {
+        "official": {
+          "curves": 30262,
+          "warnable": 23167
+        },
+        "osm": {
+          "curves": 41677,
+          "warnable": 11717
+        },
+        "tiger": {
+          "curves": 8739,
+          "warnable": 3034
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.58,
+        "tiger": 99.36
+      },
+      "known_surface_length_pct": 80.0,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 80678,
+      "warnable": 37918,
+      "by_source": {
+        "official": {
+          "curves": 30262,
+          "warnable": 23167
+        },
+        "osm": {
+          "curves": 41677,
+          "warnable": 11717
+        },
+        "tiger": {
+          "curves": 8739,
+          "warnable": 3034
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.58,
+        "tiger": 99.36
+      },
+      "known_surface_length_pct": 80.0,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "AL",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 444249,
+      "warnable": 228693,
+      "by_source": {
+        "hpms": {
+          "curves": 217322,
+          "warnable": 161204
+        },
+        "osm": {
+          "curves": 170835,
+          "warnable": 53593
+        },
+        "tiger": {
+          "curves": 56092,
+          "warnable": 13896
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.4,
+        "tiger": 99.3
+      },
+      "known_surface_length_pct": 36.91,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 444249,
+      "warnable": 228693,
+      "by_source": {
+        "hpms": {
+          "curves": 217322,
+          "warnable": 161204
+        },
+        "osm": {
+          "curves": 170835,
+          "warnable": 53593
+        },
+        "tiger": {
+          "curves": 56092,
+          "warnable": 13896
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.4,
+        "tiger": 99.3
+      },
+      "known_surface_length_pct": 36.91,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "AR",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 414837,
+      "warnable": 190881,
+      "by_source": {
+        "official": {
+          "curves": 288376,
+          "warnable": 153063
+        },
+        "osm": {
+          "curves": 65901,
+          "warnable": 16085
+        },
+        "tiger": {
+          "curves": 60560,
+          "warnable": 21733
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.37,
+        "tiger": 99.5
+      },
+      "known_surface_length_pct": 72.96,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "shipped_unchanged": 153309
+    }
+  },
+  {
+    "state": "AZ",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 628653,
+      "warnable": 247798,
+      "by_source": {
+        "hpms": {
+          "curves": 51568,
+          "warnable": 32707
+        },
+        "osm": {
+          "curves": 375143,
+          "warnable": 121167
+        },
+        "tiger": {
+          "curves": 201942,
+          "warnable": 93924
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 99.96,
+        "osm": 99.61,
+        "tiger": 99.1
+      },
+      "known_surface_length_pct": 71.17,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 628788,
+      "warnable": 247753,
+      "by_source": {
+        "hpms": {
+          "curves": 51507,
+          "warnable": 32662
+        },
+        "osm": {
+          "curves": 375227,
+          "warnable": 121193
+        },
+        "tiger": {
+          "curves": 202054,
+          "warnable": 93898
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 99.96,
+        "osm": 99.61,
+        "tiger": 99.1
+      },
+      "known_surface_length_pct": 64.59,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "CA",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 2014381,
+      "warnable": 1139427,
+      "by_source": {
+        "hpms": {
+          "curves": 125756,
+          "warnable": 97945
+        },
+        "osm": {
+          "curves": 1446473,
+          "warnable": 794623
+        },
+        "tiger": {
+          "curves": 442152,
+          "warnable": 246859
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 99.75,
+        "hpms": 99.18,
+        "tiger": 99.1
+      },
+      "known_surface_length_pct": 55.6,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 2014381,
+      "warnable": 1139427,
+      "by_source": {
+        "hpms": {
+          "curves": 125756,
+          "warnable": 97945
+        },
+        "osm": {
+          "curves": 1446473,
+          "warnable": 794623
+        },
+        "tiger": {
+          "curves": 442152,
+          "warnable": 246859
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 99.75,
+        "hpms": 99.18,
+        "tiger": 99.1
+      },
+      "known_surface_length_pct": 55.6,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "CO",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 626296,
+      "warnable": 277378,
+      "by_source": {
+        "official": {
+          "curves": 197350,
+          "warnable": 114522
+        },
+        "osm": {
+          "curves": 272384,
+          "warnable": 89401
+        },
+        "tiger": {
+          "curves": 156562,
+          "warnable": 73455
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.61,
+        "tiger": 99.39
+      },
+      "known_surface_length_pct": 79.83,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 626296,
+      "warnable": 277378,
+      "by_source": {
+        "official": {
+          "curves": 197350,
+          "warnable": 114522
+        },
+        "osm": {
+          "curves": 272384,
+          "warnable": 89401
+        },
+        "tiger": {
+          "curves": 156562,
+          "warnable": 73455
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.61,
+        "tiger": 99.39
+      },
+      "known_surface_length_pct": 79.83,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "CT",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 106365,
+      "warnable": 76130,
+      "by_source": {
+        "hpms": {
+          "curves": 55292,
+          "app_eligible": 46617
+        },
+        "osm": {
+          "curves": 28601,
+          "app_eligible": 18187
+        },
+        "tiger": {
+          "curves": 22472,
+          "app_eligible": 13252
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.26,
+        "tiger": 98.95
+      },
+      "known_surface_length_pct": 84.27,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 106279,
+      "warnable": 76065,
+      "by_source": {
+        "hpms": {
+          "curves": 55215,
+          "warnable": 46557
+        },
+        "osm": {
+          "curves": 28593,
+          "warnable": 18176
+        },
+        "tiger": {
+          "curves": 22471,
+          "warnable": 11332
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.26,
+        "tiger": 98.95
+      },
+      "known_surface_length_pct": 47.33,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "DC",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 1860,
+      "warnable": 1529,
+      "by_source": {
+        "official": {
+          "curves": 1565,
+          "app_eligible": 1438
+        },
+        "osm": {
+          "curves": 230,
+          "app_eligible": 66
+        },
+        "tiger": {
+          "curves": 65,
+          "app_eligible": 25
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.05,
+        "tiger": 99.48
+      },
+      "known_surface_length_pct": 100.0,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 1860,
+      "warnable": 1529,
+      "by_source": {
+        "official": {
+          "curves": 1565,
+          "app_eligible": 1438
+        },
+        "osm": {
+          "curves": 230,
+          "app_eligible": 66
+        },
+        "tiger": {
+          "curves": 65,
+          "app_eligible": 25
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.05,
+        "tiger": 99.48
+      },
+      "known_surface_length_pct": 100.0,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "DE",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 24935,
+      "warnable": 16948,
+      "by_source": {
+        "hpms": {
+          "curves": 10345,
+          "app_eligible": 8801
+        },
+        "osm": {
+          "curves": 10360,
+          "app_eligible": 6100
+        },
+        "tiger": {
+          "curves": 4230,
+          "app_eligible": 2109
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.02,
+        "tiger": 98.9
+      },
+      "known_surface_length_pct": 67.11,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 24915,
+      "warnable": 17011,
+      "by_source": {
+        "hpms": {
+          "curves": 10325,
+          "warnable": 8864
+        },
+        "osm": {
+          "curves": 10360,
+          "warnable": 6100
+        },
+        "tiger": {
+          "curves": 4230,
+          "warnable": 2047
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.02,
+        "tiger": 98.9
+      },
+      "known_surface_length_pct": 66.6,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "FL",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 503756,
+      "warnable": 221267,
+      "by_source": {
+        "hpms": {
+          "curves": 24687,
+          "warnable": 2578
+        },
+        "osm": {
+          "curves": 370524,
+          "warnable": 164812
+        },
+        "tiger": {
+          "curves": 108545,
+          "warnable": 53877
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 99.92,
+        "hpms": 99.32,
+        "tiger": 99.23
+      },
+      "known_surface_length_pct": 47.53,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 503881,
+      "warnable": 221278,
+      "by_source": {
+        "hpms": {
+          "curves": 24713,
+          "warnable": 2586
+        },
+        "osm": {
+          "curves": 370594,
+          "warnable": 164811
+        },
+        "tiger": {
+          "curves": 108574,
+          "warnable": 53881
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 99.92,
+        "hpms": 99.32,
+        "tiger": 99.23
+      },
+      "known_surface_length_pct": 43.13,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "GA",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 558342,
+      "warnable": 279513,
+      "by_source": {
+        "hpms": {
+          "curves": 218690,
+          "warnable": 140694
+        },
+        "osm": {
+          "curves": 212238,
+          "warnable": 81259
+        },
+        "tiger": {
+          "curves": 127414,
+          "warnable": 57560
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.39,
+        "tiger": 99.31
+      },
+      "known_surface_length_pct": 45.93,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 558342,
+      "warnable": 279513,
+      "by_source": {
+        "hpms": {
+          "curves": 218690,
+          "warnable": 140694
+        },
+        "osm": {
+          "curves": 212238,
+          "warnable": 81259
+        },
+        "tiger": {
+          "curves": 127414,
+          "warnable": 57560
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.39,
+        "tiger": 99.31
+      },
+      "known_surface_length_pct": 45.93,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "HI",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 48275,
+      "warnable": 24731,
+      "by_source": {
+        "hpms": {
+          "curves": 11487,
+          "app_eligible": 10116
+        },
+        "osm": {
+          "curves": 22540,
+          "app_eligible": 8416
+        },
+        "tiger": {
+          "curves": 14248,
+          "app_eligible": 6782
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 97.02,
+        "osm": 97.89,
+        "tiger": 97.18
+      },
+      "known_surface_length_pct": 53.73,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 48275,
+      "warnable": 24731,
+      "by_source": {
+        "hpms": {
+          "curves": 11487,
+          "app_eligible": 10116
+        },
+        "osm": {
+          "curves": 22540,
+          "app_eligible": 8416
+        },
+        "tiger": {
+          "curves": 14248,
+          "app_eligible": 6782
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 97.02,
+        "osm": 97.89,
+        "tiger": 97.18
+      },
+      "known_surface_length_pct": 53.73,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "IA",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 125652,
+      "warnable": 61934,
+      "by_source": {
+        "official": {
+          "curves": 59962,
+          "app_eligible": 43097
+        },
+        "osm": {
+          "curves": 22949,
+          "app_eligible": 11154
+        },
+        "tiger": {
+          "curves": 42741,
+          "app_eligible": 19752
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.82,
+        "tiger": 99.83
+      },
+      "known_surface_length_pct": 89.51,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 125652,
+      "warnable": 61934,
+      "by_source": {
+        "official": {
+          "curves": 59962,
+          "app_eligible": 43097
+        },
+        "osm": {
+          "curves": 22949,
+          "app_eligible": 11154
+        },
+        "tiger": {
+          "curves": 42741,
+          "app_eligible": 19752
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.82,
+        "tiger": 99.83
+      },
+      "known_surface_length_pct": 89.51,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "ID",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 644325,
+      "warnable": 310872,
+      "by_source": {
+        "county": {
+          "curves": 59650,
+          "warnable": 24572
+        },
+        "hpms": {
+          "curves": 1523,
+          "warnable": 1065
+        },
+        "osm": {
+          "curves": 583152,
+          "warnable": 285235
+        }
+      },
+      "input_length_retention_pct": {
+        "county": 100.0,
+        "osm": 99.96,
+        "hpms": 99.79
+      },
+      "known_surface_length_pct": 81.98,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 753235,
+      "warnable": 354655,
+      "by_source": {
+        "hpms": {
+          "curves": 2555,
+          "warnable": 1665
+        },
+        "osm": {
+          "curves": 608058,
+          "warnable": 298053
+        },
+        "tiger": {
+          "curves": 142622,
+          "warnable": 54937
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 100.0,
+        "hpms": 99.71,
+        "tiger": 99.36
+      },
+      "known_surface_length_pct": 58.08,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "IL",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 252669,
+      "warnable": 133196,
+      "by_source": {
+        "hpms": {
+          "curves": 18478,
+          "warnable": 9014
+        },
+        "osm": {
+          "curves": 165653,
+          "warnable": 89959
+        },
+        "tiger": {
+          "curves": 68538,
+          "warnable": 34223
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 100.0,
+        "hpms": 99.49,
+        "tiger": 99.55
+      },
+      "known_surface_length_pct": 28.17,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 252669,
+      "warnable": 133196,
+      "by_source": {
+        "hpms": {
+          "curves": 18478,
+          "warnable": 9014
+        },
+        "osm": {
+          "curves": 165653,
+          "warnable": 89959
+        },
+        "tiger": {
+          "curves": 68538,
+          "warnable": 34223
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 100.0,
+        "hpms": 99.49,
+        "tiger": 99.55
+      },
+      "known_surface_length_pct": 28.17,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "IN",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 234502,
+      "warnable": 90408,
+      "by_source": {
+        "official": {
+          "curves": 124677,
+          "warnable": 47313
+        },
+        "osm": {
+          "curves": 47029,
+          "warnable": 22162
+        },
+        "tiger": {
+          "curves": 62796,
+          "warnable": 20933
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.56,
+        "tiger": 99.57
+      },
+      "known_surface_length_pct": 83.07,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 221607,
+      "warnable": 112814,
+      "by_source": {
+        "hpms": {
+          "curves": 13199,
+          "warnable": 7537
+        },
+        "osm": {
+          "curves": 131617,
+          "warnable": 72489
+        },
+        "tiger": {
+          "curves": 76791,
+          "warnable": 32788
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 99.73,
+        "hpms": 99.3,
+        "tiger": 99.26
+      },
+      "known_surface_length_pct": 77.27,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "KS",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 200007,
+      "warnable": 87245,
+      "by_source": {
+        "official": {
+          "curves": 76810,
+          "app_eligible": 56300
+        },
+        "osm": {
+          "curves": 57910,
+          "app_eligible": 20546
+        },
+        "tiger": {
+          "curves": 65287,
+          "app_eligible": 25120
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.84,
+        "tiger": 99.81
+      },
+      "known_surface_length_pct": 85.0,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 186850,
+      "warnable": 79730,
+      "by_source": {
+        "hpms": {
+          "curves": 56135,
+          "warnable": 44946
+        },
+        "osm": {
+          "curves": 63418,
+          "warnable": 23499
+        },
+        "tiger": {
+          "curves": 67297,
+          "warnable": 11285
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.79,
+        "tiger": 99.74
+      },
+      "known_surface_length_pct": 42.2,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "KY",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 408198,
+      "warnable": 208018,
+      "by_source": {
+        "official": {
+          "curves": 309490,
+          "app_eligible": 214541
+        },
+        "osm": {
+          "curves": 59239,
+          "app_eligible": 11957
+        },
+        "tiger": {
+          "curves": 39469,
+          "app_eligible": 7481
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.76,
+        "tiger": 99.67
+      },
+      "known_surface_length_pct": 84.11,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 408198,
+      "warnable": 208018,
+      "by_source": {
+        "official": {
+          "curves": 309490,
+          "app_eligible": 214541
+        },
+        "osm": {
+          "curves": 59239,
+          "app_eligible": 11957
+        },
+        "tiger": {
+          "curves": 39469,
+          "app_eligible": 7481
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.76,
+        "tiger": 99.67
+      },
+      "known_surface_length_pct": 84.11,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "LA",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 272537,
+      "warnable": 180141,
+      "by_source": {
+        "official": {
+          "curves": 162923,
+          "warnable": 148394
+        },
+        "osm": {
+          "curves": 66062,
+          "warnable": 16981
+        },
+        "tiger": {
+          "curves": 43552,
+          "warnable": 14766
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.56,
+        "tiger": 99.55
+      },
+      "known_surface_length_pct": 78.79,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 211657,
+      "warnable": 126069,
+      "by_source": {
+        "hpms": {
+          "curves": 98486,
+          "warnable": 92852
+        },
+        "osm": {
+          "curves": 68365,
+          "warnable": 17741
+        },
+        "tiger": {
+          "curves": 44806,
+          "warnable": 15476
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.41,
+        "tiger": 99.4
+      },
+      "known_surface_length_pct": 36.45,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "MA",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 192058,
+      "warnable": 124543,
+      "by_source": {
+        "official": {
+          "curves": 161209,
+          "app_eligible": 110350
+        },
+        "osm": {
+          "curves": 21042,
+          "app_eligible": 11349
+        },
+        "tiger": {
+          "curves": 9807,
+          "app_eligible": 3360
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.47,
+        "tiger": 99.6
+      },
+      "known_surface_length_pct": 77.34,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 192058,
+      "warnable": 124543,
+      "by_source": {
+        "official": {
+          "curves": 161209,
+          "app_eligible": 110350
+        },
+        "osm": {
+          "curves": 21042,
+          "app_eligible": 11349
+        },
+        "tiger": {
+          "curves": 9807,
+          "app_eligible": 3360
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.47,
+        "tiger": 99.6
+      },
+      "known_surface_length_pct": 77.34,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "MD",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 196651,
+      "warnable": 135224,
+      "by_source": {
+        "hpms": {
+          "curves": 85084,
+          "warnable": 73666
+        },
+        "osm": {
+          "curves": 52471,
+          "warnable": 31553
+        },
+        "tiger": {
+          "curves": 59096,
+          "warnable": 30005
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 99.89,
+        "osm": 99.14,
+        "tiger": 99.05
+      },
+      "known_surface_length_pct": 41.64,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 196651,
+      "warnable": 135224,
+      "by_source": {
+        "hpms": {
+          "curves": 85084,
+          "warnable": 73666
+        },
+        "osm": {
+          "curves": 52471,
+          "warnable": 31553
+        },
+        "tiger": {
+          "curves": 59096,
+          "warnable": 30005
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 99.89,
+        "osm": 99.14,
+        "tiger": 99.05
+      },
+      "known_surface_length_pct": 41.64,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "ME",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 212246,
+      "warnable": 90583,
+      "by_source": {
+        "official": {
+          "curves": 31231,
+          "app_eligible": 14749
+        },
+        "osm": {
+          "curves": 109183,
+          "app_eligible": 32586
+        },
+        "tiger": {
+          "curves": 71832,
+          "app_eligible": 46417
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.69,
+        "tiger": 99.49
+      },
+      "known_surface_length_pct": 67.34,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 211721,
+      "warnable": 95173,
+      "by_source": {
+        "hpms": {
+          "curves": 22768,
+          "warnable": 12741
+        },
+        "osm": {
+          "curves": 112158,
+          "warnable": 35053
+        },
+        "tiger": {
+          "curves": 76795,
+          "warnable": 47379
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 99.87,
+        "osm": 99.39,
+        "tiger": 99.01
+      },
+      "known_surface_length_pct": 52.1,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "MI",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 430284,
+      "warnable": 156183,
+      "by_source": {
+        "official": {
+          "curves": 193699,
+          "warnable": 99524
+        },
+        "osm": {
+          "curves": 165140,
+          "warnable": 36058
+        },
+        "tiger": {
+          "curves": 71445,
+          "warnable": 20601
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.66,
+        "tiger": 99.62
+      },
+      "known_surface_length_pct": 84.52,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 423754,
+      "warnable": 151844,
+      "by_source": {
+        "hpms": {
+          "curves": 9822,
+          "warnable": 6944
+        },
+        "osm": {
+          "curves": 322069,
+          "warnable": 112310
+        },
+        "tiger": {
+          "curves": 91863,
+          "warnable": 32590
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 100.0,
+        "hpms": 99.55,
+        "tiger": 99.42
+      },
+      "known_surface_length_pct": 65.12,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "MN",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 281351,
+      "warnable": 118793,
+      "by_source": {
+        "hpms": {
+          "curves": 19037,
+          "warnable": 8838
+        },
+        "osm": {
+          "curves": 153030,
+          "warnable": 66176
+        },
+        "tiger": {
+          "curves": 109284,
+          "warnable": 43779
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 100.0,
+        "hpms": 99.6,
+        "tiger": 99.65
+      },
+      "known_surface_length_pct": 76.25,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 281351,
+      "warnable": 118793,
+      "by_source": {
+        "hpms": {
+          "curves": 19037,
+          "warnable": 8838
+        },
+        "osm": {
+          "curves": 153030,
+          "warnable": 66176
+        },
+        "tiger": {
+          "curves": 109284,
+          "warnable": 43779
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 100.0,
+        "hpms": 99.6,
+        "tiger": 99.65
+      },
+      "known_surface_length_pct": 76.25,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "MO",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 513606,
+      "warnable": 214273,
+      "by_source": {
+        "hpms": {
+          "curves": 7710,
+          "warnable": 891
+        },
+        "osm": {
+          "curves": 305706,
+          "warnable": 135828
+        },
+        "tiger": {
+          "curves": 200190,
+          "warnable": 77554
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 99.97,
+        "hpms": 99.41,
+        "tiger": 99.51
+      },
+      "known_surface_length_pct": 37.18,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 513606,
+      "warnable": 214273,
+      "by_source": {
+        "hpms": {
+          "curves": 7710,
+          "warnable": 891
+        },
+        "osm": {
+          "curves": 305706,
+          "warnable": 135828
+        },
+        "tiger": {
+          "curves": 200190,
+          "warnable": 77554
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 99.97,
+        "hpms": 99.41,
+        "tiger": 99.51
+      },
+      "known_surface_length_pct": 37.18,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "MS",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 318812,
+      "warnable": 130893,
+      "by_source": {
+        "official": {
+          "curves": 162255,
+          "warnable": 79310
+        },
+        "osm": {
+          "curves": 72396,
+          "warnable": 15361
+        },
+        "tiger": {
+          "curves": 84161,
+          "warnable": 36222
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.36,
+        "tiger": 99.45
+      },
+      "known_surface_length_pct": 22.07,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 318812,
+      "warnable": 130893,
+      "by_source": {
+        "official": {
+          "curves": 162255,
+          "warnable": 79310
+        },
+        "osm": {
+          "curves": 72396,
+          "warnable": 15361
+        },
+        "tiger": {
+          "curves": 84161,
+          "warnable": 36222
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.36,
+        "tiger": 99.45
+      },
+      "known_surface_length_pct": 22.07,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "MT",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 638612,
+      "warnable": 308188,
+      "by_source": {
+        "official": {
+          "curves": 142368,
+          "warnable": 138529
+        },
+        "osm": {
+          "curves": 273609,
+          "warnable": 51481
+        },
+        "tiger": {
+          "curves": 222635,
+          "warnable": 118178
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.64,
+        "tiger": 99.36
+      },
+      "known_surface_length_pct": 68.29,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 630562,
+      "warnable": 235118,
+      "by_source": {
+        "hpms": {
+          "curves": 19982,
+          "warnable": 6770
+        },
+        "osm": {
+          "curves": 346816,
+          "warnable": 77418
+        },
+        "tiger": {
+          "curves": 263764,
+          "warnable": 150930
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 99.85,
+        "hpms": 99.56,
+        "tiger": 99.36
+      },
+      "known_surface_length_pct": 50.84,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "NC",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 636658,
+      "warnable": 435035,
+      "by_source": {
+        "hpms": {
+          "curves": 262079,
+          "warnable": 219095
+        },
+        "osm": {
+          "curves": 244353,
+          "warnable": 144974
+        },
+        "tiger": {
+          "curves": 130226,
+          "warnable": 70966
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.44,
+        "tiger": 99.19
+      },
+      "known_surface_length_pct": 78.01,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 636693,
+      "warnable": 434949,
+      "by_source": {
+        "hpms": {
+          "curves": 262026,
+          "warnable": 219011
+        },
+        "osm": {
+          "curves": 244401,
+          "warnable": 144963
+        },
+        "tiger": {
+          "curves": 130266,
+          "warnable": 70975
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.44,
+        "tiger": 99.19
+      },
+      "known_surface_length_pct": 41.98,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "ND",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 227443,
+      "warnable": 113868,
+      "by_source": {
+        "official": {
+          "curves": 51947,
+          "warnable": 41708
+        },
+        "osm": {
+          "curves": 112071,
+          "warnable": 54886
+        },
+        "tiger": {
+          "curves": 63425,
+          "warnable": 17274
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.93,
+        "tiger": 99.83
+      },
+      "known_surface_length_pct": 91.63,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 219807,
+      "warnable": 101567,
+      "by_source": {
+        "hpms": {
+          "curves": 16558,
+          "warnable": 15021
+        },
+        "osm": {
+          "curves": 137442,
+          "warnable": 68162
+        },
+        "tiger": {
+          "curves": 65807,
+          "warnable": 18384
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 100.0,
+        "hpms": 99.93,
+        "tiger": 99.85
+      },
+      "known_surface_length_pct": 85.07,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "NE",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 155717,
+      "warnable": 59802,
+      "by_source": {
+        "hpms": {
+          "curves": 22212,
+          "warnable": 13843
+        },
+        "osm": {
+          "curves": 24512,
+          "warnable": 14165
+        },
+        "tiger": {
+          "curves": 108993,
+          "warnable": 31794
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.61,
+        "tiger": 99.65
+      },
+      "known_surface_length_pct": 73.07,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 155717,
+      "warnable": 59802,
+      "by_source": {
+        "hpms": {
+          "curves": 22212,
+          "warnable": 13843
+        },
+        "osm": {
+          "curves": 24512,
+          "warnable": 14165
+        },
+        "tiger": {
+          "curves": 108993,
+          "warnable": 31794
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.61,
+        "tiger": 99.65
+      },
+      "known_surface_length_pct": 73.07,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "NH",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 124455,
+      "warnable": 53324,
+      "by_source": {
+        "official": {
+          "curves": 75664,
+          "warnable": 34507
+        },
+        "osm": {
+          "curves": 32243,
+          "warnable": 14604
+        },
+        "tiger": {
+          "curves": 16548,
+          "warnable": 4213
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.28,
+        "tiger": 98.95
+      },
+      "known_surface_length_pct": 88.05,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 114904,
+      "warnable": 64304,
+      "by_source": {
+        "hpms": {
+          "curves": 38489,
+          "warnable": 29572
+        },
+        "osm": {
+          "curves": 54821,
+          "warnable": 28140
+        },
+        "tiger": {
+          "curves": 21594,
+          "warnable": 6592
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.26,
+        "tiger": 98.73
+      },
+      "known_surface_length_pct": 68.75,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "NJ",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 143891,
+      "warnable": 91988,
+      "by_source": {
+        "official": {
+          "curves": 122891,
+          "warnable": 84341
+        },
+        "osm": {
+          "curves": 12999,
+          "warnable": 5992
+        },
+        "tiger": {
+          "curves": 8001,
+          "warnable": 1655
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.35,
+        "tiger": 99.31
+      },
+      "known_surface_length_pct": 92.18,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 143891,
+      "warnable": 91988,
+      "by_source": {
+        "official": {
+          "curves": 122891,
+          "warnable": 84341
+        },
+        "osm": {
+          "curves": 12999,
+          "warnable": 5992
+        },
+        "tiger": {
+          "curves": 8001,
+          "warnable": 1655
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.35,
+        "tiger": 99.31
+      },
+      "known_surface_length_pct": 92.18,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "NM",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 457491,
+      "warnable": 136815,
+      "by_source": {
+        "hpms": {
+          "curves": 20255,
+          "warnable": 245
+        },
+        "osm": {
+          "curves": 292246,
+          "warnable": 85287
+        },
+        "tiger": {
+          "curves": 144990,
+          "warnable": 51283
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 99.94,
+        "hpms": 99.26,
+        "tiger": 99.41
+      },
+      "known_surface_length_pct": 48.26,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 457491,
+      "warnable": 136815,
+      "by_source": {
+        "hpms": {
+          "curves": 20255,
+          "warnable": 245
+        },
+        "osm": {
+          "curves": 292246,
+          "warnable": 85287
+        },
+        "tiger": {
+          "curves": 144990,
+          "warnable": 51283
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 99.94,
+        "hpms": 99.26,
+        "tiger": 99.41
+      },
+      "known_surface_length_pct": 48.26,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "NV",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 445410,
+      "warnable": 205900,
+      "by_source": {
+        "hpms": {
+          "curves": 79141,
+          "warnable": 60514
+        },
+        "osm": {
+          "curves": 271026,
+          "warnable": 91339
+        },
+        "tiger": {
+          "curves": 95243,
+          "warnable": 54047
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 99.92,
+        "osm": 99.73,
+        "tiger": 99.42
+      },
+      "known_surface_length_pct": 71.74,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 445410,
+      "warnable": 205900,
+      "by_source": {
+        "hpms": {
+          "curves": 79141,
+          "warnable": 60514
+        },
+        "osm": {
+          "curves": 271026,
+          "warnable": 91339
+        },
+        "tiger": {
+          "curves": 95243,
+          "warnable": 54047
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 99.92,
+        "osm": 99.73,
+        "tiger": 99.42
+      },
+      "known_surface_length_pct": 71.74,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "NY",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 355129,
+      "warnable": 159894,
+      "by_source": {
+        "hpms": {
+          "curves": 159916,
+          "warnable": 73412
+        },
+        "osm": {
+          "curves": 127001,
+          "warnable": 62655
+        },
+        "tiger": {
+          "curves": 68212,
+          "warnable": 23827
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.29,
+        "tiger": 99.1
+      },
+      "known_surface_length_pct": 41.16,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 355129,
+      "warnable": 159894,
+      "by_source": {
+        "hpms": {
+          "curves": 159916,
+          "warnable": 73412
+        },
+        "osm": {
+          "curves": 127001,
+          "warnable": 62655
+        },
+        "tiger": {
+          "curves": 68212,
+          "warnable": 23827
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.29,
+        "tiger": 99.1
+      },
+      "known_surface_length_pct": 41.16,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "OH",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 355013,
+      "warnable": 273945,
+      "by_source": {
+        "official": {
+          "curves": 249082,
+          "warnable": 230547
+        },
+        "osm": {
+          "curves": 35891,
+          "warnable": 16522
+        },
+        "tiger": {
+          "curves": 70040,
+          "warnable": 26876
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.61,
+        "tiger": 99.58
+      },
+      "known_surface_length_pct": 87.16,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 350082,
+      "warnable": 236807,
+      "by_source": {
+        "hpms": {
+          "curves": 232048,
+          "warnable": 183753
+        },
+        "osm": {
+          "curves": 43551,
+          "warnable": 22709
+        },
+        "tiger": {
+          "curves": 74483,
+          "warnable": 30345
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.42,
+        "tiger": 99.42
+      },
+      "known_surface_length_pct": 30.57,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "OK",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 342269,
+      "warnable": 121593,
+      "by_source": {
+        "hpms": {
+          "curves": 16136,
+          "warnable": 9495
+        },
+        "osm": {
+          "curves": 174105,
+          "warnable": 64516
+        },
+        "tiger": {
+          "curves": 152028,
+          "warnable": 47582
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 100.0,
+        "hpms": 99.54,
+        "tiger": 99.51
+      },
+      "known_surface_length_pct": 31.43,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 342269,
+      "warnable": 121593,
+      "by_source": {
+        "hpms": {
+          "curves": 16136,
+          "warnable": 9495
+        },
+        "osm": {
+          "curves": 174105,
+          "warnable": 64516
+        },
+        "tiger": {
+          "curves": 152028,
+          "warnable": 47582
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 100.0,
+        "hpms": 99.54,
+        "tiger": 99.51
+      },
+      "known_surface_length_pct": 31.43,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "OR",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 1233876,
+      "warnable": 597319,
+      "by_source": {
+        "hpms": {
+          "curves": 45547,
+          "warnable": 33884
+        },
+        "osm": {
+          "curves": 649352,
+          "warnable": 244281
+        },
+        "tiger": {
+          "curves": 538977,
+          "warnable": 319154
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 99.92,
+        "osm": 99.56,
+        "tiger": 98.98
+      },
+      "known_surface_length_pct": 58.28,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 1233876,
+      "warnable": 597319,
+      "by_source": {
+        "hpms": {
+          "curves": 45547,
+          "warnable": 33884
+        },
+        "osm": {
+          "curves": 649352,
+          "warnable": 244281
+        },
+        "tiger": {
+          "curves": 538977,
+          "warnable": 319154
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 99.92,
+        "osm": 99.56,
+        "tiger": 98.98
+      },
+      "known_surface_length_pct": 58.28,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "PA",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 553212,
+      "warnable": 332653,
+      "by_source": {
+        "hpms": {
+          "curves": 204175,
+          "warnable": 145059
+        },
+        "osm": {
+          "curves": 178176,
+          "warnable": 91540
+        },
+        "tiger": {
+          "curves": 170861,
+          "warnable": 96054
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.15,
+        "tiger": 99.14
+      },
+      "known_surface_length_pct": 60.47,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 553426,
+      "warnable": 332681,
+      "by_source": {
+        "hpms": {
+          "curves": 204306,
+          "warnable": 145041
+        },
+        "osm": {
+          "curves": 178238,
+          "warnable": 91576
+        },
+        "tiger": {
+          "curves": 170882,
+          "warnable": 96064
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.15,
+        "tiger": 99.14
+      },
+      "known_surface_length_pct": 39.36,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "RI",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 22277,
+      "warnable": 15158,
+      "by_source": {
+        "hpms": {
+          "curves": 16820,
+          "warnable": 12147
+        },
+        "osm": {
+          "curves": 2965,
+          "warnable": 1666
+        },
+        "tiger": {
+          "curves": 2492,
+          "warnable": 1345
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 98.9,
+        "tiger": 98.81
+      },
+      "known_surface_length_pct": 44.04,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 22277,
+      "warnable": 15158,
+      "by_source": {
+        "hpms": {
+          "curves": 16820,
+          "warnable": 12147
+        },
+        "osm": {
+          "curves": 2965,
+          "warnable": 1666
+        },
+        "tiger": {
+          "curves": 2492,
+          "warnable": 1345
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 98.9,
+        "tiger": 98.81
+      },
+      "known_surface_length_pct": 44.04,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "SC",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 268396,
+      "warnable": 157089,
+      "by_source": {
+        "hpms": {
+          "curves": 139757,
+          "warnable": 107730
+        },
+        "osm": {
+          "curves": 80621,
+          "warnable": 28299
+        },
+        "tiger": {
+          "curves": 48018,
+          "warnable": 21060
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.42,
+        "tiger": 99.45
+      },
+      "known_surface_length_pct": 58.34,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 268396,
+      "warnable": 157089,
+      "by_source": {
+        "hpms": {
+          "curves": 139757,
+          "warnable": 107730
+        },
+        "osm": {
+          "curves": 80621,
+          "warnable": 28299
+        },
+        "tiger": {
+          "curves": 48018,
+          "warnable": 21060
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.42,
+        "tiger": 99.45
+      },
+      "known_surface_length_pct": 58.34,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "SD",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 100209,
+      "warnable": 32580,
+      "by_source": {
+        "official": {
+          "curves": 38579,
+          "warnable": 16455
+        },
+        "osm": {
+          "curves": 39868,
+          "warnable": 10307
+        },
+        "tiger": {
+          "curves": 21762,
+          "warnable": 5818
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.91,
+        "tiger": 99.84
+      },
+      "known_surface_length_pct": 88.02,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 100209,
+      "warnable": 32580,
+      "by_source": {
+        "official": {
+          "curves": 38579,
+          "warnable": 16455
+        },
+        "osm": {
+          "curves": 39868,
+          "warnable": 10307
+        },
+        "tiger": {
+          "curves": 21762,
+          "warnable": 5818
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.91,
+        "tiger": 99.84
+      },
+      "known_surface_length_pct": 88.02,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "TN",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 522032,
+      "warnable": 382013,
+      "by_source": {
+        "hpms": {
+          "curves": 315906,
+          "warnable": 297877
+        },
+        "osm": {
+          "curves": 93040,
+          "warnable": 30430
+        },
+        "tiger": {
+          "curves": 113086,
+          "warnable": 53706
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.17,
+        "tiger": 99.29
+      },
+      "known_surface_length_pct": 23.54,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 522032,
+      "warnable": 382013,
+      "by_source": {
+        "hpms": {
+          "curves": 315906,
+          "warnable": 297877
+        },
+        "osm": {
+          "curves": 93040,
+          "warnable": 30430
+        },
+        "tiger": {
+          "curves": 113086,
+          "warnable": 53706
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.17,
+        "tiger": 99.29
+      },
+      "known_surface_length_pct": 23.54,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "TX",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 1394963,
+      "warnable": 495205,
+      "by_source": {
+        "hpms": {
+          "curves": 323079,
+          "warnable": 210710
+        },
+        "osm": {
+          "curves": 608124,
+          "warnable": 146849
+        },
+        "tiger": {
+          "curves": 463760,
+          "warnable": 137646
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.49,
+        "tiger": 99.35
+      },
+      "known_surface_length_pct": 36.45,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 1394963,
+      "warnable": 495205,
+      "by_source": {
+        "hpms": {
+          "curves": 323079,
+          "warnable": 210710
+        },
+        "osm": {
+          "curves": 608124,
+          "warnable": 146849
+        },
+        "tiger": {
+          "curves": 463760,
+          "warnable": 137646
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.49,
+        "tiger": 99.35
+      },
+      "known_surface_length_pct": 36.45,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "UT",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 648038,
+      "warnable": 279419,
+      "by_source": {
+        "official": {
+          "curves": 455922,
+          "warnable": 219266
+        },
+        "osm": {
+          "curves": 118357,
+          "warnable": 34149
+        },
+        "tiger": {
+          "curves": 73759,
+          "warnable": 26004
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.08,
+        "tiger": 99.63
+      },
+      "known_surface_length_pct": 67.53,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 648038,
+      "warnable": 279419,
+      "by_source": {
+        "official": {
+          "curves": 455922,
+          "warnable": 219266
+        },
+        "osm": {
+          "curves": 118357,
+          "warnable": 34149
+        },
+        "tiger": {
+          "curves": 73759,
+          "warnable": 26004
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.08,
+        "tiger": 99.63
+      },
+      "known_surface_length_pct": 67.53,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "VA",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 897491,
+      "warnable": 688792,
+      "by_source": {
+        "hpms": {
+          "curves": 216869,
+          "warnable": 202219
+        },
+        "osm": {
+          "curves": 428466,
+          "warnable": 351612
+        },
+        "tiger": {
+          "curves": 252156,
+          "warnable": 134961
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.5,
+        "tiger": 99.37
+      },
+      "known_surface_length_pct": 64.24,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 897491,
+      "warnable": 688792,
+      "by_source": {
+        "hpms": {
+          "curves": 216869,
+          "warnable": 202219
+        },
+        "osm": {
+          "curves": 428466,
+          "warnable": 351612
+        },
+        "tiger": {
+          "curves": 252156,
+          "warnable": 134961
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.5,
+        "tiger": 99.37
+      },
+      "known_surface_length_pct": 64.24,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "VT",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 89190,
+      "warnable": 58562,
+      "by_source": {
+        "official": {
+          "curves": 42147,
+          "warnable": 33383
+        },
+        "osm": {
+          "curves": 31394,
+          "warnable": 19259
+        },
+        "tiger": {
+          "curves": 15649,
+          "warnable": 5920
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.7,
+        "tiger": 99.48
+      },
+      "known_surface_length_pct": 83.7,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 86502,
+      "warnable": 55197,
+      "by_source": {
+        "hpms": {
+          "curves": 30495,
+          "warnable": 24308
+        },
+        "osm": {
+          "curves": 38841,
+          "warnable": 24141
+        },
+        "tiger": {
+          "curves": 17166,
+          "warnable": 6748
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.61,
+        "tiger": 99.29
+      },
+      "known_surface_length_pct": 79.49,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "WA",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 752658,
+      "warnable": 354933,
+      "by_source": {
+        "hpms": {
+          "curves": 38343,
+          "warnable": 31709
+        },
+        "osm": {
+          "curves": 490533,
+          "warnable": 212877
+        },
+        "tiger": {
+          "curves": 223782,
+          "warnable": 110347
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 99.86,
+        "hpms": 99.38,
+        "tiger": 98.92
+      },
+      "known_surface_length_pct": 53.16,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 752658,
+      "warnable": 354933,
+      "by_source": {
+        "hpms": {
+          "curves": 38343,
+          "warnable": 31709
+        },
+        "osm": {
+          "curves": 490533,
+          "warnable": 212877
+        },
+        "tiger": {
+          "curves": 223782,
+          "warnable": 110347
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 99.86,
+        "hpms": 99.38,
+        "tiger": 98.92
+      },
+      "known_surface_length_pct": 53.16,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "WI",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 287853,
+      "warnable": 111696,
+      "by_source": {
+        "official": {
+          "curves": 147003,
+          "warnable": 72050
+        },
+        "osm": {
+          "curves": 84765,
+          "warnable": 21976
+        },
+        "tiger": {
+          "curves": 56085,
+          "warnable": 17670
+        }
+      },
+      "input_length_retention_pct": {
+        "official": 100.0,
+        "osm": 99.48,
+        "tiger": 99.44
+      },
+      "known_surface_length_pct": 82.08,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 296509,
+      "warnable": 120435,
+      "by_source": {
+        "hpms": {
+          "curves": 18742,
+          "warnable": 11658
+        },
+        "osm": {
+          "curves": 208288,
+          "warnable": 81736
+        },
+        "tiger": {
+          "curves": 69479,
+          "warnable": 27041
+        }
+      },
+      "input_length_retention_pct": {
+        "osm": 100.0,
+        "hpms": 99.39,
+        "tiger": 99.48
+      },
+      "known_surface_length_pct": 44.17,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "WV",
+    "catalog_source_tier": "A",
+    "evaluation": {
+      "curves": 440984,
+      "warnable": 267923,
+      "by_source": {
+        "hpms": {
+          "curves": 147782,
+          "warnable": 110176
+        },
+        "osm": {
+          "curves": 90587,
+          "warnable": 27781
+        },
+        "tiger": {
+          "curves": 202615,
+          "warnable": 129966
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 98.7,
+        "tiger": 99.36
+      },
+      "known_surface_length_pct": 59.54,
+      "redistribution": "unclear"
+    },
+    "app": {
+      "curves": 440800,
+      "warnable": 267721,
+      "by_source": {
+        "hpms": {
+          "curves": 147570,
+          "warnable": 109955
+        },
+        "osm": {
+          "curves": 90594,
+          "warnable": 27785
+        },
+        "tiger": {
+          "curves": 202636,
+          "warnable": 129981
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 98.7,
+        "tiger": 99.36
+      },
+      "known_surface_length_pct": 45.58,
+      "redistribution": "allowed"
+    }
+  },
+  {
+    "state": "WY",
+    "catalog_source_tier": "B",
+    "evaluation": {
+      "curves": 384135,
+      "warnable": 113336,
+      "by_source": {
+        "hpms": {
+          "curves": 25607,
+          "warnable": 18851
+        },
+        "osm": {
+          "curves": 263308,
+          "warnable": 73326
+        },
+        "tiger": {
+          "curves": 95220,
+          "warnable": 21159
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.91,
+        "tiger": 99.22
+      },
+      "known_surface_length_pct": 65.8,
+      "redistribution": "allowed"
+    },
+    "app": {
+      "curves": 384135,
+      "warnable": 113336,
+      "by_source": {
+        "hpms": {
+          "curves": 25607,
+          "warnable": 18851
+        },
+        "osm": {
+          "curves": 263308,
+          "warnable": 73326
+        },
+        "tiger": {
+          "curves": 95220,
+          "warnable": 21159
+        }
+      },
+      "input_length_retention_pct": {
+        "hpms": 100.0,
+        "osm": 99.91,
+        "tiger": 99.22
+      },
+      "known_surface_length_pct": 65.8,
+      "redistribution": "allowed"
+    }
+  }
+]
