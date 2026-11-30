@@ -457,5 +457,92 @@
    "seconds": 92.9,
    "finished": "2026-11-30T03:02:36Z"
   }
+ },
+ "curve_inventory": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "ours",
+  "b": "inventory",
+  "surface_known_share_a_pct": 19.39,
+  "surface_known_share_b_pct": 0.0,
+  "app_eligible_both": {
+   "ours_curves": 214273,
+   "inventory_curves": 328071,
+   "ours_recalled_by_inventory_pct": 39.16,
+   "inventory_confirmed_by_ours_pct": 40.92,
+   "radius_agreement": {
+    "pairs": 83899,
+    "median_abs_diff_ft": 104.93,
+    "median_abs_diff_pct": 64.21,
+    "within_10pct": 8.47,
+    "within_20pct": 16.88,
+    "median_ratio_b_over_a": 1.641
+   },
+   "surface_agreement_known_both": {
+    "pairs": 0,
+    "agree_pct": null
+   }
+  },
+  "seconds": 48.6,
+  "by_source": {
+   "osm": {
+    "ours_curves": 135828,
+    "inventory_curves": 328071,
+    "ours_recalled_by_inventory_pct": 46.26,
+    "inventory_confirmed_by_ours_pct": 31.12,
+    "radius_agreement": {
+     "pairs": 62830,
+     "median_abs_diff_ft": 105.08,
+     "median_abs_diff_pct": 64.4,
+     "within_10pct": 8.25,
+     "within_20pct": 16.64,
+     "median_ratio_b_over_a": 1.6433
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   },
+   "tiger": {
+    "ours_curves": 77554,
+    "inventory_curves": 328071,
+    "ours_recalled_by_inventory_pct": 26.15,
+    "inventory_confirmed_by_ours_pct": 9.36,
+    "radius_agreement": {
+     "pairs": 20277,
+     "median_abs_diff_ft": 105.13,
+     "median_abs_diff_pct": 63.58,
+     "within_10pct": 9.17,
+     "within_20pct": 17.71,
+     "median_ratio_b_over_a": 1.6346
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   },
+   "hpms": {
+    "ours_curves": 891,
+    "inventory_curves": 328071,
+    "ours_recalled_by_inventory_pct": 88.89,
+    "inventory_confirmed_by_ours_pct": 0.42,
+    "radius_agreement": {
+     "pairs": 792,
+     "median_abs_diff_ft": 87.17,
+     "median_abs_diff_pct": 63.63,
+     "within_10pct": 8.71,
+     "within_20pct": 15.03,
+     "median_ratio_b_over_a": 1.6363
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   }
+  },
+  "state": "MO",
+  "inventory": "MoDOT automated horizontal curve inventory (radius assumed feet)",
+  "inventory_url": "https://mapping.modot.org/arcgis/rest/services/BusinessInt/SDZCrashToolV2/MapServer/8",
+  "inventory_curves_under_600ft": 332328,
+  "seconds_total": 235.4
  }
 }

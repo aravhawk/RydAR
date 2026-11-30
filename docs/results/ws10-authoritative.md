@@ -1,6 +1,6 @@
 # WS10: conflated union road network and curves, 50 states + DC
 
-Generated 2026-11-30T03:21:54Z by `python3 tools/sources/report.py` from `data/sources/results/<ST>.json`. Machine-readable copy: `ws10-authoritative.json`.
+Generated 2026-11-30T03:26:57Z by `python3 tools/sources/report.py` from `data/sources/results/<ST>.json`. Machine-readable copy: `ws10-authoritative.json`.
 
 States built: 24 of 51. Missing: CA, MS, MT, NE, NV, NH, NJ, NM, NY, NC, ND, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VT, VA, WA, WV, WI, WY.
 
@@ -70,6 +70,14 @@ At Arkansas level (3): AK, DC, KY.
 | MI | A | an input license is unstated (see sources table) |
 | MN | B | surface known on only 50.41% of curves; union covers 63% of HPMS public-road km |
 | MO | B | surface known on only 19.39% of curves; union covers 68% of HPMS public-road km |
+
+## Check against official curve inventories
+
+| state | inventory | union curves | inventory curves | union recalled by inventory % | inventory confirmed by union % | radius median abs diff % | within 10% | within 20% |
+|---|---|---|---|---|---|---|---|---|
+| IA | Iowa DOT RAMS Pathway 2018-2019 Horizontal Curvature (van-measured) | 61,934 | 106,035 | 26.8 | 19.6 | 25.9 | 16.0 | 36.9 |
+| KY | KYTC HIS Horizontal Curves (degree of curve, state-maintained system) | 208,018 | 48,569 | 16.6 | 69.5 | 23.4 | 18.3 | 42.2 |
+| MO | MoDOT automated horizontal curve inventory (radius assumed feet) | 214,273 | 328,071 | 39.2 | 40.9 | 64.2 | 8.5 | 16.9 |
 
 ## Sources, licenses and fallbacks per state
 
