@@ -8,19 +8,19 @@ The shipped SQLite has 168,357 rows, of which 153,309 pass the app's static warn
 
 The Swift replay drives each shipped warnable line in both directions at 8, 13, 18 and 24 m/s, with one fix per second and real neighboring candidates. Replays start with fresh PassLog history. Across 153,309 curves, the legacy engine emitted a warning for the target on 880,157 tested approaches; 1,393 curves did not exercise a warning at these speeds. The tables classify the first targeted legacy warning by the closest new spoken event within 12 fixes. That event can belong to a nearby curve, so an apparently identical event does not prove the same target warned. The test is a lower bound on disruptions and is sufficient to reject the overlay.
 
-| Worst observed result per shipped curve | Raw conflated union | Shipped warnable rows + deduplicated additions |
-|---|---:|---:|
-| Same spoken line at same fix | 91,735 | 149,408 |
-| Same line within one fix | 27,840 | 125 |
-| Parsed numeric difference of 1 mph | 9,275 | 175 |
-| Other changed line | 7,994 | 499 |
-| Warning moved by more than one fix | 8,186 | 1,171 |
-| At least one approach without a warning within 12 fixes | 6,886 | 538 |
-| Legacy warning not exercised | 1,393 | 1,393 |
+| Worst observed result per shipped curve | Raw conflated union | Shipped warnable rows + deduplicated additions | Full rerun with 60 m exclusion |
+|---|---:|---:|---:|
+| Same spoken line at same fix | 91,735 | 149,408 | 150,865 |
+| Same line within one fix | 27,840 | 125 | 121 |
+| Parsed numeric difference of 1 mph | 9,275 | 175 | 128 |
+| Other changed line | 7,994 | 499 | 195 |
+| Warning moved by more than one fix | 8,186 | 1,171 | 312 |
+| At least one approach without a warning within 12 fixes | 6,886 | 538 | 295 |
+| Legacy warning not exercised | 1,393 | 1,393 | 1,393 |
 
 The shipped-first evaluation retains all 153,309 shipped warnable rows unchanged. It removes union warnable rows where at least half their length is within 15 m of the shipped warnable set. The resulting 417,421 rows still leave 959 tested approaches without a warning near the legacy event. For 19 curves every exercised approach was silent. Retaining a row does not ensure a warning: added candidates can win matching, change what the engine groups into a series advisory, or affect the timing of the original target.
 
-On the 2,383 affected curves, suppressing 1,186 additional warnable union rows within 60 m of 2,130 contested shipped curves still left 295 curves with at least one silent approach. Since some competing curves are farther away along the run-up, no fixed-distance suppression has passed the gate. The app uses no Arkansas overlay. It does not change legacy data or warnings merely to retain new curves.
+Suppressing 1,186 additional warnable union rows within 60 m of 2,130 contested shipped curves still left 295 curves with at least one silent approach. The full rerun reproduced the subset result: of 880,157 exercised approaches, 384 went silent near the legacy event and 2,406 differed in total. Some competing curves are farther away along the run-up. No fixed-distance suppression has passed the gate, and even identical indices or nearly identical radii cannot rule out a different series advisory. The app uses no Arkansas overlay.
 
 ## Exact legacy encoding cost (measurement only)
 
