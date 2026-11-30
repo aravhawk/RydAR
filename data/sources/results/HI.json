@@ -138,13 +138,29 @@
   }
  },
  "flags": {
+  "warnable": 24731,
+  "warnable_by_source": {
+   "hpms": {
+    "curves": 11487,
+    "warnable": 10115
+   },
+   "osm": {
+    "curves": 22540,
+    "warnable": 8416
+   },
+   "tiger": {
+    "curves": 14248,
+    "warnable": 6200
+   }
+  },
   "curves": 48275,
   "closed_loop": 1192,
   "sparse_vertices": 20488,
   "lt50ft": 3410,
   "ramp_like": 260,
   "private_class": 1311,
-  "surface_known_share_pct": 52.92
+  "surface_known_share_pct": 52.92,
+  "single_source_warnable": 11050
  },
  "pack": null,
  "validation": {
@@ -156,16 +172,16 @@
    "surface_known_share_a_pct": 49.49,
    "surface_known_share_b_pct": 52.92,
    "app_eligible_both": {
-    "single_curves": 11051,
-    "union_curves": 25314,
-    "single_recalled_by_union_pct": 93.18,
-    "union_confirmed_by_single_pct": 40.8,
+    "single_curves": 11050,
+    "union_curves": 24731,
+    "single_recalled_by_union_pct": 93.14,
+    "union_confirmed_by_single_pct": 41.74,
     "radius_agreement": {
-     "pairs": 10297,
+     "pairs": 10292,
      "median_abs_diff_ft": 0.0,
      "median_abs_diff_pct": 0.0,
-     "within_10pct": 97.63,
-     "within_20pct": 99.01,
+     "within_10pct": 97.65,
+     "within_20pct": 99.02,
      "median_ratio_b_over_a": 1.0
     },
     "surface_agreement_known_both": {
@@ -173,7 +189,7 @@
      "agree_pct": 100.0
     }
    },
-   "seconds": 3.3
+   "seconds": 4.0
   },
   "union_vs_osm": {
    "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
@@ -183,19 +199,19 @@
    "surface_known_share_b_pct": 52.92,
    "app_eligible_both": {
     "osm_curves": 16547,
-    "union_curves": 25314,
-    "osm_recalled_by_union_pct": 88.85,
-    "union_confirmed_by_osm_pct": 58.13,
+    "union_curves": 24731,
+    "osm_recalled_by_union_pct": 88.83,
+    "union_confirmed_by_osm_pct": 59.48,
     "radius_agreement": {
-     "pairs": 14702,
+     "pairs": 14698,
      "median_abs_diff_ft": 0.46,
-     "median_abs_diff_pct": 0.36,
+     "median_abs_diff_pct": 0.35,
      "within_10pct": 79.08,
-     "within_20pct": 90.84,
+     "within_20pct": 90.85,
      "median_ratio_b_over_a": 1.0
     },
     "surface_agreement_known_both": {
-     "pairs": 9221,
+     "pairs": 9219,
      "agree_pct": 99.24
     }
    },
@@ -217,7 +233,7 @@
      "agree_pct": 99.25
     }
    },
-   "seconds": 7.9
+   "seconds": 10.0
   },
   "osm_curves_total": 35720
  },
@@ -405,8 +421,8 @@
    "finished": "2026-11-29T21:59:52Z"
   },
   "validate": {
-   "seconds": 21.1,
-   "finished": "2026-11-29T22:00:13Z"
+   "seconds": 14.1,
+   "finished": "2026-11-30T02:35:54Z"
   }
  }
 }

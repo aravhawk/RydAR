@@ -124,13 +124,29 @@
   }
  },
  "flags": {
+  "warnable": 90583,
+  "warnable_by_source": {
+   "official": {
+    "curves": 31231,
+    "warnable": 14749
+   },
+   "osm": {
+    "curves": 109183,
+    "warnable": 32586
+   },
+   "tiger": {
+    "curves": 71832,
+    "warnable": 43248
+   }
+  },
   "curves": 212246,
   "closed_loop": 5811,
   "sparse_vertices": 111099,
   "lt50ft": 8755,
   "ramp_like": 30,
   "private_class": 7355,
-  "surface_known_share_pct": 55.31
+  "surface_known_share_pct": 55.31,
+  "single_source_warnable": 14749
  },
  "pack": null,
  "validation": {
@@ -143,9 +159,9 @@
    "surface_known_share_b_pct": 55.31,
    "app_eligible_both": {
     "single_curves": 14749,
-    "union_curves": 93752,
+    "union_curves": 90583,
     "single_recalled_by_union_pct": 100.0,
-    "union_confirmed_by_single_pct": 15.74,
+    "union_confirmed_by_single_pct": 16.29,
     "radius_agreement": {
      "pairs": 14749,
      "median_abs_diff_ft": 0.0,
@@ -159,7 +175,7 @@
      "agree_pct": 100.0
     }
    },
-   "seconds": 7.6
+   "seconds": 9.1
   },
   "union_vs_osm": {
    "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
@@ -169,19 +185,19 @@
    "surface_known_share_b_pct": 55.31,
    "app_eligible_both": {
     "osm_curves": 48759,
-    "union_curves": 93752,
-    "osm_recalled_by_union_pct": 82.67,
-    "union_confirmed_by_osm_pct": 43.1,
+    "union_curves": 90583,
+    "osm_recalled_by_union_pct": 82.61,
+    "union_confirmed_by_osm_pct": 44.58,
     "radius_agreement": {
-     "pairs": 40307,
+     "pairs": 40279,
      "median_abs_diff_ft": 0.0,
      "median_abs_diff_pct": 0.0,
-     "within_10pct": 90.76,
-     "within_20pct": 96.07,
+     "within_10pct": 90.77,
+     "within_20pct": 96.08,
      "median_ratio_b_over_a": 1.0
     },
     "surface_agreement_known_both": {
-     "pairs": 22123,
+     "pairs": 22113,
      "agree_pct": 99.24
     }
    },
@@ -203,7 +219,7 @@
      "agree_pct": 98.84
     }
    },
-   "seconds": 22.2
+   "seconds": 26.8
   },
   "osm_curves_total": 157935
  },
@@ -394,8 +410,8 @@
    "finished": "2026-11-29T22:09:19Z"
   },
   "validate": {
-   "seconds": 67.7,
-   "finished": "2026-11-29T22:10:27Z"
+   "seconds": 36.1,
+   "finished": "2026-11-30T02:37:03Z"
   }
  }
 }

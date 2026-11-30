@@ -1,0 +1,2163 @@
+{
+ "generated_utc": "2026-11-30T03:21:54Z",
+ "arkansas_level_definition": {
+  "surface_known_share_pct": 75.0,
+  "coverage_vs_hpms": 0.9,
+  "vertices_per_km": 15.0
+ },
+ "states_built": 24,
+ "states_missing": [
+  "CA",
+  "MS",
+  "MT",
+  "NE",
+  "NV",
+  "NH",
+  "NJ",
+  "NM",
+  "NY",
+  "NC",
+  "ND",
+  "OH",
+  "OK",
+  "OR",
+  "PA",
+  "RI",
+  "SC",
+  "SD",
+  "TN",
+  "TX",
+  "UT",
+  "VT",
+  "VA",
+  "WA",
+  "WV",
+  "WI",
+  "WY"
+ ],
+ "totals": {
+  "curves": 7402332,
+  "curves_warnable": 3514199,
+  "eligible_official": 1001702,
+  "eligible_hpms": 496190,
+  "eligible_osm_only": 1342347,
+  "eligible_other": 673960,
+  "single_source_eligible": 1933554,
+  "road_km": 4941157.3
+ },
+ "states": [
+  {
+   "state": "AL",
+   "name": "Alabama",
+   "research_tier": "B",
+   "primary_source": "hpms",
+   "sources": [
+    "FHWA HPMS 2024 (ARNOLD geometry) (geometry, pd)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "allowed",
+   "fallbacks": {
+    "surface_from_hpms_tags": {
+     "unknown_before": 445623,
+     "filled": 26832
+    },
+    "surface_from_osm_tags": {
+     "unknown_before": 408244,
+     "filled": 38327
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 369917,
+     "filled": 0
+    },
+    "surface_by_class": {
+     "paved_by_class": 4697
+    }
+   },
+   "build_seconds": 673.1,
+   "road_km": 249269.7,
+   "road_features": 588390,
+   "vertices_per_km": 41.99,
+   "coverage_vs_hpms": 1.426,
+   "curves": 444249,
+   "curves_warnable": 228693,
+   "eligible_official": null,
+   "eligible_hpms": 161204,
+   "eligible_osm_only": 53593,
+   "by_source": {
+    "hpms": {
+     "curves": 217322,
+     "warnable": 161204
+    },
+    "osm": {
+     "curves": 170835,
+     "warnable": 53593
+    },
+    "tiger": {
+     "curves": 56092,
+     "warnable": 13896
+    }
+   },
+   "eligible_other": 13896,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 168501,
+   "osm_baseline_eligible": 163497,
+   "union_recall_of_single_pct": 97.78,
+   "union_recall_of_osm_pct": 82.52,
+   "union_recall_of_osm_vs_all_union_pct": 91.89,
+   "union_confirmed_by_osm_pct": 59.05,
+   "km_covered_by_union_pct": {
+    "hpms": 100.0,
+    "osm": 99.4,
+    "tiger": 99.3
+   },
+   "layer_order": {
+    "vertices_per_km": {
+     "osm": 26.96,
+     "hpms": 47.16
+    },
+    "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+   },
+   "radius_median_abs_diff_pct_vs_osm": 2.05,
+   "radius_within_10pct_vs_osm": 74.7,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 31.71,
+   "surface_km_pct_final": {
+    "paved": 22.0,
+    "unpaved": 14.91,
+    "unknown": 63.09
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 31.71% of curves"
+   ]
+  },
+  {
+   "state": "AK",
+   "name": "Alaska",
+   "research_tier": "A",
+   "primary_source": "akdot_road_surface",
+   "sources": [
+    "akdot_road_surface (geometry, open-attribution)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "allowed",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 28609,
+     "filled": 851
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 27758,
+     "filled": 0
+    }
+   },
+   "build_seconds": 694.0,
+   "road_km": 56529.3,
+   "road_features": 60209,
+   "vertices_per_km": 43.52,
+   "coverage_vs_hpms": 2.463,
+   "curves": 80678,
+   "curves_warnable": 37918,
+   "eligible_official": 23167,
+   "eligible_hpms": null,
+   "eligible_osm_only": 11717,
+   "by_source": {
+    "official": {
+     "curves": 30262,
+     "warnable": 23167
+    },
+    "osm": {
+     "curves": 41677,
+     "warnable": 11717
+    },
+    "tiger": {
+     "curves": 8739,
+     "warnable": 3034
+    }
+   },
+   "eligible_other": 3034,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 36239,
+   "osm_baseline_eligible": 19651,
+   "union_recall_of_single_pct": 96.96,
+   "union_recall_of_osm_pct": 85.59,
+   "union_recall_of_osm_vs_all_union_pct": 92.18,
+   "union_confirmed_by_osm_pct": 44.26,
+   "km_covered_by_union_pct": {
+    "official": 100.0,
+    "osm": 99.58,
+    "tiger": 99.36
+   },
+   "layer_order": null,
+   "radius_median_abs_diff_pct_vs_osm": 0.0,
+   "radius_within_10pct_vs_osm": 82.47,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 81.6,
+   "surface_km_pct_final": {
+    "paved": 18.82,
+    "unpaved": 61.18,
+    "unknown": 20.0
+   },
+   "curve_inventory": null,
+   "arkansas_level": true,
+   "gaps_vs_arkansas_level": []
+  },
+  {
+   "state": "AZ",
+   "name": "Arizona",
+   "research_tier": "B",
+   "primary_source": "hpms",
+   "sources": [
+    "FHWA HPMS 2024 (ARNOLD geometry) (geometry, pd)",
+    "adot_travel_surface (surface, unstated)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "unclear",
+   "fallbacks": {
+    "surface_from_adot_travel_surface": {
+     "unknown_before": 478111,
+     "filled": 105761,
+     "donor_features": 158930,
+     "donor_license": "Disclaimer only, no grant of rights"
+    },
+    "surface_from_hpms_tags": {
+     "unknown_before": 565274,
+     "filled": 39219
+    },
+    "surface_from_osm_tags": {
+     "unknown_before": 372311,
+     "filled": 18341
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 353970,
+     "filled": 0
+    },
+    "surface_by_class": {
+     "paved_by_class": 131
+    }
+   },
+   "build_seconds": 478.1,
+   "road_km": 371261.0,
+   "road_features": 787000,
+   "vertices_per_km": 26.5,
+   "coverage_vs_hpms": 1.939,
+   "curves": 628653,
+   "curves_warnable": 247798,
+   "eligible_official": null,
+   "eligible_hpms": 32707,
+   "eligible_osm_only": 121167,
+   "by_source": {
+    "hpms": {
+     "curves": 51568,
+     "warnable": 32707
+    },
+    "osm": {
+     "curves": 375143,
+     "warnable": 121167
+    },
+    "tiger": {
+     "curves": 201942,
+     "warnable": 93924
+    }
+   },
+   "eligible_other": 93924,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 35633,
+   "osm_baseline_eligible": 145386,
+   "union_recall_of_single_pct": 94.7,
+   "union_recall_of_osm_pct": 91.25,
+   "union_recall_of_osm_vs_all_union_pct": 94.76,
+   "union_confirmed_by_osm_pct": 53.47,
+   "km_covered_by_union_pct": {
+    "hpms": 99.96,
+    "osm": 99.61,
+    "tiger": 99.1
+   },
+   "layer_order": {
+    "vertices_per_km": {
+     "osm": 21.76,
+     "hpms": 32.59
+    },
+    "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+   },
+   "radius_median_abs_diff_pct_vs_osm": 0.0,
+   "radius_within_10pct_vs_osm": 94.09,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 67.38,
+   "surface_km_pct_final": {
+    "paved": 20.91,
+    "unpaved": 50.26,
+    "unknown": 28.83
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 67.38% of curves",
+    "an input license is unstated (see sources table)"
+   ]
+  },
+  {
+   "state": "AR",
+   "name": "Arkansas",
+   "research_tier": "A",
+   "primary_source": "arkansas_acf",
+   "sources": [
+    "arkansas_acf (geometry, unstated)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "unclear",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 218393,
+     "filled": 16152
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 202241,
+     "filled": 0
+    }
+   },
+   "build_seconds": 554.4,
+   "road_km": 238297.5,
+   "road_features": 612548,
+   "vertices_per_km": 33.71,
+   "coverage_vs_hpms": 1.462,
+   "curves": 414837,
+   "curves_warnable": 190881,
+   "eligible_official": 153063,
+   "eligible_hpms": null,
+   "eligible_osm_only": 16085,
+   "by_source": {
+    "official": {
+     "curves": 288376,
+     "warnable": 153063
+    },
+    "osm": {
+     "curves": 65901,
+     "warnable": 16085
+    },
+    "tiger": {
+     "curves": 60560,
+     "warnable": 21733
+    }
+   },
+   "eligible_other": 21733,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 153176,
+   "osm_baseline_eligible": 77157,
+   "union_recall_of_single_pct": 99.76,
+   "union_recall_of_osm_pct": 73.51,
+   "union_recall_of_osm_vs_all_union_pct": 90.0,
+   "union_confirmed_by_osm_pct": 29.87,
+   "km_covered_by_union_pct": {
+    "official": 100.0,
+    "osm": 99.37,
+    "tiger": 99.5
+   },
+   "layer_order": null,
+   "radius_median_abs_diff_pct_vs_osm": 2.46,
+   "radius_within_10pct_vs_osm": 74.95,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 68.13,
+   "surface_km_pct_final": {
+    "paved": 31.3,
+    "unpaved": 41.66,
+    "unknown": 27.04
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 68.13% of curves",
+    "an input license is unstated (see sources table)"
+   ]
+  },
+  {
+   "state": "CO",
+   "name": "Colorado",
+   "research_tier": "A",
+   "primary_source": "cdot_roads",
+   "sources": [
+    "cdot_local (geometry, cc-by-sa)",
+    "cdot_major (geometry, cc-by-sa)",
+    "cdot_highways (geometry, cc-by-sa)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "allowed",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 217869,
+     "filled": 14428
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 203441,
+     "filled": 0
+    }
+   },
+   "build_seconds": 434.7,
+   "road_km": 312712.5,
+   "road_features": 583673,
+   "vertices_per_km": 28.52,
+   "coverage_vs_hpms": 2.107,
+   "curves": 626296,
+   "curves_warnable": 277378,
+   "eligible_official": 114522,
+   "eligible_hpms": null,
+   "eligible_osm_only": 89401,
+   "by_source": {
+    "official": {
+     "curves": 197350,
+     "warnable": 114522
+    },
+    "osm": {
+     "curves": 272384,
+     "warnable": 89401
+    },
+    "tiger": {
+     "curves": 156562,
+     "warnable": 73455
+    }
+   },
+   "eligible_other": 73455,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 114522,
+   "osm_baseline_eligible": 169790,
+   "union_recall_of_single_pct": 100.0,
+   "union_recall_of_osm_pct": 79.27,
+   "union_recall_of_osm_vs_all_union_pct": 92.21,
+   "union_confirmed_by_osm_pct": 48.45,
+   "km_covered_by_union_pct": {
+    "official": 100.0,
+    "osm": 99.61,
+    "tiger": 99.39
+   },
+   "layer_order": null,
+   "radius_median_abs_diff_pct_vs_osm": 0.0,
+   "radius_within_10pct_vs_osm": 86.33,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 73.08,
+   "surface_km_pct_final": {
+    "paved": 22.77,
+    "unpaved": 57.07,
+    "unknown": 20.17
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 73.08% of curves"
+   ]
+  },
+  {
+   "state": "CT",
+   "name": "Connecticut",
+   "research_tier": "A",
+   "primary_source": "hpms",
+   "sources": [
+    "FHWA HPMS 2024 (ARNOLD geometry) (geometry, pd)",
+    "ctdot_lanes (surface, unstated)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "unclear",
+   "fallbacks": {
+    "surface_from_ctdot_lanes": {
+     "unknown_before": 116287,
+     "filled": 73978,
+     "donor_features": 100321,
+     "donor_license": "Disclaimer only, no license grant"
+    },
+    "surface_from_hpms_tags": {
+     "unknown_before": 63629,
+     "filled": 3228
+    },
+    "surface_from_osm_tags": {
+     "unknown_before": 42304,
+     "filled": 1106
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 41198,
+     "filled": 0
+    },
+    "surface_by_class": {
+     "paved_by_class": 53
+    }
+   },
+   "build_seconds": 274.7,
+   "road_km": 48349.4,
+   "road_features": 154160,
+   "vertices_per_km": 50.78,
+   "coverage_vs_hpms": 1.324,
+   "curves": 106365,
+   "curves_warnable": 76130,
+   "eligible_official": null,
+   "eligible_hpms": 46617,
+   "eligible_osm_only": 18187,
+   "by_source": {
+    "hpms": {
+     "curves": 55292,
+     "warnable": 46617
+    },
+    "osm": {
+     "curves": 28601,
+     "warnable": 18187
+    },
+    "tiger": {
+     "curves": 22472,
+     "warnable": 11326
+    }
+   },
+   "eligible_other": 11326,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 50381,
+   "osm_baseline_eligible": 46328,
+   "union_recall_of_single_pct": 96.48,
+   "union_recall_of_osm_pct": 88.13,
+   "union_recall_of_osm_vs_all_union_pct": 92.2,
+   "union_confirmed_by_osm_pct": 53.64,
+   "km_covered_by_union_pct": {
+    "hpms": 100.0,
+    "osm": 99.26,
+    "tiger": 98.95
+   },
+   "layer_order": {
+    "vertices_per_km": {
+     "osm": 40.33,
+     "hpms": 45.45
+    },
+    "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+   },
+   "radius_median_abs_diff_pct_vs_osm": 1.56,
+   "radius_within_10pct_vs_osm": 78.92,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 74.22,
+   "surface_km_pct_final": {
+    "paved": 74.8,
+    "unpaved": 9.47,
+    "unknown": 15.73
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 74.22% of curves",
+    "an input license is unstated (see sources table)"
+   ]
+  },
+  {
+   "state": "DE",
+   "name": "Delaware",
+   "research_tier": "A",
+   "primary_source": "hpms",
+   "sources": [
+    "FHWA HPMS 2024 (ARNOLD geometry) (geometry, pd)",
+    "deldot_lane_surface (surface, unstated)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "unclear",
+   "fallbacks": {
+    "surface_from_deldot_lane_surface": {
+     "unknown_before": 31726,
+     "filled": 7865,
+     "donor_features": 60461,
+     "donor_license": "Disclaimer only, no license grant"
+    },
+    "surface_from_hpms_tags": {
+     "unknown_before": 31420,
+     "filled": 5558
+    },
+    "surface_from_osm_tags": {
+     "unknown_before": 23804,
+     "filled": 1375
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 22429,
+     "filled": 0
+    },
+    "surface_by_class": {
+     "paved_by_class": 23
+    }
+   },
+   "build_seconds": 29.1,
+   "road_km": 16459.8,
+   "road_features": 97219,
+   "vertices_per_km": 40.73,
+   "coverage_vs_hpms": 1.468,
+   "curves": 24935,
+   "curves_warnable": 16948,
+   "eligible_official": null,
+   "eligible_hpms": 8801,
+   "eligible_osm_only": 6100,
+   "by_source": {
+    "hpms": {
+     "curves": 10345,
+     "warnable": 8801
+    },
+    "osm": {
+     "curves": 10360,
+     "warnable": 6100
+    },
+    "tiger": {
+     "curves": 4230,
+     "warnable": 2047
+    }
+   },
+   "eligible_other": 2047,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 9619,
+   "osm_baseline_eligible": 13334,
+   "union_recall_of_single_pct": 88.01,
+   "union_recall_of_osm_pct": 87.27,
+   "union_recall_of_osm_vs_all_union_pct": 90.75,
+   "union_confirmed_by_osm_pct": 68.78,
+   "km_covered_by_union_pct": {
+    "hpms": 100.0,
+    "osm": 99.02,
+    "tiger": 98.9
+   },
+   "layer_order": {
+    "vertices_per_km": {
+     "osm": 31.32,
+     "hpms": 36.38
+    },
+    "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+   },
+   "radius_median_abs_diff_pct_vs_osm": 0.46,
+   "radius_within_10pct_vs_osm": 83.19,
+   "radius_median_abs_diff_pct_vs_single": 0.11,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 49.64,
+   "surface_km_pct_final": {
+    "paved": 62.48,
+    "unpaved": 4.63,
+    "unknown": 32.89
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 49.64% of curves",
+    "an input license is unstated (see sources table)"
+   ]
+  },
+  {
+   "state": "DC",
+   "name": "District of Columbia",
+   "research_tier": "A",
+   "primary_source": "ddot_roadway_block",
+   "sources": [
+    "ddot_roadway_block (geometry, cc-by)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "allowed",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 8963,
+     "filled": 7118
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 1845,
+     "filled": 0
+    },
+    "surface_by_class": {
+     "paved_by_class": 0
+    },
+    "assumed_surface": {
+     "value": "paved",
+     "ways": 1731
+    }
+   },
+   "build_seconds": 4.9,
+   "road_km": 2074.2,
+   "road_features": 15198,
+   "vertices_per_km": 102.49,
+   "coverage_vs_hpms": 1.046,
+   "curves": 1860,
+   "curves_warnable": 1529,
+   "eligible_official": 1438,
+   "eligible_hpms": null,
+   "eligible_osm_only": 66,
+   "by_source": {
+    "official": {
+     "curves": 1565,
+     "warnable": 1438
+    },
+    "osm": {
+     "curves": 230,
+     "warnable": 66
+    },
+    "tiger": {
+     "curves": 65,
+     "warnable": 25
+    }
+   },
+   "eligible_other": 25,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 1438,
+   "osm_baseline_eligible": 1360,
+   "union_recall_of_single_pct": 100.0,
+   "union_recall_of_osm_pct": 82.87,
+   "union_recall_of_osm_vs_all_union_pct": 84.63,
+   "union_confirmed_by_osm_pct": 72.47,
+   "km_covered_by_union_pct": {
+    "official": 100.0,
+    "osm": 99.05,
+    "tiger": 99.48
+   },
+   "layer_order": null,
+   "radius_median_abs_diff_pct_vs_osm": 1.59,
+   "radius_within_10pct_vs_osm": 82.25,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 100.0,
+   "surface_km_pct_final": {
+    "paved": 99.65,
+    "unpaved": 0.35,
+    "unknown": 0.0
+   },
+   "curve_inventory": null,
+   "arkansas_level": true,
+   "gaps_vs_arkansas_level": []
+  },
+  {
+   "state": "FL",
+   "name": "Florida",
+   "research_tier": "B",
+   "primary_source": "hpms",
+   "sources": [
+    "FHWA HPMS 2024 (ARNOLD geometry) (geometry, pd)",
+    "fdot_ulrs_gensurface (surface, unstated)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "unclear",
+   "fallbacks": {
+    "surface_from_fdot_ulrs_gensurface": {
+     "unknown_before": 839442,
+     "filled": 50622,
+     "donor_features": 104273,
+     "donor_license": "Disclaimer only, no license grant"
+    },
+    "surface_from_osm_tags": {
+     "unknown_before": 788820,
+     "filled": 59404
+    },
+    "surface_from_hpms_tags": {
+     "unknown_before": 1083847,
+     "filled": 131647
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 709931,
+     "filled": 0
+    },
+    "surface_by_class": {
+     "paved_by_class": 725
+    }
+   },
+   "build_seconds": 1597.5,
+   "road_km": 388172.9,
+   "road_features": 1138396,
+   "vertices_per_km": 27.13,
+   "coverage_vs_hpms": 1.7,
+   "curves": 503756,
+   "curves_warnable": 221267,
+   "eligible_official": null,
+   "eligible_hpms": 2578,
+   "eligible_osm_only": 164812,
+   "by_source": {
+    "hpms": {
+     "curves": 24687,
+     "warnable": 2578
+    },
+    "osm": {
+     "curves": 370524,
+     "warnable": 164812
+    },
+    "tiger": {
+     "curves": 108545,
+     "warnable": 53877
+    }
+   },
+   "eligible_other": 53877,
+   "peak_rss_mib": 5332.3,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 14040,
+   "osm_baseline_eligible": 177989,
+   "union_recall_of_single_pct": 62.39,
+   "union_recall_of_osm_pct": 94.88,
+   "union_recall_of_osm_vs_all_union_pct": 96.72,
+   "union_confirmed_by_osm_pct": 76.29,
+   "km_covered_by_union_pct": {
+    "osm": 99.92,
+    "hpms": 99.32,
+    "tiger": 99.23
+   },
+   "layer_order": {
+    "vertices_per_km": {
+     "osm": 25.27,
+     "hpms": 13.57
+    },
+    "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+   },
+   "radius_median_abs_diff_pct_vs_osm": 0.0,
+   "radius_within_10pct_vs_osm": 97.76,
+   "radius_median_abs_diff_pct_vs_single": 2.85,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 35.04,
+   "surface_km_pct_final": {
+    "paved": 26.96,
+    "unpaved": 20.57,
+    "unknown": 52.47
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 35.04% of curves",
+    "an input license is unstated (see sources table)"
+   ]
+  },
+  {
+   "state": "GA",
+   "name": "Georgia",
+   "research_tier": "B",
+   "primary_source": "hpms",
+   "sources": [
+    "FHWA HPMS 2024 (ARNOLD geometry) (geometry, pd)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "allowed",
+   "fallbacks": {
+    "surface_from_hpms_tags": {
+     "unknown_before": 687965,
+     "filled": 16827
+    },
+    "surface_from_osm_tags": {
+     "unknown_before": 607250,
+     "filled": 103162
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 504088,
+     "filled": 0
+    },
+    "surface_by_class": {
+     "paved_by_class": 10428
+    }
+   },
+   "build_seconds": 1079.4,
+   "road_km": 317932.5,
+   "road_features": 804461,
+   "vertices_per_km": 33.48,
+   "coverage_vs_hpms": 1.541,
+   "curves": 558342,
+   "curves_warnable": 279513,
+   "eligible_official": null,
+   "eligible_hpms": 140694,
+   "eligible_osm_only": 81259,
+   "by_source": {
+    "hpms": {
+     "curves": 218690,
+     "warnable": 140694
+    },
+    "osm": {
+     "curves": 212238,
+     "warnable": 81259
+    },
+    "tiger": {
+     "curves": 127414,
+     "warnable": 57560
+    }
+   },
+   "eligible_other": 57560,
+   "peak_rss_mib": 3826.4,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 152666,
+   "osm_baseline_eligible": 175639,
+   "union_recall_of_single_pct": 95.24,
+   "union_recall_of_osm_pct": 83.18,
+   "union_recall_of_osm_vs_all_union_pct": 91.81,
+   "union_confirmed_by_osm_pct": 52.24,
+   "km_covered_by_union_pct": {
+    "hpms": 100.0,
+    "osm": 99.39,
+    "tiger": 99.31
+   },
+   "layer_order": {
+    "vertices_per_km": {
+     "osm": 25.05,
+     "hpms": 31.63
+    },
+    "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+   },
+   "radius_median_abs_diff_pct_vs_osm": 0.2,
+   "radius_within_10pct_vs_osm": 81.46,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 33.29,
+   "surface_km_pct_final": {
+    "paved": 23.63,
+    "unpaved": 22.3,
+    "unknown": 54.07
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 33.29% of curves"
+   ]
+  },
+  {
+   "state": "HI",
+   "name": "Hawaii",
+   "research_tier": "B",
+   "primary_source": "hpms",
+   "sources": [
+    "FHWA HPMS 2024 (ARNOLD geometry) (geometry, pd)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "allowed",
+   "fallbacks": {
+    "surface_from_hpms_tags": {
+     "unknown_before": 52477,
+     "filled": 3213
+    },
+    "surface_from_osm_tags": {
+     "unknown_before": 44333,
+     "filled": 5658
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 38675,
+     "filled": 0
+    },
+    "surface_by_class": {
+     "paved_by_class": 108
+    }
+   },
+   "build_seconds": 182.4,
+   "road_km": 20260.4,
+   "road_features": 131494,
+   "vertices_per_km": 45.01,
+   "coverage_vs_hpms": 2.694,
+   "curves": 48275,
+   "curves_warnable": 24731,
+   "eligible_official": null,
+   "eligible_hpms": 10115,
+   "eligible_osm_only": 8416,
+   "by_source": {
+    "hpms": {
+     "curves": 11487,
+     "warnable": 10115
+    },
+    "osm": {
+     "curves": 22540,
+     "warnable": 8416
+    },
+    "tiger": {
+     "curves": 14248,
+     "warnable": 6200
+    }
+   },
+   "eligible_other": 6200,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 11050,
+   "osm_baseline_eligible": 16547,
+   "union_recall_of_single_pct": 93.14,
+   "union_recall_of_osm_pct": 88.83,
+   "union_recall_of_osm_vs_all_union_pct": 91.84,
+   "union_confirmed_by_osm_pct": 59.48,
+   "km_covered_by_union_pct": {
+    "hpms": 97.02,
+    "osm": 97.89,
+    "tiger": 97.18
+   },
+   "layer_order": {
+    "vertices_per_km": {
+     "osm": 30.76,
+     "hpms": 63.74
+    },
+    "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+   },
+   "radius_median_abs_diff_pct_vs_osm": 0.35,
+   "radius_within_10pct_vs_osm": 79.08,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 52.92,
+   "surface_km_pct_final": {
+    "paved": 24.71,
+    "unpaved": 29.03,
+    "unknown": 46.27
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 52.92% of curves"
+   ]
+  },
+  {
+   "state": "ID",
+   "name": "Idaho",
+   "research_tier": "A",
+   "primary_source": "hpms",
+   "sources": [
+    "FHWA HPMS 2024 (ARNOLD geometry) (geometry, pd)",
+    "itd_lri_surface (surface, unstated)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "itd_lri_geometry (gap_geometry, unstated)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)"
+   ],
+   "redistribution": "unclear",
+   "fallbacks": {
+    "surface_from_itd_lri_surface": {
+     "unknown_before": 118940,
+     "filled": 898,
+     "donor_features": 22325,
+     "donor_license": "Disclaimer plus attribution, no explicit reuse grant"
+    },
+    "surface_from_county_tags": {
+     "unknown_before": 118042,
+     "filled": 0
+    },
+    "surface_from_osm_tags": {
+     "unknown_before": 118042,
+     "filled": 2985
+    },
+    "surface_from_hpms_tags": {
+     "unknown_before": 179973,
+     "filled": 13043
+    },
+    "surface_by_class": {
+     "paved_by_class": 118
+    }
+   },
+   "build_seconds": 476.0,
+   "road_km": 213699.8,
+   "road_features": 216423,
+   "vertices_per_km": 30.61,
+   "coverage_vs_hpms": 1.929,
+   "curves": 644325,
+   "curves_warnable": 310872,
+   "eligible_official": null,
+   "eligible_hpms": 1065,
+   "eligible_osm_only": 285235,
+   "by_source": {
+    "county": {
+     "curves": 59650,
+     "warnable": 24572
+    },
+    "hpms": {
+     "curves": 1523,
+     "warnable": 1065
+    },
+    "osm": {
+     "curves": 583152,
+     "warnable": 285235
+    }
+   },
+   "eligible_other": 24572,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 311384,
+   "osm_baseline_eligible": 312122,
+   "union_recall_of_single_pct": 94.28,
+   "union_recall_of_osm_pct": 93.8,
+   "union_recall_of_osm_vs_all_union_pct": 97.64,
+   "union_confirmed_by_osm_pct": 94.15,
+   "km_covered_by_union_pct": {
+    "county": 100.0,
+    "osm": 99.96,
+    "hpms": 99.79
+   },
+   "layer_order": {
+    "vertices_per_km": {
+     "osm": 30.22,
+     "hpms": 21.62
+    },
+    "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+   },
+   "radius_median_abs_diff_pct_vs_osm": 0.0,
+   "radius_within_10pct_vs_osm": 98.06,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 83.12,
+   "surface_km_pct_final": {
+    "paved": 8.09,
+    "unpaved": 73.89,
+    "unknown": 18.02
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "an input license is unstated (see sources table)"
+   ]
+  },
+  {
+   "state": "IL",
+   "name": "Illinois",
+   "research_tier": "A",
+   "primary_source": "hpms",
+   "sources": [
+    "FHWA HPMS 2024 (ARNOLD geometry) (geometry, pd)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "allowed",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 528270,
+     "filled": 23205
+    },
+    "surface_from_hpms_tags": {
+     "unknown_before": 616739,
+     "filled": 49196
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 479814,
+     "filled": 0
+    },
+    "surface_by_class": {
+     "paved_by_class": 2270
+    }
+   },
+   "build_seconds": 381.5,
+   "road_km": 288939.2,
+   "road_features": 639307,
+   "vertices_per_km": 21.66,
+   "coverage_vs_hpms": 1.181,
+   "curves": 252669,
+   "curves_warnable": 133196,
+   "eligible_official": null,
+   "eligible_hpms": 9014,
+   "eligible_osm_only": 89959,
+   "by_source": {
+    "hpms": {
+     "curves": 18478,
+     "warnable": 9014
+    },
+    "osm": {
+     "curves": 165653,
+     "warnable": 89959
+    },
+    "tiger": {
+     "curves": 68538,
+     "warnable": 34223
+    }
+   },
+   "eligible_other": 34223,
+   "peak_rss_mib": 3250.5,
+   "withheld_sources": [
+    {
+     "name": "IDOT Highway System File HWY2025",
+     "url": "https://apps1.dot.illinois.gov/gist2/gisdata/all2025.zip",
+     "license_class": "restricted",
+     "reason": "metadata forbids reproduction or redistribution of the data or derived products without IDOT permission"
+    }
+   ],
+   "tiger_county_vintage_exceptions": {
+    "17159": 2024
+   },
+   "single_source_eligible": 48957,
+   "osm_baseline_eligible": 100123,
+   "union_recall_of_single_pct": 68.77,
+   "union_recall_of_osm_pct": 94.22,
+   "union_recall_of_osm_vs_all_union_pct": 95.55,
+   "union_confirmed_by_osm_pct": 70.91,
+   "km_covered_by_union_pct": {
+    "osm": 100.0,
+    "hpms": 99.49,
+    "tiger": 99.55
+   },
+   "layer_order": {
+    "vertices_per_km": {
+     "osm": 18.97,
+     "hpms": 12.8
+    },
+    "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+   },
+   "radius_median_abs_diff_pct_vs_osm": 0.0,
+   "radius_within_10pct_vs_osm": 97.1,
+   "radius_median_abs_diff_pct_vs_single": 5.1,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 18.36,
+   "surface_km_pct_final": {
+    "paved": 23.3,
+    "unpaved": 4.88,
+    "unknown": 71.83
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 18.36% of curves"
+   ]
+  },
+  {
+   "state": "IN",
+   "name": "Indiana",
+   "research_tier": "A",
+   "primary_source": "indot_surface_type",
+   "sources": [
+    "indot_surface_type (geometry, unstated)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "unclear",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 164810,
+     "filled": 3109
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 161701,
+     "filled": 0
+    }
+   },
+   "build_seconds": 283.7,
+   "road_km": 206018.2,
+   "road_features": 340555,
+   "vertices_per_km": 18.76,
+   "coverage_vs_hpms": 1.227,
+   "curves": 234502,
+   "curves_warnable": 90408,
+   "eligible_official": 47313,
+   "eligible_hpms": null,
+   "eligible_osm_only": 22162,
+   "by_source": {
+    "official": {
+     "curves": 124677,
+     "warnable": 47313
+    },
+    "osm": {
+     "curves": 47029,
+     "warnable": 22162
+    },
+    "tiger": {
+     "curves": 62796,
+     "warnable": 20933
+    }
+   },
+   "eligible_other": 20933,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 47308,
+   "osm_baseline_eligible": 81245,
+   "union_recall_of_single_pct": 99.99,
+   "union_recall_of_osm_pct": 54.57,
+   "union_recall_of_osm_vs_all_union_pct": 88.0,
+   "union_confirmed_by_osm_pct": 48.86,
+   "km_covered_by_union_pct": {
+    "official": 100.0,
+    "osm": 99.56,
+    "tiger": 99.57
+   },
+   "layer_order": null,
+   "radius_median_abs_diff_pct_vs_osm": 0.89,
+   "radius_within_10pct_vs_osm": 76.56,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 58.68,
+   "surface_km_pct_final": {
+    "paved": 74.51,
+    "unpaved": 8.56,
+    "unknown": 16.93
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 58.68% of curves",
+    "an input license is unstated (see sources table)"
+   ]
+  },
+  {
+   "state": "IA",
+   "name": "Iowa",
+   "research_tier": "A",
+   "primary_source": "iowadot_road_network",
+   "sources": [
+    "iowadot_road_network (geometry, cc-by)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "allowed",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 104718,
+     "filled": 2995
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 101723,
+     "filled": 0
+    },
+    "surface_by_class": {
+     "paved_by_class": 198
+    }
+   },
+   "build_seconds": 327.3,
+   "road_km": 220614.8,
+   "road_features": 466630,
+   "vertices_per_km": 17.14,
+   "coverage_vs_hpms": 1.156,
+   "curves": 125652,
+   "curves_warnable": 61934,
+   "eligible_official": 43097,
+   "eligible_hpms": null,
+   "eligible_osm_only": 11154,
+   "by_source": {
+    "official": {
+     "curves": 59962,
+     "warnable": 43097
+    },
+    "osm": {
+     "curves": 22949,
+     "warnable": 11154
+    },
+    "tiger": {
+     "curves": 42741,
+     "warnable": 7683
+    }
+   },
+   "eligible_other": 7683,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 43003,
+   "osm_baseline_eligible": 39154,
+   "union_recall_of_single_pct": 99.9,
+   "union_recall_of_osm_pct": 75.77,
+   "union_recall_of_osm_vs_all_union_pct": 87.6,
+   "union_confirmed_by_osm_pct": 47.98,
+   "km_covered_by_union_pct": {
+    "official": 100.0,
+    "osm": 99.82,
+    "tiger": 99.83
+   },
+   "layer_order": null,
+   "radius_median_abs_diff_pct_vs_osm": 3.53,
+   "radius_within_10pct_vs_osm": 70.76,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 54.7,
+   "surface_km_pct_final": {
+    "paved": 34.84,
+    "unpaved": 54.68,
+    "unknown": 10.49
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 54.7% of curves"
+   ]
+  },
+  {
+   "state": "KS",
+   "name": "Kansas",
+   "research_tier": "A",
+   "primary_source": "ksdot_road_surface",
+   "sources": [
+    "ksdot_road_surface (geometry, unstated)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "unclear",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 158185,
+     "filled": 2765
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 155420,
+     "filled": 0
+    }
+   },
+   "build_seconds": 306.1,
+   "road_km": 294402.8,
+   "road_features": 290773,
+   "vertices_per_km": 12.75,
+   "coverage_vs_hpms": 1.294,
+   "curves": 200007,
+   "curves_warnable": 87245,
+   "eligible_official": 56300,
+   "eligible_hpms": null,
+   "eligible_osm_only": 20546,
+   "by_source": {
+    "official": {
+     "curves": 76810,
+     "warnable": 56300
+    },
+    "osm": {
+     "curves": 57910,
+     "warnable": 20546
+    },
+    "tiger": {
+     "curves": 65287,
+     "warnable": 10399
+    }
+   },
+   "eligible_other": 10399,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 56299,
+   "osm_baseline_eligible": 49747,
+   "union_recall_of_single_pct": 100.0,
+   "union_recall_of_osm_pct": 84.99,
+   "union_recall_of_osm_vs_all_union_pct": 92.05,
+   "union_confirmed_by_osm_pct": 48.23,
+   "km_covered_by_union_pct": {
+    "official": 100.0,
+    "osm": 99.84,
+    "tiger": 99.81
+   },
+   "layer_order": null,
+   "radius_median_abs_diff_pct_vs_osm": 0.63,
+   "radius_within_10pct_vs_osm": 79.31,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 52.92,
+   "surface_km_pct_final": {
+    "paved": 23.69,
+    "unpaved": 61.31,
+    "unknown": 15.0
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 52.92% of curves",
+    "only 12.75 vertices/km",
+    "an input license is unstated (see sources table)"
+   ]
+  },
+  {
+   "state": "KY",
+   "name": "Kentucky",
+   "research_tier": "A",
+   "primary_source": "kytc_all_roads",
+   "sources": [
+    "kytc_all_roads (geometry, pd)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "allowed",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 102493,
+     "filled": 624
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 101869,
+     "filled": 0
+    }
+   },
+   "build_seconds": 435.9,
+   "road_km": 185129.4,
+   "road_features": 506172,
+   "vertices_per_km": 31.58,
+   "coverage_vs_hpms": 1.284,
+   "curves": 408198,
+   "curves_warnable": 208018,
+   "eligible_official": 190085,
+   "eligible_hpms": null,
+   "eligible_osm_only": 11957,
+   "by_source": {
+    "official": {
+     "curves": 309490,
+     "warnable": 190085
+    },
+    "osm": {
+     "curves": 59239,
+     "warnable": 11957
+    },
+    "tiger": {
+     "curves": 39469,
+     "warnable": 5976
+    }
+   },
+   "eligible_other": 5976,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 190085,
+   "osm_baseline_eligible": 220932,
+   "union_recall_of_single_pct": 100.0,
+   "union_recall_of_osm_pct": 72.91,
+   "union_recall_of_osm_vs_all_union_pct": 93.1,
+   "union_confirmed_by_osm_pct": 77.31,
+   "km_covered_by_union_pct": {
+    "official": 100.0,
+    "osm": 99.76,
+    "tiger": 99.67
+   },
+   "layer_order": null,
+   "radius_median_abs_diff_pct_vs_osm": 1.2,
+   "radius_within_10pct_vs_osm": 90.84,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 84.45,
+   "surface_km_pct_final": {
+    "paved": 67.79,
+    "unpaved": 16.32,
+    "unknown": 15.89
+   },
+   "curve_inventory": null,
+   "arkansas_level": true,
+   "gaps_vs_arkansas_level": []
+  },
+  {
+   "state": "LA",
+   "name": "Louisiana",
+   "research_tier": "A",
+   "primary_source": "ladotd_surface_type",
+   "sources": [
+    "ladotd_surface_type (geometry, unstated)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "unclear",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 152452,
+     "filled": 3583
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 148869,
+     "filled": 0
+    }
+   },
+   "build_seconds": 1040.4,
+   "road_km": 254554.4,
+   "road_features": 464500,
+   "vertices_per_km": 38.02,
+   "coverage_vs_hpms": 2.237,
+   "curves": 272537,
+   "curves_warnable": 180141,
+   "eligible_official": 148394,
+   "eligible_hpms": null,
+   "eligible_osm_only": 16981,
+   "by_source": {
+    "official": {
+     "curves": 162923,
+     "warnable": 148394
+    },
+    "osm": {
+     "curves": 66062,
+     "warnable": 16981
+    },
+    "tiger": {
+     "curves": 43552,
+     "warnable": 14766
+    }
+   },
+   "eligible_other": 14766,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 148392,
+   "osm_baseline_eligible": 51941,
+   "union_recall_of_single_pct": 100.0,
+   "union_recall_of_osm_pct": 88.26,
+   "union_recall_of_osm_vs_all_union_pct": 92.15,
+   "union_confirmed_by_osm_pct": 35.55,
+   "km_covered_by_union_pct": {
+    "official": 100.0,
+    "osm": 99.56,
+    "tiger": 99.55
+   },
+   "layer_order": null,
+   "radius_median_abs_diff_pct_vs_osm": 2.58,
+   "radius_within_10pct_vs_osm": 76.0,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 66.55,
+   "surface_km_pct_final": {
+    "paved": 60.72,
+    "unpaved": 18.07,
+    "unknown": 21.21
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 66.55% of curves",
+    "an input license is unstated (see sources table)"
+   ]
+  },
+  {
+   "state": "ME",
+   "name": "Maine",
+   "research_tier": "A",
+   "primary_source": "mdot_public_roads",
+   "sources": [
+    "mdot_public_roads (geometry, unstated)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "unclear",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 133341,
+     "filled": 3567
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 129774,
+     "filled": 0
+    }
+   },
+   "build_seconds": 151.2,
+   "road_km": 119857.7,
+   "road_features": 242901,
+   "vertices_per_km": 29.35,
+   "coverage_vs_hpms": 2.796,
+   "curves": 212246,
+   "curves_warnable": 90583,
+   "eligible_official": 14749,
+   "eligible_hpms": null,
+   "eligible_osm_only": 32586,
+   "by_source": {
+    "official": {
+     "curves": 31231,
+     "warnable": 14749
+    },
+    "osm": {
+     "curves": 109183,
+     "warnable": 32586
+    },
+    "tiger": {
+     "curves": 71832,
+     "warnable": 43248
+    }
+   },
+   "eligible_other": 43248,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 14749,
+   "osm_baseline_eligible": 48759,
+   "union_recall_of_single_pct": 100.0,
+   "union_recall_of_osm_pct": 82.61,
+   "union_recall_of_osm_vs_all_union_pct": 92.65,
+   "union_confirmed_by_osm_pct": 44.58,
+   "km_covered_by_union_pct": {
+    "official": 100.0,
+    "osm": 99.69,
+    "tiger": 99.49
+   },
+   "layer_order": null,
+   "radius_median_abs_diff_pct_vs_osm": 0.0,
+   "radius_within_10pct_vs_osm": 90.77,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 55.31,
+   "surface_km_pct_final": {
+    "paved": 26.58,
+    "unpaved": 40.76,
+    "unknown": 32.66
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 55.31% of curves",
+    "an input license is unstated (see sources table)"
+   ]
+  },
+  {
+   "state": "MD",
+   "name": "Maryland",
+   "research_tier": "B",
+   "primary_source": "hpms",
+   "sources": [
+    "FHWA HPMS 2024 (ARNOLD geometry) (geometry, pd)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "allowed",
+   "fallbacks": {
+    "surface_from_hpms_tags": {
+     "unknown_before": 271455,
+     "filled": 15479
+    },
+    "surface_from_osm_tags": {
+     "unknown_before": 237141,
+     "filled": 35630
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 201511,
+     "filled": 0
+    },
+    "surface_by_class": {
+     "paved_by_class": 2185
+    }
+   },
+   "build_seconds": 293.4,
+   "road_km": 91355.2,
+   "road_features": 351030,
+   "vertices_per_km": 51.12,
+   "coverage_vs_hpms": 1.514,
+   "curves": 196651,
+   "curves_warnable": 135224,
+   "eligible_official": null,
+   "eligible_hpms": 73666,
+   "eligible_osm_only": 31553,
+   "by_source": {
+    "hpms": {
+     "curves": 85084,
+     "warnable": 73666
+    },
+    "osm": {
+     "curves": 52471,
+     "warnable": 31553
+    },
+    "tiger": {
+     "curves": 59096,
+     "warnable": 30005
+    }
+   },
+   "eligible_other": 30005,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 80007,
+   "osm_baseline_eligible": 85271,
+   "union_recall_of_single_pct": 95.38,
+   "union_recall_of_osm_pct": 88.74,
+   "union_recall_of_osm_vs_all_union_pct": 92.32,
+   "union_confirmed_by_osm_pct": 55.84,
+   "km_covered_by_union_pct": {
+    "hpms": 99.89,
+    "osm": 99.14,
+    "tiger": 99.05
+   },
+   "layer_order": {
+    "vertices_per_km": {
+     "osm": 37.5,
+     "hpms": 49.91
+    },
+    "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+   },
+   "radius_median_abs_diff_pct_vs_osm": 2.25,
+   "radius_within_10pct_vs_osm": 73.53,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 28.59,
+   "surface_km_pct_final": {
+    "paved": 34.59,
+    "unpaved": 7.04,
+    "unknown": 58.36
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 28.59% of curves"
+   ]
+  },
+  {
+   "state": "MA",
+   "name": "Massachusetts",
+   "research_tier": "A",
+   "primary_source": "massdot_road_inventory",
+   "sources": [
+    "massdot_road_inventory (geometry, pd)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "allowed",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 176954,
+     "filled": 24987
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 151967,
+     "filled": 0
+    },
+    "surface_by_class": {
+     "paved_by_class": 24
+    }
+   },
+   "build_seconds": 257.0,
+   "road_km": 90987.5,
+   "road_features": 541137,
+   "vertices_per_km": 58.0,
+   "coverage_vs_hpms": 1.128,
+   "curves": 192058,
+   "curves_warnable": 124543,
+   "eligible_official": 110050,
+   "eligible_hpms": null,
+   "eligible_osm_only": 11349,
+   "by_source": {
+    "official": {
+     "curves": 161209,
+     "warnable": 110050
+    },
+    "osm": {
+     "curves": 21042,
+     "warnable": 11349
+    },
+    "tiger": {
+     "curves": 9807,
+     "warnable": 3144
+    }
+   },
+   "eligible_other": 3144,
+   "peak_rss_mib": null,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 110049,
+   "osm_baseline_eligible": 99943,
+   "union_recall_of_single_pct": 100.0,
+   "union_recall_of_osm_pct": 75.75,
+   "union_recall_of_osm_vs_all_union_pct": 88.49,
+   "union_confirmed_by_osm_pct": 60.94,
+   "km_covered_by_union_pct": {
+    "official": 100.0,
+    "osm": 99.47,
+    "tiger": 99.6
+   },
+   "layer_order": null,
+   "radius_median_abs_diff_pct_vs_osm": 1.28,
+   "radius_within_10pct_vs_osm": 81.51,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 63.29,
+   "surface_km_pct_final": {
+    "paved": 64.27,
+    "unpaved": 13.07,
+    "unknown": 22.66
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 63.29% of curves"
+   ]
+  },
+  {
+   "state": "MI",
+   "name": "Michigan",
+   "research_tier": "A",
+   "primary_source": "mdot_mire_fde",
+   "sources": [
+    "mdot_mire_fde (geometry, unstated)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "unclear",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 218713,
+     "filled": 10474
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 208239,
+     "filled": 0
+    }
+   },
+   "build_seconds": 1008.0,
+   "road_km": 328583.3,
+   "road_features": 919852,
+   "vertices_per_km": 21.72,
+   "coverage_vs_hpms": 1.621,
+   "curves": 430284,
+   "curves_warnable": 156183,
+   "eligible_official": 99524,
+   "eligible_hpms": null,
+   "eligible_osm_only": 36058,
+   "by_source": {
+    "official": {
+     "curves": 193699,
+     "warnable": 99524
+    },
+    "osm": {
+     "curves": 165140,
+     "warnable": 36058
+    },
+    "tiger": {
+     "curves": 71445,
+     "warnable": 20601
+    }
+   },
+   "eligible_other": 20601,
+   "peak_rss_mib": 3268.2,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 99524,
+   "osm_baseline_eligible": 120405,
+   "union_recall_of_single_pct": 100.0,
+   "union_recall_of_osm_pct": 73.57,
+   "union_recall_of_osm_vs_all_union_pct": 89.35,
+   "union_confirmed_by_osm_pct": 56.81,
+   "km_covered_by_union_pct": {
+    "official": 100.0,
+    "osm": 99.66,
+    "tiger": 99.62
+   },
+   "layer_order": null,
+   "radius_median_abs_diff_pct_vs_osm": 0.61,
+   "radius_within_10pct_vs_osm": 82.98,
+   "radius_median_abs_diff_pct_vs_single": 0.0,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 75.37,
+   "surface_km_pct_final": {
+    "paved": 46.82,
+    "unpaved": 37.7,
+    "unknown": 15.48
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "an input license is unstated (see sources table)"
+   ]
+  },
+  {
+   "state": "MN",
+   "name": "Minnesota",
+   "research_tier": "B",
+   "primary_source": "hpms",
+   "sources": [
+    "FHWA HPMS 2024 (ARNOLD geometry) (geometry, pd)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "allowed",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 312559,
+     "filled": 32412
+    },
+    "surface_from_hpms_tags": {
+     "unknown_before": 462876,
+     "filled": 25653
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 271634,
+     "filled": 0
+    },
+    "surface_by_class": {
+     "paved_by_class": 627
+    }
+   },
+   "build_seconds": 344.6,
+   "road_km": 302664.1,
+   "road_features": 492819,
+   "vertices_per_km": 17.88,
+   "coverage_vs_hpms": 0.626,
+   "curves": 281351,
+   "curves_warnable": 118793,
+   "eligible_official": null,
+   "eligible_hpms": 8838,
+   "eligible_osm_only": 66176,
+   "by_source": {
+    "hpms": {
+     "curves": 19037,
+     "warnable": 8838
+    },
+    "osm": {
+     "curves": 153030,
+     "warnable": 66176
+    },
+    "tiger": {
+     "curves": 109284,
+     "warnable": 43779
+    }
+   },
+   "eligible_other": 43779,
+   "peak_rss_mib": 3134.9,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 31106,
+   "osm_baseline_eligible": 71758,
+   "union_recall_of_single_pct": 65.27,
+   "union_recall_of_osm_pct": 94.85,
+   "union_recall_of_osm_vs_all_union_pct": 96.49,
+   "union_confirmed_by_osm_pct": 57.38,
+   "km_covered_by_union_pct": {
+    "osm": 100.0,
+    "hpms": 99.6,
+    "tiger": 99.65
+   },
+   "layer_order": {
+    "vertices_per_km": {
+     "osm": 14.12,
+     "hpms": 9.05
+    },
+    "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+   },
+   "radius_median_abs_diff_pct_vs_osm": 0.0,
+   "radius_within_10pct_vs_osm": 97.43,
+   "radius_median_abs_diff_pct_vs_single": 2.57,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 50.41,
+   "surface_km_pct_final": {
+    "paved": 32.65,
+    "unpaved": 43.59,
+    "unknown": 23.75
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 50.41% of curves",
+    "union covers 63% of HPMS public-road km"
+   ]
+  },
+  {
+   "state": "MO",
+   "name": "Missouri",
+   "research_tier": "B",
+   "primary_source": "hpms",
+   "sources": [
+    "FHWA HPMS 2024 (ARNOLD geometry) (geometry, pd)",
+    "OpenStreetMap via Geofabrik (surface_tags, odbl)",
+    "OpenStreetMap via Geofabrik (gap_geometry, odbl)",
+    "Census TIGER/Line roads 2025 (gap_geometry, pd)"
+   ],
+   "redistribution": "allowed",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 596104,
+     "filled": 28717
+    },
+    "surface_from_hpms_tags": {
+     "unknown_before": 671783,
+     "filled": 87358
+    },
+    "surface_from_tiger_tags": {
+     "unknown_before": 524266,
+     "filled": 0
+    },
+    "surface_by_class": {
+     "paved_by_class": 354
+    }
+   },
+   "build_seconds": 726.4,
+   "road_km": 323031.7,
+   "road_features": 749808,
+   "vertices_per_km": 26.77,
+   "coverage_vs_hpms": 0.675,
+   "curves": 513606,
+   "curves_warnable": 214273,
+   "eligible_official": null,
+   "eligible_hpms": 891,
+   "eligible_osm_only": 135828,
+   "by_source": {
+    "hpms": {
+     "curves": 7710,
+     "warnable": 891
+    },
+    "osm": {
+     "curves": 305706,
+     "warnable": 135828
+    },
+    "tiger": {
+     "curves": 200190,
+     "warnable": 77554
+    }
+   },
+   "eligible_other": 77554,
+   "peak_rss_mib": 5373.0,
+   "withheld_sources": [],
+   "tiger_county_vintage_exceptions": {},
+   "single_source_eligible": 5426,
+   "osm_baseline_eligible": 150083,
+   "union_recall_of_single_pct": 46.15,
+   "union_recall_of_osm_pct": 92.8,
+   "union_recall_of_osm_vs_all_union_pct": 95.08,
+   "union_confirmed_by_osm_pct": 65.21,
+   "km_covered_by_union_pct": {
+    "osm": 99.97,
+    "hpms": 99.41,
+    "tiger": 99.51
+   },
+   "layer_order": {
+    "vertices_per_km": {
+     "osm": 21.76,
+     "hpms": 14.21
+    },
+    "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+   },
+   "radius_median_abs_diff_pct_vs_osm": 0.0,
+   "radius_within_10pct_vs_osm": 97.77,
+   "radius_median_abs_diff_pct_vs_single": 7.41,
+   "pack_curves": null,
+   "pack_bytes": null,
+   "surface_known_share_pct": 19.39,
+   "surface_km_pct_final": {
+    "paved": 24.14,
+    "unpaved": 13.03,
+    "unknown": 62.82
+   },
+   "curve_inventory": null,
+   "arkansas_level": false,
+   "gaps_vs_arkansas_level": [
+    "surface known on only 19.39% of curves",
+    "union covers 68% of HPMS public-road km"
+   ]
+  }
+ ]
+}

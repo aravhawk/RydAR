@@ -116,13 +116,29 @@
   }
  },
  "flags": {
+  "warnable": 208018,
+  "warnable_by_source": {
+   "official": {
+    "curves": 309490,
+    "warnable": 190085
+   },
+   "osm": {
+    "curves": 59239,
+    "warnable": 11957
+   },
+   "tiger": {
+    "curves": 39469,
+    "warnable": 5976
+   }
+  },
   "curves": 408198,
   "closed_loop": 12288,
   "sparse_vertices": 157435,
   "lt50ft": 17076,
   "ramp_like": 75,
   "private_class": 47599,
-  "surface_known_share_pct": 84.45
+  "surface_known_share_pct": 84.45,
+  "single_source_warnable": 190085
  },
  "pack": null,
  "validation": {
@@ -134,12 +150,12 @@
    "surface_known_share_a_pct": 100.0,
    "surface_known_share_b_pct": 84.45,
    "app_eligible_both": {
-    "single_curves": 214541,
-    "union_curves": 233979,
+    "single_curves": 190085,
+    "union_curves": 208018,
     "single_recalled_by_union_pct": 100.0,
-    "union_confirmed_by_single_pct": 91.71,
+    "union_confirmed_by_single_pct": 91.39,
     "radius_agreement": {
-     "pairs": 214541,
+     "pairs": 190085,
      "median_abs_diff_ft": 0.0,
      "median_abs_diff_pct": 0.0,
      "within_10pct": 99.94,
@@ -147,11 +163,11 @@
      "median_ratio_b_over_a": 1.0
     },
     "surface_agreement_known_both": {
-     "pairs": 214539,
+     "pairs": 190084,
      "agree_pct": 99.99
     }
    },
-   "seconds": 51.7
+   "seconds": 58.5
   },
   "union_vs_osm": {
    "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
@@ -161,20 +177,20 @@
    "surface_known_share_b_pct": 84.45,
    "app_eligible_both": {
     "osm_curves": 220932,
-    "union_curves": 233979,
-    "osm_recalled_by_union_pct": 76.83,
-    "union_confirmed_by_osm_pct": 72.44,
+    "union_curves": 208018,
+    "osm_recalled_by_union_pct": 72.91,
+    "union_confirmed_by_osm_pct": 77.31,
     "radius_agreement": {
-     "pairs": 169738,
-     "median_abs_diff_ft": 2.04,
-     "median_abs_diff_pct": 1.23,
-     "within_10pct": 90.4,
-     "within_20pct": 95.93,
+     "pairs": 161079,
+     "median_abs_diff_ft": 2.02,
+     "median_abs_diff_pct": 1.2,
+     "within_10pct": 90.84,
+     "within_20pct": 96.11,
      "median_ratio_b_over_a": 1.0
     },
     "surface_agreement_known_both": {
-     "pairs": 31461,
-     "agree_pct": 97.12
+     "pairs": 30561,
+     "agree_pct": 97.43
     }
    },
    "a_eligible_vs_b_all": {
@@ -195,7 +211,7 @@
      "agree_pct": 96.77
     }
    },
-   "seconds": 107.4
+   "seconds": 96.5
   },
   "osm_curves_total": 336978
  },
@@ -377,8 +393,95 @@
    "finished": "2026-11-29T22:24:16Z"
   },
   "validate": {
-   "seconds": 243.3,
-   "finished": "2026-11-29T22:28:20Z"
+   "seconds": 155.8,
+   "finished": "2026-11-30T02:40:30Z"
   }
+ },
+ "curve_inventory": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "ours",
+  "b": "inventory",
+  "surface_known_share_a_pct": 84.45,
+  "surface_known_share_b_pct": 0.0,
+  "app_eligible_both": {
+   "ours_curves": 208018,
+   "inventory_curves": 48569,
+   "ours_recalled_by_inventory_pct": 16.62,
+   "inventory_confirmed_by_ours_pct": 69.55,
+   "radius_agreement": {
+    "pairs": 34578,
+    "median_abs_diff_ft": 62.15,
+    "median_abs_diff_pct": 23.36,
+    "within_10pct": 18.3,
+    "within_20pct": 42.23,
+    "median_ratio_b_over_a": 1.2284
+   },
+   "surface_agreement_known_both": {
+    "pairs": 0,
+    "agree_pct": null
+   }
+  },
+  "seconds": 19.4,
+  "by_source": {
+   "official": {
+    "ours_curves": 190085,
+    "inventory_curves": 48569,
+    "ours_recalled_by_inventory_pct": 18.18,
+    "inventory_confirmed_by_ours_pct": 69.52,
+    "radius_agreement": {
+     "pairs": 34558,
+     "median_abs_diff_ft": 62.16,
+     "median_abs_diff_pct": 23.36,
+     "within_10pct": 18.31,
+     "within_20pct": 42.24,
+     "median_ratio_b_over_a": 1.2284
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   },
+   "osm": {
+    "ours_curves": 11957,
+    "inventory_curves": 48569,
+    "ours_recalled_by_inventory_pct": 0.08,
+    "inventory_confirmed_by_ours_pct": 0.02,
+    "radius_agreement": {
+     "pairs": 9,
+     "median_abs_diff_ft": 60.81,
+     "median_abs_diff_pct": 30.95,
+     "within_10pct": 11.11,
+     "within_20pct": 22.22,
+     "median_ratio_b_over_a": 1.3095
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   },
+   "tiger": {
+    "ours_curves": 5976,
+    "inventory_curves": 48569,
+    "ours_recalled_by_inventory_pct": 0.18,
+    "inventory_confirmed_by_ours_pct": 0.02,
+    "radius_agreement": {
+     "pairs": 11,
+     "median_abs_diff_ft": 60.06,
+     "median_abs_diff_pct": 30.89,
+     "within_10pct": 18.18,
+     "within_20pct": 45.45,
+     "median_ratio_b_over_a": 1.1259
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   }
+  },
+  "state": "KY",
+  "inventory": "KYTC HIS Horizontal Curves (degree of curve, state-maintained system)",
+  "inventory_url": "https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/Horizontal_Curves_Public/FeatureServer/85",
+  "inventory_curves_under_600ft": 48928,
+  "seconds_total": 66.8
  }
 }

@@ -203,7 +203,7 @@
      "agree_pct": 99.74
     }
    },
-   "seconds": 27.3
+   "seconds": 23.3
   },
   "union_vs_osm": {
    "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
@@ -247,7 +247,7 @@
      "agree_pct": 98.25
     }
    },
-   "seconds": 86.2
+   "seconds": 92.6
   },
   "osm_curves_total": 473202
  },
@@ -448,8 +448,8 @@
    "finished": "2026-11-29T23:28:50Z"
   },
   "validate": {
-   "seconds": 251.9,
-   "finished": "2026-11-29T23:33:03Z"
+   "seconds": 116.8,
+   "finished": "2026-11-30T02:48:34Z"
   }
  }
 }
