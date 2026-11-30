@@ -33,19 +33,32 @@ final class DashAbstainTests: XCTestCase {
         super.tearDown()
     }
 
-    func testTheFlagIsOffByDefaultAndTheKeyIsStable() {
+    func testTheFlagIsOnByDefaultAndTheKeyIsStable() {
         XCTAssertEqual(DashModelPreference.key, "rydar.dashModelV2")
-        XCTAssertFalse(DashModelPreference.isOn)
-        XCTAssertEqual(DashModelPreference.abstain(), .off)
-    }
-
-    func testTurningTheFlagOnWithoutTheV2PackageChangesNothing() throws {
-        UserDefaults.standard.set(true, forKey: DashModelPreference.key)
         XCTAssertTrue(DashModelPreference.isOn)
         XCTAssertEqual(DashModelPreference.abstain(), DashModelPreference.isBundled() ? .v2 : .off)
-        if !DashModelPreference.isBundled() {
-            XCTAssertNoThrow(try DashCamera.loadBundled(useV2: true))
-        }
+    }
+
+    func testTurningTheFlagOffGoesBackToTheFirstModelWithoutAbstaining() {
+        UserDefaults.standard.set(false, forKey: DashModelPreference.key)
+        XCTAssertFalse(DashModelPreference.isOn)
+        XCTAssertEqual(DashModelPreference.abstain(), .off)
+        XCTAssertNoThrow(try DashCamera.loadBundled(useV2: false))
+    }
+
+    func testTheBundledModelLoadsWhenItIsInThePackage() throws {
+        guard DashModelPreference.isBundled() else { return }
+        XCTAssertNoThrow(try DashCamera.loadBundled(useV2: true))
+    }
+
+    func testCreditsNameRSCDOnlyForTheModelTrainedOnIt() {
+        let best = DashCredits.entries(for: .best).map(\.id)
+        let cleared = DashCredits.entries(for: .clearedOnly).map(\.id)
+        XCTAssertTrue(best.contains("rscd"))
+        XCTAssertFalse(cleared.contains("rscd"))
+        XCTAssertEqual(Set(best).subtracting(["rscd"]), Set(cleared))
+        XCTAssertTrue(DashCredits.entries(for: .best).first { $0.id == "rscd" }!.terms.contains("10.1109/TITS.2023.3264588"))
+        XCTAssertEqual(DashModelChoice.bundled.trainedOnRSCD, best.contains("rscd"))
     }
 
     func testFramesBelowTheThresholdCastNoVote() {

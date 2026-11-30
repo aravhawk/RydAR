@@ -16,16 +16,17 @@ enum DashPreference {
     }
 }
 
-/// Second dash model. Off unless `rydar.dashModelV2` is set, and there is no screen for it. A missing key is off.
-/// With the flag on and `RoadSurfaceV2.mlmodelc` in the bundle, the camera loads it instead of `RoadSurface` and
-/// turns on abstaining (`DashAbstain.v2`). Without the file the flag does nothing and the shipped model runs
-/// exactly as before.
+/// Second dash model (`DashModelChoice.bundled`). On unless `rydar.dashModelV2` is set to false, and there is no
+/// screen for it. A missing key is on. With the flag on and `RoadSurfaceV2.mlmodelc` in the bundle, the camera
+/// loads it instead of `RoadSurface` and turns on abstaining (`DashAbstain.v2`). With the flag off, or without
+/// the file, the first model (`RoadSurface`) runs exactly as before, which is the fallback.
 enum DashModelPreference {
     static let key = "rydar.dashModelV2"
     static let resource = "RoadSurfaceV2"
 
     static var isOn: Bool {
-        UserDefaults.standard.bool(forKey: key)
+        guard UserDefaults.standard.object(forKey: key) != nil else { return true }
+        return UserDefaults.standard.bool(forKey: key)
     }
 
     static func isBundled(_ bundle: Bundle = .main) -> Bool {
