@@ -2,7 +2,17 @@
 
 The unit matrix, unsigned Release archive and bundled-model parity passed. The UI harness ran on hosted simulators and produced screenshots and drive traces, but not all UI scenarios passed.
 
-## Final integration run
+## Latest integration run: onboarding controls above the Continue bar
+
+[Run 46495689447](https://github.com/aravhawk/rydar/actions/runs/46495689447) on `94cf45f` passed both screenshot matrices (8/8 each), Haden, all six unit jobs, the unsigned Release archive, and both Core ML checks. Three UI assertions remained red:
+
+- **First-launch Continue (flows 15 passed, 1 failed, 1 skipped):** Continue stayed disabled after the test tapped a tire choice; likely a harness hit-target issue, not a confirmed app bug. On a clean iPhone, choose “Not sure,” verify Continue enables, then relaunch and check km/h persistence.
+- **Oklahoma grouping (drives 8/9):** A downloaded-pack drive spoke one grouped 15 mph cue instead of separate 15 and 16 mph cues. This is a simulator replay/reference mismatch; the grouped 15 mph is the more conservative advice. With a passenger observing on a real phone, check cue timing, spoken range and speed on comparable nearby bends.
+- **Study consent (study 1/2):** The consent sheet did not open after one run's test tap; the logged switch frame extended to the bottom of the viewport, consistent with a harness hit-target miss. On a study-enabled iPhone build, scroll the switch fully into view and verify tapping it opens consent.
+
+This run predates [PR #33](https://github.com/aravhawk/rydar/pull/33). That change computes and rounds up the spoken group's coverage range; it changes neither which curves group nor the advisory speed, so it does not explain the Oklahoma grouping. The separate Haden grouped-coverage investigation is in [WS21](ws21-haden.md).
+
+## Pre-clearance integration run
 
 On `06312ac`, [companion CI 46480677130](https://github.com/aravhawk/rydar/actions/runs/46480677130) passed. [WS18 run 46480677057](https://github.com/aravhawk/rydar/actions/runs/46480677057) passed 439 tests on each of six simulator configurations, with no unit failures or skips. The unsigned Release and both Core ML parity checks passed.
 

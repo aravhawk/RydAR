@@ -152,9 +152,15 @@ Mac test command: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcod
 
 ## WS18: hosted Mac and iOS simulator
 
-The final [hosted macOS run](https://github.com/aravhawk/rydar/actions/runs/46480677057) passed 439 iOS tests on each of six small/large simulator combinations (iOS 17.5, 18.6, 26.5), plus the unsigned Release archive and parity for both bundled models. The two-model archive measured 114.45 MB uncompressed and 51.81 MB in an IPA-like zip in [run 46393083285](https://github.com/aravhawk/rydar/actions/runs/46393083285).
+The [latest hosted macOS run, 46495689447](https://github.com/aravhawk/rydar/actions/runs/46495689447), passed all six small/large simulator jobs (iOS 17.5, 18.6, 26.5), the unsigned Release archive, both Core ML checks, both screenshot matrices (8/8 each), and Haden. The two-model archive measured 114.45 MB uncompressed and 51.81 MB in an IPA-like zip in [run 46393083285](https://github.com/aravhawk/rydar/actions/runs/46393083285).
 
-UI coverage is partial: flows 15 passed, 1 failed and 1 skipped; drives 8/9, study 2/2, and screenshot tours 6/8 on each device. The residual failures are first-launch km/h persistence, Haden's missing standalone 17 mph speech during grouped playback, and four largest-text location flows. Oklahoma download, drive and deletion passed. See [the WS18 report](results/ws18-mac-ci.md), [machine-readable results](results/ws18-mac-ci.json), and [the Mac and iPhone checklist](MAC_CHECKLIST.md) for evidence and on-device follow-up.
+Three UI assertions remained red in run 46495689447:
+
+- **First-launch Continue:** It stayed disabled after the automated tire tap, likely a harness hit-target issue. On a clean iPhone, choose “Not sure” and check that Continue enables.
+- **Oklahoma:** Simulated playback grouped the warnings at the more conservative 15 mph instead of separate 15 and 16 mph cues. Verify cue timing, speed and range on a real phone with a passenger observing. This run predates PR #33, which changes spoken range, not group membership.
+- **Study consent:** The consent sheet did not appear on one run, with the switch at the viewport edge. On a study-enabled iPhone, bring the switch fully into view and check that it opens consent.
+
+See [the WS18 report](results/ws18-mac-ci.md) and [the Mac and iPhone checklist](MAC_CHECKLIST.md) for evidence and on-device follow-up.
 
 ## Limitations (honest list)
 

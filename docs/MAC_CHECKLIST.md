@@ -19,9 +19,11 @@ WS19 ran everything else on a real Mac (Xcode 27.2, iOS 27.2 simulators, Apple s
 
 ## Known simulator limitations to retest on a phone
 
-- **First-launch units:** Select km/h, finish onboarding, relaunch without resetting data, and check Settings → Use metric. In the hosted UI test the persisted preference stayed imperial after the automated tap. Verify whether a direct tap on the segmented Picker writes the preference.
-- **Location at Largest Accessibility Text:** In both English and Spanish, scroll onboarding to the location row, grant location, then confirm Start trip is enabled on Home. Four hosted tours still reached Home without a grant.
-- **Haden warning sequence (safety follow-up):** With a passenger observing, verify the time and content of the curve warning, especially at the beginning of the group. One complete simulator trace spoke grouped 10 mph, then 13 and 12 mph, without a standalone 17 mph warning. Simulator grouping and timing do not establish what happens on the road.
+These three cases remained red in [hosted run 46495689447](https://github.com/aravhawk/rydar/actions/runs/46495689447); both largest-text screenshot matrices and Haden passed in that run.
+
+- **First-launch Continue:** The automated tire tap likely missed. On a clean iPhone, select km/h, choose “Not sure,” check that Continue enables, then finish onboarding and verify Settings → Use metric after relaunch.
+- **Oklahoma grouped cue:** The simulator spoke a grouped 15 mph warning, more conservative than the separate 15 and 16 mph reference. Download the pack and, with a passenger observing, check warning timing, speed and spoken range on comparable nearby bends. PR #33 did not change group membership and was not in this run.
+- **Study consent:** The switch was at the viewport edge when the simulator test missed consent on one run. In a study-enabled build, scroll it fully into view and check that enabling it opens consent.
 
 ## Your Apple account and certificates
 
