@@ -83,10 +83,13 @@ def variants(cache: Path) -> dict[str, dict]:
         "b_repvit_m09": backbone("repvit_m0_9.dist_450e_in1k", "RepViT-M0.9"),
         "b_convnext_atto": backbone("convnext_atto.d2_in1k", "ConvNeXt-Atto", "5e-4"),
         "b_edgenext_xxs": backbone("edgenext_xx_small.in1k", "EdgeNeXt-XXS"),
+        "c3_cleared_convnext": {"args": [*cleared, *evals, *base, "--backbone", "convnext_atto.d2_in1k", "--epochs", "40", "--lr", "5e-4"], "group": "C", "license": "CLEARED", "note": "cleared only, ConvNeXt-Atto backbone"},
+        "c4_cleared_edgenext": {"args": [*cleared, *evals, *base, "--backbone", "edgenext_xx_small.in1k", "--epochs", "40", "--lr", "1e-3"], "group": "C", "license": "CLEARED", "note": "cleared only, EdgeNeXt-XXS backbone"},
         "t1_teacher_mixed": {"args": [*mixed, *evals, *base, "--backbone", "tf_efficientnetv2_s.in21k_ft_in1k", "--epochs", "12", "--lr", "5e-4"], "group": "B", "license": "RSCD", "note": "big teacher (EfficientNetV2-S), mixed data; not for the app"},
         "s1_student_kd_mixed": {"args": [*mixed, *evals, *base, "--epochs", "20", "--teacher", "{OUT}/t1_teacher_mixed.pt", "--kd-alpha", "0.5"], "group": "B", "license": "RSCD", "note": "MobileNetV4-Conv-Small student distilled from t1 on mixed data"},
         "t2_teacher_cleared": {"args": [*cleared, *evals, *base, "--backbone", "tf_efficientnetv2_s.in21k_ft_in1k", "--epochs", "30", "--lr", "5e-4"], "group": "B", "license": "CLEARED", "note": "big teacher on cleared data only"},
         "s2_student_kd_cleared": {"args": [*cleared, *evals, *base, "--epochs", "40", "--teacher", "{OUT}/t2_teacher_cleared.pt", "--kd-alpha", "0.5"], "group": "B", "license": "CLEARED", "note": "student distilled from t2; RSCD-free"},
+        "s3_student_convnext_kd_cleared": {"args": [*cleared, *evals, *base, "--backbone", "convnext_atto.d2_in1k", "--epochs", "40", "--lr", "5e-4", "--teacher", "{OUT}/t2_teacher_cleared.pt", "--kd-alpha", "0.5"], "group": "C", "license": "CLEARED", "note": "ConvNeXt-Atto student distilled from the cleared teacher t2 (RSCD-free)"},
     }
 
 
