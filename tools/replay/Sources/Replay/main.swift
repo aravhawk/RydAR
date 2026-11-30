@@ -340,7 +340,18 @@ func summary(_ times: [Double]) -> [String: Any] {
 func openStores(_ options: [String: String]) throws -> (old: any CurveStore, new: any CurveStore) {
     guard let oldPath = options["old"] else { fatalError("--old and --compact or --rydu required") }
     let old = try SQLiteCurveStore(databaseURL: URL(fileURLWithPath: oldPath))
-    if let path = options["rydu"] { return (old, try RydUStore(fileURL: URL(fileURLWithPath: path))) }
+    if let path = options["rydu"] {
+        let national = try RydUStore(fileURL: URL(fileURLWithPath: path))
+        if let legacyPath = options["arkansas-legacy"], let outlinePath = options["arkansas-outline"] {
+            let legacy = try SQLiteCurveStore(databaseURL: URL(fileURLWithPath: legacyPath))
+            guard let outline = CoverageRegion.decode(try Data(contentsOf: URL(fileURLWithPath: outlinePath))) else {
+                fatalError("Cannot decode Arkansas outline")
+            }
+            return (OfflineNationalCurveStore(arkansas: legacy, national: old, arkansasRegion: outline),
+                    OfflineNationalCurveStore(arkansas: legacy, national: national, arkansasRegion: outline))
+        }
+        return (old, national)
+    }
     guard let newPath = options["compact"] else { fatalError("--old and --compact or --rydu required") }
     return (old, try CompactCurveStore(fileURL: URL(fileURLWithPath: newPath)))
 }
