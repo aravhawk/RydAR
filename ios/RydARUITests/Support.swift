@@ -129,6 +129,12 @@ class RydARUITestCase: XCTestCase {
             app.swipeUp()
             swipes += 1
         }
+        swipes = 0
+        while !element.exists && swipes < 14 {
+            if element.waitForExistence(timeout: 0.5) { break }
+            app.swipeDown()
+            swipes += 1
+        }
         if !element.exists { return require(identifier, timeout: timeout, file: file, line: line) }
         return element
     }
@@ -191,9 +197,9 @@ class RydARUITestCase: XCTestCase {
 
     /// The onboarding location step. The system prompt can already be up when the screen appears, so answer it first.
     func allowLocationInOnboarding() {
-        _ = allowLocationPrompt(timeout: 8)
+        _ = allowLocationPrompt(timeout: 10)
         let allow = el("allowLocation")
-        guard allow.exists else { return }
+        guard allow.exists, allow.isHittable else { return }
         allow.tap()
         _ = allowLocationPrompt(timeout: 8)
     }

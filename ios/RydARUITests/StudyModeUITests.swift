@@ -30,11 +30,20 @@ final class StudyModeUITests: RydARUITestCase {
         try XCTSkipUnless(Env.study, "STUDY_ENABLED is not set for this build")
         openSettings()
         reveal("studyMode")
+        pause(1)
         flip("studyMode")
-        if !el("studyConsentConfirm").waitForExistence(timeout: 5) {
+        var attempts = ["edge"]
+        if !el("studyConsentConfirm").waitForExistence(timeout: 4) {
+            attempts.append("centre")
             el("studyMode").tap()
         }
-        require("studyConsentConfirm", timeout: 15)
+        if !el("studyConsentConfirm").waitForExistence(timeout: 4) {
+            attempts.append("switch")
+            app.switches["studyMode"].firstMatch.tap()
+        }
+        snap("study-after-toggle")
+        XCTAssertTrue(el("studyConsentConfirm").waitForExistence(timeout: 10),
+                      "The consent sheet never opened after \(attempts). studyMode value: \(el("studyMode").value ?? "nil"), type \(el("studyMode").elementType.rawValue), frame \(el("studyMode").frame)")
         snap("study-consent")
         XCTAssertFalse(el("studyConsentAgree").isEnabled, "Agree must stay off until the confirmation switch is on")
         flip("studyConsentConfirm")

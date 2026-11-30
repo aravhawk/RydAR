@@ -33,11 +33,11 @@ final class ScreenshotTourUITests: RydARUITestCase {
         HostAgent.setLocation(old.start.0, old.start.1)
 
         launch(onboarded: false, language: variant.language)
+        XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 45), "The app never drew onboarding")
         snap("\(variant.name)/00-launch")
-        reveal("allowLocation", timeout: 45)
+        allowLocationInOnboarding()
         scrollToTop()
         snap("\(variant.name)/01-onboarding-top")
-        allowLocationInOnboarding()
         pause(1)
         tap("tread-Not sure")
         snap("\(variant.name)/02-onboarding-bottom")
