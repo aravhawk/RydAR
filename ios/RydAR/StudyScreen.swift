@@ -119,13 +119,6 @@ struct StudySettingsSection: View {
             ))
             .disabled(store == nil)
             .accessibilityIdentifier("studyMode")
-        } header: {
-            Text("Research").textCase(nil)
-        } footer: {
-            Text(store == nil
-                 ? "Study storage is not available on this iPhone."
-                 : "Off by default. Saves speeds on this iPhone only, and some trips mute curve warnings. Changes apply from the next trip.")
-        }
             .sheet(isPresented: $showConsent) {
                 StudyConsentView(
                     onAgree: {
@@ -150,6 +143,13 @@ struct StudySettingsSection: View {
             }
             .onAppear(perform: refresh)
             .onChange(of: enabled) { _, _ in refresh() }
+        } header: {
+            Text("Research").textCase(nil)
+        } footer: {
+            Text(store == nil
+                 ? "Study storage is not available on this iPhone."
+                 : "Off by default. Saves speeds on this iPhone only, and some trips mute curve warnings. Changes apply from the next trip.")
+        }
         if enabled && settings.hasConsented {
             Section {
                 Picker("Warnings", selection: $modeRaw) {

@@ -47,7 +47,6 @@ struct HomeScreen: View {
                     }
                     if MultiStateFlag.isEnabled(), !OfflineUSFlag.isActive(), readiness.readiness == .outsideArkansas {
                         StatePackPrompt(controller: statePacks, coordinate: readiness.coordinate)
-                            .task { await statePacks.refresh() }
                     }
                     if tread?.replaceBeforeDriving == true {
                         Text("Replace your tires before driving.")
@@ -81,6 +80,10 @@ struct HomeScreen: View {
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .task(id: readiness.readiness == .outsideArkansas) {
+            guard MultiStateFlag.isEnabled(), !OfflineUSFlag.isActive(), readiness.readiness == .outsideArkansas else { return }
+            await statePacks.refresh()
+        }
         .onAppear { readiness.refresh() }
         .onChange(of: statePacks.installed) { _, _ in readiness.refresh() }
         .onDisappear { readiness.stop() }
