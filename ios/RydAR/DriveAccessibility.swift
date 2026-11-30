@@ -98,7 +98,12 @@ struct WarningBanner: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity)
-        .background(DrivePalette.bannerBackground.color.opacity(pulse ? 0.78 : 1))
+        .background {
+            ZStack {
+                Color(.systemBackground)
+                DrivePalette.bannerBackground.color.opacity(pulse ? 0.78 : 1)
+            }
+        }
         .onAppear {
             guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 0.25).repeatCount(5, autoreverses: true)) {
