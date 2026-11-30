@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sqlite3
 import sys
 import time
@@ -26,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import download  # noqa: E402
 import states  # noqa: E402
 
-WORK = download.WORK
+WORK = Path(os.environ.get("RYDAR_PACK_WORK", download.WORK))
 ELIGIBLE = "quality_flags = '' AND closed_loop = 0 AND radius_ft >= 50"
 COLUMNS = ("id, county, road_name, surface, radius_ft, deflection_deg, length_m, rd_class, rd_design, turn_dir, "
            "closed_loop, quality_flags, osm_maxspeed, lat, lon, min_lat, max_lat, min_lon, max_lon, coordinates_json")

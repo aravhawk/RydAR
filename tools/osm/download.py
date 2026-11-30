@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import json
 import sys
 import time
@@ -18,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import states  # noqa: E402
 
-WORK = Path.home() / ".capy" / "work" / "ws3"
+WORK = Path(os.environ.get("RYDAR_OSM_WORK", Path.home() / ".capy" / "work" / "ws3"))
 CENSUS = "https://www2.census.gov/geo/tiger/GENZ2023/shp"
 BOUNDARIES = ["cb_2023_us_county_500k", "cb_2023_us_state_500k"]
 

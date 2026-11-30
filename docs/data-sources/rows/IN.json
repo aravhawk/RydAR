@@ -1,0 +1,82 @@
+{
+ "state": "IN",
+ "name": "Indiana",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "INDOT Roads & Highways LRS event: Pavement Surface Type (LRSE_Surface_Type)",
+  "publisher": "Indiana Department of Transportation (INDOT), Road Inventory Group",
+  "landing_url": "https://gis.indot.in.gov/ro/rest/services/RAH_GIO_Collaboration/LRSE_Surface_Type/FeatureServer",
+  "endpoint_url": "https://gis.indot.in.gov/ro/rest/services/RAH_GIO_Collaboration/LRSE_Surface_Type/FeatureServer/10",
+  "format": "ArcGIS FeatureServer layer (polyline LRS events with geometry)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly) plus groupByFieldsForStatistics on SURFACE_TYPE"
+  },
+  "license": {
+   "stated": false,
+   "text": "No license. Layer metadata only carries a disclaimer: \"This product is distributed \\\"AS-IS\\\" without warranties of any kind ... These data are intended for use only at the published scale or smaller and are for reference purposes only.\"",
+   "source_url": "https://gis.indot.in.gov/ro/rest/services/RAH_GIO_Collaboration/LRSE_Surface_Type/MapServer/10/metadata"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 166,846 features, so about 84 requests. No file download found.",
+  "feature_count": 166846,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Sum of Shape__Length over all events is about 165,100 km (102,600 mi; UTM 16N metres), in line with Indiana's ~97,000 public-road miles; sampled ROUTE_IDs are county/city routes (e.g. 52907100501000001). The companion INDOT route network (DOT/AGOL_Routes, 186,017 routes) has JURISDICTION 5 = 73,817 and 3 = 63,315 routes (city and county), so the LRS spans local roads."
+  },
+  "vertex_density": {
+   "median_spacing_m": 22,
+   "vertices_per_km": 15.8,
+   "sample_km": 319.8,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "SURFACE_TYPE",
+   "values": "Coded domain; counts (length km): A Asphalt 144,936 (146,599), G Gravel 6,843 (13,435), C Concrete 6,753 (1,374), P JCP 3,468 (2,394), X CRC 3,189 (308), F Full depth asphalt 1,171 (431), D Dirt 233 (267), B Brick 180 (31), Z Other 61 (45), O/R/S/J <5 each, null 1. Unpaved = G, D."
+  },
+  "fields": {
+   "name": null,
+   "class": null,
+   "speed_limit": null,
+   "oneway": null,
+   "other": "ROUTE_ID, FROM_MEASURE, TO_MEASURE, FROM_DATE/TO_DATE (all current), EVENT_ID; names/jurisdiction come from the route network (DOT/AGOL_Routes ROUTE_NAME, JURISDICTION) and speed from LRSE_Speed_Limits by ROUTE_ID"
+  },
+  "updated": "max DATE_EDITED 2026-11-24 (epoch 1795546294000); classification from 2014 Pathway sensor data and Road Inventory records, QC'd on 2016 imagery."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + IndianaMap Road Centerlines 2025 + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain HPMS has surface_type on 96.2% of Indiana local miles (national.hpms.by_state_2024), so it is a near-complete surface-bearing fallback; IndianaMap NG911 centerlines give current names/addresses."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "gis.indot.in.gov/ro RAH_GIO_Collaboration (69 LRSE services, no curve layer), DOT/RO_RandH_Organization_Default (66 layers incl. Grade 180, no horizontal curve), gis.indot.in.gov/rh Roads_and_Highways folder; ArcGIS Online search 'INDOT horizontal curves' (0 hits)."
+ },
+ "recommendation": "Use the INDOT LRSE_Surface_Type events (all public roads, coded SURFACE_TYPE) as primary, joining names/jurisdiction by ROUTE_ID from DOT/AGOL_Routes; fall back to HPMS 2024 (96% local surface coverage) and OSM for private roads.",
+ "extra_sources": [
+  {
+   "name": "IndianaMap Road Centerlines of Indiana 2025 (IGIO Data Harvest, NG911 schema)",
+   "url": "https://gisdata.in.gov/server/rest/services/Hosted/Road_Centerlines_of_Indiana_2025/FeatureServer/0",
+   "http_status": 200,
+   "note": "569,734 features, roadclass/oneway/speedlimit/st_name, no surface; 22.6 m median vertex spacing; licenseInfo: 'It is requested, but not required, that the Indiana GIS Data Harvest Program be cited' plus AS-IS warranty disclaimer (item 1e36a103dbd04e1d8ca21f1b765a0244, 'Current' alias service)."
+  },
+  {
+   "name": "INDOT route network (AGOL_Routes)",
+   "url": "https://gis.indot.in.gov/ro/rest/services/DOT/AGOL_Routes/FeatureServer/0",
+   "http_status": 200,
+   "note": "186,017 routes with ROUTE_ID, ROUTE_NAME, JURISDICTION; layers 3 County Roads (63,315) and 4 City Streets (73,817)."
+  },
+  {
+   "name": "INDOT RO_RandH_Organization_Default Surface Type",
+   "url": "https://gis.indot.in.gov/ro/rest/services/DOT/RO_RandH_Organization_Default/FeatureServer/330",
+   "http_status": 200,
+   "note": "Same surface event in the full R&H read-only service (also Speed Limits 315, Lane 185, Grade 180)."
+  }
+ ],
+ "notes": "The surface layer is an LRS event layer that carries its own geometry, so it can be used directly as a centerline; it has no name/class fields, so join ROUTE_ID to the route network. Surface classes date from 2014 sensor data plus road-inventory records; local gravel/dirt totals ~13,700 km. No license is stated."
+}

@@ -1,0 +1,79 @@
+{
+ "state": "HI",
+ "name": "Hawaii",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "Hawaii Statewide GIS county road centerlines (Oahu, Kauai, Maui, Hawaii County)",
+  "publisher": "Hawaii Statewide GIS Program (Office of Planning and Sustainable Development), compiled from City & County of Honolulu (HoLIS), County of Kauai, Maui County and County of Hawaii",
+  "landing_url": "https://geoportal.hawaii.gov",
+  "endpoint_url": "https://geodata.hawaii.gov/arcgis/rest/services/Transportation/MapServer/3",
+  "format": "ArcGIS MapServer layers 3 (Oahu), 4 (Kauai), 5 (Maui), 6 (Hawaii County), query enabled",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly and groupByFieldsForStatistics, arcgis_probe.py on layers 3 and 6"
+  },
+  "license": {
+   "stated": true,
+   "text": "Maui layer item: \"State of Hawaii Terms of Use. The contents of this web page are public domain and to the extent indicated otherwise in the Terms of Use, are exempt from Terms of Use policy restrictions. There are no expressed warranties ...\" Oahu layer item (HoLIS): \"Information contained in these files is derived from public records that are constantly undergoing change. The City and County of Honolulu does not guarantee the positional or thematic accuracy of the data ...\" (disclaimer, no grant).",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/b1e6ce93bf4c4bbcae792a1898a29b32?f=json"
+  },
+  "bulk_download": "maxRecordCount 5000 with resultOffset pagination on each layer; Oahu 27,249, Kauai 4,354, Maui 7,071, Hawaii County 13,821 = 52,495 features (about 12 requests). Hawaii Statewide GIS geoportal offers shapefile downloads.",
+  "feature_count": 52495,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Kauai: 'centerlines of all roadways or carriageways'; Oahu: 'Street network of Oahu, contains both non-military and military streets' used by first responders. Oahu owner field: CITY 12,252, FED 5,589, VARIOUS 3,270, STATE 2,958, PRIVATE 2,461; Maui ownership: COUNTY 2,809, STATE 942, private developers etc. Includes private roads."
+  },
+  "vertex_density": {
+   "median_spacing_m": 6.3,
+   "vertices_per_km": 58.8,
+   "sample_km": 48.3,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100 on Oahu (layer 3); Hawaii County (layer 6) is much coarser: 53.5 m / 10.8 per km over 126.1 km"
+  },
+  "surface": null,
+  "fields": {
+   "name": "fullname (all four layers)",
+   "class": "street_cla (Oahu), roadclass (Kauai, Maui), class (Hawaii County)",
+   "speed_limit": null,
+   "oneway": "oneway (Oahu), onewaydir (Kauai, Maui)",
+   "other": "owner/ownedby/ownership, maintainer/maintby, address ranges; schemas differ per county"
+  },
+  "updated": "Oahu Aug 2024, Kauai Nov 2023, Maui Apr 2025, Hawaii County Feb 2024 (per layer descriptions)"
+ },
+ "fallback": {
+  "name": "HDOT HPMS 2024 roads (layer 12) + HPMS 2024 + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "HPMS 2024 codes surface on 79.2 of 2,985 HI local miles (2.7%); OSM is the only real surface source and fills consistent schema across islands."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "geodata.hawaii.gov Transportation MapServer (18 layers), ArcGIS Online search 'HDOT highway' (HDOT_Highways, HiDOT Pavement Condition, bikeways, crosswalks): no curve layer. HPMS curves_a..f cover 1,655 HI miles (sample panel)."
+ },
+ "recommendation": "Union the four county centerlines for authoritative names/ownership, but keep OSM as primary for geometry consistency and surface, since no Hawaii source carries surface.",
+ "extra_sources": [
+  {
+   "name": "HDOT HPMS Roads 2024 (Statewide GIS)",
+   "url": "https://geodata.hawaii.gov/arcgis/rest/services/Transportation/MapServer/12",
+   "http_status": 200,
+   "note": "2,075 HPMS sections: State Highway 1,051, County Highway 970; f_system, ownership, through_lanes, no surface."
+  },
+  {
+   "name": "HDOT Highways",
+   "url": "https://services3.arcgis.com/GPze4jrbeEtsh6t6/arcgis/rest/services/HDOT_Highways/FeatureServer",
+   "http_status": 200,
+   "note": "State highways only."
+  },
+  {
+   "name": "HiDOT Pavement Condition",
+   "url": "https://services.arcgis.com/HQ0xoN0EzDPBOEci/arcgis/rest/services/HiDOT_Pavement_Condition_Vw/FeatureServer",
+   "http_status": null,
+   "note": "State highways only; not probed."
+  }
+ ],
+ "notes": "Not a single statewide schema: four county datasets republished by the State GIS Program with different field names and vintages; Hawaii County geometry is coarse (10.8 vertices/km). Licenses differ by county (Maui: State public-domain terms; Oahu: HoLIS disclaimer)."
+}

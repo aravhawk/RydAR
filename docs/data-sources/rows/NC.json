@@ -1,0 +1,84 @@
+{
+ "state": "NC",
+ "name": "North Carolina",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "NCDOT Road Characteristics (Roads and Highways LRS, quarterly)",
+  "publisher": "North Carolina Department of Transportation (NCDOT), GIS Unit",
+  "landing_url": "https://www.nconemap.gov/maps/NCDOT::ncdot-road-characteristics",
+  "endpoint_url": "https://gis11.services.ncdot.gov/arcgis/rest/services/NCDOT_RoadCharacteristicsQtr/MapServer/0",
+  "format": "ArcGIS MapServer layer (query enabled); also FGDB download",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly, groupByFieldsForStatistics (arcgis_probe.py); HEAD on the FGDB zip"
+  },
+  "license": {
+   "stated": true,
+   "text": "\"The North Carolina Department of Transportation shall not be held liable for any errors in this data. This includes errors of omission, commission, errors concerning the content of the data, and relative and positional accuracy of the data. This data cannot be construed to be a legal document. Primary sources from which this data was compiled must be consulted for verification of information contained in this data.\" (disclaimer only, no reuse licence)",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/27f0fb1895d14b358d4e5c44544533af?f=json"
+  },
+  "bulk_download": "FGDB https://xfer.services.ncdot.gov/gisdot/DistDOTData/NCRouteCharacteristics.gdb.zip (HEAD 200, 291,675,014 bytes, Last-Modified 2026-10-22), linked from https://connect.ncdot.gov/resources/gis/pages/gis-data-layers.aspx. Service: maxRecordCount 2000 with resultOffset pagination; 1,321,518 features, about 660 requests.",
+  "feature_count": 1321518,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "RouteClass by MPLength: 4 Secondary Route (state-maintained county roads) 66,031.0 mi, 5 Non-System (municipal/local, not state maintained) 65,739.8 mi, 3 NC 8,816.2, 2 US 7,651.9, 1 Interstate 2,930.1, ramps and others ~4,400; total 155,557.8 mi (includes non-inventory direction segments on divided roads)."
+  },
+  "vertex_density": {
+   "median_spacing_m": 7.4,
+   "vertices_per_km": 73.8,
+   "sample_km": 46.7,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "SrfcType",
+   "values": "Coded domain (Unpaved, Bitum, AC_AC, JPCP, CRCP, AC_JCP, AC_CRCP, UJC_PCC, BPCC_PCC, Other). All roads by MPLength: Bitum 96,606.6 mi, null 31,125.3, Unpaved 17,662.3, AC_AC 8,942.2, JPCP 659.8, others <500. Secondary Routes: coded on 99.99% (Bitum 56,459.2, AC_AC 6,048.0, Unpaved 3,371.0, null 6.6). Non-System: coded on 56% (Bitum 23,917.7, Unpaved 12,873.4, null 28,928.4)."
+  },
+  "fields": {
+   "name": "StreetName (RouteName)",
+   "class": "FuncClass, RouteClass",
+   "speed_limit": "SpeedLimit",
+   "oneway": "TravelDirection (Both/One-way), FcltyType",
+   "other": "RouteID/BeginMp1/EndMp1 (LRS), SrfcWidth, SrfcDetail, SrfcThickness, ThruLaneCount, LaneWidth, shoulder types/widths, MedianType, AADT, OwnerType, DesignSpd, TerrainType"
+  },
+  "updated": "Service description: 'Latest Publication Date: 11/16/2026 : 14:28' (quarterly)."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain copy of the NCDOT LRS; HPMS local surface is ~0% for NC (national.hpms.by_state_2024); OSM fills surface on non-system streets."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "gis11.services.ncdot.gov folders (NCDOTApp_GeometricsRpt contains only MilePoint and LRS arc tables, no curve data; no curve layer in the root service list), ArcGIS Online search for NCDOT curve items; HPMS curves_a..f only on sample sections."
+ },
+ "recommendation": "Use NCDOT Road Characteristics (all public roads; SrfcType complete on state-maintained Secondary Routes, 56% of Non-System miles) as primary, with OSM surface for uncoded non-system streets; HPMS for gap fill.",
+ "extra_sources": [
+  {
+   "name": "NCDOT Unpaved Roads (quarterly)",
+   "url": "https://gis11.services.ncdot.gov/arcgis/rest/services/NCDOT_UnpavedQtr/MapServer/0",
+   "http_status": 200,
+   "note": "5,313 features, statewide unpaved state-maintained roads; subset of SrfcType='Unpaved'."
+  },
+  {
+   "name": "NCDOT State Maintained Roads",
+   "url": "https://gis11.services.ncdot.gov/arcgis/rest/services/NCDOT_StateMaintainedRoadsQtr/MapServer/0",
+   "http_status": 200,
+   "note": "State system only."
+  },
+  {
+   "name": "NCDOT Asphalt Surface Types",
+   "url": "https://gis11.services.ncdot.gov/arcgis/rest/services/NCDOT_AsphaltSurfaceTypes/MapServer/0",
+   "http_status": 200,
+   "note": "Asphalt mix types from pavement condition surveys (state system)."
+  },
+  {
+   "name": "NCDOT Route Characteristics FGDB",
+   "url": "https://xfer.services.ncdot.gov/gisdot/DistDOTData/NCRouteCharacteristics.gdb.zip",
+   "http_status": 200,
+   "note": "291,675,014 bytes; too large to sample here (>50 MB)."
+  }
+ ],
+ "notes": "Segments split at every characteristic change; divided highways carry both inventory and non-inventory directions, so mileage sums exceed centerline miles. Non-System roads are municipal/private-maintained public streets; their surface is the weak spot."
+}

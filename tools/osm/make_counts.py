@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -24,6 +25,7 @@ import rydc  # noqa: E402
 import states  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
+PACK_WORK = Path(os.environ.get("RYDAR_PACK_WORK", download.WORK))
 
 
 def main() -> None:
@@ -32,7 +34,7 @@ def main() -> None:
     args = parser.parse_args()
     result = {}
     for code in states.STATES:
-        pack_path = download.WORK / "packs" / "rydc" / f"{code}.rydc"
+        pack_path = PACK_WORK / "packs" / "rydc" / f"{code}.rydc"
         if not pack_path.exists():
             continue
         pack = rydc.read_pack(str(pack_path))

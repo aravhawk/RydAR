@@ -1,0 +1,173 @@
+{
+ "state": "ID",
+ "build": {
+  "state": "ID",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_itd_lri_surface": {
+    "unknown_before": 14615,
+    "filled": 8320,
+    "donor_features": 22325,
+    "donor_license": "Disclaimer plus attribution, no explicit reuse grant"
+   },
+   "surface_from_osm_tags": {
+    "unknown_before": 6295,
+    "filled": 4099
+   },
+   "surface_by_class": {
+    "paved_by_class": 1019
+   },
+   "gap_geometry_decision": "auto: hpms local share 0.0 < 0.25",
+   "gap_geometry_osm": {
+    "ways_added": 176403,
+    "km_added": 189372.4
+   }
+  },
+  "primary_features": 82594,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 25732.5,
+  "surface_pct_km_primary": {
+   "paved": 37.39,
+   "unpaved": 0.37,
+   "unknown": 62.24
+  },
+  "osm_km": 213384.4,
+  "hpms_local_share": 0.0,
+  "surface_pct_km_final": {
+   "paved": 10.31,
+   "unpaved": 62.26,
+   "unknown": 27.43
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "itd_lri_surface",
+    "url": "https://gisp.itd.idaho.gov/server/rest/services/GDWarehouse/LocalRoadInventory/FeatureServer/0",
+    "license": "Disclaimer plus attribution, no explicit reuse grant",
+    "license_class": "unstated",
+    "role": "surface"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "unclear",
+  "extract_last_modified": "Sun, 29 Nov 2026 10:59:49 GMT",
+  "extract_sha256": "9247ca71d6ac2c62a68b12f42927d6a41f5fb3b849365b1a08f26cd464ac0b63",
+  "download_s": 61.7,
+  "ways": 258997,
+  "way_km": 215104.91171269215,
+  "vertices": 6556889,
+  "vertices_per_km": 30.48,
+  "t_read_s": 62.9,
+  "curves_detected": 652727,
+  "curves_dropped_other_state_or_offshore": 6648,
+  "curves": 646079,
+  "curves_clean": 311384,
+  "records_bytes": 426541056,
+  "t_total_s": 182.1,
+  "t_detect_and_write_s": 119.2
+ },
+ "pack": null,
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "hpms",
+  "b": "osm",
+  "surface_known_share_a_pct": 79.23,
+  "surface_known_share_b_pct": 78.56,
+  "app_eligible_both": {
+   "hpms_curves": 311384,
+   "osm_curves": 312122,
+   "hpms_recalled_by_osm_pct": 98.73,
+   "osm_confirmed_by_hpms_pct": 98.37,
+   "radius_agreement": {
+    "pairs": 307434,
+    "median_abs_diff_ft": 0.0,
+    "median_abs_diff_pct": 0.0,
+    "within_10pct": 99.23,
+    "within_20pct": 99.63,
+    "median_ratio_b_over_a": 1.0
+   },
+   "surface_agreement_known_both": {
+    "pairs": 249396,
+    "agree_pct": 99.79
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "hpms_curves": 311384,
+   "osm_curves": 643838,
+   "hpms_recalled_by_osm_pct": 99.55,
+   "osm_confirmed_by_hpms_pct": 48.22,
+   "radius_agreement": {
+    "pairs": 309989,
+    "median_abs_diff_ft": 0.0,
+    "median_abs_diff_pct": 0.0,
+    "within_10pct": 98.72,
+    "within_20pct": 99.35,
+    "median_ratio_b_over_a": 1.0
+   },
+   "surface_agreement_known_both": {
+    "pairs": 251290,
+    "agree_pct": 99.68
+   }
+  },
+  "seconds": 169.3,
+  "state": "ID",
+  "osm_curves_total": 643838
+ },
+ "osm_baseline": {
+  "state": "ID",
+  "source": "osm",
+  "extract": "idaho-latest.osm.pbf",
+  "extract_bytes": 130903067,
+  "extract_sha256": "499e2479debfcd1b8c15a5b093064bea2700ced2717095dd53797da03890d948",
+  "extract_last_modified": "Sun, 29 Nov 2026 08:59:10 GMT",
+  "ways": 197312,
+  "way_km": 213384.4158384471,
+  "vertices": 6449126,
+  "vertices_per_km": 30.22,
+  "t_read_s": 50.2,
+  "curves_detected": 650486,
+  "curves_dropped_other_state_or_offshore": 6648,
+  "curves": 643838,
+  "curves_clean": 312122,
+  "records_bytes": 424357888,
+  "t_total_s": 158.1,
+  "t_detect_and_write_s": 107.9
+ },
+ "stages": {
+  "osm": {
+   "seconds": 158.7,
+   "finished": "2026-11-29T10:58:47Z"
+  },
+  "build": {
+   "seconds": 182.9,
+   "finished": "2026-11-29T11:01:50Z"
+  },
+  "validate": {
+   "seconds": 169.9,
+   "finished": "2026-11-29T11:04:40Z"
+  }
+ }
+}

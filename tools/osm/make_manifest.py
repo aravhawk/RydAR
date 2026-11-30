@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import email.utils
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -25,6 +26,7 @@ import download  # noqa: E402
 import states  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
+PACK_WORK = Path(os.environ.get("RYDAR_PACK_WORK", download.WORK))
 TOLERANCE_DEG = 0.005
 MIN_RING_AREA_DEG2 = 1e-4
 
@@ -61,15 +63,20 @@ def main() -> None:
     shapes = outlines()
     packs = []
     for code in states.STATES:
-        meta_path = download.WORK / "packs" / args.format / f"{code}.pack.json"
+        meta_path = PACK_WORK / "packs" / args.format / f"{code}.pack.json"
         if not meta_path.exists():
             continue
         meta = json.loads(meta_path.read_text())
+        stats_path = PACK_WORK / "records" / f"{code}.stats.json"
+        stats = json.loads(stats_path.read_text()) if stats_path.exists() else {}
+        sources = stats.get("sources") or [{"name": "OpenStreetMap via Geofabrik", "license": "ODbL 1.0, attribution required", "license_class": "odbl", "role": "geometry"}]
         packs.append({
             "code": code, "name": states.STATES[code][0], "curves": meta["curves"], "bytes": meta["bytes"],
             "sha256": meta["sha256"], "url": f"packs/{code}-{meta['sha256'][:12]}.{meta['format']}", "format": meta["format"],
             "source_extract_date": iso_date(meta.get("extract_last_modified")),
-            "source": "OpenStreetMap via Geofabrik",
+            "source": " + ".join(dict.fromkeys(s["name"] for s in sources)),
+            "sources": sources,
+            "redistribution": stats.get("redistribution", "allowed"),
             "outline": shapes[code],
         })
     manifest = {

@@ -1,0 +1,390 @@
+{
+ "state": "PA",
+ "build": {
+  "state": "PA",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_penndot_rmsseg": {
+    "unknown_before": 1044274,
+    "filled": 476036,
+    "donor_features": 113597,
+    "donor_license": "Disclaimer only, no license grant"
+   },
+   "surface_from_penndot_local_roads": {
+    "unknown_before": 568238,
+    "filled": 46561,
+    "donor_features": 588892,
+    "donor_license": "Disclaimer only, no license grant"
+   },
+   "surface_from_hpms_tags": {
+    "unknown_before": 601315,
+    "filled": 13385
+   },
+   "surface_from_osm_tags": {
+    "unknown_before": 521661,
+    "filled": 76581
+   },
+   "surface_by_class": {
+    "paved_by_class": 40
+   }
+  },
+  "primary_features": 1042012,
+  "primary_duplicates_dropped": 188,
+  "primary_km": 204721.9,
+  "surface_pct_km_primary": {
+   "paved": 6.38,
+   "unpaved": 0.0,
+   "unknown": 93.61
+  },
+  "hpms_local_share": 0.679,
+  "osm_features": 551410,
+  "conflation": [
+   {
+    "layer": "hpms",
+    "km_in": 204721.9,
+    "km_dense": 42457.6,
+    "km_kept": 185001.36,
+    "km_covered": 20507.82,
+    "km_slivers_dropped": 1857.28,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "osm",
+    "km_in": 265879.0,
+    "km_dense": 47557.0,
+    "km_kept": 77179.5,
+    "km_covered": 186600.47,
+    "km_slivers_dropped": 2226.31,
+    "union_covers_pct": 99.21
+   }
+  ],
+  "layer_order": {
+   "vertices_per_km": {
+    "osm": 29.61,
+    "hpms": 34.05
+   },
+   "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+  },
+  "surface_pct_km_final": {
+   "paved": 48.34,
+   "unpaved": 21.07,
+   "unknown": 30.59
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "penndot_rmsseg",
+    "url": "https://gis.penndot.pa.gov/gis/rest/services/opendata/roadwaysegments/MapServer/0",
+    "license": "Disclaimer only, no license grant",
+    "license_class": "unstated",
+    "role": "surface"
+   },
+   {
+    "name": "penndot_local_roads",
+    "url": "https://gis.penndot.pa.gov/gis/rest/services/opendata/pennsylvanialocalroads/MapServer/0",
+    "license": "Disclaimer only, no license grant",
+    "license_class": "unstated",
+    "role": "surface"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "unclear",
+  "extract_last_modified": "Mon, 30 Nov 2026 00:50:23 GMT",
+  "extract_sha256": "80c70adbe11833a1eb2d046589063c6e88fb2087c5a86094596d88d333171674",
+  "download_s": 1642.4,
+  "ways": 1204544,
+  "way_km": 262180.85549115605,
+  "vertices": 9390660,
+  "vertices_per_km": 35.82,
+  "t_read_s": 1645.7,
+  "curves_detected": 430523,
+  "curves_dropped_other_state_or_offshore": 2950,
+  "curves": 427573,
+  "curves_clean": 252084,
+  "records_bytes": 287191040,
+  "t_total_s": 1807.5,
+  "t_detect_and_write_s": 161.8,
+  "curves_by_source": {
+   "hpms": {
+    "curves": 231808,
+    "app_eligible": 156459
+   },
+   "osm": {
+    "curves": 195765,
+    "app_eligible": 95625
+   }
+  }
+ },
+ "flags": {
+  "curves": 427573,
+  "closed_loop": 9983,
+  "sparse_vertices": 156450,
+  "lt50ft": 18291,
+  "ramp_like": 4634,
+  "private_class": 2
+ },
+ "pack": null,
+ "validation": {
+  "state": "PA",
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 41.95,
+   "surface_known_share_b_pct": 60.96,
+   "app_eligible_both": {
+    "osm_curves": 216440,
+    "union_curves": 252084,
+    "osm_recalled_by_union_pct": 80.06,
+    "union_confirmed_by_osm_pct": 68.76,
+    "radius_agreement": {
+     "pairs": 173292,
+     "median_abs_diff_ft": 0.56,
+     "median_abs_diff_pct": 0.36,
+     "within_10pct": 80.86,
+     "within_20pct": 92.95,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 70876,
+     "agree_pct": 98.38
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 216440,
+    "union_curves": 427573,
+    "osm_recalled_by_union_pct": 89.74,
+    "union_confirmed_by_osm_pct": 45.57,
+    "radius_agreement": {
+     "pairs": 194227,
+     "median_abs_diff_ft": 1.6,
+     "median_abs_diff_pct": 1.01,
+     "within_10pct": 77.19,
+     "within_20pct": 91.05,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 78469,
+     "agree_pct": 97.99
+    }
+   },
+   "seconds": 83.0
+  },
+  "osm_curves_total": 418922
+ },
+ "single_source": {
+  "state": "PA",
+  "build": {
+   "state": "PA",
+   "primary": "hpms",
+   "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+   "fallbacks": {
+    "surface_from_penndot_rmsseg": {
+     "unknown_before": 928139,
+     "filled": 486735,
+     "donor_features": 113597,
+     "donor_license": "Disclaimer only, no license grant"
+    },
+    "surface_from_penndot_local_roads": {
+     "unknown_before": 441404,
+     "filled": 39848,
+     "donor_features": 588892,
+     "donor_license": "Disclaimer only, no license grant"
+    },
+    "surface_from_osm_tags": {
+     "unknown_before": 401556,
+     "filled": 86586
+    },
+    "surface_by_class": {
+     "paved_by_class": 42
+    },
+    "gap_geometry_decision": "auto: hpms local share 0.679 >= 0.25"
+   },
+   "primary_features": 1042012,
+   "primary_duplicates_dropped": 188,
+   "primary_km": 204721.9,
+   "surface_pct_km_primary": {
+    "paved": 6.38,
+    "unpaved": 0.0,
+    "unknown": 93.61
+   },
+   "osm_km": 265870.4,
+   "hpms_local_share": 0.679,
+   "surface_pct_km_final": {
+    "paved": 61.9,
+    "unpaved": 11.78,
+    "unknown": 26.32
+   },
+   "sources": [
+    {
+     "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+     "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+     "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+     "license_class": "pd",
+     "role": "geometry"
+    },
+    {
+     "name": "penndot_rmsseg",
+     "url": "https://gis.penndot.pa.gov/gis/rest/services/opendata/roadwaysegments/MapServer/0",
+     "license": "Disclaimer only, no license grant",
+     "license_class": "unstated",
+     "role": "surface"
+    },
+    {
+     "name": "penndot_local_roads",
+     "url": "https://gis.penndot.pa.gov/gis/rest/services/opendata/pennsylvanialocalroads/MapServer/0",
+     "license": "Disclaimer only, no license grant",
+     "license_class": "unstated",
+     "role": "surface"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "unclear",
+   "extract_last_modified": "Sun, 29 Nov 2026 15:40:42 GMT",
+   "extract_sha256": "67e0c9edc72888ec57259b196aac2740d918e0473f28c99c0bc13a3a2cca2681",
+   "download_s": 273.4,
+   "ways": 1042012,
+   "way_km": 204721.92186368813,
+   "vertices": 6971203,
+   "vertices_per_km": 34.05,
+   "t_read_s": 276.3,
+   "curves_detected": 269737,
+   "curves_dropped_other_state_or_offshore": 22,
+   "curves": 269715,
+   "curves_clean": 177362,
+   "records_bytes": 183009280,
+   "t_total_s": 382.6,
+   "t_detect_and_write_s": 106.3
+  },
+  "flags": {
+   "curves": 269715,
+   "closed_loop": 5908,
+   "sparse_vertices": 83105,
+   "lt50ft": 4621,
+   "ramp_like": 3569,
+   "private_class": 2
+  },
+  "pack": null,
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "hpms",
+   "b": "osm",
+   "surface_known_share_a_pct": 64.48,
+   "surface_known_share_b_pct": 41.95,
+   "app_eligible_both": {
+    "hpms_curves": 177362,
+    "osm_curves": 216440,
+    "hpms_recalled_by_osm_pct": 52.56,
+    "osm_confirmed_by_hpms_pct": 43.15,
+    "radius_agreement": {
+     "pairs": 93228,
+     "median_abs_diff_ft": 14.03,
+     "median_abs_diff_pct": 8.14,
+     "within_10pct": 58.4,
+     "within_20pct": 84.77,
+     "median_ratio_b_over_a": 1.0021
+    },
+    "surface_agreement_known_both": {
+     "pairs": 31060,
+     "agree_pct": 95.69
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "hpms_curves": 177362,
+    "osm_curves": 418922,
+    "hpms_recalled_by_osm_pct": 80.14,
+    "osm_confirmed_by_hpms_pct": 34.32,
+    "radius_agreement": {
+     "pairs": 142138,
+     "median_abs_diff_ft": 16.51,
+     "median_abs_diff_pct": 9.41,
+     "within_10pct": 52.46,
+     "within_20pct": 79.65,
+     "median_ratio_b_over_a": 0.9846
+    },
+    "surface_agreement_known_both": {
+     "pairs": 43889,
+     "agree_pct": 95.13
+    }
+   },
+   "seconds": 62.8,
+   "state": "PA",
+   "osm_curves_total": 418922
+  },
+  "osm_baseline": {
+   "state": "PA",
+   "source": "osm",
+   "extract": "pennsylvania-latest.osm.pbf",
+   "extract_bytes": 351364480,
+   "extract_sha256": "b5b4d684f493e2176bd597c16b7911f166a9c95270cb58ac31da4de1aa081fc4",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:01:51 GMT",
+   "ways": 551374,
+   "way_km": 265870.3774710634,
+   "vertices": 7872950,
+   "vertices_per_km": 29.61,
+   "t_read_s": 63.7,
+   "curves_detected": 421894,
+   "curves_dropped_other_state_or_offshore": 2972,
+   "curves": 418922,
+   "curves_clean": 216440,
+   "records_bytes": 281628672,
+   "t_total_s": 185.1,
+   "t_detect_and_write_s": 121.4
+  },
+  "stages": {
+   "osm": {
+    "seconds": 186.3,
+    "finished": "2026-11-29T14:30:33Z"
+   },
+   "build": {
+    "seconds": 384.9,
+    "finished": "2026-11-29T15:42:33Z"
+   },
+   "validate": {
+    "seconds": 63.2,
+    "finished": "2026-11-29T15:43:37Z"
+   }
+  }
+ },
+ "stages": {
+  "build": {
+   "seconds": 1810.0,
+   "finished": "2026-11-30T00:53:10Z"
+  },
+  "validate": {
+   "seconds": 83.4,
+   "finished": "2026-11-30T00:54:34Z"
+  }
+ }
+}

@@ -1,0 +1,399 @@
+{
+ "state": "ND",
+ "build": {
+  "state": "ND",
+  "primary": "ndgishub_county_roads",
+  "license": "Compiled by the State of North Dakota, no warranty, no license grant",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 86356,
+    "filled": 6780
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 79576,
+    "filled": 0
+   },
+   "surface_by_class": {
+    "paved_by_class": 111
+   }
+  },
+  "primary_features": 101760,
+  "primary_duplicates_dropped": 4,
+  "primary_km": 156558.5,
+  "surface_pct_km_primary": {
+   "paved": 10.2,
+   "unpaved": 89.8,
+   "unknown": 0.0
+  },
+  "osm_features": 147749,
+  "tiger_county_vintage_exceptions": {},
+  "tiger_features": 192073,
+  "conflation": [
+   {
+    "layer": "official",
+    "km_in": 156558.5,
+    "km_dense": 9616.3,
+    "km_kept": 156558.52,
+    "km_covered": 0.0,
+    "km_slivers_dropped": 0.0,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "osm",
+    "km_in": 208627.5,
+    "km_dense": 11196.2,
+    "km_kept": 67723.89,
+    "km_covered": 140752.67,
+    "km_slivers_dropped": 222.15,
+    "union_covers_pct": 99.93
+   },
+   {
+    "layer": "tiger",
+    "km_in": 226856.5,
+    "km_dense": 14822.8,
+    "km_kept": 21037.83,
+    "km_covered": 205427.23,
+    "km_slivers_dropped": 424.3,
+    "union_covers_pct": 99.83
+   }
+  ],
+  "layer_order": null,
+  "surface_pct_km_final": {
+   "paved": 12.61,
+   "unpaved": 79.01,
+   "unknown": 8.37
+  },
+  "sources": [
+   {
+    "name": "ndgishub_county_roads",
+    "url": "https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_County_Roads/FeatureServer/0",
+    "license": "Compiled by the State of North Dakota, no warranty, no license grant",
+    "license_class": "unstated",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "unclear",
+  "extract_last_modified": "Mon, 30 Nov 2026 07:32:36 GMT",
+  "extract_sha256": "c0ea1b6e994aa2bffdaa7d23996bfcb2de21408b6337eabaac7f469bdd8f4cb3",
+  "download_s": 180.1,
+  "ways": 269640,
+  "way_km": 245320.23385329713,
+  "vertices": 4051118,
+  "vertices_per_km": 16.51,
+  "t_read_s": 180.9,
+  "curves_detected": 227900,
+  "curves_dropped_other_state_or_offshore": 457,
+  "curves": 227443,
+  "curves_clean": 128170,
+  "records_bytes": 147984384,
+  "t_total_s": 233.3,
+  "t_detect_and_write_s": 52.4,
+  "curves_by_source": {
+   "official": {
+    "curves": 51947,
+    "warnable": 41708
+   },
+   "osm": {
+    "curves": 112071,
+    "warnable": 54886
+   },
+   "tiger": {
+    "curves": 63425,
+    "warnable": 17274
+   }
+  },
+  "curves_warnable": 113868,
+  "peak_rss_mib": 1487.1
+ },
+ "flags": {
+  "warnable": 113868,
+  "warnable_by_source": {
+   "official": {
+    "curves": 51947,
+    "warnable": 41708
+   },
+   "osm": {
+    "curves": 112071,
+    "warnable": 54886
+   },
+   "tiger": {
+    "curves": 63425,
+    "warnable": 17274
+   }
+  },
+  "curves": 227443,
+  "closed_loop": 8003,
+  "sparse_vertices": 87271,
+  "lt50ft": 16811,
+  "ramp_like": 406,
+  "private_class": 29260,
+  "surface_known_share_pct": 73.49,
+  "single_source_warnable": null
+ },
+ "pack": null,
+ "validation": {
+  "state": "ND",
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 95.99,
+   "surface_known_share_b_pct": 73.49,
+   "app_eligible_both": {
+    "osm_curves": 76151,
+    "union_curves": 113868,
+    "osm_recalled_by_union_pct": 89.63,
+    "union_confirmed_by_osm_pct": 59.8,
+    "radius_agreement": {
+     "pairs": 68257,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 87.28,
+     "within_20pct": 91.98,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 65940,
+     "agree_pct": 99.82
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 76151,
+    "union_curves": 227443,
+    "osm_recalled_by_union_pct": 92.98,
+    "union_confirmed_by_osm_pct": 31.12,
+    "radius_agreement": {
+     "pairs": 70804,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 86.21,
+     "within_20pct": 91.32,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 68157,
+     "agree_pct": 99.79
+    }
+   },
+   "seconds": 36.8
+  },
+  "osm_curves_total": 153404
+ },
+ "single_source": {
+  "state": "ND",
+  "build": {
+   "state": "ND",
+   "primary": "ndgishub_county_roads",
+   "license": "Compiled by the State of North Dakota, no warranty, no license grant",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 0,
+     "filled": 0
+    },
+    "surface_by_class": {
+     "paved_by_class": 0
+    },
+    "gap_geometry_hpms": {
+     "ways_added": 49949,
+     "km_added": 14300.9
+    }
+   },
+   "primary_features": 101760,
+   "primary_duplicates_dropped": 4,
+   "primary_km": 156558.5,
+   "surface_pct_km_primary": {
+    "paved": 10.2,
+    "unpaved": 89.8,
+    "unknown": 0.0
+   },
+   "osm_km": 208627.5,
+   "surface_pct_km_final": {
+    "paved": 13.55,
+    "unpaved": 82.28,
+    "unknown": 4.17
+   },
+   "sources": [
+    {
+     "name": "ndgishub_county_roads",
+     "url": "https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_County_Roads/FeatureServer/0",
+     "license": "Compiled by the State of North Dakota, no warranty, no license grant",
+     "license_class": "unstated",
+     "role": "geometry"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    },
+    {
+     "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+     "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+     "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+     "license_class": "pd",
+     "role": "gap_geometry"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "unclear",
+   "extract_last_modified": "Sun, 29 Nov 2026 11:56:49 GMT",
+   "extract_sha256": "a1e375ee8208339a3e0ed4024ff315ebb4b914303e433e7ff9d1d5c1d99816f4",
+   "download_s": 49.4,
+   "ways": 151709,
+   "way_km": 170859.4044246976,
+   "vertices": 1959535,
+   "vertices_per_km": 11.47,
+   "t_read_s": 49.8,
+   "curves_detected": 52671,
+   "curves_dropped_other_state_or_offshore": 58,
+   "curves": 52613,
+   "curves_clean": 41878,
+   "records_bytes": 36110336,
+   "t_total_s": 67.5,
+   "t_detect_and_write_s": 17.7
+  },
+  "pack": {
+   "code": "ND",
+   "format": "rydc",
+   "curves": 41878,
+   "build_stats": {
+    "records_in": 52613,
+    "records_kept": 41878,
+    "dropped_unwarnable": 10735,
+    "tiles": 13171,
+    "names": 396,
+    "groups": 53,
+    "radius_signature_not_preservable": 0,
+    "bytes_total": 1317922,
+    "bytes_header": 64,
+    "bytes_groups": 1778,
+    "bytes_names": 3962,
+    "bytes_dir": 65849,
+    "bytes_tiles": 1246269,
+    "fit_err_over_tol": 0
+   },
+   "bytes": 1317922,
+   "sha256": "2e1f2af32111ecc74f36b3b853b25f82baf76e71ca7d08b324b6e25d350c77ad",
+   "extract_sha256": "a1e375ee8208339a3e0ed4024ff315ebb4b914303e433e7ff9d1d5c1d99816f4",
+   "extract_last_modified": "Sun, 29 Nov 2026 11:56:49 GMT",
+   "records_curves": 52613,
+   "pack_seconds": 593.2
+  },
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "authoritative",
+   "b": "osm",
+   "surface_known_share_a_pct": 98.85,
+   "surface_known_share_b_pct": 95.99,
+   "app_eligible_both": {
+    "authoritative_curves": 41878,
+    "osm_curves": 76151,
+    "authoritative_recalled_by_osm_pct": 30.58,
+    "osm_confirmed_by_authoritative_pct": 17.04,
+    "radius_agreement": {
+     "pairs": 12806,
+     "median_abs_diff_ft": 27.52,
+     "median_abs_diff_pct": 14.53,
+     "within_10pct": 36.31,
+     "within_20pct": 64.37,
+     "median_ratio_b_over_a": 0.8989
+    },
+    "surface_agreement_known_both": {
+     "pairs": 11270,
+     "agree_pct": 98.97
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "authoritative_curves": 41878,
+    "osm_curves": 153404,
+    "authoritative_recalled_by_osm_pct": 53.51,
+    "osm_confirmed_by_authoritative_pct": 15.0,
+    "radius_agreement": {
+     "pairs": 22408,
+     "median_abs_diff_ft": 34.21,
+     "median_abs_diff_pct": 16.61,
+     "within_10pct": 31.96,
+     "within_20pct": 58.14,
+     "median_ratio_b_over_a": 0.8739
+    },
+    "surface_agreement_known_both": {
+     "pairs": 19792,
+     "agree_pct": 98.98
+    }
+   },
+   "seconds": 11.3,
+   "state": "ND",
+   "osm_curves_total": 153404
+  },
+  "osm_baseline": {
+   "state": "ND",
+   "source": "osm",
+   "extract": "north-dakota-latest.osm.pbf",
+   "extract_bytes": 128534325,
+   "extract_sha256": "03b2f065f906ee1064d5ebdea379521145007416bd62e00e7b42e94908ef7785",
+   "extract_last_modified": "Sun, 29 Nov 2026 08:56:13 GMT",
+   "ways": 147749,
+   "way_km": 208627.49857740855,
+   "vertices": 2820765,
+   "vertices_per_km": 13.52,
+   "t_read_s": 63.3,
+   "curves_detected": 153842,
+   "curves_dropped_other_state_or_offshore": 438,
+   "curves": 153404,
+   "curves_clean": 76151,
+   "records_bytes": 96997376,
+   "t_total_s": 108.4,
+   "t_detect_and_write_s": 45.1
+  },
+  "stages": {
+   "osm": {
+    "seconds": 109.1,
+    "finished": "2026-11-29T11:55:59Z"
+   },
+   "build": {
+    "seconds": 68.3,
+    "finished": "2026-11-29T11:57:07Z"
+   },
+   "validate": {
+    "seconds": 11.4,
+    "finished": "2026-11-29T11:57:19Z"
+   }
+  }
+ },
+ "stages": {
+  "build": {
+   "seconds": 234.4,
+   "finished": "2026-11-30T07:33:30Z"
+  },
+  "validate": {
+   "seconds": 80.1,
+   "finished": "2026-11-30T07:34:50Z"
+  }
+ }
+}

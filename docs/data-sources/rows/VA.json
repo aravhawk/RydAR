@@ -1,0 +1,82 @@
+{
+ "state": "VA",
+ "name": "Virginia",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "VDOT LRS Route Master (RIMS) with VDOT Surface Pavement Type events",
+  "publisher": "Virginia Department of Transportation (VDOT), Roadway Inventory Management System (RIMS) / Road Network System (RNS)",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=f0fab44361e342298880d1d848a4e720",
+  "endpoint_url": "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/services/LRS_Route_Master/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (hosted, polyline M routes)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly, groupByFieldsForStatistics)"
+  },
+  "license": {
+   "stated": true,
+   "text": "Any person, organization, firm, corporation or other entity using this database does so at its own risk. The Virginia Department of Transportation accepts no liability for any loss... VDOT's digital data files are for use in performing the official business of the Commonwealth of Virginia. VDOT Divisions set all policy on the allowable uses of this data... This data is provided without any guarantee of accuracy, timeliness or completeness. No business decisions should be made based on this data. (no redistribution grant; the 'official business of the Commonwealth' sentence is a use-policy statement, not an explicit prohibition)",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/f0fab44361e342298880d1d848a4e720?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination (99 requests for LRS, 55 for surface). Also published on the VDOT open data hub (ArcGIS Hub downloads).",
+  "feature_count": 196896,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Publisher: 'approximately 198,000 features representing over 70,000 miles of Interstate, Primary, Secondary and Urban roads' from RIMS. RTE_CATEGORY_NM counts: Streets 79,711 (locally maintained streets), Secondary 62,869 (VDOT-maintained county roads), Urban Streets 45,820, ramps, primaries, interstates, County Roads 7, Private Property 41."
+  },
+  "vertex_density": {
+   "median_spacing_m": 4.7,
+   "vertices_per_km": 97.6,
+   "sample_km": 345.7,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100 (dissolved routes, very dense)"
+  },
+  "surface": {
+   "field": "RIM_PVMNT_SURFACE_TYPE_DSC (separate layer VDOT_Surface_Pavement_Type)",
+   "values": "108,244 event segments on VDOT-maintained roads: Bituminous 72,433; Non Plant Mix/Surface Treatment 27,318; Unpaved 5,869; JRCP 1,046; CRCP 743; Bituminous over Jointed Concrete 681; Bituminous over Continuous Concrete 143; Stone/Block/Brick 6; Unbuilt 5. By category: Secondary 79,714, Urban Streets 8,863, US/State primary ~8,900, Streets only 1,612 (locally maintained streets mostly not coded)."
+  },
+  "fields": {
+   "name": "RTE_COMMON_NM / RTE_STREET_NM",
+   "class": "RTE_CATEGORY_NM (functional class in Functional_Classification_on_LRS_23_Feature_Service)",
+   "speed_limit": null,
+   "oneway": "RTE_DIRECTION_CD / RTE_PRIME_DIRECTION_CD (master routes only)",
+   "other": "RTE_NM (LRS key), RTE_JURIS_PROPER_NM, RTE_TYPE_NM, RTE_STATUS_NM, LEN, LRM_CURRENCY_DT"
+  },
+  "updated": "LRS service lastEditDate 1791906467780 (2026-10-02); surface layer lastEditDate 1777488204990 (2026-04-29)."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry, 80.7% of local miles carry surface_type in VA) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain copy of the same VDOT network with local surface on 80.7% of local miles (national.hpms.by_state_2024); OSM for locally maintained city streets."
+ },
+ "curve_inventory": {
+  "available": true,
+  "name": "Horizontal Curve Dataset (ODU for VDOT)",
+  "url": "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/services/Horizontal_Curve_Dataset_ODU/FeatureServer/0",
+  "fields": "Road_ID, Curve_ID, Road_Name, Radius, Angle, Turning, mp_start, mp_end, length, type, RTE_CATEGO, RTE_TYPE (664,526 polyline curves, HTTP 200)",
+  "coverage": "Statewide on the VDOT LRS, all categories: Secondary 298,880, Streets 260,528, Urban Streets 59,166, State/US primary 23,453, ramps, County Roads 1,094. Publisher: Old Dominion University tool that 'can identify and extract H-curves automatically from existing roadway shapefiles... adopted to facilitate VDOT collecting statewide H-curve data' (geometry-derived radius, not as-built superelevation). Same VDOT licence text.",
+  "where_looked": "VDOT hosted org services.arcgis.com/p5v98VHDX9Atv3l7 (482 services); also Two_Lane_Rural_Road_Prioritized_Curves, Curve_Delineation (Q2_2026_CURVE_Segments) and Fugro_Vertical_Curve_Data exist, not probed."
+ },
+ "recommendation": "Use VDOT LRS Route Master for geometry with the Surface Pavement Type events (same RTE_NM + RTE_FROM_MSR/RTE_TO_MSR, or use the event layer's own geometry) for VDOT-maintained roads, plus the ODU horizontal curves; OSM fills surface on locally maintained city streets.",
+ "extra_sources": [
+  {
+   "name": "VDOT Surface Pavement Type",
+   "url": "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/services/VDOT_Surface_Pavement_Type/FeatureServer/0",
+   "http_status": 200,
+   "note": "Surface events, 108,244 features, own geometry, joinable on RTE_NM + measures."
+  },
+  {
+   "name": "VDOT Unpaved Roads 2026",
+   "url": "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/services/Unpaved_Roads_2026/FeatureServer/0",
+   "http_status": null,
+   "note": "Same RNS pavement-type schema filtered to unpaved; not probed."
+  },
+  {
+   "name": "VGIN Virginia Road Centerlines (VBMP RCL)",
+   "url": "https://vginmaps.vdem.virginia.gov/arcgis/rest/services/VA_Base_Layers/VBMP_RCL/FeatureServer",
+   "http_status": null,
+   "note": "Statewide NG911 road centerlines (incl. private roads), no surface; not probed."
+  }
+ ],
+ "notes": "Virginia is unusual: VDOT maintains the secondary (county) system in most counties, so DOT surface covers most rural local roads; Arlington and Henrico counties and incorporated cities/towns maintain their own streets ('Streets' category) and are mostly uncoded. LRS routes are dissolved per route and very dense; split at intersections before use."
+}

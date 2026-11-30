@@ -1,0 +1,174 @@
+{
+ "state": "MD",
+ "build": {
+  "state": "MD",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 101115,
+    "filled": 34016
+   },
+   "surface_by_class": {
+    "paved_by_class": 2148
+   },
+   "gap_geometry_decision": "auto: hpms local share 0.651 >= 0.25"
+  },
+  "primary_features": 190227,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 59711.2,
+  "surface_pct_km_primary": {
+   "paved": 20.17,
+   "unpaved": 0.02,
+   "unknown": 79.82
+  },
+  "osm_km": 74581.3,
+  "hpms_local_share": 0.651,
+  "surface_pct_km_final": {
+   "paved": 51.1,
+   "unpaved": 0.99,
+   "unknown": 47.91
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 12:06:41 GMT",
+  "extract_sha256": "28538d0fba0d4075b7bad2a64a63d7567b66be00e31c76125938685202c3c836",
+  "download_s": 25.1,
+  "ways": 190227,
+  "way_km": 59711.19998381041,
+  "vertices": 2980291,
+  "vertices_per_km": 49.91,
+  "t_read_s": 26.0,
+  "curves_detected": 94788,
+  "curves_dropped_other_state_or_offshore": 15,
+  "curves": 94773,
+  "curves_clean": 80007,
+  "records_bytes": 63782912,
+  "t_total_s": 53.7,
+  "t_detect_and_write_s": 27.7
+ },
+ "pack": {
+  "code": "MD",
+  "format": "rydc",
+  "curves": 80007,
+  "build_stats": {
+   "records_in": 94773,
+   "records_kept": 80007,
+   "dropped_unwarnable": 14766,
+   "tiles": 5998,
+   "names": 9,
+   "groups": 24,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 2580157,
+   "bytes_header": 64,
+   "bytes_groups": 851,
+   "bytes_names": 49,
+   "bytes_dir": 35766,
+   "bytes_tiles": 2543427,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 2580157,
+  "sha256": "94024ecc87e86d2be4f70221634616d3402d468fc6f3c8cc734d6f4ee4a4e3f1",
+  "extract_sha256": "28538d0fba0d4075b7bad2a64a63d7567b66be00e31c76125938685202c3c836",
+  "extract_last_modified": "Sun, 29 Nov 2026 12:06:41 GMT",
+  "records_curves": 94773,
+  "pack_seconds": 1737.1
+ },
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "hpms",
+  "b": "osm",
+  "surface_known_share_a_pct": 34.96,
+  "surface_known_share_b_pct": 40.38,
+  "app_eligible_both": {
+   "hpms_curves": 80007,
+   "osm_curves": 85271,
+   "hpms_recalled_by_osm_pct": 58.91,
+   "osm_confirmed_by_hpms_pct": 55.43,
+   "radius_agreement": {
+    "pairs": 47129,
+    "median_abs_diff_ft": 16.73,
+    "median_abs_diff_pct": 8.46,
+    "within_10pct": 56.35,
+    "within_20pct": 82.53,
+    "median_ratio_b_over_a": 0.9746
+   },
+   "surface_agreement_known_both": {
+    "pairs": 15709,
+    "agree_pct": 99.39
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "hpms_curves": 80007,
+   "osm_curves": 137545,
+   "hpms_recalled_by_osm_pct": 79.49,
+   "osm_confirmed_by_hpms_pct": 46.86,
+   "radius_agreement": {
+    "pairs": 63598,
+    "median_abs_diff_ft": 18.38,
+    "median_abs_diff_pct": 9.14,
+    "within_10pct": 53.36,
+    "within_20pct": 79.87,
+    "median_ratio_b_over_a": 0.9651
+   },
+   "surface_agreement_known_both": {
+    "pairs": 20167,
+    "agree_pct": 99.43
+   }
+  },
+  "seconds": 31.0,
+  "state": "MD",
+  "osm_curves_total": 137545
+ },
+ "osm_baseline": {
+  "state": "MD",
+  "source": "osm",
+  "extract": "maryland-latest.osm.pbf",
+  "extract_bytes": 217610775,
+  "extract_sha256": "e7fd93cb641bdc06cde4a3d3682c527823b4aa9648eb455740485c5236d2d80e",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:01:11 GMT",
+  "ways": 224628,
+  "way_km": 74581.27071318567,
+  "vertices": 2797005,
+  "vertices_per_km": 37.5,
+  "t_read_s": 137.9,
+  "curves_detected": 140421,
+  "curves_dropped_other_state_or_offshore": 2876,
+  "curves": 137545,
+  "curves_clean": 85271,
+  "records_bytes": 94351360,
+  "t_total_s": 192.9,
+  "t_detect_and_write_s": 55.0
+ },
+ "stages": {
+  "osm": {
+   "seconds": 193.5,
+   "finished": "2026-11-29T12:06:15Z"
+  },
+  "build": {
+   "seconds": 54.8,
+   "finished": "2026-11-29T12:07:10Z"
+  },
+  "validate": {
+   "seconds": 31.1,
+   "finished": "2026-11-29T12:07:41Z"
+  }
+ }
+}
