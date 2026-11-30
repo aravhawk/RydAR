@@ -83,6 +83,21 @@ final class RydUStoreTests: XCTestCase {
         XCTAssertEqual(empty.curves(nearLatitude: 34.5, longitude: -92.999, radiusMeters: 700), [offline])
     }
 
+    func testNearLookupUsesBoundingBoxOrderRatherThanBlockOrder() throws {
+        let reader = try store(RydUFixtures.miniExactRadius)
+        let candidates = reader.curves(nearLatitude: 38.9, longitude: -77.04, radiusMeters: 200_000)
+        XCTAssertGreaterThan(candidates.count, 1)
+        for (a, b) in zip(candidates, candidates.dropFirst()) {
+            let left = (a.minLatitude, a.maxLatitude, a.minLongitude, a.maxLongitude)
+            let right = (b.minLatitude, b.maxLatitude, b.minLongitude, b.maxLongitude)
+            if left == right {
+                XCTAssertEqual(a.id.compare(b.id, options: [.numeric, .literal]), .orderedAscending)
+            } else {
+                XCTAssertTrue(left < right)
+            }
+        }
+    }
+
     func testEveryCurveDecodesToItsExportLineExactly() throws {
         let reader = try store(RydUFixtures.mini)
         let lines = expectedLines()

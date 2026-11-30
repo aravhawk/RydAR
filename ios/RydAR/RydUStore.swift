@@ -284,7 +284,14 @@ final class RydUStore: CurveStore {
             minLongitude: longitude - span.longitude, maxLongitude: longitude + span.longitude,
             limit: Int.max, includeCoordinates: true
         )
-        return found.filter { Geo.distanceToCurve(latitude: latitude, longitude: longitude, curve: $0) <= radiusMeters }
+        return found
+            .filter { Geo.distanceToCurve(latitude: latitude, longitude: longitude, curve: $0) <= radiusMeters }
+            .sorted {
+                let a = ($0.minLatitude, $0.maxLatitude, $0.minLongitude, $0.maxLongitude)
+                let b = ($1.minLatitude, $1.maxLatitude, $1.minLongitude, $1.maxLongitude)
+                if a != b { return a < b }
+                return $0.id.compare($1.id, options: [.numeric, .literal]) == .orderedAscending
+            }
     }
 
     func curves(minLatitude: Double, maxLatitude: Double, minLongitude: Double, maxLongitude: Double, limit: Int, includeCoordinates: Bool) -> [Curve] {
