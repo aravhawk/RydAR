@@ -54,9 +54,10 @@ final class StatePackController: ObservableObject {
         do {
             manifest = try await manager(store).fetchManifest()
             message = nil
-            UITestHook.diagnostic("state pack manifest loaded: \(manifest?.packs.count ?? 0) packs from \(manifestURL?.absoluteString ?? "")")
+            UITestHook.diagnostic("state pack manifest loaded: \(manifest?.packs.count ?? 0) packs")
         } catch {
-            UITestHook.diagnostic("state pack manifest fetch failed: \(error)")
+            let cause = error as NSError
+            UITestHook.diagnostic("state pack manifest fetch failed: \(cause.domain) \(cause.code)")
             message = "Couldn't reach the road data list. Try again when you're online."
         }
     }

@@ -48,4 +48,5 @@ enum UITestHook {
     static func spoken(_ line: String, update: TripUpdate) {}
     static func notice(_ line: String) {}
     static func handled(_ update: TripUpdate, curve: Curve?) {}
+    static func completed(_ fix: LocationFix) -> LocationFix { fix }
 }

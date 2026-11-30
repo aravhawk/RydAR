@@ -11,7 +11,7 @@ The unit matrix, unsigned Release archive and bundled-model parity passed. The U
 | 5. Unsigned Release size/performance | Done | Run 46342903150, `release` artifact. 104.50 MB uncompressed; 42.78 MB zipped, 157.22 MB below the 200 MB comparison threshold. Signing, thinning and actual App Store download size were not measured. |
 | 6. Core ML parity | Done for tested model | Run 46342903150, `coreml` artifact. Seven synthetic images; no argmax flips. Max absolute probability difference: material 0.00354, friction 0.01807, uneven 0.00342 for both compute configurations (tolerances 0.02 CPU-only and 0.05 All). The job discovers the branch's single model package; the alternate cleared package was not rerun on hosted macOS. |
 
-The separate [follow-up run 46381777221](https://github.com/aravhawk/rydar/actions/runs/46381777221) tests later UI-harness changes. The table reports observed results, not expected passes from those changes.
+The [first follow-up run 46381777221](https://github.com/aravhawk/rydar/actions/runs/46381777221) was cancelled before it produced evidence. The table reports observed results, not expected passes from later harness changes. Follow the current checks from [draft PR #29](https://github.com/aravhawk/rydar/pull/29).
 
 ## Build size and simulator performance
 

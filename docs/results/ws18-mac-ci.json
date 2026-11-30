@@ -4,7 +4,8 @@
     "matrix_release_coreml": "https://github.com/aravhawk/rydar/actions/runs/46342903150",
     "drive_and_large_screenshot_evidence": "https://github.com/aravhawk/rydar/actions/runs/46360317934",
     "flow_study_and_small_screenshot_evidence": "https://github.com/aravhawk/rydar/actions/runs/46372203981",
-    "follow_up": "https://github.com/aravhawk/rydar/actions/runs/46381777221"
+    "cancelled_follow_up": "https://github.com/aravhawk/rydar/actions/runs/46381777221",
+    "current_checks": "https://github.com/aravhawk/rydar/pull/29/checks"
   },
   "matrix": {
     "status": "done",
