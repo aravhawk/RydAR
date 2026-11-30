@@ -21,9 +21,10 @@ import shapely
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parent / "osm"))
-import validate  # noqa: E402
+if __package__:
+    from . import validate
+else:
+    import validate
 
 SHIPPED = REPO / "ios" / "RydAR" / "curves.sqlite"
 LEGACY = Path("/tmp/rydar_ar/curves.sqlite")
