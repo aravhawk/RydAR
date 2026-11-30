@@ -70,6 +70,13 @@ enum UITestSupport {
     static func configure() {
         guard isOn else { return }
         let defaults = UserDefaults.standard
+        var arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        for key in ["rydar.multiStateCoverage", "rydar.offlineUS", "rydar.dashEnabled"] {
+            if let text = arguments[key] as? String {
+                arguments[key] = ["YES", "TRUE", "1"].contains(text.uppercased())
+            }
+        }
+        defaults.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
         if defaults.bool(forKey: "rydar.uiTestReset") {
             if let identifier = Bundle.main.bundleIdentifier {
                 defaults.removePersistentDomain(forName: identifier)

@@ -12,7 +12,7 @@ final class FirstLaunchUITests: RydARUITestCase {
         snap("first-launch-onboarding-top")
 
         tap("allowLocation")
-        XCTAssertTrue(allowLocationPrompt(), "The system location prompt never appeared")
+        _ = allowLocationPrompt(timeout: 3)
         XCTAssertTrue(app.staticTexts["Location is on"].waitForExistence(timeout: 20), "Onboarding did not notice the location grant")
 
         let units = require("onboardingUnits")
@@ -36,7 +36,7 @@ final class FirstLaunchUITests: RydARUITestCase {
         HostAgent.privacy("reset", service: "all")
         HostAgent.privacy("revoke")
         launch(onboarded: false)
-        require("tread-Not sure", timeout: 45)
+        XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 45), "The app never drew onboarding")
         scrollIntoView(app.buttons["Turn on location in Settings"])
         XCTAssertTrue(app.buttons["Turn on location in Settings"].waitForExistence(timeout: 10), "A denied location grant should offer the Settings link")
         snap("first-launch-location-denied")

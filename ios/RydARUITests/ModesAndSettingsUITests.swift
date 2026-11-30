@@ -54,7 +54,7 @@ final class ModesAndSettingsUITests: RydARUITestCase {
 
         let metric = require("metricUnits")
         let before = metric.value as? String
-        metric.tap()
+        flip("metricUnits")
         let after = el("metricUnits").value as? String
         XCTAssertNotEqual(before, after, "Use metric did not toggle")
         snap("settings-metric")
@@ -66,7 +66,7 @@ final class ModesAndSettingsUITests: RydARUITestCase {
         let contrast = require("driveHighContrast")
         scrollIntoView(contrast)
         let contrastBefore = contrast.value as? String
-        contrast.tap()
+        flip("driveHighContrast")
         XCTAssertNotEqual(contrastBefore, el("driveHighContrast").value as? String, "High-contrast did not toggle")
 
         let style = require("warningStyle")

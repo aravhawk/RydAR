@@ -74,6 +74,13 @@ class RydARUITestCase: XCTestCase {
 
     override func setUpWithError() throws {
         continueAfterFailure = false
+        addUIInterruptionMonitor(withDescription: "Location permission") { alert in
+            for label in ["Allow While Using App", "Allow Once", "Allow", "Permitir al usar la app", "Permitir una vez"] where alert.buttons[label].exists {
+                alert.buttons[label].tap()
+                return true
+            }
+            return false
+        }
         let ping = HostAgent.call("/ping")
         XCTAssertEqual(ping["ok"] as? Bool, true, "The host agent is not reachable at \(Env.agent): \(ping). Start tools/ci/sim_host_agent.py.")
         HostAgent.clearLocation()
@@ -151,6 +158,14 @@ class RydARUITestCase: XCTestCase {
             app.swipeUp()
             tries += 1
         }
+    }
+
+    /// Flips a switch by tapping its trailing edge. The middle of a settings row is the label, which does not toggle.
+    func flip(_ identifier: String) {
+        let element = el(identifier)
+        if !element.exists { tap(identifier, timeout: 30); return }
+        scrollIntoView(element)
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
     }
 
     func scrollToTop() {
