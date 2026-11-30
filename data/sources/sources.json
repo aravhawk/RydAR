@@ -1293,5 +1293,243 @@
   ],
   "class_surface": true,
   "conflate": []
+ },
+ "ND@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "NH@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "AR@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "AZ@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "CT@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "DE@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "FL@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "ID@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "IN@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "KS@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "LA@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "ME@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "MI@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "MT@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "NC@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "OH@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
+ },
+ "PA@app": {
+  "primary": {
+   "type": "hpms"
+  },
+  "surface_donors": [
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": [
+   "osm",
+   "tiger"
+  ],
+  "note": "App candidate: the official source of this state has no stated redistribution grant, so it is left out; HPMS (public domain), OSM (ODbL) and Census TIGER (public domain) only. The full union stays as the evaluation set."
  }
 }
