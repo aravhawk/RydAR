@@ -58,7 +58,7 @@ jobs:
         id: sim
         run: |
           set -euo pipefail
-          UDID=$(python3 tools/ci/pick_sim.py --device "${{ matrix.device }}" --ios "${{ matrix.ios }}" 2> sim.txt)
+          UDID=$(python3 tools/ci/pick_sim.py --device "${{ matrix.device }}" --ios "${{ matrix.ios }}" 2> sim.txt) || { cat sim.txt; xcrun simctl list runtimes; exit 1; }
           cat sim.txt
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "desc=$(tail -1 sim.txt)" >> "$GITHUB_OUTPUT"
