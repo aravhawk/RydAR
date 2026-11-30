@@ -60,6 +60,16 @@ enum Geo {
         return hypot(east, north)
     }
 
+    /// Straight-line distance to the curve's farthest stored point (its marker when it has no line).
+    static func farthestMeters(latitude: Double, longitude: Double, curve: Curve) -> Double {
+        let points = curve.coordinates.isEmpty
+            ? [MapPoint(longitude: curve.longitude, latitude: curve.latitude)]
+            : curve.coordinates
+        return points.map {
+            distanceMeters(fromLat: latitude, fromLon: longitude, toLat: $0.latitude, toLon: $0.longitude)
+        }.max() ?? 0
+    }
+
     static func distanceToCurve(latitude: Double, longitude: Double, curve: Curve) -> Double {
         sight(latitude: latitude, longitude: longitude, courseDegrees: 0, curve: curve).distanceMeters
     }
@@ -755,12 +765,13 @@ struct TripMatcher {
                 $0.confidence >= DriveRules.matchConfidenceMinimum && Self.sameRoad(anchor.curve, $0.curve)
             )
         }.filter(\.ahead).map {
-            CurveApproach(id: $0.curve.id, distanceMeters: $0.distance, advisoryMPH: advisorySpeedMPH($0.range))
+            CurveApproach(id: $0.curve.id, distanceMeters: $0.distance, advisoryMPH: advisorySpeedMPH($0.range), reachMeters: $0.reach)
         }
         let anchorApproach = CurveApproach(
             id: anchor.curve.id,
             distanceMeters: anchor.distance,
-            advisoryMPH: advisorySpeedMPH(anchor.range)
+            advisoryMPH: advisorySpeedMPH(anchor.range),
+            reachMeters: anchor.reach
         )
         return CurveAlerts.stretch(focus: anchorApproach, ahead: approaches, grouping: engineContext.alertLevel.grouping)
     }
@@ -886,6 +897,7 @@ struct TripMatcher {
             return ScoredCurve(
                 curve: curve,
                 distance: geometry.distanceMeters,
+                reach: Geo.farthestMeters(latitude: fix.latitude, longitude: fix.longitude, curve: curve),
                 confidence: confidence,
                 ahead: ahead,
                 lookAhead: decision.lookAheadMeters,
@@ -936,6 +948,8 @@ struct TripMatcher {
 private struct ScoredCurve {
     var curve: Curve
     var distance: Double
+    /// Straight-line distance to the curve's farthest point. A grouped cue must reach at least this far.
+    var reach: Double
     var confidence: Double
     var ahead: Bool
     var lookAhead: Double

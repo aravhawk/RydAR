@@ -30,6 +30,9 @@ struct DriveFix {
     var longitude: Double
     var speed: Double
     var course: Double
+    var elapsed: Double? = nil
+    var age: Double = 0
+    var speedAccuracy: Double = 1
 }
 
 struct Drive {
@@ -44,6 +47,7 @@ struct FixRecord {
     var notice: String?
     var spoke: String?
     var lookAhead: Double?
+    var warned: [StudyWarnedCurve]
 }
 
 struct RunResult {
@@ -112,13 +116,13 @@ func parseGPX(_ path: String) throws -> [(Double, Double)] {
 
 var runCounter = 0
 
-func run(store: any CurveStore, drive: Drive, scratch: String, jitter: Double, seed: UInt64) throws -> RunResult {
+func run(store: any CurveStore, drive: Drive, scratch: String, jitter: Double, seed: UInt64,
+         start: Date = Date(timeIntervalSince1970: 1_800_000_000)) throws -> RunResult {
     runCounter += 1
     let url = URL(fileURLWithPath: "\(scratch)/run-\(runCounter).sqlite")
     defer { for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: url.path + suffix) } }
     let log = try PassLog(databaseURL: url)
     let engine = TripEngine(store: store, passLog: log, speech: RecordingSpeech())
-    let start = Date(timeIntervalSince1970: 1_800_000_000)
     try engine.beginTrip(driverMode: .adult, at: start, startSensors: false)
     var noise = SplitMix64(state: seed)
     var records: [FixRecord] = []
@@ -130,11 +134,11 @@ func run(store: any CurveStore, drive: Drive, scratch: String, jitter: Double, s
             lat += noise.gauss() * jitter / mPerDegLat
             lon += noise.gauss() * jitter / Geo.metersPerDegreeLongitude(lat)
         }
-        let moment = start.addingTimeInterval(Double(index))
+        let moment = start.addingTimeInterval(fix.elapsed ?? Double(index))
         let update = engine.handle(
             fix: LocationFix(
-                latitude: lat, longitude: lon, speedMps: fix.speed, speedAccuracyMps: 1.0,
-                courseDegrees: fix.course, horizontalAccuracyMeters: 5, timestamp: moment
+                latitude: lat, longitude: lon, speedMps: fix.speed, speedAccuracyMps: fix.speedAccuracy,
+                courseDegrees: fix.course, horizontalAccuracyMeters: 5, timestamp: moment.addingTimeInterval(-fix.age)
             ),
             braking: false,
             now: moment
@@ -144,12 +148,27 @@ func run(store: any CurveStore, drive: Drive, scratch: String, jitter: Double, s
             distance: update.distanceMeters,
             notice: update.advisoryNotice,
             spoke: update.prompt == .speak ? update.spokenLine : nil,
-            lookAhead: update.lookAheadMeters
+            lookAhead: update.lookAheadMeters,
+            warned: update.warnedCurves
         ))
         passes.append(contentsOf: update.completed.map(\.curveID))
     }
     engine.endTrip()
     return RunResult(fixes: records, passes: passes)
+}
+
+/// With --warnings <path>, every spoken warning of every run is appended as one JSON line, so two builds can be diffed.
+var warningDump: FileHandle?
+
+func dumpWarnings(_ result: RunResult, drive: Drive, store: String) {
+    guard let warningDump else { return }
+    for (index, fix) in result.fixes.enumerated() {
+        guard let line = fix.spoke else { continue }
+        let row: [String: Any] = ["drive": drive.name, "store": store, "fix": index, "line": line,
+                                  "curves": fix.warned.map(\.curveID)]
+        guard let data = try? JSONSerialization.data(withJSONObject: row, options: [.sortedKeys]) else { continue }
+        warningDump.write(data + Data("\n".utf8))
+    }
 }
 
 // MARK: comparison
@@ -364,6 +383,11 @@ func options(_ v: String?) -> String {
     return dir
 }
 
+if let path = cli.options["warnings"] {
+    FileManager.default.createFile(atPath: path, contents: nil)
+    warningDump = FileHandle(forWritingAtPath: path)
+}
+
 switch cli.command {
 case "sample":
     // Seeded list of warnable curves from the old file: id, marker lat, marker lon.
@@ -384,6 +408,9 @@ case "sample":
 case "personalize":
     try runPersonalizationEval(options: cli.options, gpxPaths: cli.positional)
 
+case "trace":
+    try runTrace(options: cli.options, routePath: cli.positional.first, scratch: scratch)
+
 case "gpx":
     let stores = try openStores(cli.options)
     let speeds = (cli.options["speeds"] ?? "6,10,15,20,25").split(separator: ",").compactMap { Double($0) }
@@ -396,6 +423,8 @@ case "gpx":
             let drive = resample(waypoints, speed: speed, name: "\(name)@\(speed)")
             let old = try run(store: stores.old, drive: drive, scratch: scratch, jitter: 0, seed: 0)
             let new = try run(store: stores.new, drive: drive, scratch: scratch, jitter: 0, seed: 0)
+            dumpWarnings(old, drive: drive, store: "old")
+            dumpWarnings(new, drive: drive, store: "new")
             compare(name: drive.name, speed: speed, old: old, new: new, totals: &totals)
             checks.append([
                 "drive": drive.name, "fixes": drive.fixes.count,
@@ -445,6 +474,8 @@ case "synth":
             let noiseSeed = seed &* 1_000_003 &+ sample.id.utf8.reduce(UInt64(1469598103934665603)) { ($0 ^ UInt64($1)) &* 1099511628211 }
             let old = try run(store: stores.old, drive: drive, scratch: scratch, jitter: jitter, seed: noiseSeed)
             let new = try run(store: stores.new, drive: drive, scratch: scratch, jitter: jitter, seed: noiseSeed)
+            dumpWarnings(old, drive: drive, store: "old")
+            dumpWarnings(new, drive: drive, store: "new")
             if cli.options["only-id"] != nil {
                 for (i, fix) in drive.fixes.enumerated() {
                     let a = old.fixes[i], b = new.fixes[i]
@@ -637,5 +668,5 @@ case "equal":
     try writeJSON(result, to: cli.options["out"])
 
 default:
-    print("usage: replay sample|gpx|synth|bench|continuity|dump|equal (see tools/replay/README.md)")
+    print("usage: replay sample|gpx|trace|synth|bench|continuity|dump|equal (see tools/replay/README.md)")
 }
