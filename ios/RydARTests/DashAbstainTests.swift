@@ -43,7 +43,9 @@ final class DashAbstainTests: XCTestCase {
         UserDefaults.standard.set(false, forKey: DashModelPreference.key)
         XCTAssertFalse(DashModelPreference.isOn)
         XCTAssertEqual(DashModelPreference.abstain(), .off)
-        XCTAssertNoThrow(try DashCamera.loadBundled(useV2: false))
+        if DashModelChoice.bundled == .best {
+            XCTAssertNoThrow(try DashCamera.loadBundled(useV2: false))
+        }
     }
 
     func testTheBundledModelLoadsWhenItIsInThePackage() throws {
@@ -58,7 +60,7 @@ final class DashAbstainTests: XCTestCase {
         XCTAssertFalse(cleared.contains("rscd"))
         XCTAssertEqual(Set(best).subtracting(["rscd"]), Set(cleared))
         XCTAssertTrue(DashCredits.entries(for: .best).first { $0.id == "rscd" }!.terms.contains("10.1109/TITS.2023.3264588"))
-        XCTAssertEqual(DashModelChoice.bundled.trainedOnRSCD, best.contains("rscd"))
+        XCTAssertEqual(DashModelChoice.bundled.trainedOnRSCD, DashCredits.entries().contains { $0.id == "rscd" })
     }
 
     func testFramesBelowTheThresholdCastNoVote() {

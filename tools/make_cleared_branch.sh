@@ -3,7 +3,7 @@
 #
 # The branch is conrad/integration in every way except the dash-mode camera model: DashModelChoice.bundled is
 # .clearedOnly and ios/RydAR/RoadSurfaceV2.mlpackage is the candidate trained only on license-cleared data
-# (no RSCD in training, pretraining, or distillation). The RSCD-trained model file is replaced in the tree.
+# (no RSCD in training, pretraining, or distillation). Both RSCD-trained model files are removed from the tree.
 # Git history still holds it, because the branch merges conrad/integration; start from a squash if the history
 # must not carry it.
 #
@@ -18,6 +18,7 @@ BASE="origin/conrad/integration"
 BRANCH="conrad/integration-cleared-model"
 CHOICE="ios/RydAR/DashModelChoice.swift"
 APP_MODEL="ios/RydAR/RoadSurfaceV2.mlpackage"
+OLD_MODEL="ios/RydAR/RoadSurface.mlpackage"
 CLEARED_MODEL="ios/DashModels/RoadSurfaceCleared.mlpackage"
 
 cd "$(git rev-parse --show-toplevel)"
@@ -33,7 +34,10 @@ else
   git checkout -B "$BRANCH" "$BASE"
 fi
 
-git merge --no-edit "$BASE" || true
+if ! git merge --no-edit "$BASE"; then
+  echo "Merge failed; resolve conflicts manually before continuing" >&2
+  exit 1
+fi
 
 if [ ! -e "$CLEARED_MODEL" ]; then
   echo "$CLEARED_MODEL is missing after the merge; nothing to flip to" >&2
@@ -46,7 +50,8 @@ grep -q 'bundled: DashModelChoice = .clearedOnly' "$CHOICE"
 
 rm -rf "$APP_MODEL"
 cp -R "$CLEARED_MODEL" "$APP_MODEL"
-git add -A "$CHOICE" "$APP_MODEL"
+rm -rf "$OLD_MODEL"
+git add -A "$CHOICE" "$APP_MODEL" "$OLD_MODEL"
 
 if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
   echo "unresolved conflicts outside the files this script owns:" >&2
