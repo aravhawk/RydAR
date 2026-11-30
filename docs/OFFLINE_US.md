@@ -2,7 +2,7 @@
 
 Flag **off** by default. With it on, RydAR reads 49 states and DC from `us.rydu` and keeps Arkansas on the unchanged
 bundled store. No state-pack downloads are needed in this mode. Measured conflated-build results:
-`docs/results/ws11-conflated-national.md`. Format: `tools/rydu/README.md`.
+`docs/results/national-offline-validation.md`. Format: `tools/rydu/README.md`.
 
 ## The flag
 
@@ -59,8 +59,8 @@ file, so the size costs disk, not memory.
   same fix and speed, and the final replay gave identical 20/20 GPX, 42,141/42,141 synthetic, and 21,693/21,693
   jittered warnings, with identical focus, notices and ordered passes.
 - **Source gate.** Use the licensed variants, not the evaluation artifact. The
-  [licensing table](https://github.com/aravhawk/RydAR/blob/f589466/docs/results/ws10-app-licensing.md) documents
-  exclusions, including evaluation-only VDOT/ODU inputs. The [provenance table](https://github.com/aravhawk/RydAR/blob/f589466/docs/results/ws10-national-provenance.md)
+  [licensing table](results/app-licensing.md) documents
+  exclusions, including evaluation-only VDOT/ODU inputs. The [provenance table](results/national-provenance.md)
   marks retained input road length, not warning recall. Attribution and applicable share-alike duties remain.
 - **Download size.** Not measured; see Size limits below.
 

@@ -27,7 +27,7 @@ The lock only narrows the choice of modes, and Teen driver is always one of them
 - A forgotten passcode has no recovery path by design (no account to recover through). The fix is to delete and reinstall, which erases RydAR's data on that iPhone.
 - After five wrong tries the passcode locks for a minute, doubling per further miss up to an hour. The count and the lock-until time survive relaunch, but a teen with unlimited time can still go slowly through 4-digit codes. Use six digits if that matters.
 - The lock needs the passcode for Reset all data so a teen cannot wipe it from Settings. It does not stop the teen from turning off Location in iOS Settings, which would stop warnings; that is an iOS permission RydAR cannot (and should not) override.
-- Not verified on a device: the sheets and keyboard behavior were written to SwiftUI conventions and exercised only through unit tests of the logic on the CI simulator. There is no UI test target in this project (see docs/gaps/ws13.md).
+- Not verified on a device: the sheets and keyboard behavior were written to SwiftUI conventions and exercised only through unit tests of the logic on the CI simulator. There is no UI test target in this project (see docs/privacy/teen-and-release.md).
 
 ## What is and is not collected
 

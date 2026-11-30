@@ -3,7 +3,7 @@
     python3 tools/sources/ar_merge.py <union AR.sqlite> <out AR.sqlite> [shipped curves.sqlite] [contested-ids.txt]
 
 Why: replaying every shipped warnable curve through the app's engine on the union alone left about 15% of drives with a changed or lost warning
-(docs/results/ws10-arkansas-continuity.md). The shipped rows are the ground truth for those warnings, so they stay as they are. A union row is
+(docs/results/arkansas-continuity.md). The shipped rows are the ground truth for those warnings, so they stay as they are. A union row is
 dropped as a duplicate when it is warnable and at least 50% of its length lies within 15 m of a shipped warnable curve. Every other union row is kept
 (new roads, non-warnable rows, roads outside the shipped bundle). Provenance: shipped rows carry source 'shipped', union rows keep theirs.
 """

@@ -53,4 +53,4 @@ for path in sys.argv[1:]:
     print(path, "drives", data["drives"], "not identical", data["differences_total"], "all listed" if complete else "TRUNCATED")
     for k, n in buckets.most_common():
         print(f"  {n:4d}  {k}")
-json.dump(out, open("docs/results/ws1-difference-classes.json", "w"), indent=1)
+json.dump(out, open("docs/results/difference-classes.json", "w"), indent=1)

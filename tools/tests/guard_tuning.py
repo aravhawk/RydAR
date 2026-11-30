@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Choose the fit_guarded thresholds on a tuning split that is separate from the reported sweep.
 
-    python3 tools/tests/guard_tuning.py            # about 3-5 minutes, writes docs/results/ws2-guard-tuning.json
+    python3 tools/tests/guard_tuning.py            # about 3-5 minutes, writes docs/results/guard-tuning.json
 
 The tuning split (sensitivity_eval.TUNE) uses different radii, deflections, vertex spacings and noise levels than the
 reported grid (sensitivity_eval.FULL) and a different seed namespace, so the reported numbers are not tuned on.
@@ -26,7 +26,7 @@ sys.path.insert(0, str(HERE))
 import radius_fit as rf  # noqa: E402
 import sensitivity_eval as se  # noqa: E402
 
-OUT = HERE.parent.parent / "docs" / "results" / "ws2-guard-tuning.json"
+OUT = HERE.parent.parent / "docs" / "results" / "guard-tuning.json"
 GRID = dict(ratio_lo=[0.6, 0.8, 1.0], ratio_hi=[1.2, 1.5, 2.0, 3.0], max_rms_m=[1.0, 2.0, 3.0, 5.0, 1e9],
             min_sweep_deg=[0.0, 10.0, 20.0, 30.0], min_points=[4, 6, 8], min_rmin_m=[0.0, 25.0, 40.0, 50.0, 60.0])
 

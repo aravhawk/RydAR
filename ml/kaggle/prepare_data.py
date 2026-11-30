@@ -14,7 +14,7 @@ crop, source, plus condition columns):
 and <work>/data_report.json with every count, the day assignment, and the download checks.
 
 Sources (Mendeley lists both as CC BY 4.0, but the RSCD authors' own site says CC BY-NC;
-see docs/results/ws5-dataset-licenses.md, which treats RSCD as research-only):
+see docs/results/surface-dataset-licenses.md, which treats RSCD as research-only):
   RSCD  https://data.mendeley.com/datasets/w86hvkrzc5  (6,043,496,636 bytes)
   RTK   https://data.mendeley.com/datasets/hssswvmjwf  (sha256 pinned below)
 """

@@ -50,7 +50,7 @@ struct DashAbstain: Equatable {
 
     static let off = DashAbstain(material: nil, friction: nil, uneven: nil)
     /// Calibrated V2 probabilities (temperature scaled on held-out validation days). The values come from the
-    /// risk-coverage curves in docs/results/ws17-dash-model.md.
+    /// risk-coverage curves in docs/results/dash-model.md.
     static let v2 = DashAbstain(material: 0.55, friction: 0.55, uneven: 0.55)
 }
 

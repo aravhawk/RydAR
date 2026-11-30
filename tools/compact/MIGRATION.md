@@ -12,7 +12,7 @@
 * `passlog.sqlite`. The compact reader never touches it.
 * Spoken advisories. Radius is stored to 0.01 ft, and the builder only picks a stored value that leaves every advisory (all surface and tire combinations), radius band, and radius label unchanged. The build reports 0 curves where that was impossible.
 
-## What does change (all measured in docs/results/ws1-compact-format.md)
+## What does change (all measured in docs/results/compact-format.md)
 
 * The 15,048 rows that `canWarn` rejects (quality flags, closed loops, radius under 50 ft, private roads, ramps) are not in the file. The app never scores, draws, or searches them, but `curve(id:)` now returns nil for them, and `counties().count` counts only warnable curves.
 * Lines are rebuilt from arcs, within the build tolerance of the stored line (mean Hausdorff under half the tolerance).

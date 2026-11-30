@@ -13,7 +13,7 @@ enum DashModelChoice: String, CaseIterable {
 
     var trainedOnRSCD: Bool { self == .best }
 
-    /// The network the bundled model is built on (see ml/ws17 and docs/results/ws17-dash-model.md).
+    /// The network the bundled model is built on (see ml/ws17 and docs/results/dash-model.md).
     var backbone: DashCredit {
         switch self {
         case .best:

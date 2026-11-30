@@ -3,7 +3,7 @@
 A head a dataset does not label is MASK (-1): the loss ignores it and the
 metrics skip it. It is never the cant_tell class. Add a dataset by writing an
 adapter and registering it in ADAPTERS. Licenses for every dataset considered
-are in docs/results/ws5-dataset-licenses.md. Only datasets marked usable there
+are in docs/results/surface-dataset-licenses.md. Only datasets marked usable there
 may be added to a training run for the shipped model.
 
 Adapters

@@ -80,7 +80,7 @@ then test the decoded bounding box exactly.
 SQLite adds a rowid, a record header, a page-fill overhead and the B-tree for every row; a
 per-row BLOB design needs a second index table for tiles. The custom file is one mmap-able
 blob, needs no SQLite on the read path, and the Swift reader is one file (CompactCurveStore.swift). The size
-numbers are in docs/results/ws1-compact-format.md.
+numbers are in docs/results/compact-format.md.
 
 ## Tests
 

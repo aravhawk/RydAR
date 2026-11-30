@@ -1,5 +1,5 @@
-// Reproduces every number in docs/results/ws7-security.{md,json}:  npm run measure:security  (from web/)
-// Writes ../docs/results/ws7-security.json. Takes a few minutes: it runs the whole test suite and
+// Reproduces every number in docs/results/pass-service-security.{md,json}:  npm run measure:security  (from web/)
+// Writes ../docs/results/pass-service-security.json. Takes a few minutes: it runs the whole test suite and
 // flips every bit of a real attestation once.
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -18,7 +18,7 @@ const { default: app, useDatabaseForTests, clientDataHash, compactCells } = awai
 const { issueChallenge } = await import("../challenge.ts");
 
 const root = new URL("../", import.meta.url).pathname;
-const out = new URL("../../docs/results/ws7-security.json", import.meta.url).pathname;
+const out = new URL("../../docs/results/pass-service-security.json", import.meta.url).pathname;
 const sample = JSON.parse(readFileSync(new URL("../test/fixtures/appattest-ios-14.4.json", import.meta.url), "utf8")) as Record<string, string>;
 const genuine = {
   attestation: Buffer.from(sample.attestationBase64, "base64"),

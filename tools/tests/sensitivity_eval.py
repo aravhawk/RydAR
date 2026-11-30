@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sensitivity sweep: shipped rmin radius vs the robust fit, on synthetic curves with known truth.
 
-Reproduce (writes the "sensitivity" and "outliers" sections of docs/results/ws2-radius-accuracy.json):
+Reproduce (writes the "sensitivity" and "outliers" sections of docs/results/radius-accuracy.json):
 
     python3 tools/tests/sensitivity_eval.py            # full grid, about 15-25 minutes on 1 CPU
     python3 tools/tests/sensitivity_eval.py --quick    # small grid, under a minute (used by the tests)
@@ -37,7 +37,7 @@ import radius_fit as rf  # noqa: E402
 from synthetic import curve_polyline  # noqa: E402
 
 FT = rf.FT
-RESULTS = HERE.parent.parent / "docs" / "results" / "ws2-radius-accuracy.json"
+RESULTS = HERE.parent.parent / "docs" / "results" / "radius-accuracy.json"
 
 FULL = dict(radii=[15, 25, 40, 60, 100, 150, 250, 400, 600], sweeps=[30, 60, 90, 150], spacings=[5, 10, 20, 40],
             noises=[0.0, 0.5, 1.0, 2.0, 3.0], shapes=["arc", "clothoid"], trials=10)

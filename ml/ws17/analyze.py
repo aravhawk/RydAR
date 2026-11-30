@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Error analysis tables from prediction CSVs written by ml/ws17/predict.py.
 
-    python3 ml/ws17/analyze.py --preds <dir> --out docs/results/ws17-error-analysis [--findings notes.md]
+    python3 ml/ws17/analyze.py --preds <dir> --out docs/results/error-analysis [--findings notes.md]
 
 Expected files in --preds: <model>.<set>.csv for set in rscd_testseq, rtk_all, and optionally
 synthetic/<model>.<op|clean>.csv. Writes <out>.md and <out>.json.

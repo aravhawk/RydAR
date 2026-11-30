@@ -1,7 +1,7 @@
 import Foundation
 
 /// Off keeps the numeric engine exactly as it was. On adds a plain "sharp turn ahead" caution for the
-/// bends `canWarn` drops for being under 50 ft in radius. See docs/gaps/ws15.md.
+/// bends `canWarn` drops for being under 50 ft in radius. See docs/maintainers/issue-17/engine-driving-context.md.
 enum SharpTurnFlag {
     static let defaultsKey = "rydar.sharpTurnCaution"
     static let defaultEnabled = true

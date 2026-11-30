@@ -7,3 +7,4 @@ shapely
 geopandas
 requests
 pyogrio
+markdown-it-py

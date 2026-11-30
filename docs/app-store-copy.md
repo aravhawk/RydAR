@@ -46,7 +46,7 @@ Suggested speeds are computed from the shape of the road. They are not speed lim
 
 ## App Review notes
 
-Draft sentences for the Review Notes field. The guideline-by-guideline mapping is in docs/APP_STORE_CHECKLIST.md.
+Draft sentences for the Review Notes field. The guideline-by-guideline mapping is in docs/maintainers/app-store-checklist.md.
 
 - Background modes: RydAR uses the location background mode so curve warnings keep working while the driver has Maps open, with the location indicator showing, and the audio background mode to speak a short warning over music or navigation. Both run only during a trip the driver starts.
 - Teen mode and privacy: Teen driver mode never uploads anything. Sharing anonymous curve data is off until the user turns it on and never applies to teen trips. There are no accounts. Reset all data deletes everything on the phone.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Turn a Kaggle run's output folder into docs/results/ws5-surface-model.{md,json}.
+"""Turn a Kaggle run's output folder into docs/results/surface-model.{md,json}.
 
-    python3 ml/kaggle/summarize.py --run ml/runs/kaggle --out docs/results/ws5-surface-model
+    python3 ml/kaggle/summarize.py --run ml/runs/kaggle --out docs/results/surface-model
 
 Copies numbers from the run's own JSON files (data_report, run_info, e*.<set>.json from
 eval_arkansas.py, e*.metrics.json from train_multi.py, corruptions.json). It computes
@@ -38,8 +38,8 @@ def cell(head: dict | None, key: str, with_ci: bool = True) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--run", type=Path, required=True)
-    parser.add_argument("--out", type=Path, default=Path("docs/results/ws5-surface-model"))
-    parser.add_argument("--smoke", type=Path, default=Path("docs/results/ws5-smoke-test.json"))
+    parser.add_argument("--out", type=Path, default=Path("docs/results/surface-model"))
+    parser.add_argument("--smoke", type=Path, default=Path("docs/results/smoke-test.json"))
     parser.add_argument("--shipped", type=Path, default=Path("ml/sequence-test.json"))
     parser.add_argument("--kernel", default="")
     args = parser.parse_args()
@@ -66,13 +66,13 @@ def main() -> int:
                               for e in m["epochs"]] for n, m in train.items() if m},
         "corruptions": corruptions,
         "shipped_model_on_same_testseq": shipped and {h: shipped["heads"][h]["accuracy"] for h in HEADS},
-        "smoke_test": load(args.smoke) and "see docs/results/ws5-smoke-test.json",
+        "smoke_test": load(args.smoke) and "see docs/results/smoke-test.json",
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.with_suffix(".json").write_text(json.dumps(result, indent=2) + "\n")
 
     L = ["# WS5: road-surface model generalization, real GPU run", "",
-         "> **Research-only.** RSCD is licensed CC BY-NC by its authors (docs/results/ws5-dataset-licenses.md), so these checkpoints "
+         "> **Research-only.** RSCD is licensed CC BY-NC by its authors (docs/results/surface-dataset-licenses.md), so these checkpoints "
          "must not ship in the app. **None of this is an Arkansas result**: no labeled Arkansas data exists yet. "
          "Test sets are other *days* in the same Beijing data, other *months* (the 12 official test sequences), and a different country (RTK, Brazil).", ""]
     if info:
@@ -156,9 +156,9 @@ def main() -> int:
             accs = [val[h]["accuracy"] for h in HEADS if val and val.get(h, {}).get("n")] if val else []
             cells.append(f"{sum(accs) / len(accs):.3f}" if accs else "")
         L.append(f"| {i + 1} | " + " | ".join(cells) + " |")
-    L += ["", "## Pipeline check", "", "The earlier CPU smoke test (small subset, random-ish splits) is kept only as a pipeline check in docs/results/ws5-smoke-test.md. Its numbers are not model quality.", "",
+    L += ["", "## Pipeline check", "", "The earlier CPU smoke test (small subset, random-ish splits) is kept only as a pipeline check in docs/results/smoke-test.md. Its numbers are not model quality.", "",
           "## Reproduce", "", "See ml/kaggle/README.md. Summary: `python3 ml/kaggle/build_script.py`, run the script on a Kaggle T4 with Internet on, download the output, then "
-          "`python3 ml/kaggle/summarize.py --run <output folder> --out docs/results/ws5-surface-model`.", ""]
+          "`python3 ml/kaggle/summarize.py --run <output folder> --out docs/results/surface-model`.", ""]
     args.out.with_suffix(".md").write_text("\n".join(L) + "\n")
     print(f"Wrote {args.out}.md and {args.out}.json")
     return 0

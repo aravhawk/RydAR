@@ -27,9 +27,9 @@ def main():
     tiers = {}
     for r in rows.values():
         tiers.setdefault(r.get("tier", "pending"), []).append(r["state"])
-    head = (ROOT / "tools" / "STATES_HEADER.md").read_text()
+    head = (ROOT / "catalog-header.md").read_text()
     lines = [head.rstrip(), "", "## Tier counts", ""]
-    summary = (ROOT / "tools" / "STATES_SUMMARY.md").read_text().rstrip()
+    summary = (ROOT / "catalog-summary.md").read_text().rstrip()
     for t in sorted(tiers):
         lines.append(f"- **{t}** ({len(tiers[t])}): {', '.join(tiers[t])}")
     lines += ["", summary, "", "## States", "",

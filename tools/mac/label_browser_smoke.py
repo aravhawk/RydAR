@@ -2,7 +2,7 @@
 """Smoke test of ml/labeling in a real browser (WS19): starts label_server.py on a free port, drives the page with
 Playwright (keyboard labeling, Enter to save, export), takes screenshots, and checks labels.jsonl and labels.csv.
 
-  python3 tools/mac/label_browser_smoke.py --out docs/results/ws19-screens [--browser chromium|webkit]
+  python3 tools/mac/label_browser_smoke.py --out docs/results/real-mac-screenshots [--browser chromium|webkit]
 """
 import argparse
 import csv

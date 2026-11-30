@@ -1,6 +1,6 @@
 # RydAR security
 
-This document covers the anonymous pass service (`web/`: `server.ts`, `appattest.ts`, `challenge.ts`, `ratelimit.ts`), the App Attest flow on the phone (`ios/RydAR/AnonymousPass.swift`), and the data that ends up in Postgres. Every control below names the test that proves it. Run them with `cd web && npm ci && npm run check && npm test`. Measured numbers, and the command that produced each, are in `docs/results/ws7-security.md` and `.json`.
+This document covers the anonymous pass service (`web/`: `server.ts`, `appattest.ts`, `challenge.ts`, `ratelimit.ts`), the App Attest flow on the phone (`ios/RydAR/AnonymousPass.swift`), and the data that ends up in Postgres. Every control below names the test that proves it. Run them with `cd web && npm ci && npm run check && npm test`. Measured numbers, and the command that produced each, are in `docs/results/pass-service-security.md` and `.json`.
 
 ## Reporting a vulnerability
 
@@ -106,7 +106,7 @@ Deletion and compaction run on traffic, not on a schedule: about one successful 
 **What cannot be linked, and why:**
 - *A counter to a key:* the statement that adds to `pass_cells` has no key column and no key value in scope. `app_keys` has no pass column. A test lists the columns of `pass_cells`.
 - *Two cells to the same batch (F-12):* a cell is shared by every batch that day with the same curve, direction, hour, whole-mph speed and app version, and holds only a count. A row has no id, no batch field and no time finer than a day. Test: two batches that land in one cell leave one row with `n = 2`.
-- *Rows to a batch by position on disk:* `compactCells` rewrites the table sorted by its primary key, so physical order carries curve order, not arrival order. Measured in `docs/results/ws7-security.md`: with the old schema 96.69% of physically adjacent row pairs came from the same batch; after compaction the figure is near chance.
+- *Rows to a batch by position on disk:* `compactCells` rewrites the table sorted by its primary key, so physical order carries curve order, not arrival order. Measured in `docs/results/pass-service-security.md`: with the old schema 96.69% of physically adjacent row pairs came from the same batch; after compaction the figure is near chance.
 - *Two passes of one key to each other:* nothing in a cell identifies the key, and the phone replaces the key after Reset all data or when sharing is turned off.
 - *A key to an IP address:* the bucket names are HMACs under a key that changes every UTC day and is derived from a secret that is not in the database. Without the secret the names cannot be reversed or matched to an address. Rows are gone in 2 days.
 

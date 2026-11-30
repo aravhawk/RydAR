@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn ml/ws17/compare.py output into the WS17 comparison tables.
 
-    python3 ml/ws17/report.py --compare a.json --compare b.json --cost cost.json --out docs/results/ws17-dash-model
+    python3 ml/ws17/report.py --compare a.json --compare b.json --cost cost.json --out docs/results/dash-model
 
 Writes <out>.md and <out>.json. Selection rule (fixed before reading the table): among models small enough for
 the phone (at most 10 M parameters), the score is the mean of three numbers: the RSCD official test sequences

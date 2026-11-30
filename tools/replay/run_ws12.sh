@@ -1,5 +1,5 @@
 #!/bin/bash
-# Reproduces docs/results/ws12-personalization.{md,json}. About 5 minutes on 2 cores. Needs Swift 6.x on PATH.
+# Reproduces docs/results/personalization.{md,json}. About 5 minutes on 2 cores. Needs Swift 6.x on PATH.
 # Usage: tools/replay/run_ws12.sh [work_dir]
 set -euo pipefail
 cd "$(dirname "$0")/../.."

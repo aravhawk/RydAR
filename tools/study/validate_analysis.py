@@ -5,7 +5,7 @@ Draws many synthetic datasets (synth_study.py), runs analyze_study.py's estimato
 reports bias, 95% interval coverage of the injected effect, and the rejection rate at zero effect.
 
 Usage:
-    python3 tools/study/validate_analysis.py --sims 200 --boot 300 --out docs/results/ws6-analysis-validation.json
+    python3 tools/study/validate_analysis.py --sims 200 --boot 300 --out docs/results/analysis-validation.json
 """
 import argparse
 import json

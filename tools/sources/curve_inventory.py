@@ -6,7 +6,7 @@ Inventory polylines are downloaded (resumable), reduced to the curves the app ca
 definition as the detector), written as a records file in the curves schema, and compared with the state's records using
 the Arkansas match rule (>= 50% of a curve's length within 15 m of the other source's curves, both directions) and the
 radius agreement on matched pairs. The inventories are used for validation only: no state's radius is overridden, because
-every inventory here is an automated or sampled product of its own (see docs/results/ws10-authoritative.md).
+every inventory here is an automated or sampled product of its own (see docs/results/authoritative-road-inventories.md).
 Degree of curve (arc definition) converts to radius as R = 5729.578 / D feet.
 """
 

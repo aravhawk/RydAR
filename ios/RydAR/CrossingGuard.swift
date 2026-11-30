@@ -5,7 +5,7 @@ import Foundation
 /// nearest point lies, so a curve whose middle sits straight ahead looks like the road ahead
 /// whatever way it runs. This compares the car's course with the curve's own line there.
 ///
-/// It can only turn a match down, so it counts as suppression. It ships off, and docs/gaps/ws15.md
+/// It can only turn a match down, so it counts as suppression. It ships off, and docs/maintainers/issue-17/engine-driving-context.md
 /// holds the replay numbers a person would want before switching it on.
 enum CrossingGuard {
     static let defaultsKey = "rydar.crossingGuard"

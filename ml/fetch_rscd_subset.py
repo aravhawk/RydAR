@@ -2,7 +2,7 @@
 """Download a stratified subset of the RSCD train set without the 6 GB zip.
 
 RSCD (Mendeley DOI 10.17632/w86hvkrzc5; research-only per the authors' site, see
-docs/results/ws5-dataset-licenses.md) ships as one zip. This
+docs/results/surface-dataset-licenses.md) ships as one zip. This
 script reads the zip's central directory (about 57 MB) with an HTTP range
 request, picks --per-class images from each train-set class folder with a
 fixed seed, and range-downloads only those members. The output keeps the

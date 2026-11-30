@@ -14,7 +14,7 @@ One timm MobileNetV4-Conv-Small trunk (`mobilenetv4_conv_small.e2400_r224_in1k`)
 
 `cant_tell` is on each head. It was not trained, because the set has no non-road crops. The phone does not treat a reading as "not a road."
 
-Images: RSCD (Tsinghua), Mendeley DOI `10.17632/w86hvkrzc5`. The Mendeley and figshare deposits say CC BY 4.0, but the authors' official site (thu-rsxd.com) says RSCD is CC BY-NC, academic research only. This repo follows the authors' site: RSCD is research-only, and a model trained on it needs the authors' written permission before it ships in the app (see `docs/results/ws5-dataset-licenses.md`). The 27 folder names already carry the three properties. RSCD has no speed label, so this dataset is not a speed predictor. The million-image RSXD release (CC BY-NC) and StreetSurfaceVis (CC BY-SA) are not used.
+Images: RSCD (Tsinghua), Mendeley DOI `10.17632/w86hvkrzc5`. The Mendeley and figshare deposits say CC BY 4.0, but the authors' official site (thu-rsxd.com) says RSCD is CC BY-NC, academic research only. This repo follows the authors' site: RSCD is research-only, and a model trained on it needs the authors' written permission before it ships in the app (see `docs/results/surface-dataset-licenses.md`). The 27 folder names already carry the three properties. RSCD has no speed label, so this dataset is not a speed predictor. The million-image RSXD release (CC BY-NC) and StreetSurfaceVis (CC BY-SA) are not used.
 
 ## Split
 
@@ -58,7 +58,7 @@ Added after the Beijing-only model above. Nothing here replaces `ios/RydAR/RoadS
 | `ml/fetch_rscd_subset.py` | Downloads a seeded, class-balanced subset of the RSCD train set with HTTP range requests instead of the 6 GB zip. |
 | `ml/check_coreml.py` | Checks a converted package's inputs, outputs, and labels, and on a Mac compares Core ML to PyTorch. |
 
-Dataset licenses (what may go into a free App Store app) are in `docs/results/ws5-dataset-licenses.md`. Only RTK is cleared; RSCD is research-only per its authors. Read it before adding a dataset.
+Dataset licenses (what may go into a free App Store app) are in `docs/results/surface-dataset-licenses.md`. Only RTK is cleared; RSCD is research-only per its authors. Read it before adding a dataset.
 
 ### Mac setup (Apple silicon, 16 GB)
 
@@ -95,7 +95,7 @@ Do not copy a new package into `ios/` until the Arkansas evaluation beats the sh
 
 ## WS17: dash model comparison, Kaggle runs, and your Arkansas video
 
-The comparison of the dash-mode models (RSCD only, cleared data only, mixed, distilled) is in `docs/results/ws17-dash-model.md`. Code is in `ml/ws17/`.
+The comparison of the dash-mode models (RSCD only, cleared data only, mixed, distilled) is in `docs/results/dash-model.md`. Code is in `ml/ws17/`.
 
 ```
 # 1. Kaggle (GPU, Internet on). Builds a script kernel that clones this repository at a pushed commit.
@@ -103,7 +103,7 @@ python3 ml/ws17/build_kernel.py --sha $(git rev-parse HEAD) --extra="--only m1_m
 python3 ml/ws17/kaggle_run.py --list                      # every variant: group, data, license tag, one-line note
 # 2. Download the kernel output (checkpoints, prediction CSVs, metrics) and compare
 python3 ml/ws17/compare.py --runs <output dir> --out compare.json
-python3 ml/ws17/report.py --compare compare.json --cost <cost.json> --out docs/results/ws17-dash-model
+python3 ml/ws17/report.py --compare compare.json --cost <cost.json> --out docs/results/dash-model
 # 3. Convert (per-channel normalization and the fitted temperature go inside the model) and check
 python3 ml/ws17/convert.py <checkpoint.pt> RoadSurfaceV2.mlpackage --license "<what it was trained on>"
 python3 ml/ws17/check_package.py RoadSurfaceV2.mlpackage <checkpoint.pt> --manifest <test manifest>

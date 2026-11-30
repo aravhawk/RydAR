@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Collect the smoke-test outputs into docs/results/ws5-smoke-test.{md,json}.
+"""Collect the smoke-test outputs into docs/results/smoke-test.{md,json}.
 
-    python3 ml/summarize_smoke.py --runs ml/runs/smoke --out docs/results/ws5-smoke-test
+    python3 ml/summarize_smoke.py --runs ml/runs/smoke --out docs/results/smoke-test
 
 Reads only files ml/smoke_test.sh wrote. It adds no number of its own: every
 value in the tables is copied from a run's metrics or evaluation JSON.
@@ -36,7 +36,7 @@ def ci(entry, key):
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=Path, default=Path("ml/runs/smoke"))
-    parser.add_argument("--out", type=Path, default=Path("docs/results/ws5-smoke-test"))
+    parser.add_argument("--out", type=Path, default=Path("docs/results/smoke-test"))
     args = parser.parse_args()
     runs_dir = args.runs
 
@@ -127,10 +127,10 @@ def main() -> int:
               "```bash",
               "python3 -m venv .venv && source .venv/bin/activate && pip install -r ml/requirements.txt",
               "DEVICE=cpu EPOCHS=5 bash ml/smoke_test.sh            # fetches data, trains r1-r3, evaluates, converts",
-              "python3 ml/summarize_smoke.py                        # rewrites docs/results/ws5-smoke-test.md and .json",
-              "python3 ml/augment_grid.py --images ml/data/rscd --out docs/results/ws5-augmentation-grid.png --rows 3",
+              "python3 ml/summarize_smoke.py                        # rewrites docs/results/smoke-test.md and .json",
+              "python3 ml/augment_grid.py --images ml/data/rscd --out docs/results/augmentation-grid.png --rows 3",
               "```", "",
-              "Per-run commands are in `ml/smoke_test.sh`. Per-dataset licenses are in `docs/results/ws5-dataset-licenses.md`.", ""]
+              "Per-run commands are in `ml/smoke_test.sh`. Per-dataset licenses are in `docs/results/surface-dataset-licenses.md`.", ""]
     args.out.with_suffix(".md").write_text("\n".join(lines) + "\n")
     print(f"Wrote {args.out}.md and {args.out}.json")
     return 0

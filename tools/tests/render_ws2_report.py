@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render docs/results/ws2-radius-accuracy.md from the .json next to it (numbers are copied, never typed).
+"""Render docs/results/radius-accuracy.md from the .json next to it (numbers are copied, never typed).
 
     python3 tools/tests/render_ws2_report.py
 """
@@ -8,8 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "docs" / "results"
-J = RES / "ws2-radius-accuracy.json"
-M = RES / "ws2-radius-accuracy.md"
+J = RES / "radius-accuracy.json"
+M = RES / "radius-accuracy.md"
 NAMES = {"rmin": "old: min Menger radius (shipped)", "plateau": "new: arc-section circle fit", "lal": "new: line-arc-line fit (fit)",
          "fit_guarded": "new: guarded, production rules (fit_guarded)",
          "fit_guarded_tuned": "new: guarded, tuned thresholds only"}
@@ -61,10 +61,10 @@ def main():
     s, o, cmds = j["sensitivity"], j["outliers"], j["commands"]
     rs, osm, nz = j.get("real_data_stratified"), j.get("osm_validation"), j.get("nz_cas_validation")
     rf_ = j.get("real_data_full")
-    tune = json.loads((RES / "ws2-guard-tuning.json").read_text()) if (RES / "ws2-guard-tuning.json").exists() else None
+    tune = json.loads((RES / "guard-tuning.json").read_text()) if (RES / "guard-tuning.json").exists() else None
     g = s["grid"]
     L = ["# WS2: radius accuracy and advisory-sign validation", "",
-         "Every number below is copied from `ws2-radius-accuracy.json` (and `ws2-guard-tuning.json`) by `tools/tests/render_ws2_report.py`; the command that produced each section is listed at the end. "
+         "Every number below is copied from `radius-accuracy.json` (and `guard-tuning.json`) by `tools/tests/render_ws2_report.py`; the command that produced each section is listed at the end. "
          "Three estimators are compared: `rmin` (shipped), `fit` (line-arc-line fit, unguarded) and `fit_guarded` (the fit passed through the production guard, section 3).", ""]
     L += ["## 1. Synthetic sensitivity sweep (ground truth known)", "",
           f"Grid: radii {g['radii']} m, deflection {g['sweeps']} deg, vertex spacing {g['spacings']} m, noise sigma {g['noises']} m (iid Gaussian on x and y, seeded), "
@@ -128,7 +128,7 @@ def main():
               "Dataset `maryamrahmani/crash-analysis-system-cas-data-new-zealand` on Kaggle, licence CC BY 4.0 (file `Crash_Analysis_System_(CAS)_data_may_2026.csv`, not committed). Geometry: OpenStreetMap (ODbL). "
               f"{nz['cas_rows_with_advisory_open_road_no_intersection']} open-road non-intersection crash rows carry an advisory speed; {nz['distinct_sites_after_150m_dedup']} distinct sites after merging crashes within 150 m on the same road and advisory; "
               f"{nz['sites_sampled']} sampled (seed {nz['seed']}); {nz['sites_evaluated']} evaluated; dropped: " + ", ".join(f"{k} {v}" for k, v in nz["dropped"].items()) + ". "
-              "Per-site results are in `ws2-nz-cas-sites.csv`. Posted km/h was converted to mph; RydAR's speed is the app's spoken speed for each radius. "
+              "Per-site results are in `nz-cas-sites.csv`. Posted km/h was converted to mph; RydAR's speed is the app's spoken speed for each radius. "
               "The curve is the stretch (builder detector, 1700 ft threshold) nearest the crash point on the OSM road; the crash is somewhere along the curve, not at its apex.", ""]
         for scope, title in (("all", "All evaluated sites"), ("production_domain_rmin_le_600ft", "Production domain: shipped radius at most 600 ft")):
             if scope not in nz:
@@ -186,13 +186,13 @@ def main():
                  "but a large offset remains for every method. RydAR's formula (adverse superelevation e = -0.02, wet-pavement friction 0.15) is deliberately conservative relative to ball-bank advisory speeds, which probably explains much of it; this check cannot separate formula conservatism from radius error.")
     L += ["* The builder default is unchanged (rmin). `--radius-method fit_guarded` is available for evaluation; because the guard only raises speeds, a human should decide whether that direction is acceptable before any shipped data uses it.",
           "* No Arkansas field validation exists yet; the OSM Arkansas nodes match too few curves, and the NZ result is a different country, road authority and geometry source (OSM rather than state GIS).",
-          "* Kaggle datasets searched, and why only one was used: see `ws2-kaggle-search.md`.", ""]
+          "* Kaggle datasets searched, and why only one was used: see `kaggle-search.md`.", ""]
     L += ["## Reproduce", ""]
     for k, v in cmds.items():
         if k == "real_data":
             continue
         L.append(f"* {k}: `{v['command']}` (took {v['seconds']} s)")
-    L += ["* guard_tuning: `python3 tools/tests/guard_tuning.py` (writes ws2-guard-tuning.json)",
+    L += ["* guard_tuning: `python3 tools/tests/guard_tuning.py` (writes guard-tuning.json)",
           "", "Environment: python3 with numpy, pytest, Pillow, pandas, pyproj, shapely, geopandas (builder import). Tests: `python3 -m pytest tools/tests -q`.", ""]
     M.write_text("\n".join(L))
     print("wrote", M)

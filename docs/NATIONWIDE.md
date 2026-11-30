@@ -3,7 +3,7 @@
 RydAR ships Arkansas road data inside the app (Arkansas GIS Office centerlines, `ios/RydAR/curves.sqlite`).
 Every other state is an **on-demand state pack**: a RYDC v1 file (`tools/compact/README.md`) built from
 OpenStreetMap by `tools/osm`. The app reads a pack with `CompactCurveStore` exactly like the bundled data,
-so trips, the map, search, and passes use the same code. Measured sizes are in `docs/results/ws3-nationwide.md`.
+so trips, the map, search, and passes use the same code. Measured sizes are in `docs/results/nationwide-osm.md`.
 
 ## The flag
 
@@ -79,7 +79,7 @@ python3 tools/osm/run_all.py                  # 50 states + DC from Geofabrik ex
 sh tools/osm/pack_remaining.sh                # RYDC packs, resumable (the slow part, CPU bound; set PYTHON=...)
 python3 tools/osm/make_manifest.py            # data/state-manifest.json
 python3 tools/osm/make_counts.py              # data/county-counts.json (per-state and per-county curve counts)
-python3 tools/osm/report.py                   # docs/results/ws3-nationwide.{md,json}
+python3 tools/osm/report.py                   # docs/results/nationwide-osm.{md,json}
 python3 tools/osm/export_web.py --pmtiles     # web layers under ~/.capy/work/ws3/web (not committed)
 ```
 

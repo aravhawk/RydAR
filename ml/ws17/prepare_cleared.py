@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build manifests for the datasets whose publishers' own pages allow commercial reuse (see
-docs/results/ws17-datasets.md). Nothing here touches RSCD.
+docs/results/datasets.md). Nothing here touches RSCD.
 
     python3 ml/ws17/prepare_cleared.py --work /kaggle/temp/rydar --kaggle-input /kaggle/input
 

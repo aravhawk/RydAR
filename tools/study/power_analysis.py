@@ -10,7 +10,7 @@ drivers are the independent units). A simulated study "detects"
 the effect when the 95% interval excludes zero on the correct side.
 
 Usage:
-    python3 tools/study/power_analysis.py --sims 200 --out docs/results/ws6-power.json
+    python3 tools/study/power_analysis.py --sims 200 --out docs/results/power.json
 """
 import argparse
 import json

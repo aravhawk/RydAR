@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assembles docs/results/ws12-personalization.{json,md} from the raw replay output and the swiftcheck log.
+"""Assembles docs/results/personalization.{json,md} from the raw replay output and the swiftcheck log.
 Usage: assemble_ws12.py raw.json swiftcheck.log out_dir [mutations.json]"""
 import json, re, sys, os
 
@@ -29,7 +29,7 @@ result = {
     "simulation": raw,
 }
 os.makedirs(out, exist_ok=True)
-json.dump(result, open(os.path.join(out, "ws12-personalization.json"), "w"), indent=2, sort_keys=True)
+json.dump(result, open(os.path.join(out, "personalization.json"), "w"), indent=2, sort_keys=True)
 
 
 def f(x, n=1):
@@ -115,5 +115,5 @@ warnings change what real drivers do is not measured here; that is what the pilo
     "night-driver: adult at 22:00, 18 m/s, 1.5 s reaction plus 2 s and sight distance x0.45 in the dark",
     "teen: Teen mode, 20 m/s, 2.5 s, 100 m, 3.0 m/s2, aims 15% over the spoken speed",
 ]) + "\n"
-open(os.path.join(out, "ws12-personalization.md"), "w").write(head + "\n".join(rows) + mid + "\n".join(closed) + tail)
+open(os.path.join(out, "personalization.md"), "w").write(head + "\n".join(rows) + mid + "\n".join(closed) + tail)
 print("wrote", out)

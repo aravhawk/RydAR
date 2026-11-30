@@ -4,11 +4,11 @@ Research for WS10 (branch `conrad/ws10-data-sources`). `states.json` is the mach
 
 ## Built records and release disposition
 
-The catalog below describes publisher inputs, not what the app ships. See the [51-jurisdiction build table](https://github.com/aravhawk/RydAR/blob/f589466/docs/results/ws10-national-provenance.md) for separate evaluation/app counts, official/OSM/HPMS/TIGER provenance, and road-length retention. Retention is the share of input road length represented in the union, not warning recall. A source tier does not establish that the finished union has Arkansas-equivalent geometry or surface coverage.
+The catalog below describes publisher inputs, not what the app ships. See the [51-jurisdiction build table](../results/national-provenance.md) for separate evaluation/app counts, official/OSM/HPMS/TIGER provenance, and road-length retention. Retention is the share of input road length represented in the union, not warning recall. A source tier does not establish that the finished union has Arkansas-equivalent geometry or surface coverage.
 
 The licensed exact-radius RYDU uses the 49 non-Arkansas states plus DC. Arkansas is served unchanged by the bundled store; the overlay is off. The licensed file has 10,339,070 curves in 197,717,693 bytes (19.12 B/curve), 30.55× smaller than its SQLite reference and 7.74% above the modeled floor. Warning counts matched at the same fixes in all 10 GPX (20/20), 24,000 synthetic (42,141/42,141), and 12,000 jittered drives (21,693/21,693). The evaluation RYDU is not distributable. Its Idaho input omitted TIGER; licensed Idaho includes it.
 
-The [publisher terms and exclusion table](https://github.com/aravhawk/RydAR/blob/f589466/docs/results/ws10-app-licensing.md) records where the candidate falls back to HPMS, OSM and TIGER. In particular, IL, OK, SC and TX restricted layers were withheld; VA's VDOT and ODU inputs are evaluation-only, and RI's E911 source was not used. Attribution and share-alike obligations still apply. Offline and downloadable-pack flags are off by default; hosting is not configured by this catalog.
+The [publisher terms and exclusion table](../results/app-licensing.md) records where the candidate falls back to HPMS, OSM and TIGER. In particular, IL, OK, SC and TX restricted layers were withheld; VA's VDOT and ODU inputs are evaluation-only, and RI's E911 source was not used. Attribution and share-alike obligations still apply. Offline and downloadable-pack flags are off by default; hosting is not configured by this catalog.
 
 ## Tiers
 

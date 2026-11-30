@@ -1,6 +1,6 @@
 # Real training run on a Kaggle GPU
 
-Trains and evaluates four models on held-out days and a second country, end to end, in one Kaggle script. **Research use only: RSCD is research-only per its authors (see `docs/results/ws5-dataset-licenses.md`), so none of these checkpoints may be shipped in the app.** Nothing here replaces `ios/RydAR/RoadSurface.mlpackage`, and none of it is an Arkansas result.
+Trains and evaluates four models on held-out days and a second country, end to end, in one Kaggle script. **Research use only: RSCD is research-only per its authors (see `docs/results/surface-dataset-licenses.md`), so none of these checkpoints may be shipped in the app.** Nothing here replaces `ios/RydAR/RoadSurface.mlpackage`, and none of it is an Arkansas result.
 
 ## What runs
 
@@ -45,6 +45,6 @@ Everything is seeded (`--seed 17` for sampling, splits, and training). GPU train
 | RTK | https://data.mendeley.com/datasets/hssswvmjwf (v1, 101,609,702 bytes); license CC BY 4.0 |
 | Backbone | `mobilenetv4_conv_small.e2400_r224_in1k` from timm (Hugging Face), ImageNet weights |
 | Software (Kaggle image on 2026-11-28) | Python 3.13, torch 2.11.0+cu130, timm 1.0.30, numpy 2.1.3, Pillow 13.0.0; exact values for each run are in `run_info.json` |
-| Kaggle kernels | Headline: 20-epoch run https://www.kaggle.com/code/aravhawk/rydar-surface-train-20ep (T4, 230 min, results in docs/results/ws5-surface-model.md, built with --run-args=--epochs 20). Earlier 8-epoch run https://www.kaggle.com/code/aravhawk/rydar-surface-train (T4, 107 min, docs/results/ws5-surface-model-8ep.md). Both kernels are private to the account that ran them; rebuild and run your own copy with the steps above. |
+| Kaggle kernels | Headline: 20-epoch run https://www.kaggle.com/code/aravhawk/rydar-surface-train-20ep (T4, 230 min, results in docs/results/surface-model.md, built with --run-args=--epochs 20). Earlier 8-epoch run https://www.kaggle.com/code/aravhawk/rydar-surface-train (T4, 107 min, docs/results/surface-model-8ep.md). Both kernels are private to the account that ran them; rebuild and run your own copy with the steps above. |
 | Time | 20 epochs: data prep 285 s, e1 2,411 s, e2 4,735 s (CPU-bound augmentation), e3 5,422 s, e4 399 s; total 13,842 s. 8 epochs: prep 583 s, e1 936 s, e2 1,860 s, e3 2,106 s, e4 401 s; total 6,460 s |
 | Mendeley downloads | A request to the Mendeley file URL without a Range header can return a 395-byte JSON error instead of the file, and ranges are sometimes refused too; prepare_data.py downloads in 256 MB ranges with retries |

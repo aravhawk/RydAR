@@ -1,26 +1,30 @@
 .DS_Store
-xcuserdata/
-DerivedData/
-.swiftpm/
-*.xcuserstate
-
-web/node_modules/
 .env
 .env.*
 
+# Local builds and dependencies
+build/
+.build/
+DerivedData/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+node_modules/
+
+# Python
 __pycache__/
+.pytest_cache/
 .venv/
 *.pyc
 
-ml/data/
-ml/runs/
+# Local model training and road data outputs
+/ml/data/
+/ml/runs/
 *.pt
-
-data/raw/
-
-# RYDU whole-US file: built by tools/rydu/build_us.py (about 90 MB), never committed
-ios/RydAR/us.rydu
-web/audit/node_modules/
-
-# Study e2e artifacts (written by StudyEndToEndTests)
-build/study-e2e/
+/data/raw/
+**/records/
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite-journal
+*.generated.md
+/ios/RydAR/us.rydu

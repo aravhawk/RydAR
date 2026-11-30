@@ -1,5 +1,5 @@
 #!/bin/bash
-# Reproduces docs/results/ws1-compact-format.{md,json} from scratch. About 90 minutes on 4 cores
+# Reproduces docs/results/compact-format.{md,json} from scratch. About 90 minutes on 4 cores
 # (three full pack builds of about 10 minutes each, then replays and error measurement).
 # Needs Swift 6.x on PATH, sqlite3, gzip/xz, and numpy for measure_error.py (PY=/path/to/python if
 # the default python3 has none).

@@ -1,7 +1,7 @@
 # On-device adaptive personalization
 
 Status: built behind a flag, **off by default**. Everything runs and stays on the iPhone. Evaluated on simulated drivers only; no real
-driver has used it. Measured numbers are in [docs/results/ws12-personalization.md](results/ws12-personalization.md).
+driver has used it. Measured numbers are in [docs/results/personalization.md](results/personalization.md).
 
 ## What it does
 
@@ -128,6 +128,6 @@ TripEngine.personalizationOverride.
 ## Reproduce
 
 ```
-tools/replay/run_ws12.sh          # builds the replay tool, runs the evaluation and the Linux tests, writes docs/results/ws12-personalization.{md,json}
+tools/replay/run_ws12.sh          # builds the replay tool, runs the evaluation and the Linux tests, writes docs/results/personalization.{md,json}
 (cd tools/osm/swiftcheck && swift test --filter PersonalizationTests)
 ```

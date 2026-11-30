@@ -1,7 +1,7 @@
-// Writes docs/results/ws7-security.md from docs/results/ws7-security.json (run after npm run measure:security).
+// Writes docs/results/pass-service-security.md from docs/results/pass-service-security.json (run after npm run measure:security).
 import { readFileSync, writeFileSync } from "node:fs";
 
-const json = new URL("../../docs/results/ws7-security.json", import.meta.url);
+const json = new URL("../../docs/results/pass-service-security.json", import.meta.url);
 const j = JSON.parse(readFileSync(json, "utf8"));
 const n = (value) => value.toLocaleString("en-US");
 const flips = j.attestation_bit_flips;
@@ -12,10 +12,10 @@ const pct = (x) => (x * 100).toFixed(2) + "%";
 const rows = j.findings.map((f) => `| ${f.id} | ${f.severity} | ${f.description} | ${f.fix} | ${f.test} |`).join("\n");
 
 writeFileSync(
-  new URL("../../docs/results/ws7-security.md", import.meta.url),
+  new URL("../../docs/results/pass-service-security.md", import.meta.url),
   `# WS7: security hardening results
 
-Every number below is produced by \`cd web && npm run measure:security\`, which rewrites \`ws7-security.json\`; \`node security/render-results.mjs\` renders this file from it. The \`before\` block of the JSON records how the baseline was taken. Nothing here is estimated.
+Every number below is produced by \`cd web && npm run measure:security\`, which rewrites \`pass-service-security.json\`; \`node security/render-results.mjs\` renders this file from it. The \`before\` block of the JSON records how the baseline was taken. Nothing here is estimated.
 
 ## Tests and audit
 
@@ -90,4 +90,4 @@ ${rows}
 - **Not verified:** a production deploy; Bloom filters on real state ids; the generator against real pipeline output (only a hand-made records database).
 `,
 );
-console.log("wrote ws7-security.md");
+console.log("wrote pass-service-security.md");

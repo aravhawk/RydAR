@@ -57,7 +57,7 @@ What a green macOS job verifies: the app and all unit tests compile and pass on 
 
 ## WS1: compact curve format (PR #12)
 
-Files: `docs/results/ws1-compact-format.{md,json}`, `tools/compact/`, `tools/replay/`. Reproduce: `bash tools/replay/run_all.sh` (about 50 minutes on 4 cores).
+Files: `docs/results/compact-format.{md,json}`, `tools/compact/`, `tools/replay/`. Reproduce: `bash tools/replay/run_all.sh` (about 50 minutes on 4 cores).
 
 | Metric | Result |
 |---|---|
@@ -76,7 +76,7 @@ The 153 differing drives at 1.0 m are each classified in the results file (spoke
 
 ## WS2: radius accuracy (PR #11)
 
-Files: `docs/results/ws2-radius-accuracy.{md,json}`, `tools/radius_fit.py`, `tools/advisory_validation/`. Reproduce: `python3 -m pytest tools/tests -q`, `python3 tools/tests/sensitivity_eval.py`, `python3 tools/tests/real_data_compare.py ios/RydAR/curves.sqlite`.
+Files: `docs/results/radius-accuracy.{md,json}`, `tools/radius_fit.py`, `tools/advisory_validation/`. Reproduce: `python3 -m pytest tools/tests -q`, `python3 tools/tests/sensitivity_eval.py`, `python3 tools/tests/real_data_compare.py ios/RydAR/curves.sqlite`.
 
 Speed MAE in mph on the synthetic sweep (rmin = shipped method):
 
@@ -94,7 +94,7 @@ Real-world check (New Zealand Crash Analysis System posted advisory speeds from 
 
 ## WS3: nationwide pipeline (PR #13)
 
-Files: `docs/results/ws3-nationwide.{md,json}`, `data/state-manifest.json`, `data/county-counts.json`, `docs/NATIONWIDE.md`. Reproduce: `python3 tools/osm/build_state.py AR && python3 tools/osm/validate_arkansas.py`, `python3 tools/osm/run_all.py`, `python3 tools/osm/make_packs.py && python3 tools/osm/make_manifest.py && python3 tools/osm/report.py`.
+Files: `docs/results/nationwide-osm.{md,json}`, `data/state-manifest.json`, `data/county-counts.json`, `docs/NATIONWIDE.md`. Reproduce: `python3 tools/osm/build_state.py AR && python3 tools/osm/validate_arkansas.py`, `python3 tools/osm/run_all.py`, `python3 tools/osm/make_packs.py && python3 tools/osm/make_manifest.py && python3 tools/osm/report.py`.
 
 OSM versus the Arkansas GIS curves (a curve matches when at least 50% of its length is within 15 m of the other source's curves):
 
@@ -116,13 +116,13 @@ Not done: a replay of a non-Arkansas state through the app engine, and a UI pass
 
 ## WS4: counts (PR #7)
 
-Files: `docs/results/ws4-counts.{md,json}`, `web/content/stats.json`, `tools/stats/`. Reproduce: `python3 tools/stats/generate_stats.py --check`, `cd web && npm run build && npm run check:seo && npm test`.
+Files: `docs/results/published-curve-counts.{md,json}`, `web/content/stats.json`, `tools/stats/`. Reproduce: `python3 tools/stats/generate_stats.py --check`, `cd web && npm run build && npm run check:seo && npm test`.
 
 The old site number 153,328 was not a county-class filter. Path: 168,357 rows minus 1,186 closed loops, 154 ramp/circle/connector designs, 723 radius under 50 ft and 11,471 sparse-vertex rows leaves 154,823 flag-free rows; minus 1,495 Private-class rows gives the old 153,328 (the four public geojson files, verified id by id); minus 19 Ramp-class rows (all in Miller County, which the app's `canWarn` refuses) gives **153,309**. A curve is now defined as a bend that passes the app's own `canWarn`. The site, README and `llms.txt` read one generated `stats.json`, and `check:seo` fails on any hand-typed count that disagrees. National total in the generated file: see `web/content/stats.json` (Arkansas is counted from the state GIS file; every other state is OpenStreetMap, and the pages say so). The two sources are not like-for-like: the same filter on OSM Arkansas gives 77,144.
 
 ## WS5: road-surface model (PR #10)
 
-Files: `docs/results/ws5-surface-model.{md,json}` (20-epoch, headline), `ws5-surface-model-8ep.*`, `ws5-dataset-licenses.md`, `ml/kaggle/`. Reproduce: `python3 ml/kaggle/build_script.py`, run on a Kaggle T4 (Internet on), then `python3 ml/kaggle/summarize.py`. Seed 17, one run per experiment, CIs are 95% cluster bootstraps. The RSCD split is by capture day (44 train, 9 validation, 9 test days).
+Files: `docs/results/surface-model.{md,json}` (20-epoch, headline), `surface-model-8ep.*`, `surface-dataset-licenses.md`, `ml/kaggle/`. Reproduce: `python3 ml/kaggle/build_script.py`, run on a Kaggle T4 (Internet on), then `python3 ml/kaggle/summarize.py`. Seed 17, one run per experiment, CIs are 95% cluster bootstraps. The RSCD split is by capture day (44 train, 9 validation, 9 test days).
 
 | Held-out RSCD days (material / friction / uneven) | |
 |---|---|
@@ -137,15 +137,15 @@ Cross-dataset: RSCD-trained models scored 0.725 (e1) and 0.750 (e2) zero-shot on
 
 ## WS6: study mode (PR #9)
 
-Files: `docs/results/ws6-study-mode.{md,json}`, `docs/STUDY_PROTOCOL.md`, `tools/study/`. On macOS CI: 157 tests, 0 failures (17 study tests, 2 end-to-end). The end-to-end chain (real trip engine on GPX fixtures, warnings on vs muted, CSV export, then the analysis script) recovered an injected effect of 4.47 mph as −4.31 mph with a driver-clustered interval excluding zero. **All study statistics are synthetic; there is no real study data.** Known issue: the per-driver timing memory learns from muted passes, so the counterfactual warning distance differs between arms (for example 144 m vs 196 m on one curve). The analysis reports this in its balance table; freezing that learning during study trips would fix it but changes shipping engine behaviour, so it is not done.
+Files: `docs/results/study-mode.{md,json}`, `docs/STUDY_PROTOCOL.md`, `tools/study/`. On macOS CI: 157 tests, 0 failures (17 study tests, 2 end-to-end). The end-to-end chain (real trip engine on GPX fixtures, warnings on vs muted, CSV export, then the analysis script) recovered an injected effect of 4.47 mph as −4.31 mph with a driver-clustered interval excluding zero. **All study statistics are synthetic; there is no real study data.** Known issue: the per-driver timing memory learns from muted passes, so the counterfactual warning distance differs between arms (for example 144 m vs 196 m on one curve). The analysis reports this in its balance table; freezing that learning during study trips would fix it but changes shipping engine behaviour, so it is not done.
 
 ## WS7/WS8: security (PR #8)
 
-Files: `SECURITY.md`, `docs/results/ws7-security.{md,json}`. Reproduce: `cd web && npm ci && npm run check && npm test && npm run measure:security`. Web tests 29 before, 83 now; `npm audit`: 0 vulnerabilities. 18 findings, all documented with tests. Highlights: no rate limiting (now DB-backed token buckets per address and key; one address gets 8,670 requests/day, one key 10,000 passes in its first 24 hours then 5,000/day); malformed-certificate 500 fixed; unbounded passes per key capped; duplicate batch retries; flipping every bit of the recorded real attestation outside Apple's receipt field: 12,480 of 12,480 rejected. Pass-to-trip linkability (F-12): passes are no longer stored as rows but as per-curve/hour/speed counters; the share of physically adjacent row pairs from the same batch fell from 96.69% to 0.67% (chance 0.81%) after compaction; counters created since the last compaction, a counter of 1, and pre-migration backups remain residual risks and are documented. National pass validation uses grammar + manifest state + per-state Bloom filters (0.1% false-positive target). Not done: infra recommendations (Vercel cron for exact 180-day deletion, least-privilege Neon role, security headers for static pages, generating the challenge secret with `openssl rand -base64 48`).
+Files: `SECURITY.md`, `docs/results/pass-service-security.{md,json}`. Reproduce: `cd web && npm ci && npm run check && npm test && npm run measure:security`. Web tests 29 before, 83 now; `npm audit`: 0 vulnerabilities. 18 findings, all documented with tests. Highlights: no rate limiting (now DB-backed token buckets per address and key; one address gets 8,670 requests/day, one key 10,000 passes in its first 24 hours then 5,000/day); malformed-certificate 500 fixed; unbounded passes per key capped; duplicate batch retries; flipping every bit of the recorded real attestation outside Apple's receipt field: 12,480 of 12,480 rejected. Pass-to-trip linkability (F-12): passes are no longer stored as rows but as per-curve/hour/speed counters; the share of physically adjacent row pairs from the same batch fell from 96.69% to 0.67% (chance 0.81%) after compaction; counters created since the last compaction, a counter of 1, and pre-migration backups remain residual risks and are documented. National pass validation uses grammar + manifest state + per-state Bloom filters (0.1% false-positive target). Not done: infra recommendations (Vercel cron for exact 180-day deletion, least-privilege Neon role, security headers for static pages, generating the challenge secret with `openssl rand -base64 48`).
 
 ## WS9: website (PR #15)
 
-Files: `docs/web-redesign.md`, `docs/web-redesign/`. The audit found that the old site's tells were not purple gradients but an iOS-settings look (card around every block, icon tiles, stat strip, uppercase eyebrows, system font only, no imagery of real curves). The redesign is a road-plan-sheet identity with real curves drawn from the data. Lighthouse 12.8.2 mobile and axe 4.11: all information, state and county pages 100/100/100/100 before and after, 0 axe violations in light and dark; the Arkansas map page performance is 58 before and 65 after (about 13 MB gzipped of GeoJSON). Page weight rose from about 8 KB to about 91 KB (fonts, figures); LCP about 0.9 s to 1.5 s. Not tested on real iOS Safari or Android Chrome.
+Files: `docs/results/web-redesign.md`, `docs/results/web-redesign/`. The audit found that the old site's tells were not purple gradients but an iOS-settings look (card around every block, icon tiles, stat strip, uppercase eyebrows, system font only, no imagery of real curves). The redesign is a road-plan-sheet identity with real curves drawn from the data. Lighthouse 12.8.2 mobile and axe 4.11: all information, state and county pages 100/100/100/100 before and after, 0 axe violations in light and dark; the Arkansas map page performance is 58 before and 65 after (about 13 MB gzipped of GeoJSON). Page weight rose from about 8 KB to about 91 KB (fonts, figures); LCP about 0.9 s to 1.5 s. Not tested on real iOS Safari or Android Chrome.
 
 ## WS10/WS11: licensed conflated records and exact-radius offline coverage
 
@@ -166,11 +166,11 @@ The licensed file is **30.55× smaller** than the 6,041,026,560-byte lossless SQ
 
 Focus, notices, and ordered passes also matched. All nine geographic comparison windows had zero field mismatches and zero radius-bit differences. The dry run's lost Washington warning was reproducible at fix 51 on `53025-11-171779@8.0`. Candidate sets agreed, but RYDU returned block order instead of SQLite's bounding-box index order. Matching the SQLite order restored the warning at the same speed and fix, without changing the engine thresholds, radius or geometry.
 
-**Post-Haden replay (integration `85d9e23`).** Rebuilt the replay engine and regenerated the conflated SQLite reference; the 197,717,693-byte RYDU was unchanged. The rerun matched **20/20 GPX, 42,141/42,141 synthetic, and 21,693/21,693 jittered warnings** across 10, 24,000, and 12,000 drives respectively, with zero differences in warnings, focus, notices, or ordered passes. [PR #33](https://github.com/aravhawk/RydAR/pull/33) extends the grouped Haden cue’s stated range to reach every curve it marks warned, without changing the warning fix or speed; see [the Haden investigation](https://github.com/aravhawk/RydAR/blob/85d9e23/docs/results/ws21-haden.md).
+**Post-Haden replay (integration `85d9e23`).** Rebuilt the replay engine and regenerated the conflated SQLite reference; the 197,717,693-byte RYDU was unchanged. The rerun matched **20/20 GPX, 42,141/42,141 synthetic, and 21,693/21,693 jittered warnings** across 10, 24,000, and 12,000 drives respectively, with zero differences in warnings, focus, notices, or ordered passes. [PR #33](https://github.com/aravhawk/RydAR/pull/33) extends the grouped Haden cue’s stated range to reach every curve it marks warned, without changing the warning fix or speed; see [the Haden investigation](results/haden-grouped-warnings.md).
 
 **Arkansas overlay stays off.** All 153,309 shipped warnable curves keep their original store and history keys. Adding union neighbors still produced a silent approach for 295 curves (384 approaches) after a 60 m exclusion around contested curves. A hypothetical exact legacy payload for original IDs and off-grid vertices costs an additional **1,777,714 bytes (1.78 MB)**; it was measured with a bit-exact round trip and not shipped.
 
-**Licensing and retention.** The app uses HPMS, OSM and Census TIGER/Line where official terms don't establish redistributability. This excluded routes or attributes in AZ, CT, DE, FL, ID, IN, KS, LA, ME, MI, MT, NC, ND, NH, OH, PA, VT, WI and WV. IL, OK, SC and TX restricted layers were withheld; RI E911 was not used; VA VDOT pavement/centerlines and ODU curves are evaluation-only, with federal Socrata HPMS in the candidate. NE, NM, NV, NY, OR and TN use the national baselines rather than the catalog's state layers; NY's official endpoint did not yield usable geometry. The evaluation Idaho set omitted TIGER, which its app variant includes. See [publisher terms and exact dispositions](https://github.com/aravhawk/RydAR/blob/f589466/docs/results/ws10-app-licensing.md) and the [51-row provenance and retention table](https://github.com/aravhawk/RydAR/blob/f589466/docs/results/ws10-national-provenance.md). “Retained %” measures input road length represented in the union, not warning recall or the accuracy of a match. Attribution, share-alike obligations and hosting still need to be handled before release.
+**Licensing and retention.** The app uses HPMS, OSM and Census TIGER/Line where official terms don't establish redistributability. This excluded routes or attributes in AZ, CT, DE, FL, ID, IN, KS, LA, ME, MI, MT, NC, ND, NH, OH, PA, VT, WI and WV. IL, OK, SC and TX restricted layers were withheld; RI E911 was not used; VA VDOT pavement/centerlines and ODU curves are evaluation-only, with federal Socrata HPMS in the candidate. NE, NM, NV, NY, OR and TN use the national baselines rather than the catalog's state layers; NY's official endpoint did not yield usable geometry. The evaluation Idaho set omitted TIGER, which its app variant includes. See [publisher terms and exact dispositions](results/app-licensing.md) and the [51-row provenance and retention table](results/national-provenance.md). “Retained %” measures input road length represented in the union, not warning recall or the accuracy of a match. Attribution, share-alike obligations and hosting still need to be handled before release.
 
 ### Per-jurisdiction provenance and retained input road length
 
@@ -230,7 +230,7 @@ Focus, notices, and ordered passes also matched. All nine geographic comparison 
 
 ## WS17: dash-mode camera model (PR #25, `conrad/ws17-dash-model`)
 
-Everything is measured by committed scripts on Kaggle T4 runs and local scoring; full tables with 95% intervals are in `docs/results/ws17-dash-model.{md,json}`. No labeled Arkansas data exists, so none of this is an Arkansas accuracy. Unevenness on RTK-Q is a quality-class proxy; rows labeled SYNTHETIC are camera effects, not recorded weather.
+Everything is measured by committed scripts on Kaggle T4 runs and local scoring; full tables with 95% intervals are in `docs/results/dash-model.{md,json}`. No labeled Arkansas data exists, so none of this is an Arkansas accuracy. Unevenness on RTK-Q is a quality-class proxy; rows labeled SYNTHETIC are camera effects, not recorded weather.
 
 **License:** RSCD is CC BY-NC, author permission requested 2026-11-29. Permission remains unconfirmed. Dataset attribution: Zhao et al., *IEEE Transactions on Intelligent Transportation Systems* (2023), [doi:10.1109/TITS.2023.3264588](https://doi.org/10.1109/TITS.2023.3264588). Shipping an RSCD-trained model depends on permission. The variants that include RSCD are marked "CC BY-NC, needs author permission for shipping". The backup branch `conrad/integration-cleared-model` (`tools/make_cleared_branch.sh`) ships a model trained only on datasets whose publishers allow commercial reuse.
 
@@ -250,7 +250,7 @@ The model is the build-time constant `DashModelChoice.bundled` (`.best` on integ
 
 ## WS18: hosted Mac and iOS simulator
 
-The [latest hosted macOS run, 46495689447](https://github.com/aravhawk/rydar/actions/runs/46495689447), passed all six small/large simulator jobs (iOS 17.5, 18.6, 26.5), the unsigned Release archive, both Core ML checks, both screenshot matrices (8/8 each), and Haden. The two-model archive measured 114.45 MB uncompressed and 51.81 MB in an IPA-like zip in [run 46393083285](https://github.com/aravhawk/rydar/actions/runs/46393083285).
+the [hosted macOS run, 46495689447](https://github.com/aravhawk/rydar/actions/runs/46495689447), passed all six small/large simulator jobs (iOS 17.5, 18.6, 26.5), the unsigned Release archive, both Core ML checks, both screenshot matrices (8/8 each), and Haden. The two-model archive measured 114.45 MB uncompressed and 51.81 MB in an IPA-like zip in [run 46393083285](https://github.com/aravhawk/rydar/actions/runs/46393083285).
 
 Three UI assertions remained red in run 46495689447:
 
@@ -258,11 +258,11 @@ Three UI assertions remained red in run 46495689447:
 - **Oklahoma:** Simulated playback grouped the warnings at the more conservative 15 mph instead of separate 15 and 16 mph cues. Verify cue timing, speed and range on a real phone with a passenger observing. This run predates PR #33, which changes spoken range, not group membership.
 - **Study consent:** The consent sheet did not appear on one run, with the switch at the viewport edge. On a study-enabled iPhone, bring the switch fully into view and check that it opens consent.
 
-See [the WS18 report](results/ws18-mac-ci.md) and [the Mac and iPhone checklist](MAC_CHECKLIST.md) for evidence and on-device follow-up.
+See [the WS18 report](results/hosted-macos.md) and [the Mac and iPhone checklist](maintainers/mac-checklist.md) for evidence and on-device follow-up.
 
 ## WS19: real-Mac verification (PR: conrad/ws19-mac-verify)
 
-Measured on an M1 Pro MacBook with Xcode 27.2 and iOS 27.2 simulators; details, commands and raw outputs in `docs/results/ws19-mac.md`, `ws19-mac.json` and `ws19-raw/` (on `conrad/integration`). **Simulator and Mac-process numbers are not iPhone numbers**; they compare builds with each other and do not predict an iPhone's speed, memory or battery.
+Measured on an M1 Pro MacBook with Xcode 27.2 and iOS 27.2 simulators; details, commands and raw outputs in `docs/results/real-mac.md`, `real-mac.json` and `real-mac-evidence/` (on `conrad/integration`). **Simulator and Mac-process numbers are not iPhone numbers**; they compare builds with each other and do not predict an iPhone's speed, memory or battery.
 
 | What | Result |
 |---|---|
@@ -277,9 +277,9 @@ Measured on an M1 Pro MacBook with Xcode 27.2 and iOS 27.2 simulators; details, 
 | Real-simulator drives (WS18's harness) | Old Wire Rd passes as Driver (spoken line), Teen and Passenger; DC and RI routes pass; Haden Rd, the Oklahoma pack and the old-wire distance tolerance fail on live playback (causes in the results file) |
 | MPS smoke test | `ml/train_multi.py` crashed on macOS (spawn pickling), fixed; 5 epochs in 129 to 168 s on MPS against 409 to 441 s on the CPU smoke run |
 | Labeling tool | passes in Chromium and WebKit 26.0 with screenshots |
-| What still needs you | `docs/MAC_CHECKLIST.md`: a real phone drive, signing, upload, thinning size, TestFlight, Siri and calls |
+| What still needs you | `docs/maintainers/mac-checklist.md`: a real phone drive, signing, upload, thinning size, TestFlight, Siri and calls |
 
-Failures found by the real-Mac run, not fixed (diagnosis in `docs/results/ws19-mac.md` section 4): Haden Rd live playback speaks 17, a grouped "Curves ahead" line, 13, 12 where the engine reference expects 10, 17, 13, 12; the Oklahoma state-pack prompt never appears in the UI test although the manifest is fetched; five of 15 UI flow tests fail (`allowLocation`, `treadSetting` and `statePackPrompt` not found without scrolling, two audio-banner tests that find the drive screen Paused); four largest-text screenshot tours fail before any screenshot.
+Failures found by the real-Mac run, not fixed (diagnosis in `docs/results/real-mac.md` section 4): Haden Rd live playback speaks 17, a grouped "Curves ahead" line, 13, 12 where the engine reference expects 10, 17, 13, 12; the Oklahoma state-pack prompt never appears in the UI test although the manifest is fetched; five of 15 UI flow tests fail (`allowLocation`, `treadSetting` and `statePackPrompt` not found without scrolling, two audio-banner tests that find the drive screen Paused); four largest-text screenshot tours fail before any screenshot.
 
 ## How to flip each flag (on `conrad/integration`)
 
@@ -311,5 +311,5 @@ Mac test command: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcod
 - **Security:** nothing was run against production Neon or Vercel; the residual F-12 risks above remain; infra recommendations are not applied.
 - **Nationwide app:** untested on a real device or with a real pack download; no host exists yet; passes from non-Arkansas trips need the national validation to be deployed with the matching server data.
 - **Website:** not deployed; imagery for non-Arkansas states is not yet drawn; the nationwide map's detailed tiles (about 1.9 GB of PMTiles) are generated but not hosted.
-- **Real-Mac run (WS19):** all simulator and Mac-process numbers are not iPhone numbers. Live simulator drives of Haden Rd, the Oklahoma pack prompt, five UI flow tests and four largest-text screenshot tours fail in WS18's harness on Xcode 27.2 (causes undiagnosed or harness-side; see the WS19 section). WS19 measured the old fallback; the default WS17 package was built with the corrected `ml/ws17/convert.py`. The app-size measurement excludes `us.rydu` (about 130 MB). Launch time, energy, thermals, haptics, GPS, camera on a real road and App Store thinning remain unmeasured (`docs/MAC_CHECKLIST.md`).
+- **Real-Mac run (WS19):** all simulator and Mac-process numbers are not iPhone numbers. Live simulator drives of Haden Rd, the Oklahoma pack prompt, five UI flow tests and four largest-text screenshot tours fail in WS18's harness on Xcode 27.2 (causes undiagnosed or harness-side; see the WS19 section). WS19 measured the old fallback; the default WS17 package was built with the corrected `ml/ws17/convert.py`. The app-size measurement excludes `us.rydu` (about 130 MB). Launch time, energy, thermals, haptics, GPS, camera on a real road and App Store thinning remain unmeasured (`docs/maintainers/mac-checklist.md`).
 - **CI:** both temporary macOS workflows must be deleted before merging to main.

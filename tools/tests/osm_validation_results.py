@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Run the advisory-sign validator on the public OpenStreetMap Arkansas advisory nodes and merge the result into
-docs/results/ws2-radius-accuracy.json (section "osm_validation").
+docs/results/radius-accuracy.json (section "osm_validation").
 
     python3 tools/tests/osm_validation_results.py
 

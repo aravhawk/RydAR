@@ -1,4 +1,4 @@
-"""docs/results/ws10-authoritative.{md,json} from the committed per-state summaries (data/sources/results/<ST>.json).
+"""docs/results/authoritative-road-inventories.{md,json} from the committed per-state summaries (data/sources/results/<ST>.json).
 
     python3 tools/sources/report.py
 
@@ -90,13 +90,13 @@ def main() -> None:
     totals = {k: sum(r[k] or 0 for r in rows) for k in keys}
     out = {"generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "arkansas_level_definition": AR_LEVEL, "states_built": len(rows),
            "states_missing": missing, "totals": totals, "states": rows}
-    (REPO / "docs" / "results" / "ws10-authoritative.json").write_text(json.dumps(out, indent=1))
+    (REPO / "docs" / "results" / "authoritative-road-inventories.json").write_text(json.dumps(out, indent=1))
 
     def f(v, nd=1):
         return "-" if v is None else (f"{v:,.{nd}f}" if isinstance(v, float) else f"{v:,}" if isinstance(v, int) else str(v))
 
     lines = ["# WS10: conflated union road network and curves, 50 states + DC", "",
-             f"Generated {out['generated_utc']} by `python3 tools/sources/report.py` from `data/sources/results/<ST>.json`. Machine-readable copy: `ws10-authoritative.json`.", "",
+             f"Generated {out['generated_utc']} by `python3 tools/sources/report.py` from `data/sources/results/<ST>.json`. Machine-readable copy: `authoritative-road-inventories.json`.", "",
              f"States built: {len(rows)} of 51. Missing: {', '.join(missing) or 'none'}.", "",
              f"Totals for these records: {f(totals['curves'])} curves, {f(totals['curves_warnable'])} warnable (official {f(totals['eligible_official'])}, HPMS {f(totals['eligible_hpms'])}, OSM {f(totals['eligible_osm_only'])}, other layers including TIGER {f(totals['eligible_other'])}). WS11 builds the packs from the records.", "",
              "## Conflation rules", "",
@@ -134,7 +134,7 @@ def main() -> None:
     for r in rows:
         used = json.dumps(r["fallbacks"], separators=(",", ":")) if r["fallbacks"] else "none"
         lines.append(f"| {r['state']} | {'; '.join(r['sources'])} | {r['redistribution']} | {used} |")
-    (REPO / "docs" / "results" / "ws10-authoritative.md").write_text("\n".join(lines) + "\n")
+    (REPO / "docs" / "results" / "authoritative-road-inventories.md").write_text("\n".join(lines) + "\n")
     print(len(rows), "states")
 
 

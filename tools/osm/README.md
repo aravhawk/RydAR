@@ -13,7 +13,7 @@ python3 tools/osm/validate_arkansas.py              # OSM Arkansas vs the shippe
 python3 tools/osm/run_all.py                        # all 50 states + DC, resumable, one process per state
 python3 tools/osm/make_packs.py                     # records -> packs (provisional sqlite format)
 python3 tools/osm/make_manifest.py                  # data/state-manifest.json
-python3 tools/osm/report.py                         # docs/results/ws3-nationwide.{md,json}
+python3 tools/osm/report.py                         # docs/results/nationwide-osm.{md,json}
 ```
 
 Work files live in `~/.capy/work/ws3` (override by editing `download.WORK`): `pbf/` extracts, `records/`

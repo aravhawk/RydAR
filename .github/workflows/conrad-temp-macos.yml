@@ -155,8 +155,9 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pillow -r tools/osm/requirements.txt
-          for f in ml/requirements-ci.txt tools/requirements.txt; do [ -f "$f" ] && pip install -r "$f" || true; done
+          pip install scipy -r tools/requirements.txt
+      - name: Check relative documentation links
+        run: python tools/ci/check_doc_links.py
       - name: tools tests
         run: |
           if [ -d tools/tests ]; then python -m pytest tools/tests -q; else echo "no tools/tests"; fi

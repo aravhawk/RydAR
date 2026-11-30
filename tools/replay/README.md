@@ -31,9 +31,9 @@ swift test --scratch-path ~/.capy/work/ws1/build-test   # RYDAR_CURVES_SQLITE=..
 
 `trace` lists the engine's spoken lines and all warned curve IDs at each announcement. Omit
 `--spacing` to use the original waypoints; `--speed` is the reported speed, independent of spacing.
-See [WS21](../../docs/results/ws21-haden.md) for timestamp jitter and simulator capture examples.
+See [WS21](../../docs/results/haden-grouped-warnings.md) for timestamp jitter and simulator capture examples.
 
-`run_all.sh` runs the whole chain and writes `docs/results/ws1-compact-format.json`.
+`run_all.sh` runs the whole chain and writes `docs/results/compact-format.json`.
 
 ## What a "drive" is
 
@@ -49,5 +49,5 @@ Camera fusion (`CameraEvidence`), braking onset and the on-device network are fe
 
 `replay personalize --old ios/RydAR/curves.sqlite --trips 30 --out raw.json fixtures/*.gpx` drives six simulated driver profiles over each GPX route (both
 directions) through the real TripEngine twice, with personalization off and on, then replays the personalized arm's own fixes with and without the learned profile to check
-every safety invariant fix by fix. `tools/replay/run_ws12.sh` runs it with the Linux XCTests and writes docs/results/ws12-personalization.{md,json}.
+every safety invariant fix by fix. `tools/replay/run_ws12.sh` runs it with the Linux XCTests and writes docs/results/personalization.{md,json}.
 The package also compiles the Study and multi-state sources now, so it builds on the integration branch again (CryptoKit is the shim from tools/osm/swiftcheck).

@@ -422,7 +422,7 @@ def markdown(report, figures):
         "Drivers are the independent units, because drivers respond differently. With fewer than about 20 "
         "drivers the driver-clustered intervals are still the right ones but are rough. Trip-clustered "
         "intervals treat each driver's response as fixed and are too narrow when drivers differ "
-        "(docs/results/ws6-analysis-validation.json shows how much).",
+        "(docs/results/analysis-validation.json shows how much).",
         "",
         "## Randomization check (warned passes, pre-treatment quantities)",
         "",

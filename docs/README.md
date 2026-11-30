@@ -1,0 +1,36 @@
+# RydAR documentation
+
+## Product and app behavior
+
+- [Parent features and Teen mode](PARENT_FEATURES.md)
+- [On-device personalization](PERSONALIZATION.md)
+- [Pilot study protocol](STUDY_PROTOCOL.md)
+
+## Road data and nationwide coverage
+
+- [State data sources](data-sources/STATES.md) and [machine-readable catalog](data-sources/states.json)
+- [Conflated state build tools](../tools/sources/README.md)
+- [State packs and hosting](NATIONWIDE.md), [offline national file](OFFLINE_US.md), and [road data updates](DATA_UPDATES.md)
+- [Source licensing and exclusions](results/app-licensing.md), [provenance and retention](results/national-provenance.md), and [state build ledger](results/state-build-fanout.md)
+
+## Camera models
+
+- [Training, evaluation, and conversion](../ml/README.md)
+- [Dash model comparison](results/dash-model.md), [dataset terms](results/datasets.md), and [camera model credits](camera-model-credits.md)
+
+## Privacy, security, and release
+
+- [Privacy, Teen mode, and release consistency](privacy/teen-and-release.md)
+- [Security and private vulnerability reporting](../SECURITY.md)
+- [App Store listing draft](app-store-copy.md)
+
+## Engineering results
+
+- [Consolidated results and reproduction commands](CONRAD_RESULTS.md)
+- [Topic reports and former names](results/README.md)
+
+## Maintainers
+
+- [Mac and iPhone checklist](maintainers/mac-checklist.md) and [App Store checklist](maintainers/app-store-checklist.md)
+- [Integration merge audit](maintainers/MERGE_AUDIT.md) and [branch and CI notes](maintainers/BRANCHES_AND_CI.md)
+- [Issue #17 engineering notes](maintainers/issue-17/README.md) and [contributing guide](../CONTRIBUTING.md)

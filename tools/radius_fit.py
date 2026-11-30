@@ -600,7 +600,7 @@ def estimate_radius(xy: np.ndarray, ds: float = DS, half_window_m: float = 15.0,
 @dataclass(frozen=True)
 class GuardParams:
     """Guard thresholds. Chosen on a separate seeded synthetic split (tools/tests/guard_tuning.py ->
-    docs/results/ws2-guard-tuning.json), not on the split the results are reported on.
+    docs/results/guard-tuning.json), not on the split the results are reported on.
 
     ratio_lo, ratio_hi: the guarded radius is clamped to [ratio_lo, ratio_hi] times the shipped rmin radius,
                         which caps how far any one curve's speed can move.

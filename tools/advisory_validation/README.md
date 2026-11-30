@@ -88,13 +88,13 @@ not match anything.
 
 `fetch_osm_advisory.py` pulls the OpenStreetMap nodes tagged `maxspeed:advisory` for Arkansas (ODbL; the extract is in `data/`).
 These are volunteer-mapped, not field-verified, and include ramp and intersection advisories, so treat results as indicative.
-The numbers computed from it are in `docs/results/ws2-radius-accuracy.md`.
+The numbers computed from it are in `docs/results/radius-accuracy.md`.
 
 ## Real posted advisories from New Zealand (Kaggle)
 
 `nz_cas_validation.py` checks the radius estimators against real posted curve advisory speeds from the NZTA Crash Analysis System
 (Kaggle `maryamrahmani/crash-analysis-system-cas-data-new-zealand`, CC BY 4.0, 256 MB, not in the repo) with OpenStreetMap geometry. The per-site
-results are committed as `docs/results/ws2-nz-cas-sites.csv`. Details and caveats are in the module docstring and the results doc.
+results are committed as `docs/results/nz-cas-sites.csv`. Details and caveats are in the module docstring and the results doc.
 
 ## Tests
 

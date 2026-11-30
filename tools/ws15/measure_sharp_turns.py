@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""How many curves the sharp-turn caution (D2) covers. Reproduces the numbers in docs/gaps/ws15.md.
+"""How many curves the sharp-turn caution (D2) covers. Reproduces the numbers in docs/maintainers/issue-17/engine-driving-context.md.
 
 Usage: python3 tools/ws15/measure_sharp_turns.py [ios/RydAR/curves.sqlite]
 

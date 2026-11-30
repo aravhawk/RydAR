@@ -174,7 +174,7 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=11)
     ap.add_argument("--cache", type=Path, default=Path.home() / ".capy/work/ws2/nz_cache")
     ap.add_argument("--out", type=Path, default=None, help="write per-site CSV here")
-    ap.add_argument("--write-results", action="store_true", help="merge into docs/results/ws2-radius-accuracy.json")
+    ap.add_argument("--write-results", action="store_true", help="merge into docs/results/radius-accuracy.json")
     a = ap.parse_args(argv)
     sites, n_adv, n_dedup = load_sites(a.cas_csv, a.sites, a.seed)
     ways = overpass(sites, a.cache)

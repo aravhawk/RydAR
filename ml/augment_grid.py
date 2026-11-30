@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write a PNG grid of augmentations: one row per source image, one column per op.
 
-    python3 ml/augment_grid.py --images ml/data/rscd-subset --out docs/results/ws5-augmentation-grid.png
+    python3 ml/augment_grid.py --images ml/data/rscd-subset --out docs/results/augmentation-grid.png
 
 Columns: the original, each op at the given strength, then two random draws of
 the chosen preset. The source images are not stored in the repo; the grid is.

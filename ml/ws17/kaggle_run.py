@@ -8,7 +8,7 @@ RoadNet with ml/ws17/fast_train.py, picks its epoch on held-out validation days 
 temperature there, and writes labeled predictions on every test set. ml/ws17/analyze_run.py turns those files
 into the comparison table. License status of each variant:
 
-  CLEARED   trained only on datasets whose publishers allow commercial reuse (docs/results/ws17-datasets.md)
+  CLEARED   trained only on datasets whose publishers allow commercial reuse (docs/results/datasets.md)
   RSCD      includes RSCD, CC BY-NC per its authors: research comparison only, needs author permission to ship
 
 Test sets (never trained on, never used to pick an epoch): rscd_test_days, rscd_testseq (RSCD, research-only

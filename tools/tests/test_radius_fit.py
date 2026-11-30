@@ -293,7 +293,7 @@ def test_guard_defaults_are_the_tuned_values_from_the_separate_split():
     import json
     from pathlib import Path
 
-    path = Path(__file__).resolve().parents[2] / "docs/results/ws2-guard-tuning.json"
+    path = Path(__file__).resolve().parents[2] / "docs/results/guard-tuning.json"
     if not path.exists():
         pytest.skip("tuning result not present")
     chosen = json.loads(path.read_text())["chosen"]

@@ -2,7 +2,7 @@
 
 RYDU is a lossless, entropy-coded recoding of the curves the app can warn from. One file (`us.rydu`) holds the
 United States, so the app needs no state downloads. Measured sizes, accuracy and latency are in
-`docs/results/ws11-offline-us.md`; how the app picks the file is in `docs/OFFLINE_US.md`.
+`docs/results/offline-us-format.md`; how the app picks the file is in `docs/OFFLINE_US.md`.
 
 Why lossless: the engine runs `Geo.sight()` on the stored polyline and compares continuous values (distance to the
 curve, look-ahead, radius against speed) with thresholds. WS1 measured that moving the geometry by about a metre changes

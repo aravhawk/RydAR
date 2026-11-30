@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble docs/results/ws1-compact-format.{json,md} from the raw outputs of tools/replay/run_all.sh.
+"""Assemble docs/results/compact-format.{json,md} from the raw outputs of tools/replay/run_all.sh.
 
     python3 tools/replay/assemble_results.py [work_dir]
 """
@@ -58,7 +58,7 @@ for t in TOLS:
         "equivalence_synthetic_gps_jitter_3m": {k: v for k, v in load(f"synth_jitter3_tol{t}.json").items() if k != "by_speed"},
     }
 os.makedirs(OUT, exist_ok=True)
-with open(os.path.join(OUT, "ws1-compact-format.json"), "w") as fh:
+with open(os.path.join(OUT, "compact-format.json"), "w") as fh:
     json.dump(result, fh, indent=1, sort_keys=True)
 
 
@@ -114,6 +114,6 @@ lines += ["", "## Lookup latency and memory (Linux x86_64, release build, warm O
           f"| one-time id + search index | {b0['id_and_search_index_build_ms']:.0f} ms (search only) | {b1['curve_by_id_first_call_ms']:.0f} ms (id and search) |",
           f"| resident memory after open / after queries / peak (kB) | {b0['rss_kb_after_open']:,} / {b0['rss_kb_after_queries']:,} / {b0['rss_kb_peak_hwm']:,} | {b1['rss_kb_after_open']:,} / {b1['rss_kb_after_queries']:,} / {b1['rss_kb_peak_hwm']:,} |",
           ""]
-with open(os.path.join(OUT, "ws1-compact-format.generated.md"), "w") as fh:
+with open(os.path.join(W, "compact-format.generated.md"), "w") as fh:
     fh.write("\n".join(lines))
 print("\n".join(lines))

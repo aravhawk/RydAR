@@ -1,7 +1,7 @@
 import Foundation
 
 /// What kind of vehicle the phone is in. Every profile is at least as conservative as a car:
-/// a profile may only lower the suggested speed and lengthen the lead. See docs/gaps/ws15.md for
+/// a profile may only lower the suggested speed and lengthen the lead. See docs/maintainers/issue-17/engine-driving-context.md for
 /// the sources and for what is not validated.
 enum VehicleProfile: String, CaseIterable, Identifiable {
     case car

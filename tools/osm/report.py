@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble docs/results/ws3-nationwide.{json,md} from the build outputs. Reads numbers only; invents none.
+"""Assemble docs/results/nationwide-osm.{json,md} from the build outputs. Reads numbers only; invents none.
 
   python3 tools/osm/report.py
 Inputs (all under ~/.capy/work/ws3): records/<ST>.stats.json, records/run_log.jsonl, packs/<ST>.pack.json,
@@ -28,7 +28,7 @@ REPRODUCE = {
     "packs": "python3 tools/osm/make_packs.py",
     "manifest": "python3 tools/osm/make_manifest.py",
     "report": "python3 tools/osm/report.py",
-    "swift_tests_linux": "see docs/results/ws3-nationwide.md, section Swift verification",
+    "swift_tests_linux": "see docs/results/nationwide-osm.md, section Swift verification",
 }
 
 
@@ -110,11 +110,11 @@ def main() -> None:
         "arkansas_validation": validation,
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "ws3-nationwide.json").write_text(json.dumps(data, indent=1))
+    (OUT / "nationwide-osm.json").write_text(json.dumps(data, indent=1))
 
     md = [f"# WS3 nationwide pipeline: measured results", "",
           f"Generated {data['generated_utc']} by `{REPRODUCE['report']}`. Every number comes from the files named under each heading;",
-          "none is estimated. Machine-readable copy: `ws3-nationwide.json`.", ""]
+          "none is estimated. Machine-readable copy: `nationwide-osm.json`.", ""]
     if validation:
         e, m, a = validation["eligible"], validation["acf_eligible_vs_osm_all"], validation["all"]
         md += ["## 1. Arkansas: OSM-derived curves vs Arkansas GIS Office curves", "",
@@ -172,8 +172,8 @@ def main() -> None:
            "macOS CI (Xcode, iOS Simulator, unsigned): the full app target builds and the whole test bundle passes, including the pre-existing tests and the new StatePackTests, MultiStateStoreTests and ArkansasCoverageTests (run https://github.com/aravhawk/RydAR/actions/runs/46226671421, head 9ca09fb).",
            "Also verified on Linux (Swift 6.1.2): \x60tools/osm/swiftcheck/run.sh\x60 compiles the coverage and state-pack sources against shims for \x60MapPoint\x60, \x60Geo\x60 and SHA-256 and runs StatePackTests and MultiStateStoreTests.",
            "Not verified: any device or simulator UI pass over the new Home prompt and Settings Road data section, and a real pack download (the manifest URL is nil on purpose).", ""]
-    (OUT / "ws3-nationwide.md").write_text("\n".join(md))
-    print("wrote", OUT / "ws3-nationwide.md")
+    (OUT / "nationwide-osm.md").write_text("\n".join(md))
+    print("wrote", OUT / "nationwide-osm.md")
 
 
 if __name__ == "__main__":
