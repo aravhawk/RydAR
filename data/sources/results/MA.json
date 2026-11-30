@@ -127,13 +127,29 @@
   }
  },
  "flags": {
+  "warnable": 124543,
+  "warnable_by_source": {
+   "official": {
+    "curves": 161209,
+    "warnable": 110050
+   },
+   "osm": {
+    "curves": 21042,
+    "warnable": 11349
+   },
+   "tiger": {
+    "curves": 9807,
+    "warnable": 3144
+   }
+  },
   "curves": 192058,
   "closed_loop": 13338,
   "sparse_vertices": 50680,
   "lt50ft": 15692,
   "ramp_like": 47,
   "private_class": 1577,
-  "surface_known_share_pct": 63.29
+  "surface_known_share_pct": 63.29,
+  "single_source_warnable": 110049
  },
  "pack": null,
  "validation": {
@@ -162,7 +178,7 @@
      "agree_pct": 100.0
     }
    },
-   "seconds": 31.4
+   "seconds": 29.0
   },
   "union_vs_osm": {
    "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
@@ -206,7 +222,7 @@
      "agree_pct": 96.43
     }
    },
-   "seconds": 37.3
+   "seconds": 41.6
   },
   "osm_curves_total": 150607
  },
@@ -400,8 +416,8 @@
    "finished": "2026-11-29T22:32:37Z"
   },
   "validate": {
-   "seconds": 127.8,
-   "finished": "2026-11-29T22:34:45Z"
+   "seconds": 71.0,
+   "finished": "2026-11-30T02:41:43Z"
   }
  }
 }

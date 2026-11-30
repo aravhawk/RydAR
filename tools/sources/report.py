@@ -49,7 +49,10 @@ def row_for(code: str, summary: dict, research: dict) -> dict:
         "vertices_per_km": build.get("vertices_per_km"), "coverage_vs_hpms": coverage,
         "curves": build["curves"], "curves_warnable": summary["flags"]["warnable"],
         "eligible_official": by_source.get("official", {}).get("warnable"), "eligible_hpms": by_source.get("hpms", {}).get("warnable"),
-        "eligible_osm_only": by_source.get("osm", {}).get("warnable"),
+        "eligible_osm_only": by_source.get("osm", {}).get("warnable"), "by_source": by_source,
+        "eligible_other": sum(v["warnable"] for k, v in by_source.items() if k not in ("official", "hpms", "osm")),
+        "peak_rss_mib": build.get("peak_rss_mib"), "withheld_sources": build.get("withheld_sources", []),
+        "tiger_county_vintage_exceptions": build.get("tiger_county_vintage_exceptions", {}),
         "single_source_eligible": summary["flags"].get("single_source_warnable"), "osm_baseline_eligible": vs_osm.get("osm_curves"),
         "union_recall_of_single_pct": vs_single.get("single_recalled_by_union_pct"), "union_recall_of_osm_pct": vs_osm.get("osm_recalled_by_union_pct"),
         "union_recall_of_osm_vs_all_union_pct": vs_osm_all.get("osm_recalled_by_union_pct"),
@@ -83,7 +86,7 @@ def main() -> None:
     research = load_research()
     rows = [row_for(code, json.loads((RESULTS / f"{code}.json").read_text()), research) for code in states.STATES if (RESULTS / f"{code}.json").exists()]
     missing = [c for c in states.STATES if not (RESULTS / f"{c}.json").exists()]
-    keys = ("curves", "curves_warnable", "eligible_official", "eligible_hpms", "eligible_osm_only", "single_source_eligible", "pack_curves", "pack_bytes", "road_km")
+    keys = ("curves", "curves_warnable", "eligible_official", "eligible_hpms", "eligible_osm_only", "eligible_other", "single_source_eligible", "road_km")
     totals = {k: sum(r[k] or 0 for r in rows) for k in keys}
     out = {"generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "arkansas_level_definition": AR_LEVEL, "states_built": len(rows),
            "states_missing": missing, "totals": totals, "states": rows}
@@ -95,10 +98,9 @@ def main() -> None:
     lines = ["# WS10: conflated union road network and curves, 50 states + DC", "",
              f"Generated {out['generated_utc']} by `python3 tools/sources/report.py` from `data/sources/results/<ST>.json`. Machine-readable copy: `ws10-authoritative.json`.", "",
              f"States built: {len(rows)} of 51. Missing: {', '.join(missing) or 'none'}.", "",
-             f"Totals: {f(totals['curves'])} curves detected, {f(totals['curves_warnable'])} warnable (official {f(totals['eligible_official'])}, HPMS {f(totals['eligible_hpms'])}, OSM-only {f(totals['eligible_osm_only'])}); "
-             f"the single-source builds had {f(totals['single_source_eligible'])} warnable curves. {f(totals['pack_curves'])} curves are in RYDC packs ({f(totals['pack_bytes'] / 1e6 if totals['pack_bytes'] else 0)} MB).", "",
+             f"Totals for these records: {f(totals['curves'])} curves, {f(totals['curves_warnable'])} warnable (official {f(totals['eligible_official'])}, HPMS {f(totals['eligible_hpms'])}, OSM {f(totals['eligible_osm_only'])}, other layers including TIGER {f(totals['eligible_other'])}). WS11 builds the packs from the records.", "",
              "## Conflation rules", "",
-             "Each state's roads are the union of layers in priority order: the official statewide centerline first, then HPMS (FHWA, public domain) and OpenStreetMap (ODbL). "
+             "Configured official centerlines take priority. The per-state source table lists the other layers actually used, including Census TIGER/Line 2025 roads (public domain) where available. "
              "HPMS-primary states rank the denser of HPMS and OSM first. Every road of every layer is sampled every 30 m; a sample is covered when a road already kept lies within 15 m and its direction "
              "agrees within 30 degrees (direction only, so opposite-direction duplicates and the twin carriageways of divided roads along a kept road count as covered). A way with no covered sample is kept whole, "
              "a fully covered way is dropped, and a partly covered way keeps only its uncovered runs of at least 60 m (runs extend half a step into the covered part so pieces still join). "

@@ -42,7 +42,7 @@ INVENTORIES = {
            "where": "EST_CURVE_DEGREE >= 9.55", "fields": "OBJECTID,RTE_RB_NM,EST_CURVE_DEGREE", "degree": "EST_CURVE_DEGREE", "road": "RTE_RB_NM"},
 }
 SCHEMA = """CREATE TABLE curves (id TEXT PRIMARY KEY, road_name TEXT, surface TEXT, radius_ft REAL, rd_class TEXT, quality_flags TEXT,
-closed_loop INTEGER, coordinates_json TEXT)"""
+closed_loop INTEGER, coordinates_json TEXT, rd_design TEXT DEFAULT '')"""
 
 
 def build_inventory(code: str, spec: dict) -> Path:
@@ -65,9 +65,9 @@ def build_inventory(code: str, spec: dict) -> Path:
         rows.append((f"{code}-inv-{total}", attrs.get(spec["road"]) if spec["road"] else None, "unknown", float(radius), "", "", 0, json.dumps(coords, separators=(",", ":"))))
         total += 1
         if total % 100000 == 0:
-            connection.executemany("INSERT INTO curves VALUES (?,?,?,?,?,?,?,?)", rows)
+            connection.executemany("INSERT INTO curves (id, road_name, surface, radius_ft, rd_class, quality_flags, closed_loop, coordinates_json) VALUES (?,?,?,?,?,?,?,?)", rows)
             rows = []
-    connection.executemany("INSERT INTO curves VALUES (?,?,?,?,?,?,?,?)", rows)
+    connection.executemany("INSERT INTO curves (id, road_name, surface, radius_ft, rd_class, quality_flags, closed_loop, coordinates_json) VALUES (?,?,?,?,?,?,?,?)", rows)
     connection.commit()
     connection.close()
     return path
@@ -82,7 +82,20 @@ if __name__ == "__main__":
         started = time.time()
         inventory = build_inventory(code, INVENTORIES[code])
         count = sqlite3.connect(inventory).execute("SELECT COUNT(*) FROM curves").fetchone()[0]
-        result = validate.compare(records, inventory, validate.CRS_BY_STATE.get(code, 5070), "ours", "inventory", ("app_eligible_both",))
+        crs = validate.CRS_BY_STATE.get(code, 5070)
+        result = validate.compare(records, inventory, crs, "ours", "inventory", ("app_eligible_both",))
+        result["by_source"] = {}
+        connection = sqlite3.connect(records)
+        for label, in connection.execute("SELECT DISTINCT source FROM curve_extra").fetchall():
+            subset = W10 / "records" / f"{code}.{label}-only.sqlite"
+            subset.unlink(missing_ok=True)
+            connection.execute("ATTACH ? AS sub", (str(subset),))
+            connection.execute("CREATE TABLE sub.curves AS SELECT c.* FROM main.curves c JOIN main.curve_extra e ON e.id = c.id WHERE e.source = ?", (label,))
+            connection.commit()
+            connection.execute("DETACH sub")
+            result["by_source"][label] = validate.compare(subset, inventory, crs, "ours", "inventory", ("app_eligible_both",))["app_eligible_both"]
+            subset.unlink(missing_ok=True)
+        connection.close()
         result.update(state=code, inventory=INVENTORIES[code]["name"], inventory_url=INVENTORIES[code]["url"], inventory_curves_under_600ft=count, seconds_total=round(time.time() - started, 1))
         out.write_text(json.dumps(result, indent=1))
         summary = RESULTS / f"{code}.json"

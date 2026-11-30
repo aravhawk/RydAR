@@ -151,13 +151,29 @@
   }
  },
  "flags": {
+  "warnable": 16948,
+  "warnable_by_source": {
+   "hpms": {
+    "curves": 10345,
+    "warnable": 8801
+   },
+   "osm": {
+    "curves": 10360,
+    "warnable": 6100
+   },
+   "tiger": {
+    "curves": 4230,
+    "warnable": 2047
+   }
+  },
   "curves": 24935,
   "closed_loop": 2123,
   "sparse_vertices": 5220,
   "lt50ft": 1924,
   "ramp_like": 562,
   "private_class": 230,
-  "surface_known_share_pct": 49.64
+  "surface_known_share_pct": 49.64,
+  "single_source_warnable": 9619
  },
  "pack": null,
  "validation": {
@@ -170,9 +186,9 @@
    "surface_known_share_b_pct": 49.64,
    "app_eligible_both": {
     "single_curves": 9619,
-    "union_curves": 17010,
+    "union_curves": 16948,
     "single_recalled_by_union_pct": 88.01,
-    "union_confirmed_by_single_pct": 49.79,
+    "union_confirmed_by_single_pct": 49.97,
     "radius_agreement": {
      "pairs": 8466,
      "median_abs_diff_ft": 0.2,
@@ -186,7 +202,7 @@
      "agree_pct": 100.0
     }
    },
-   "seconds": 2.3
+   "seconds": 2.5
   },
   "union_vs_osm": {
    "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
@@ -196,9 +212,9 @@
    "surface_known_share_b_pct": 49.64,
    "app_eligible_both": {
     "osm_curves": 13334,
-    "union_curves": 17010,
+    "union_curves": 16948,
     "osm_recalled_by_union_pct": 87.27,
-    "union_confirmed_by_osm_pct": 68.52,
+    "union_confirmed_by_osm_pct": 68.78,
     "radius_agreement": {
      "pairs": 11636,
      "median_abs_diff_ft": 0.66,
@@ -230,7 +246,7 @@
      "agree_pct": 100.0
     }
    },
-   "seconds": 5.1
+   "seconds": 6.5
   },
   "osm_curves_total": 23019
  },
@@ -439,8 +455,8 @@
    "finished": "2026-11-29T21:50:58Z"
   },
   "validate": {
-   "seconds": 16.8,
-   "finished": "2026-11-29T21:51:15Z"
+   "seconds": 9.0,
+   "finished": "2026-11-30T02:35:02Z"
   }
  }
 }
