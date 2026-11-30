@@ -78,6 +78,7 @@ def head_numbers(p: Preds, head: int, mask: np.ndarray | None = None, ci: bool =
         "n": int(keep.sum()),
         "accuracy": accuracy(truth, pred),
         "macro_recall": float(recall[present].mean()),
+        "recall": [float(r) if p else None for r, p in zip(recall, present)],
         "ece": ece(truth, pred, conf),
         "aurc": aurc(conf, pred == truth),
         "majority_baseline": float(np.bincount(truth).max() / len(truth)),

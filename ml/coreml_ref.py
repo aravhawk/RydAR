@@ -1,7 +1,7 @@
 """Run a Core ML mlProgram package on Linux with PyTorch, no Core ML runtime needed.
 
 The shipped RoadSurface.mlpackage is a plain MIL program (conv, relu, add, linear, softmax and a few
-element-wise ops). coremltools can parse it on any OS but cannot run it outside macOS, so this module
+element-wise ops); batch_norm, layer_norm, gelu and transpose are there for the ConvNeXt-Atto package. coremltools can parse it on any OS but cannot run it outside macOS, so this module
 walks the parsed program and evaluates each op with torch. Weights are the package's fp16 constants
 evaluated in fp32, so scores can differ from the Neural Engine by rounding. It exists so the shipped
 model can be scored on Linux against the same test sets as the PyTorch checkpoints.
@@ -53,10 +53,10 @@ class CoreMLRef:
         for op in self.ops:
             kind = op.op_type
             args = {k: self._value(v, env) for k, v in op.inputs.items() if v is not None}
-            if kind in ("mul", "add"):
+            if kind in ("mul", "add", "sub", "real_div"):
                 x, y = args["x"], args["y"]
                 y = torch.as_tensor(y, dtype=torch.float32) if not torch.is_tensor(y) else y.float()
-                out = x * y if kind == "mul" else x + y
+                out = {"mul": lambda: x * y, "add": lambda: x + y, "sub": lambda: x - y, "real_div": lambda: x / y}[kind]()
             elif kind == "cast":
                 out = args["x"].float()
             elif kind == "conv":
@@ -84,6 +84,27 @@ class CoreMLRef:
                 out = args["x"].reshape([-1] + [int(s) for s in args["shape"]][1:])
             elif kind == "linear":
                 out = F.linear(args["x"], args["weight"].float(), args["bias"].float() if args.get("bias") is not None else None)
+            elif kind == "batch_norm":
+                x, shape = args["x"], (1, -1, 1, 1)
+                inv = torch.rsqrt(args["variance"].float() + float(args["epsilon"]))
+                gamma = args["gamma"].float() if args.get("gamma") is not None else torch.ones_like(inv)
+                beta = args["beta"].float() if args.get("beta") is not None else torch.zeros_like(inv)
+                out = (x - args["mean"].float().view(shape)) * (inv * gamma).view(shape) + beta.view(shape)
+            elif kind == "layer_norm":
+                axes = tuple(int(a) for a in args["axes"])
+                x = args["x"]
+                mean = x.mean(dim=axes, keepdim=True)
+                var = ((x - mean) ** 2).mean(dim=axes, keepdim=True)
+                out = (x - mean) * torch.rsqrt(var + float(args["epsilon"]))
+                if args.get("gamma") is not None:
+                    out = out * args["gamma"].float()
+                if args.get("beta") is not None:
+                    out = out + args["beta"].float()
+            elif kind == "gelu":
+                mode = str(args.get("mode", "EXACT"))
+                out = F.gelu(args["x"], approximate="tanh" if mode == "TANH_APPROXIMATION" else "none")
+            elif kind == "transpose":
+                out = args["x"].permute(*[int(a) for a in args["perm"]])
             elif kind == "softmax":
                 out = F.softmax(args["x"], dim=int(args["axis"]))
             else:

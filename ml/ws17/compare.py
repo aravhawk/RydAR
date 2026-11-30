@@ -31,10 +31,12 @@ def main() -> int:
     result: dict = {}
     for run in args.runs:
         info = json.loads((run / "variants.json").read_text()) if (run / "variants.json").exists() else {}
-        for metrics_path in sorted(run.glob("*.metrics.json")):
-            name = metrics_path.name[: -len(".metrics.json")]
-            metrics = json.loads(metrics_path.read_text())
-            entry = {"meta": info.get(name, {}), "params_m": metrics.get("params"), "train_seconds": metrics.get("train_seconds"), "best_val_mean_accuracy": metrics.get("best_val_mean_accuracy"), "sets": {}, "synthetic": metrics.get("synthetic", {}), "temperature": metrics.get("calibration", {}).get("temperature")}
+        names = {p.name[: -len(".metrics.json")] for p in run.glob("*.metrics.json")}
+        names |= {p.name.rsplit(".", 2)[0] for p in run.glob("*.csv") if p.name.rsplit(".", 2)[1] in SETS and not p.name.startswith("manifest.")}
+        for name in sorted(names):
+            metrics_path = run / f"{name}.metrics.json"
+            metrics = json.loads(metrics_path.read_text()) if metrics_path.exists() else {}
+            entry = {"meta": info.get(name, {}), "backbone": metrics.get("args", {}).get("backbone"), "params_m": (metrics["params"] / 1e6) if metrics.get("params") else None, "train_seconds": metrics.get("train_seconds"), "best_val_mean_accuracy": metrics.get("best_val_mean_accuracy"), "sets": {}, "synthetic": metrics.get("synthetic", {}), "temperature": metrics.get("calibration", {}).get("temperature")}
             for set_name in SETS:
                 path = run / f"{name}.{set_name}.csv"
                 if not path.exists():
