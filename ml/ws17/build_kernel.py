@@ -4,8 +4,9 @@
     python3 ml/ws17/build_kernel.py --sha $(git rev-parse HEAD) --group A --out /tmp/ws17_A.py
 
 The repository is public, so the kernel clones it instead of carrying a payload. Push the commit first. The
-Kaggle notebook needs GPU on and Internet on; attach the datasets goldfinch/cycling-images and
-lauraparejaprieto/weather-adverse-road-defect-semantic-segmentation as data sources.
+Kaggle notebook needs GPU and Internet on. The two small cleared datasets (goldfinch/cycling-images and
+lauraparejaprieto/weather-adverse-road-defect-semantic-segmentation) are downloaded by prepare_cleared.py with
+kagglehub, because attaching them as data sources did not take effect when saved through the API.
 """
 
 from __future__ import annotations

@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 import sys
 import zipfile
@@ -122,6 +123,7 @@ def locate(base: Path, handle: str, marker: str) -> Path | None:
         if (candidate / marker).exists():
             return candidate
     try:
+        os.environ.pop("KAGGLE_KERNEL_RUN_TYPE", None)
         import kagglehub
         candidate = Path(kagglehub.dataset_download(handle))
     except Exception as error:
