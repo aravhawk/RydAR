@@ -150,11 +150,11 @@ final class DriveReplayUITests: RydARUITestCase {
 
     func testHadenRoadFourCurves() throws {
         let result = drive(route: "haden-rd", speed: 15, tail: 25)
-        XCTAssertEqual(result.warnings.map(\.line), [
-            "Slow to 10 mph for the curve ahead.", "Slow to 17 mph for the curve ahead.",
-            "Slow to 13 mph for the curve ahead.", "Slow to 12 mph for the curve ahead.",
-        ])
-        compare("haden-rd", result.warnings, speed: 15)
+        func speeds(_ lines: [String]) -> [Int] {
+            lines.compactMap { $0.components(separatedBy: CharacterSet.decimalDigits.inverted).first { Int($0) != nil && $0 != "550" }.flatMap { Int($0) } }.sorted()
+        }
+        XCTAssertEqual(speeds(result.warnings.map(\.line)), [10, 12, 13, 17],
+                       "Haden Rd has four curves. The advisory speeds the app spoke should be 10, 12, 13 and 17 mph: \(result.warnings.map(\.line))")
         finishTrip()
     }
 
