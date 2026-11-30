@@ -340,7 +340,18 @@ func summary(_ times: [Double]) -> [String: Any] {
 func openStores(_ options: [String: String]) throws -> (old: any CurveStore, new: any CurveStore) {
     guard let oldPath = options["old"] else { fatalError("--old and --compact or --rydu required") }
     let old = try SQLiteCurveStore(databaseURL: URL(fileURLWithPath: oldPath))
-    if let path = options["rydu"] { return (old, try RydUStore(fileURL: URL(fileURLWithPath: path))) }
+    if let path = options["rydu"] {
+        let national = try RydUStore(fileURL: URL(fileURLWithPath: path))
+        if let legacyPath = options["arkansas-legacy"], let outlinePath = options["arkansas-outline"] {
+            let legacy = try SQLiteCurveStore(databaseURL: URL(fileURLWithPath: legacyPath))
+            guard let outline = CoverageRegion.decode(try Data(contentsOf: URL(fileURLWithPath: outlinePath))) else {
+                fatalError("Cannot decode Arkansas outline")
+            }
+            return (OfflineNationalCurveStore(arkansas: legacy, national: old, arkansasRegion: outline),
+                    OfflineNationalCurveStore(arkansas: legacy, national: national, arkansasRegion: outline))
+        }
+        return (old, national)
+    }
     guard let newPath = options["compact"] else { fatalError("--old and --compact or --rydu required") }
     return (old, try CompactCurveStore(fileURL: URL(fileURLWithPath: newPath)))
 }
@@ -409,6 +420,8 @@ case "synth":
     var totals = Totals()
     var perSpeed: [Double: Totals] = [:]
     var skipped = 0
+    var selected = 0
+    var traces: [[String: Any]] = []
     let started = now()
     for sample in samples.prefix(count) {
         guard let curve = stores.old.curve(id: sample.id), curve.coordinates.count >= 2 else { skipped += 1; continue }
@@ -418,6 +431,8 @@ case "synth":
         let tail = bearing(from: path[path.count - 2], to: path[path.count - 1])
         var waypoints: [(Double, Double)] = []
         let runUp = 450.0 + rng.unit() * 30
+        if let id = cli.options["only-id"], id != sample.id { continue }
+        selected += 1
         for back in stride(from: runUp, to: 0.0, by: -10.0) {
             waypoints.append(offset(path[0], meters: -back, bearingDegrees: head))
         }
@@ -430,6 +445,18 @@ case "synth":
             let noiseSeed = seed &* 1_000_003 &+ sample.id.utf8.reduce(UInt64(1469598103934665603)) { ($0 ^ UInt64($1)) &* 1099511628211 }
             let old = try run(store: stores.old, drive: drive, scratch: scratch, jitter: jitter, seed: noiseSeed)
             let new = try run(store: stores.new, drive: drive, scratch: scratch, jitter: jitter, seed: noiseSeed)
+            if cli.options["only-id"] != nil {
+                for (i, fix) in drive.fixes.enumerated() {
+                    let a = old.fixes[i], b = new.fixes[i]
+                    let radius = DriveRules.searchRadiusMeters + 100
+                    let left = stores.old.curves(nearLatitude: fix.latitude, longitude: fix.longitude, radiusMeters: radius).filter { canWarn(on: $0) }
+                    let right = stores.new.curves(nearLatitude: fix.latitude, longitude: fix.longitude, radiusMeters: radius).filter { canWarn(on: $0) }
+                    traces.append(["fix": i, "speed": speed, "lat": fix.latitude, "lon": fix.longitude,
+                                   "old_match": a.matched ?? "", "new_match": b.matched ?? "",
+                                   "old_line": a.spoke ?? "", "new_line": b.spoke ?? "",
+                                   "old_nearby": left.map(\.id), "new_nearby": right.map(\.id)])
+                }
+            }
             compare(name: drive.name, speed: speed, old: old, new: new, totals: &totals)
             var bucket = perSpeed[speed] ?? Totals()
             compare(name: drive.name, speed: speed, old: old, new: new, totals: &bucket)
@@ -437,13 +464,14 @@ case "synth":
         }
     }
     var result = totalsJSON(totals)
-    result["curves_sampled"] = count - skipped
+    result["curves_sampled"] = selected
     result["curves_skipped"] = skipped
     result["seed"] = seed
     result["speeds_mps"] = speeds
     result["gps_jitter_sigma_m"] = jitter
     result["by_speed"] = Dictionary(uniqueKeysWithValues: perSpeed.map { (String($0.key), totalsJSON($0.value).filter { $0.key != "differences" }) })
     result["wall_seconds"] = (now() - started) / 1000
+    if !traces.isEmpty { result["trace"] = traces }
     try writeJSON(result, to: cli.options["out"])
 
 case "bench":
@@ -539,6 +567,9 @@ case "bench":
     }()
     try writeJSON(result, to: cli.options["out"])
 
+case "continuity":
+    try runContinuity(options: cli.options, scratch: scratch)
+
 case "dump":
     // Decoded curves as JSON lines, for cross-checking the Swift reader against tools/compact/rydc.py.
     guard let path = cli.options["compact"] else { fatalError("--compact") }
@@ -606,5 +637,5 @@ case "equal":
     try writeJSON(result, to: cli.options["out"])
 
 default:
-    print("usage: replay sample|gpx|synth|bench|dump|equal (see tools/replay/README.md)")
+    print("usage: replay sample|gpx|synth|bench|continuity|dump|equal (see tools/replay/README.md)")
 }

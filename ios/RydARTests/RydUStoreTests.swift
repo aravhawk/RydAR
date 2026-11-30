@@ -60,6 +60,44 @@ final class RydUStoreTests: XCTestCase {
         XCTAssertTrue(OfflineUSFlag.isEnabled(defaults))
     }
 
+    func testOfflineNationalLookupNeverMixesCandidatesIntoAnArkansasApproach() throws {
+        struct NearbyStore: CurveStore {
+            let curve: Curve?
+            func curves(nearLatitude latitude: Double, longitude: Double, radiusMeters: Double) -> [Curve] {
+                curve.map { [$0] } ?? []
+            }
+        }
+        var legacy = expectedCurve(expectedLines()[0])
+        var offline = legacy
+        legacy.id = "007-1-0"
+        offline.id = "neighbor"
+        let region = try XCTUnwrap(CoverageRegion.from(flatRings: [[-94, 34, -93, 34, -93, 35, -94, 35]]))
+        let national = NearbyStore(curve: offline)
+        let stores = OfflineNationalCurveStore(arkansas: NearbyStore(curve: legacy), national: national, arkansasRegion: region)
+        XCTAssertEqual(stores.curves(nearLatitude: 34.5, longitude: -93.5, radiusMeters: 700), [legacy])
+        XCTAssertEqual(stores.curves(nearLatitude: 34.5, longitude: -92.999, radiusMeters: 700), [legacy])
+        XCTAssertEqual(stores.curves(nearLatitude: 34.5, longitude: -92, radiusMeters: 700), [offline])
+
+        let empty = OfflineNationalCurveStore(arkansas: NearbyStore(curve: nil), national: national, arkansasRegion: region)
+        XCTAssertTrue(empty.curves(nearLatitude: 34.5, longitude: -93.5, radiusMeters: 700).isEmpty)
+        XCTAssertEqual(empty.curves(nearLatitude: 34.5, longitude: -92.999, radiusMeters: 700), [offline])
+    }
+
+    func testNearLookupUsesBoundingBoxOrderRatherThanBlockOrder() throws {
+        let reader = try store(RydUFixtures.miniExactRadius)
+        let candidates = reader.curves(nearLatitude: 38.9, longitude: -77.04, radiusMeters: 200_000)
+        XCTAssertGreaterThan(candidates.count, 1)
+        for (a, b) in zip(candidates, candidates.dropFirst()) {
+            let left = (a.minLatitude, a.maxLatitude, a.minLongitude, a.maxLongitude)
+            let right = (b.minLatitude, b.maxLatitude, b.minLongitude, b.maxLongitude)
+            if left == right {
+                XCTAssertEqual(a.id.compare(b.id, options: [.numeric, .literal]), .orderedAscending)
+            } else {
+                XCTAssertTrue(left < right)
+            }
+        }
+    }
+
     func testEveryCurveDecodesToItsExportLineExactly() throws {
         let reader = try store(RydUFixtures.mini)
         let lines = expectedLines()
