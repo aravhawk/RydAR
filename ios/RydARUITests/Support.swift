@@ -112,7 +112,10 @@ class RydARUITestCase: XCTestCase {
     @discardableResult
     func require(_ identifier: String, timeout: TimeInterval = 30, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let element = el(identifier)
-        XCTAssertTrue(element.waitForExistence(timeout: timeout), "\(identifier) never appeared. Screen:\n\(app.debugDescription.prefix(3000))", file: file, line: line)
+        if !element.waitForExistence(timeout: timeout) {
+            let texts = app.staticTexts.allElementsBoundByIndex.prefix(40).map(\.label).joined(separator: " | ")
+            XCTFail("\(identifier) never appeared. Static texts: \(texts). Screen:\n\(app.debugDescription.prefix(2000))", file: file, line: line)
+        }
         return element
     }
 
@@ -177,6 +180,15 @@ class RydARUITestCase: XCTestCase {
 
     func scrollToTop() {
         for _ in 0..<6 { app.swipeDown() }
+    }
+
+    /// The onboarding location step. The system prompt can already be up when the screen appears, so answer it first.
+    func allowLocationInOnboarding() {
+        _ = allowLocationPrompt(timeout: 8)
+        let allow = el("allowLocation")
+        guard allow.exists else { return }
+        allow.tap()
+        _ = allowLocationPrompt(timeout: 8)
     }
 
     func allowLocationPrompt(timeout: TimeInterval = 15) -> Bool {

@@ -19,6 +19,8 @@ final class AudioAndLifecycleUITests: RydARUITestCase {
 
     func testAudioUnavailableShowsABannerWithTheWarningWords() throws {
         startAdultTrip()
+        HostAgent.call("/location/start", ["route": "old-wire-approach", "speed": "10"])
+        for _ in 0..<20 where fixCount() < 2 { pause(1) }
         tap("uiTest-audioUnavailable")
         let banner = require("audioBanner", timeout: 15)
         XCTAssertTrue(banner.label.contains("Audio unavailable"), "Banner said: \(banner.label)")
@@ -42,7 +44,8 @@ final class AudioAndLifecycleUITests: RydARUITestCase {
         pause(1)
         tap("uiTest-routeLost")
         pause(6)
-        XCTAssertTrue(el("pauseTrip").exists, "The trip ended after an audio interruption or route loss")
+        XCTAssertTrue(el("pauseTrip").waitForExistence(timeout: 10),
+                      "The trip ended after an audio interruption or route loss. Header: \(el("driveHeader").exists ? el("driveHeader").label : "none"). Screen: \(app.debugDescription.prefix(1500))")
         XCTAssertGreaterThan(fixCount(), before, "Fixes stopped arriving after the interruption")
         let events = (probe()["events"] as? [[String: Any]]) ?? []
         XCTAssertEqual(events.filter { $0["type"] as? String == "inject" }.count, 3)

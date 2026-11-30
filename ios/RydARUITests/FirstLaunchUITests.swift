@@ -11,8 +11,7 @@ final class FirstLaunchUITests: RydARUITestCase {
         require("allowLocation", timeout: 45)
         snap("first-launch-onboarding-top")
 
-        tap("allowLocation")
-        _ = allowLocationPrompt(timeout: 3)
+        allowLocationInOnboarding()
         XCTAssertTrue(app.staticTexts["Location is on"].waitForExistence(timeout: 20), "Onboarding did not notice the location grant")
 
         let units = require("onboardingUnits")

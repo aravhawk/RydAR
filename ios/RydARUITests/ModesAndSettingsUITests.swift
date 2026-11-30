@@ -69,13 +69,13 @@ final class ModesAndSettingsUITests: RydARUITestCase {
         flip("driveHighContrast")
         XCTAssertNotEqual(contrastBefore, el("driveHighContrast").value as? String, "High-contrast did not toggle")
 
-        let style = require("warningStyle")
+        let style = reveal("warningStyle")
         scrollIntoView(style)
         XCTAssertTrue(style.exists)
         snap("settings-warnings")
 
         for identifier in ["treadSetting", "personalization", "signLog", "resetSettings", "deleteAllData"] {
-            let element = require(identifier)
+            let element = reveal(identifier)
             scrollIntoView(element)
             XCTAssertTrue(element.exists, "\(identifier) is missing from Settings")
         }
