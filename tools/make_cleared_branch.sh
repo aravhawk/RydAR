@@ -10,11 +10,12 @@
 #   tools/make_cleared_branch.sh          # build locally, leave the result for review
 #   tools/make_cleared_branch.sh --push   # also push conrad/integration-cleared-model
 #
+# BASE_REF=origin/conrad/ws17-dash-model builds the branch from the WS17 branch before it is merged into integration.
 # Run it again whenever conrad/integration changes. It is safe to repeat: it merges the new integration, then
 # applies the same flip, and makes a commit only when something changed.
 set -euo pipefail
 
-BASE="origin/conrad/integration"
+BASE="${BASE_REF:-origin/conrad/integration}"
 BRANCH="conrad/integration-cleared-model"
 CHOICE="ios/RydAR/DashModelChoice.swift"
 APP_MODEL="ios/RydAR/RoadSurfaceV2.mlpackage"
