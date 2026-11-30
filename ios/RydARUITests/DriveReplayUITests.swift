@@ -41,7 +41,7 @@ final class DriveReplayUITests: RydARUITestCase {
     /// Plays one route and returns the warnings the app spoke, in order, plus the screen labels it showed.
     @discardableResult
     func drive(route: String, speed: Double, mode: String = "adult", flags: [String] = [], reset: Bool = true, prepare: (() -> Void)? = nil,
-               tail: TimeInterval = 20) -> (warnings: [Warning], notices: [String], labels: Set<String>, fixes: Int) {
+               verifyEndpoint: Bool = false) -> (warnings: [Warning], notices: [String], labels: Set<String>, fixes: Int) {
         let info = Self.routeInfo(route, speed: speed)
         HostAgent.privacy("grant")
         HostAgent.setLocation(info.start.0, info.start.1)
@@ -52,15 +52,22 @@ final class DriveReplayUITests: RydARUITestCase {
         pause(2)
 
         HostAgent.call("/events/open", ["name": "\(route)-\(mode)"])
-        let played = HostAgent.call("/location/start", ["route": route, "speed": "\(speed)", "interval": "1"])
+        let interval = 1.0
+        let played = HostAgent.call("/location/start", ["route": route, "speed": "\(speed)", "interval": "\(interval)"])
         XCTAssertEqual(played["ok"] as? Bool, true, "simctl could not play \(route): \(played)")
+        let pointCount = played["points"] as? Int ?? 0
+        let endpoint = played["last"] as? [Double] ?? []
+        XCTAssertGreaterThan(pointCount, 1, "No waypoint count returned for \(route)")
+        XCTAssertEqual(endpoint.count, 2, "No end coordinate returned for \(route)")
 
         var seen = Set<String>()
         var curve: [[String: Any]] = []
         var notices: [String] = []
         var labels = Set<String>()
-        let deadline = Date().addingTimeInterval(info.seconds + tail)
+        let playbackBudget = verifyEndpoint ? max(info.seconds, Double(pointCount) * interval) + 30 : info.seconds + 20
+        let deadline = Date().addingTimeInterval(playbackBudget)
         var lastFix = 0
+        var endDistance = Double.infinity
         while Date() < deadline {
             let state = probe()
             lastFix = state["fixes"] as? Int ?? lastFix
@@ -72,6 +79,13 @@ final class DriveReplayUITests: RydARUITestCase {
             }
             let readout = el("driveReadout")
             if readout.exists, !readout.label.isEmpty { labels.insert(readout.label) }
+            if verifyEndpoint, endpoint.count == 2, let last = state["last"] as? [String: Any] {
+                let north = (number(last["lat"]) - endpoint[0]) * 111_320
+                let east = (number(last["lon"]) - endpoint[1]) * 111_320 * cos(endpoint[0] * .pi / 180)
+                let distance = hypot(north, east)
+                if distance.isFinite { endDistance = min(endDistance, distance) }
+            }
+            if endDistance <= 15 { break }
             pause(0.7)
         }
         HostAgent.clearLocation()
@@ -90,10 +104,15 @@ final class DriveReplayUITests: RydARUITestCase {
         record["speed_mps"] = speed
         record["fixes"] = lastFix
         record["seconds"] = info.seconds
+        record["playback_budget_seconds"] = playbackBudget
+        if endDistance.isFinite { record["closest_to_endpoint_m"] = endDistance }
         record["warnings"] = curve
         record["notices"] = notices
         record["labels"] = Array(labels).sorted()
         Repo.writeJSON(record, to: "build/ws18/observed/\(route)-\(mode).json")
+        if verifyEndpoint {
+            XCTAssertLessThanOrEqual(endDistance, 15, "Incomplete simulator playback for \(route): never got within 15 m of its end. Closest: \(endDistance) m, \(lastFix) fixes")
+        }
         XCTAssertGreaterThan(lastFix, Int(info.seconds / 2), "The app handled only \(lastFix) fixes for a \(Int(info.seconds)) s route")
         return (warnings, notices, labels, lastFix)
     }
@@ -151,7 +170,7 @@ final class DriveReplayUITests: RydARUITestCase {
     }
 
     func testHadenRoadFourCurves() throws {
-        let result = drive(route: "haden-rd", speed: 15, tail: 25)
+        let result = drive(route: "haden-rd", speed: 15, verifyEndpoint: true)
         func speeds(_ lines: [String]) -> [Int] {
             lines.compactMap { $0.components(separatedBy: CharacterSet.decimalDigits.inverted).first { Int($0) != nil && $0 != "550" }.flatMap { Int($0) } }.sorted()
         }
