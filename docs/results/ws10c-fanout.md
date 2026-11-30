@@ -2,6 +2,10 @@
 
 Pipeline commit: `32fb87766f41340f19b70061a1a1f51634007c7c`. Each build runs the unmodified pipeline with `--force --osm-ref --skip-pack`. This is a records handoff, not an RYDU build or evidence that the shipped-warning comparison passed.
 
+Model: GPT 6.2 Sol (medium) for both the coordinator and the additional Linux builder.
+
+All 15 WS10-c record sets were verified and transferred without overwrite by 10:14:12 UTC on November 30, 2026. The last two transfers, MT and NC, closed the two gaps in the parent's independently checked 49-jurisdiction inventory. The combined input now covers all 50 states and DC; the combined build and exact shipped-warning replay are still separate work.
+
 ## Queue and ownership
 
 | Builder | Assigned states | Status |
@@ -19,15 +23,15 @@ Peak RSS comes from the build stats in MiB. Source columns count curves by the a
 
 | State | Builder | Start–end (UTC) | Wall | Peak RSS | Curves | Warnable | Official / OSM / HPMS / TIGER | SQLite / stats / result SHA-256 |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
-| NC | Kaggle | — | — | — | — | — | — | — |
-| OR | Kaggle | — | — | — | — | — | — | — |
-| PA | Kaggle | — | — | — | — | — | — | — |
-| OK | Additional Linux VM | — | — | — | — | — | — | — |
-| MT | Kaggle | — | — | — | — | — | — | — |
+| NC | Kaggle | 08:16:42.508–09:53:45.768 | 5,823.3 s | 5,504.8 | 636,658 | 435,035 | 0 / 244,353 / 262,079 / 130,226 | `f773e2a21263392bdf667d399d342f2ae33f7e7d77d0aaecd4b0a7d1a54f9d46` / `afe5eb79647d4805b1380ee2abc4224211e9af06be84778e81e825f8a25180f3` / `30d1a0b201aa7d56d0e20d8c7b63cdf82cbaee1d9346367704ff04cd528cab0d` |
+| OR | Kaggle | 08:08:04.602–08:54:45.182 | 2,800.6 s | 5,585.0 | 1,233,876 | 597,319 | 0 / 649,352 / 45,547 / 538,977 | `1cda88e2ad060252a5d216df95c6147e40e5783e3962f0742ff8dde41328d622` / `dcad177f5774b7ad7526e9240e5965b4049960f0335963fdb420f7581be9a22f` / `c02d740b9bfbb60b61d2b9a033cc9e15d5985a722cae2f40a3b103479b015fbd` |
+| PA | Kaggle | 08:16:28.236–09:02:53.321 | 2,785.1 s | 5,846.1 | 553,212 | 332,653 | 0 / 178,176 / 204,175 / 170,861 | `7adbc35d0f235d114fc2445c76b0f01e203872e7fe37f1851d9666ad135322fa` / `e218095cfd9669caf5215053518750084660cf44e05a0cfc539bcbdcda465a7a` / `23b11692deb3a0e45be9d6a053db1cf630554da4dbe21a931d30eddd90cbb565` |
+| OK | Additional Linux VM | 08:05:44.939–08:39:34.601 | 2,029.7 s | 3,408.7 | 342,269 | 121,593 | 0 / 174,105 / 16,136 / 152,028 | `8e4b104e27bc8217645fb41c38859c16ebbce7efbb96853d12f6d9e9525a7b1a` / `ec8519e89832e72e52eede29b151d0f09175a1d77fbfa901c6c9ed5530f7d387` / `23f34fd4c5ace5e706124fde115589dc0f9d9017d14827b2ee7b0d5649dd303c` |
+| MT | Kaggle | 08:28:35.469–09:59:54.775 | 5,479.3 s | 3,218.6 | 638,612 | 308,188 | 142,368 / 273,609 / 0 / 222,635 | `3d9232d0e6dd0dcf7c1993e765ad5d98313790e28efa4006fcaf7c55ae41236a` / `c8fd97476366d9719335ab040cd663df3a84c19c86b08f755146e680aeac4c81` / `df8ac893ae5d2c6157b651d7b7f7c1fa25efbfcd0d9d1d0097688a84a9d26a24` |
 | NY | Kaggle | 07:37:59.447–08:07:06.028 | 1,746.6 s | 5,116.9 | 355,129 | 159,894 | 0 / 127,001 / 159,916 / 68,212 | `b87961803195833f9cd871eef316b43abef110dce138b725293ba03877670e48` / `e7f67a878a6d1f4f0528da3c7f7976af984a462a8e54872acd54e78f480b63ff` / `43f65d1f53130e1b7139b456c7906b617991fc5b0c1523d59a004a838637aa79` |
 | VT | Kaggle | 07:44:16.715–07:48:21.859 | 245.1 s | 867.9 | 89,190 | 58,562 | 42,147 / 31,394 / 0 / 15,649 | `af879a9b1809c666c019f323ce8509fd12bc9403b8a4d9d4291ed4d89bd3d0a6` / `1b46545155c18acca38b839136815030ff87dcb2da4d5d794a801dcc20fd3c92` / `967708568a522141e7d5da440d35956962b9ae1dc437bbb6b0095d41e00ea72e` |
 | WA | Kaggle | 07:44:16.721–08:14:22.544 | 1,805.8 s | 3,967.8 | 752,658 | 354,933 | 0 / 490,533 / 38,343 / 223,782 | `57244f7b2465266364f0c9958b9459ea109f7887452b0eb74e02444133d7c70c` / `37aa0e33148e5a5817f2f14dfc65589db66634d04e0233cf1beb8f5b6b87002e` / `c5f879745cf91c754decc4a45556249f4ecbaab27ce7ee6f2f05d612293ee95b` |
-| WI | Kaggle | — | — | — | — | — | — | — |
+| WI | Kaggle | 08:08:04.596–08:26:06.219 | 1,081.6 s | 2,777.4 | 287,853 | 111,696 | 147,003 / 84,765 / 0 / 56,085 | `173fcdcfccd439604924bde3ee1b52279a039929ea1a295a7e8edbca11abc684` / `ecd47164057f3cc9e230a261995611229f0804b5c9c9551cb33156a3d9fc6a30` / `7b80dbaec329233eb8e2327371f305a18271fd0f76a5de75d2894a4c54c1fe0f` |
 | WV | Kaggle | 08:06:53.703–08:26:31.746 | 1,178.0 s | 3,555.4 | 440,984 | 267,923 | 0 / 90,587 / 147,782 / 202,615 | `7e6efe93267410641eca6a81c060998dd8b9c19965287749089907292f26e319` / `9575506c83e85da9189bcc53bf7665ff604e5143e825450c531f96a6010c7708` / `98a3e33153f81c61614f6dcd0412c2d4bf190a4cb108dae7c09413641ea7a02d` |
 | WY | Kaggle | 08:06:53.705–08:18:42.941 | 709.2 s | 1,949.7 | 384,135 | 113,336 | 0 / 263,308 / 25,607 / 95,220 | `dcb961e72740df264ff0cefbe7ebf64c667ead29fbf66c57f968ddab09fe0116` / `e993a6568ae577a81496f1eb025dfe027be2671ff47c65c28696c0fc060ae618` / `541f351817cf3613044f33f1c70cc2cd5827cd0f305209b8490f4d360f24a34f` |
 | TN | Additional Linux VM | 07:12:35.800–07:35:17.715 | 1,361.9 s | 3,966.7 | 522,032 | 382,013 | 0 / 93,040 / 315,906 / 113,086 | `eed3dd250084b5819d372970463ae428cc58edfd7d6daba6635006dcf4581db9` / `02024efcbbd8a7cdb0cf354165cc9690a6b18363796503f8e8fc96f9ee922dfd` / `97bacd1aff61c162f55b912e9083b2dc943ec08412e36e2f41c1213fb626bddd` |
@@ -51,6 +55,10 @@ The pinned Kaggle RI ran 07:36:14.245–07:39:28.348 UTC (194.10 s, 693.9 MiB). 
 
 The archived agent 1 TN SQLite also matched the pinned additional Linux VM's TN byte for byte. The archived stats lacked peak RSS, so the new record and both metadata files were transferred with overwrite disabled after the older files were moved aside. The transferred SHA-256s match the TN row above.
 
+VT was the third pinned cross-machine state. The additional Linux VM ran 08:39:41.605–08:42:04.791 UTC (143.2 s, 852.5 MiB in the builder stats). Its 46,319,564-byte OSM input and all 14 TIGER ZIPs matched Kaggle by SHA-256, as did all 89,190 curve IDs, coordinate geometries and provenance rows and all 58,562 warnable IDs. The only row differences are radii (366 rows, max `1.706e-13`) and deflections (18,809 rows, max `1.422e-13`). Its SQLite SHA-256 is `5af617910d24e98883111b275d219afb94cdd148428e347991f9945c51dadeee`; Kaggle supplies the production file shown in the table. The additional VM shut down its work after this comparison, after preserving the requested artifacts and cleaning its raw source files.
+
+The pinned Linux Oklahoma and the earlier unpinned Kaggle Oklahoma match on every curve ID, coordinate geometry and provenance row, with exactly the same 121,593 warnable IDs. They used the same Geofabrik digest (`cb5b28cee6dd4d9f1b3053bcb877712c78772f0db630aee42399cc00314924d6`). Only radii (2,068 rows) and deflections (64,031 rows) differ, at most `2.274e-13` in either field. The unpinned artifact (`242237eac69ce96c54f31b63635b43d52e0e1938ca514eba712e82c9cad31f0f`) remains comparison-only; the handoff uses the pinned Linux records.
+
 The comparison applies to SQLite records. The stats and result files include execution timestamps and timing measurements, so they are checked for schema and counts and hashed separately for transport rather than held to a byte-equality requirement across runs.
 
 ## Kaggle reproduction
@@ -71,16 +79,17 @@ base64 -w 0 runtime.tar.gz > runtime.b64
 The archive digest is `8775712a6f5a008038f049ec761345d72342da709bd514c5fb40c1369e86f8a4`. The notebook decodes and verifies it before extracting. From the extracted repository:
 
 ```bash
-python -m pip install --target /tmp/ws10c/bootstrap uv==0.13.4
-uv=/tmp/ws10c/bootstrap/bin/uv
-"$uv" venv --managed-python --python 3.12.3 /tmp/ws10c/venv
-py=/tmp/ws10c/venv/bin/python
+root="/tmp/ws10c/$STATE"
+python -m pip install --target "$root/bootstrap" uv==0.13.4
+uv="$root/bootstrap/bin/uv"
+"$uv" venv --managed-python --python 3.12.3 "$root/venv"
+py="$root/venv/bin/python"
 "$uv" pip install --python "$py" \
   geopandas==1.2.0 numpy==2.5.5 pandas==3.1.1 pyogrio==0.13.0 \
   pyproj==3.8.0 requests==2.34.2 shapely==2.2.0
 "$uv" pip freeze --python "$py"
-export RYDAR_WS10_WORK=/tmp/ws10c/work
-export RYDAR_OSM_WORK=/tmp/ws10c/osm
+export RYDAR_WS10_WORK="$root/work"
+export RYDAR_OSM_WORK="$root/osm"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 "$py" -I tools/sources/pipeline.py "$STATE" --force --osm-ref --skip-pack
 ```
@@ -91,9 +100,37 @@ The private notebooks under `aravhawk` are `ws10c-build-mt`, `ws10c-build-nc`, `
 
 The unpinned Pennsylvania run failed after the FHWA and OSM steps: Census returned a 247-byte HTML response with HTTP 200 for Crawford County's 2025 TIGER archive. The pinned retry pre-stages the verified official ZIP at `$RYDAR_WS10_WORK/sources/tiger/PA/tl_2025_42039_roads.zip`, so the unchanged adapter reads it. A fresh URL query fetched the full 2,164,697-byte ZIP; its SHA-256 is `2db82fc520e2815ea48b1e9b3d28dbaceb2fb5cbc99670dfaac7a7a36c96efde`. The retry uses the same county and vintage; no layer or feature is omitted.
 
-Oregon's initial job and Pennsylvania's first pinned retry also hit repeated ArcGIS HPMS pagination errors. The two official HPMS endpoints reported the same full-state totals: Oregon 576,259 features, Pennsylvania 1,042,201. The diagnosed retries call the pinned commit's `hpms.download_socrata(state)` and require the exact total before writing a cache completion marker identifying the Socrata source and preserving both endpoint counts. The unchanged pipeline reads that cache, records Socrata in its source provenance, and still builds the OSM baseline and TIGER layers.
+Oregon's initial job and Pennsylvania's first pinned retry also hit repeated ArcGIS HPMS pagination errors. The two official HPMS endpoints reported the same full-state totals: Oregon 576,259 features, Pennsylvania 1,042,201. The diagnosed retries called the pinned commit's `hpms.download_socrata(state)` and verified those exact totals before writing a cache completion marker identifying the Socrata source and preserving both endpoint counts. The successful builds kept the OSM baseline and all 36 Oregon and 67 Pennsylvania TIGER county ZIPs; the Pennsylvania manifest contains the verified Crawford ZIP digest.
 
-The earlier Oklahoma notebook completed in 2,075 s with 342,269 curves and the earlier North Carolina notebook completed in 4,177 s with 636,658 curves. Both base images used CPython 3.13, NumPy 2.1.3 and Pandas 2.3.3. Their artifacts and verified manifests were retained under comparisons only. Production Oklahoma moved to the additional pinned Linux VM; production North Carolina runs in the pinned Kaggle environment.
+To reproduce the fallback, run this from the extracted repository with the same environment as above before invoking the pipeline. Use the current, independently checked ArcGIS full-state count as `expected`. The preseed step itself is included in the notebook's wall time.
+
+```bash
+"$py" -I - "$STATE" "$expected" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path.cwd() / "tools/sources"))
+import hpms
+
+state, expected = sys.argv[1], int(sys.argv[2])
+summary = hpms.download_socrata(state)
+assert summary["features"] == expected and summary["layer"] == hpms.SOCRATA
+record = {
+    **summary, "state": state, "ingestion": "pinned pipeline federal Socrata fallback",
+    "arcgis_observed_feature_count": expected, "arcgis_primary_layer": hpms.LAYER,
+}
+payload = json.dumps(record, indent=2) + "\n"
+(hpms.folder(state) / "DONE").write_text(payload)
+print(payload, end="")
+PY
+```
+
+The earlier Oklahoma notebook completed in 2,075 s, North Carolina in 4,177 s, and Montana in 6,135 s. Their base images used CPython 3.13, NumPy 2.1.3 and Pandas 2.3.3, so their artifacts and verified manifests were retained as comparisons only. Production Oklahoma moved to the additional pinned Linux VM; North Carolina and Montana were rebuilt with the pinned Kaggle environment. The final two manifests include all 100 North Carolina and 56 Montana TIGER county ZIPs.
+
+## Estimate and actuals
+
+The first estimate for pinned NC was 09:25 UTC based on its earlier 70-minute run; it finished at 09:53:46 UTC after 97m03s. MT was estimated to finish at 10:10 UTC based on its earlier 102-minute run; it finished at 09:59:55 UTC after 91m19s and was the last production build to finish. The 15 verified WS10-c record sets contain 7,003,908 curves, of which 3,766,167 meet the pipeline's warnable predicate. No runs needed spatial tiling.
 
 ## Acceptance and handoff
 
