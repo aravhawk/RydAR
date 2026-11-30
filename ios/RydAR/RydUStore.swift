@@ -38,7 +38,8 @@ final class RydUStore: CurveStore {
     static let bundledCoverage: CoverageRegion? = {
         guard let url = bundleURL(), let data = try? Data(contentsOf: url, options: .alwaysMapped),
               let layout = Layout(data: data) else { return nil }
-        return layout.coverage(in: data)
+        guard let national = layout.coverage(in: data), let arkansas = CoverageRegion.bundled else { return nil }
+        return national.merged(with: arkansas)
     }()
 
     private struct Group {
@@ -530,6 +531,49 @@ final class RydUStore: CurveStore {
         lowerWords = all
         lock.unlock()
         return all
+    }
+}
+
+struct OfflineNationalCurveStore: CurveStore {
+    let arkansas: any CurveStore
+    let national: any CurveStore
+    let arkansasRegion: CoverageRegion
+
+    func curves(nearLatitude latitude: Double, longitude: Double, radiusMeters: Double) -> [Curve] {
+        if arkansasRegion.covers(latitude: latitude, longitude: longitude) {
+            return arkansas.curves(nearLatitude: latitude, longitude: longitude, radiusMeters: radiusMeters)
+        }
+        if arkansasRegion.covers(latitude: latitude, longitude: longitude, marginMeters: radiusMeters) {
+            let legacy = arkansas.curves(nearLatitude: latitude, longitude: longitude, radiusMeters: radiusMeters)
+            if legacy.contains(where: canWarn(on:)) { return legacy }
+        }
+        return national.curves(nearLatitude: latitude, longitude: longitude, radiusMeters: radiusMeters)
+    }
+
+    func curves(
+        minLatitude: Double, maxLatitude: Double, minLongitude: Double, maxLongitude: Double,
+        limit: Int, includeCoordinates: Bool
+    ) -> [Curve] {
+        let legacy = arkansas.curves(minLatitude: minLatitude, maxLatitude: maxLatitude, minLongitude: minLongitude,
+                                     maxLongitude: maxLongitude, limit: limit, includeCoordinates: includeCoordinates)
+        guard legacy.count < limit else { return legacy }
+        return legacy + national.curves(minLatitude: minLatitude, maxLatitude: maxLatitude, minLongitude: minLongitude,
+                                        maxLongitude: maxLongitude, limit: limit - legacy.count, includeCoordinates: includeCoordinates)
+    }
+
+    func curve(id: String) -> Curve? { arkansas.curve(id: id) ?? national.curve(id: id) }
+
+    func counties() -> [CurveCounty] { arkansas.counties() + national.counties() }
+
+    func searchRoads(_ query: String, limit: Int) -> [Curve] {
+        let legacy = arkansas.searchRoads(query, limit: limit)
+        guard legacy.count < limit else { return legacy }
+        return legacy + national.searchRoads(query, limit: limit - legacy.count)
+    }
+
+    func warmSearchIndex() {
+        arkansas.warmSearchIndex()
+        national.warmSearchIndex()
     }
 }
 
