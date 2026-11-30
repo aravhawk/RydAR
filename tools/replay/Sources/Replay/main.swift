@@ -539,6 +539,9 @@ case "bench":
     }()
     try writeJSON(result, to: cli.options["out"])
 
+case "continuity":
+    try runContinuity(options: cli.options, scratch: scratch)
+
 case "dump":
     // Decoded curves as JSON lines, for cross-checking the Swift reader against tools/compact/rydc.py.
     guard let path = cli.options["compact"] else { fatalError("--compact") }
@@ -606,5 +609,5 @@ case "equal":
     try writeJSON(result, to: cli.options["out"])
 
 default:
-    print("usage: replay sample|gpx|synth|bench|dump|equal (see tools/replay/README.md)")
+    print("usage: replay sample|gpx|synth|bench|continuity|dump|equal (see tools/replay/README.md)")
 }

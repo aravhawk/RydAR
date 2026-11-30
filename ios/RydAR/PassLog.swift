@@ -121,6 +121,11 @@ final class PassLog {
               onset_count INTEGER NOT NULL DEFAULT 0,
               onset_sum_m REAL NOT NULL DEFAULT 0
             );
+            CREATE TABLE IF NOT EXISTS curve_id_remaps (
+              version TEXT PRIMARY KEY,
+              applied_at TEXT NOT NULL,
+              curves_moved INTEGER NOT NULL
+            );
             """
         )
         try connection.execute("CREATE INDEX IF NOT EXISTS trip_passes_curve ON trip_passes (curve_id);")
@@ -310,6 +315,68 @@ final class PassLog {
             try? connection.execute("ROLLBACK")
             throw error
         }
+    }
+
+    /// Re-keys everything learned per curve (trip_passes and curve_memory) after the road file got new curve ids.
+    /// Several old ids may map to one new id: their counts add. approach_memory is keyed by driving context, not by curve, so it needs
+    /// no change. A version applies once: running the same version again returns 0 and changes nothing. Entries whose new id is itself
+    /// a key of the map are skipped, so a map never chains. Returns the number of old ids that had history and moved.
+    @discardableResult
+    func applyCurveIDRemap(_ remap: [String: String], version: String) throws -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        var applied = false
+        try connection.query("SELECT 1 FROM curve_id_remaps WHERE version = ?", { _ in applied = true }, bind: { self.connection.bind($0, 1, version) })
+        if applied { return 0 }
+        try connection.execute("BEGIN IMMEDIATE")
+        do {
+            var moved = 0
+            for (old, new) in remap where old != new && remap[new] == nil {
+                var changes = 0
+                try connection.run("UPDATE trip_passes SET curve_id = ? WHERE curve_id = ?") { statement in
+                    connection.bind(statement, 1, new)
+                    connection.bind(statement, 2, old)
+                }
+                changes += Int(connection.changes)
+                try connection.run(
+                    """
+                    INSERT INTO curve_memory (curve_id, late_passes, early_passes, onset_count, onset_sum_m)
+                    SELECT ?, late_passes, early_passes, onset_count, onset_sum_m FROM curve_memory WHERE curve_id = ?
+                    ON CONFLICT(curve_id) DO UPDATE SET
+                      late_passes = late_passes + excluded.late_passes,
+                      early_passes = early_passes + excluded.early_passes,
+                      onset_count = onset_count + excluded.onset_count,
+                      onset_sum_m = onset_sum_m + excluded.onset_sum_m
+                    """
+                ) { statement in
+                    connection.bind(statement, 1, new)
+                    connection.bind(statement, 2, old)
+                }
+                changes += Int(connection.changes)
+                try connection.run("DELETE FROM curve_memory WHERE curve_id = ?") { statement in connection.bind(statement, 1, old) }
+                if changes > 0 { moved += 1 }
+            }
+            try connection.run("INSERT INTO curve_id_remaps (version, applied_at, curves_moved) VALUES (?, ?, ?)") { statement in
+                connection.bind(statement, 1, version)
+                connection.bind(statement, 2, dates.string(from: Date()))
+                connection.bind(statement, 3, moved)
+            }
+            try connection.execute("COMMIT")
+            return moved
+        } catch {
+            try? connection.execute("ROLLBACK")
+            throw error
+        }
+    }
+
+    /// Parses the remap file shipped with the road data: a header line, then "old id TAB new id" per line.
+    static func parseCurveIDRemap(_ text: String) -> [String: String] {
+        var map: [String: String] = [:]
+        for line in text.split(separator: "\n").dropFirst() {
+            let fields = line.split(separator: "\t", omittingEmptySubsequences: false)
+            if fields.count >= 2, !fields[0].isEmpty, !fields[1].isEmpty { map[String(fields[0])] = String(fields[1]) }
+        }
+        return map
     }
 
     func memory(for contextKey: String) throws -> ApproachMemory {
