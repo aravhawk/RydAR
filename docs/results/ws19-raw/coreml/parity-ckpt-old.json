@@ -1,0 +1,72 @@
+{
+  "images": 21,
+  "references": [
+    "pytorch_module_fp32"
+  ],
+  "per_compute_unit": {
+    "all": {
+      "pytorch_module_fp32": {
+        "max_abs_prob_diff": {
+          "material": 0.025787,
+          "friction": 0.033158,
+          "uneven": 0.013294
+        },
+        "argmax_flips": [
+          {
+            "image": "noise-1.png",
+            "head": "friction",
+            "ref_margin": 0.0105
+          }
+        ]
+      }
+    },
+    "cpuAndGPU": {
+      "pytorch_module_fp32": {
+        "max_abs_prob_diff": {
+          "material": 0.025823,
+          "friction": 0.033309,
+          "uneven": 0.013788
+        },
+        "argmax_flips": [
+          {
+            "image": "noise-1.png",
+            "head": "friction",
+            "ref_margin": 0.0105
+          }
+        ]
+      }
+    },
+    "cpuAndNeuralEngine": {
+      "pytorch_module_fp32": {
+        "max_abs_prob_diff": {
+          "material": 0.025787,
+          "friction": 0.033158,
+          "uneven": 0.013294
+        },
+        "argmax_flips": [
+          {
+            "image": "noise-1.png",
+            "head": "friction",
+            "ref_margin": 0.0105
+          }
+        ]
+      }
+    },
+    "cpuOnly": {
+      "pytorch_module_fp32": {
+        "max_abs_prob_diff": {
+          "material": 0.025787,
+          "friction": 0.032426,
+          "uneven": 0.012318
+        },
+        "argmax_flips": [
+          {
+            "image": "noise-1.png",
+            "head": "friction",
+            "ref_margin": 0.0105
+          }
+        ]
+      }
+    }
+  }
+}

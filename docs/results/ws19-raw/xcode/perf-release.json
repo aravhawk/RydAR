@@ -1,0 +1,100 @@
+[
+  {
+    "test": "testLaunchTime",
+    "metric": "Duration (ApplicationFirstFramePresentationResponsive)",
+    "unit": "s",
+    "average": 4.415,
+    "rsd_percent": 10.096,
+    "values": [
+      3.99113,
+      5.265047,
+      4.266283,
+      4.15235,
+      4.400653
+    ]
+  },
+  {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Memory Physical (app)",
+    "unit": "kB",
+    "average": 4281.685,
+    "rsd_percent": 167.403,
+    "values": [
+      14303.232,
+      -2048.0,
+      589.824
+    ]
+  },
+  {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Clock Monotonic Time",
+    "unit": "s",
+    "average": 8.128,
+    "rsd_percent": 0.547,
+    "values": [
+      8.168014,
+      8.066149,
+      8.15025
+    ]
+  },
+  {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Memory Peak Physical (app)",
+    "unit": "kB",
+    "average": 98191.88,
+    "rsd_percent": 15.369,
+    "values": [
+      119491.08,
+      86379.016,
+      88705.544
+    ]
+  },
+  {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "CPU Instructions Retired (app)",
+    "unit": "kI",
+    "average": 8141425.252,
+    "rsd_percent": 0.258,
+    "values": [
+      8115238.726,
+      8142457.125,
+      8166579.906
+    ]
+  },
+  {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "CPU Cycles (app)",
+    "unit": "kC",
+    "average": 4869550.91,
+    "rsd_percent": 2.273,
+    "values": [
+      4810219.636,
+      4773762.103,
+      5024670.99
+    ]
+  },
+  {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "CPU Time (app)",
+    "unit": "s",
+    "average": 1.609,
+    "rsd_percent": 1.923,
+    "values": [
+      1.603459,
+      1.57368,
+      1.648925
+    ]
+  },
+  {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Absolute Memory Physical (app)",
+    "unit": "kB",
+    "average": 64648.371,
+    "rsd_percent": 1.331,
+    "values": [
+      65817.096,
+      63769.096,
+      64358.92
+    ]
+  }
+]
