@@ -12,6 +12,28 @@ final class StudyModeUITests: RydARUITestCase {
         require("appearance")
     }
 
+    private func tapStudySwitch(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) {
+        let control = reveal(identifier, file: file, line: line)
+        let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.32))
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62))
+        for _ in 0..<12 {
+            let screen = app.frame
+            let frame = control.exists ? control.frame : .zero
+            if !frame.isEmpty, frame.minY >= screen.minY + 120,
+               frame.maxY <= screen.maxY - 140, control.isHittable {
+                XCTAssertTrue(control.isEnabled, "\(identifier) is disabled", file: file, line: line)
+                control.coordinate(withNormalizedOffset: CGVector(dx: 0.89, dy: 0.5)).tap()
+                return
+            }
+            if frame.isEmpty || frame.midY >= screen.midY {
+                bottom.press(forDuration: 0.05, thenDragTo: top)
+            } else {
+                top.press(forDuration: 0.05, thenDragTo: bottom)
+            }
+        }
+        XCTFail("Could not move \(identifier) away from the viewport edges", file: file, line: line)
+    }
+
     func testStudySectionMatchesTheBuild() throws {
         openSettings()
         let toggle = el("studyMode")
@@ -29,30 +51,17 @@ final class StudyModeUITests: RydARUITestCase {
     func testStudyConsentFlowTurnsModeOnAndOff() throws {
         try XCTSkipUnless(Env.study, "STUDY_ENABLED is not set for this build")
         openSettings()
-        reveal("studyMode")
-        XCTAssertTrue(el("studyMode").isEnabled, "The app disabled Pilot study mode; check the simulator study store")
-        pause(1)
-        flip("studyMode")
-        var attempts = ["edge"]
-        if !el("studyConsentConfirm").waitForExistence(timeout: 4) {
-            attempts.append("centre")
-            el("studyMode").tap()
-        }
-        if !el("studyConsentConfirm").waitForExistence(timeout: 4) {
-            attempts.append("switch")
-            app.switches["studyMode"].firstMatch.tap()
-        }
+        tapStudySwitch("studyMode")
         snap("study-after-toggle")
-        XCTAssertTrue(el("studyConsentConfirm").waitForExistence(timeout: 10),
-                      "The consent sheet never opened after \(attempts). studyMode value: \(el("studyMode").value ?? "nil"), type \(el("studyMode").elementType.rawValue), frame \(el("studyMode").frame)")
+        require("studyConsentAgree", timeout: 15)
         snap("study-consent")
         XCTAssertFalse(el("studyConsentAgree").isEnabled, "Agree must stay off until the confirmation switch is on")
-        flip("studyConsentConfirm")
+        tapStudySwitch("studyConsentConfirm")
         tap("studyConsentAgree")
         reveal("studyAssignment")
         XCTAssertEqual(el("studyMode").value as? String, "1")
         snap("study-on")
-        flip("studyMode")
+        tapStudySwitch("studyMode")
         let gone = NSPredicate(format: "exists == false")
         expectation(for: gone, evaluatedWith: el("studyAssignment"))
         waitForExpectations(timeout: 10)
