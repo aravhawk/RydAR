@@ -28,4 +28,7 @@ EOF
 openssl req -x509 -newkey rsa:2048 -nodes -days 7 -keyout "$OUT/tls/key.pem" -out "$OUT/tls/cert.pem" -config "$OUT/tls/openssl.cnf" 2>/dev/null
 xcrun simctl bootstatus "$UDID" -b > /dev/null
 xcrun simctl keychain "$UDID" add-root-cert "$OUT/tls/cert.pem"
+xcrun simctl shutdown "$UDID"
+xcrun simctl boot "$UDID"
+xcrun simctl bootstatus "$UDID" -b > /dev/null
 echo "simulator $UDID trusts the local test certificate"
