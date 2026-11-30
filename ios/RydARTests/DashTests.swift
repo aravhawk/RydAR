@@ -315,9 +315,12 @@ final class DashTests: XCTestCase {
     }
 
     func testBundledModelOutputsAreMaterialFrictionAndUneven() throws {
-        let url = try XCTUnwrap(Bundle.main.url(forResource: "RoadSurface", withExtension: "mlmodelc"))
-        let model = try MLModel(contentsOf: url)
-        XCTAssertEqual(Set(model.modelDescription.outputDescriptionsByName.keys), ["material", "friction", "uneven"])
+        let urls = ["RoadSurface", DashModelPreference.resource].compactMap { Bundle.main.url(forResource: $0, withExtension: "mlmodelc") }
+        XCTAssertFalse(urls.isEmpty, "no dash model in the bundle")
+        for url in urls {
+            let model = try MLModel(contentsOf: url)
+            XCTAssertEqual(Set(model.modelDescription.outputDescriptionsByName.keys), ["material", "friction", "uneven"], url.lastPathComponent)
+        }
     }
 
     private func makeEngine() throws -> TripEngine {

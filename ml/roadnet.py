@@ -20,14 +20,21 @@ IMAGENET_STD = (0.229, 0.224, 0.225)
 
 
 class RoadNet(nn.Module):
-    def __init__(self, pretrained: bool) -> None:
+    def __init__(self, pretrained: bool, backbone: str = BACKBONE) -> None:
         super().__init__()
         import timm
 
-        self.backbone = timm.create_model(BACKBONE, pretrained=pretrained, num_classes=0)
+        self.backbone = timm.create_model(backbone, pretrained=pretrained, num_classes=0)
         # timm's num_features is the last stage, 960. forward() still applies the
         # pretrained 1x1 head and returns the pooled 1280-d ImageNet vector.
-        width = int(self.backbone.conv_head.out_channels)
+        conv_head = getattr(self.backbone, "conv_head", None)
+        if conv_head is not None and hasattr(conv_head, "out_channels"):
+            width = int(conv_head.out_channels)
+        else:
+            self.backbone.eval()
+            with torch.no_grad():
+                width = int(self.backbone(torch.zeros(1, 3, 224, 224)).shape[1])
+            self.backbone.train()
         self.trunk = nn.Sequential(
             nn.Linear(width, 256),
             nn.Hardswish(),
