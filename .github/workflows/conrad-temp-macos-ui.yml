@@ -209,3 +209,106 @@ jobs:
           path: build/ui-${{ matrix.id }}.xcresult
           retention-days: 7
           if-no-files-found: ignore
+
+  # 5. Unsigned Release archive: sizes, then launch time, memory and CPU on the simulator with a Release app.
+  release:
+    name: Release archive, size, launch and memory
+    runs-on: macos-26
+    timeout-minutes: 75
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unsigned Release archive (generic iOS device)
+        run: |
+          set -o pipefail
+          mkdir -p build/ws18
+          xcodebuild archive \
+            -project ios/RydAR.xcodeproj -scheme RydAR -configuration Release \
+            -destination "generic/platform=iOS" -archivePath build/RydAR.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tee build/archive.log | tail -n 25
+          ls build/RydAR.xcarchive/Products/Applications
+
+      - name: App size, compressed size, per-resource breakdown
+        run: |
+          python3 tools/ci/app_size_report.py --app build/RydAR.xcarchive/Products/Applications/RydAR.app --out build/ws18/size.json | tee build/ws18/size.txt
+          ls -la build/RydAR.xcarchive/dSYMs 2>/dev/null | head -5 || true
+
+      - name: Pick and boot the simulator
+        id: sim
+        run: |
+          UDID=$(python3 tools/ci/pick_sim.py --device "iPhone 17 Pro" --ios 26 --boot 2> sim.txt) || { cat sim.txt; exit 1; }
+          cat sim.txt
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Launch time, memory and CPU with a Release app on the simulator
+        run: |
+          set -o pipefail
+          bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" perf-release \
+            -configuration Release ENABLE_TESTABILITY=YES \
+            -only-testing:RydARUITests/PerformanceUITests
+          python3 tools/ci/parse_perf.py build/perf-release.log --out build/ws18/perf-release.json
+
+      - name: Same measurements with the Debug app (for the ratio)
+        run: |
+          set -o pipefail
+          bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" perf-debug -only-testing:RydARUITests/PerformanceUITests
+          python3 tools/ci/parse_perf.py build/perf-debug.log --out build/ws18/perf-debug.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release
+          path: |
+            build/ws18/size.json
+            build/ws18/size.txt
+            build/ws18/perf-release.json
+            build/ws18/perf-debug.json
+            build/archive.log
+            build/perf-*.log
+          if-no-files-found: ignore
+
+  # 6. Core ML: the app's bundled model on the simulator against coremltools on the Mac, same fixed images.
+  coreml:
+    name: Core ML parity (bundled model)
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Reference predictions with coremltools (CPU only, float32)
+        run: |
+          python -m pip install --upgrade pip
+          pip install coremltools numpy pillow
+          python ml/parity/predict_coreml.py --package ios/RydAR/RoadSurface.mlpackage --images ml/parity/images --out build/ws18/coreml/python.json
+      - name: Pick and boot the simulator
+        id: sim
+        run: |
+          UDID=$(python3 tools/ci/pick_sim.py --device "iPhone 17 Pro" --ios 26 --boot 2> sim.txt) || { cat sim.txt; exit 1; }
+          cat sim.txt
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: The same images through the app's model on the simulator
+        run: |
+          set -o pipefail
+          xcodebuild test -project ios/RydAR.xcodeproj -scheme RydAR -destination "id=${{ steps.sim.outputs.udid }}" \
+            -only-testing:RydARTests/CoreMLParityTests -resultBundlePath build/coreml.xcresult \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tee build/coreml.log | tail -n 30
+      - name: Compare
+        run: |
+          python ml/parity/compare.py --reference build/ws18/coreml/python.json \
+            --candidate build/ws18/coreml/sim-cpuOnly.json --candidate build/ws18/coreml/sim-all.json \
+            --out build/ws18/coreml/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coreml
+          path: |
+            build/ws18/coreml
+            build/coreml.log
+          if-no-files-found: ignore
