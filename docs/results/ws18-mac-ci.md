@@ -2,6 +2,22 @@
 
 The unit matrix, unsigned Release archive and bundled-model parity passed. The UI harness ran on hosted simulators and produced screenshots and drive traces, but not all UI scenarios passed.
 
+## Integration verification after PR #31
+
+On integration commit `343371d`, [companion CI 46418357081](https://github.com/aravhawk/rydar/actions/runs/46418357081) passed all jobs, including **437 iOS tests, 0 failures or skips**. In the [dedicated run 46418357151](https://github.com/aravhawk/rydar/actions/runs/46418357151), each of the six unit jobs passed 437 tests; Release and both bundled Core ML models passed. UI jobs published 154 tour PNGs and contact sheets.
+
+| UI job | Result | Remaining failures |
+|---|---|---|
+| Study | 2 passed | None. PR #31 fixed the consent flow. |
+| Flows | 13 passed, 3 failed, 1 skipped | Audio unavailable banner, onboarding km/h persistence, and finding the Oklahoma delete row in Settings. PR #31 fixed the Home offer and download: the app fetched the manifest and `OK.rydc`, enabled Start trip, then the test stopped at the delete-row lookup without scrolling the lazy Settings list. Deletion itself remains unverified. |
+| Drives | 8 passed, 1 failed | Oklahoma passed, with 15 and 16 mph warnings across 65 fixes. Haden's observation window stopped before the expected 12 mph spoken warning. |
+| Small screenshots | 4 passed, 4 failed | English largest-text tours could not reach the location control at Home; Spanish largest-text tours could not reach the onboarding tread row. Both themes at default text passed in both languages. |
+| Large screenshots | 4 passed, 4 failed | English largest-text tours could not scroll the adult option into view; Spanish largest-text tours could not reach the location control at Home. Both themes at default text passed in both languages. |
+
+The Haden source has 216 waypoints, but the integration run stopped at fix 158 while the 12 mph curve was still 258.5 m away. In the [pre-merge trace](https://github.com/aravhawk/rydar/actions/runs/46399371116), the test's summary also missed 12 mph, but the raw event log recorded it at fix 163 (198.5 m). The test estimates duration from route length and reported speed; simulator waypoint cadence can leave it short of the full route. That is evidence of an incomplete observation window, not proof of a dropped warning. Validate complete playback and real-device timing before drawing an engine conclusion.
+
+## Earlier baseline and diagnosis
+
 | Item | Status | Evidence |
 |---|---|---|
 | 1. Simulator matrix | Done | [Run 46342903150](https://github.com/aravhawk/rydar/actions/runs/46342903150): 425 passed, 0 skipped or failed on each of six combinations. Small: iPhone SE (3rd generation) on iOS 17.5, 18.6, and 26.5. Large: iPhone 15 Pro Max on 17.5, 16 Pro Max on 18.6, and 17 Pro Max on 26.5. The hosted runner had to download the 17.5 runtime. |
