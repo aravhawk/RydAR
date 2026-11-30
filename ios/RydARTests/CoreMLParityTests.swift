@@ -4,10 +4,7 @@ import CoreVideo
 import UIKit
 @testable import RydAR
 
-/// WS18. Runs the fixed images in ml/parity/images through the model the app bundles (the compiled RoadSurface.mlmodelc,
-/// loaded the way DashCamera loads it) and writes the output probabilities to build/ws18/coreml/sim-<units>.json.
-/// ml/parity/compare.py then checks them against coremltools on the Mac (python.json). The test reads whatever model
-/// the branch bundles, so it works unchanged on a branch with a different model.
+/// WS18. Runs the fixed images through every road-surface model bundled by this branch.
 final class CoreMLParityTests: XCTestCase {
     private func pixelBuffer(_ image: CGImage) throws -> CVPixelBuffer {
         var buffer: CVPixelBuffer?
@@ -29,9 +26,15 @@ final class CoreMLParityTests: XCTestCase {
         let files = ((try? FileManager.default.contentsOfDirectory(at: imagesDirectory, includingPropertiesForKeys: nil)) ?? [])
             .filter { $0.pathExtension == "png" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
         try XCTSkipIf(files.isEmpty, "ml/parity/images is outside the test sandbox")
-        let models = Bundle.main.urls(forResourcesWithExtension: "mlmodelc", subdirectory: nil) ?? []
-        XCTAssertEqual(models.count, 1, "Expected exactly one bundled Core ML model")
-        let url = try XCTUnwrap(models.first)
+        let models = (Bundle.main.urls(forResourcesWithExtension: "mlmodelc", subdirectory: nil) ?? [])
+            .filter { $0.lastPathComponent.hasPrefix("RoadSurface") }
+        XCTAssertFalse(models.isEmpty, "No bundled road-surface model")
+        for url in models {
+            try writePredictions(for: url, files: files, units: units, name: name)
+        }
+    }
+
+    private func writePredictions(for url: URL, files: [URL], units: MLComputeUnits, name: String) throws {
         let configuration = MLModelConfiguration()
         configuration.computeUnits = units
         let model = try MLModel(contentsOf: url, configuration: configuration)
@@ -51,7 +54,8 @@ final class CoreMLParityTests: XCTestCase {
         }
         let record: [String: Any] = ["compute": name, "inputs": [inputName], "outputs": outputNames, "images": images,
                                      "runtime": UIDevice.current.systemVersion]
-        let directory = StudyEndToEndTests.repoURL("build/ws18/coreml")
+        let modelName = url.deletingPathExtension().lastPathComponent
+        let directory = StudyEndToEndTests.repoURL("build/ws18/coreml").appendingPathComponent(modelName)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys])
             .write(to: directory.appendingPathComponent("sim-\(name).json"))
