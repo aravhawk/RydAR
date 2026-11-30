@@ -1,4 +1,6 @@
 # TEMPORARY, conrad/** only, delete before merging to main.
+# WS18: Mac and iPhone test simulation on GitHub-hosted macOS runners (free for this public repo).
+# Nothing here signs, deploys, uploads to App Store Connect, or touches secrets.
 name: Conrad temp CI (WS18 Mac/iOS simulation)
 
 on:
@@ -14,24 +16,88 @@ permissions:
   contents: read
 
 jobs:
-  discover:
-    name: Runner images (${{ matrix.image }})
+  # 1. The whole unit suite on a matrix: small and large iPhone, newest iOS and an older iOS.
+  matrix:
+    name: Unit tests (${{ matrix.id }})
     strategy:
       fail-fast: false
       matrix:
-        image: [macos-14, macos-15, macos-26, macos-latest]
-    runs-on: ${{ matrix.image }}
-    timeout-minutes: 15
+        include:
+          - { id: small-ios26,  runner: macos-26, xcode: "26.6", device: "iPhone SE (3rd generation)", ios: "26" }
+          - { id: large-ios26,  runner: macos-26, xcode: "26.6", device: "iPhone 17 Pro Max",           ios: "26" }
+          - { id: small-ios18,  runner: macos-15, xcode: "26.3", device: "iPhone SE (3rd generation)", ios: "18" }
+          - { id: large-ios18,  runner: macos-15, xcode: "26.3", device: "iPhone 17 Pro Max",           ios: "18" }
+          - { id: small-ios17,  runner: macos-26, xcode: "26.6", device: "iPhone SE (3rd generation)", ios: "17", install: "17" }
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.install == '17' }}
+    timeout-minutes: 75
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
+      NSUnbufferedIO: "YES"
     steps:
-      - run: |
-          sw_vers
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
           xcodebuild -version
-          ls /Applications | grep -i xcode || true
-          xcrun simctl list runtimes
-          xcrun simctl list devicetypes | grep -i "iPhone"
-          xcrun simctl list devices available | head -60
+          sw_vers
+          xcrun simctl list runtimes available | grep -i "iOS "
+
+      - name: Install an iOS 17 simulator runtime (not preinstalled on any hosted image)
+        if: matrix.install == '17'
+        run: |
+          set +e
+          for v in 17.5 17.4 17.2 17.0; do
+            echo "== trying iOS $v"
+            xcodebuild -downloadPlatform iOS -buildVersion "$v" && break
+          done
+          xcrun simctl list runtimes available | grep -i "iOS "
           df -h / | tail -1
-          sysctl -n hw.ncpu hw.memsize
-          which xcodes || true
-          ruby -v; gem list 2>/dev/null | grep -i xcodeproj || true
-          python3 --version
+
+      - name: Pick the simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          UDID=$(python3 tools/ci/pick_sim.py --device "${{ matrix.device }}" --ios "${{ matrix.ios }}" 2> sim.txt)
+          cat sim.txt
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "desc=$(tail -1 sim.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and test
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild test \
+            -project ios/RydAR.xcodeproj \
+            -scheme RydAR \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -resultBundlePath build/RydAR.xcresult \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tee build/xcodebuild.log | tail -n 60
+
+      - name: Summarize
+        if: always()
+        run: |
+          mkdir -p build
+          if [ -d build/RydAR.xcresult ]; then
+            xcrun xcresulttool get test-results summary --path build/RydAR.xcresult --compact > build/summary.json || true
+          fi
+          python3 tools/ci/summarize_xcresult.py --id "${{ matrix.id }}" --summary build/summary.json --log build/xcodebuild.log \
+            --extra "${{ steps.sim.outputs.desc }}; Xcode ${{ matrix.xcode }}; runner ${{ matrix.runner }}" --out build/matrix-${{ matrix.id }}.json || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matrix-${{ matrix.id }}
+          path: |
+            build/matrix-${{ matrix.id }}.json
+            build/summary.json
+            build/xcodebuild.log
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: matrix-${{ matrix.id }}-xcresult
+          path: build/RydAR.xcresult
+          if-no-files-found: ignore
