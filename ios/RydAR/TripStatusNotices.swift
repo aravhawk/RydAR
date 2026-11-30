@@ -18,6 +18,8 @@ struct TripStatusNotices: View {
                     .font(.headline)
                     .foregroundStyle(RydarTheme.warningText)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(banner))
                     .accessibilityIdentifier("audioBanner")
             }
             if let notice = trip.powerNotice {
