@@ -56,13 +56,6 @@ def main() -> None:
         frames[name] = frame
     shipped, live = frames["shipped"], frames["legacy_builder_on_live_layer"]
     out: dict = {"totals": {n: {"rows": len(f), "warnable": int(f["eligible"].sum())} for n, f in frames.items()}}
-    with sqlite3.connect(f"file:{LEGACY}?mode=ro", uri=True) as db:
-        db.execute("ATTACH ? AS shipped", (f"file:{SHIPPED}?mode=ro",))
-        shared, same_geometry = db.execute("SELECT COUNT(*), SUM(l.coordinates_json=s.coordinates_json) FROM main.curves l JOIN shipped.curves s USING(id)").fetchone()
-        out["identity"] = {"same_id": shared, "same_id_and_coordinates": same_geometry, "shipped_without_same_id": len(shipped) - shared}
-        for schema in ("main", "shipped"):
-            counts = db.execute(f"SELECT county, COUNT(*) FROM {schema}.curves WHERE NOT ({validate.WARNABLE_SQL}) GROUP BY county ORDER BY COUNT(*) DESC").fetchall()
-            out.setdefault("nonwarnable_by_county", {})[schema] = dict(counts)
     out["by_class"] = {n: f.groupby("rd_class").agg(rows=("id", "size"), warnable=("eligible", "sum")).astype(int).to_dict("index") for n, f in frames.items()}
     out["non_warnable_rows_by_reason"] = {n: {
         "quality_flag": int((f["quality_flags"] != "").sum()), "sparse_vertices": int(f["quality_flags"].str.contains("sparse").sum()), "closed_loop": int(f["closed_loop"].sum()),
@@ -83,6 +76,18 @@ def main() -> None:
         "live_rows_not_in_shipped_overlapping_another_live_row": overlap_with_others(live, ~live["in_shipped"].values), "live_rows_not_in_shipped": len(new),
         "live_warnable_overlapping_another_live_row": overlap_with_others(live, live["eligible"].values), "live_warnable": int(live["eligible"].sum()),
     }
+    write_report(out)
+
+
+def write_report(out: dict) -> None:
+    shipped_count = out["totals"]["shipped"]["rows"]
+    with sqlite3.connect(f"file:{LEGACY}?mode=ro", uri=True) as db:
+        db.execute("ATTACH ? AS shipped", (f"file:{SHIPPED}?mode=ro",))
+        shared, same_geometry = db.execute("SELECT COUNT(*), SUM(l.coordinates_json=s.coordinates_json) FROM main.curves l JOIN shipped.curves s USING(id)").fetchone()
+        out["identity"] = {"same_id": shared, "same_id_and_coordinates": same_geometry, "shipped_without_same_id": shipped_count - shared}
+        for schema in ("main", "shipped"):
+            counts = db.execute(f"SELECT county, COUNT(*) FROM {schema}.curves WHERE NOT ({validate.WARNABLE_SQL}) GROUP BY county ORDER BY COUNT(*) DESC").fetchall()
+            out.setdefault("nonwarnable_by_county", {})[schema] = dict(counts)
     (REPO / "docs" / "results" / "ws10-ar-regression.json").write_text(json.dumps(out, indent=1, default=int))
     m, d, t = out["match"], out["duplicate_check"], out["totals"]
     lines = ["# WS10: Arkansas, shipped curves.sqlite versus the committed builder on the live layer", "",
@@ -103,7 +108,7 @@ def main() -> None:
     outside = {key: sum(n for county, n in counts.items() if county not in retained) for key, counts in out["nonwarnable_by_county"].items()}
     lines += ["", "## Retention and warning identity", "",
               f"The shipped DB has only {outside['shipped']:,} nonwarnable rows outside {', '.join(retained)}. The unchanged builder has {outside['main']:,} there. This bundle composition accounts for the raw-row difference; it is not evidence that the roads were recently added to the GIS. The shipping commit is `6eb1e01`.",
-              f"{shared:,} shipped IDs exist in the live legacy build; {same_geometry:,} also have byte-identical coordinates. {len(shipped) - shared:,} shipped IDs are absent despite the spatial agreement. The union uses a different ID namespace; geometry recall does not preserve warning history by ID."]
+              f"{shared:,} shipped IDs exist in the live legacy build; {same_geometry:,} also have byte-identical coordinates. {shipped_count - shared:,} shipped IDs are absent despite the spatial agreement. The union uses a different ID namespace; geometry recall does not preserve warning history by ID."]
     (REPO / "docs" / "results" / "ws10-ar-regression.md").write_text("\n".join(lines) + "\n")
     print(json.dumps(out["totals"]), json.dumps(out["match"])[:600], json.dumps(out["duplicate_check"]))
 
