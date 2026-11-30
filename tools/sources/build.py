@@ -83,6 +83,8 @@ def describe_sources(cfg: dict, stats: dict) -> list:
         out.append(entry(gap, "gap_geometry") if isinstance(gap, dict) else ({"osm": OSM_SOURCE, "tiger": TIGER_SOURCE}.get(gap, HPMS_SOURCE)) | {"role": "gap_geometry"})
     unique = {}
     for item in out:
+        if item["url"] == hpms.LAYER and (hpms.folder(stats["state"]) / "socrata" / "DONE").exists():
+            item = item | {"url": hpms.SOCRATA}
         unique.setdefault((item["name"], item["role"]), item)
     return list(unique.values())
 

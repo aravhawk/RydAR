@@ -15,12 +15,15 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+import gzip
 import json
 import os
 import re
 import sys
 import time
 from pathlib import Path
+
+import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "osm"))
@@ -37,6 +40,7 @@ FIELDS = ",".join([
 WORK = Path(os.environ.get("RYDAR_WS10_WORK", Path.home() / ".capy" / "work" / "ws10"))
 PAGE = {"NY": 200}
 LICENSE = "Public domain (U.S. federal government work, FHWA HPMS Public Release)"
+SOCRATA = "https://data.transportation.gov/resource/42um-tgh5.json"
 
 
 def folder(code: str) -> Path:
@@ -44,7 +48,68 @@ def folder(code: str) -> Path:
 
 
 def download_state(code: str, log=print) -> dict:
+    if code in {"VA", "TX"}:
+        return download_socrata(code, log)
     return arcgis.download(LAYER, folder(code), where=f"STATE_ID={int(states.fips(code))}", fields=FIELDS, page_size=PAGE.get(code, 2000), log=log)
+
+
+def download_socrata(code: str, log=print) -> dict:
+    base = folder(code) / "socrata"
+    pages = base / "pages"
+    pages.mkdir(parents=True, exist_ok=True)
+    done = base / "DONE"
+    if done.exists():
+        return json.loads(done.read_text())
+    where = f"stateid={int(states.fips(code))}"
+    names = {f: f.lower() for f in FIELDS.split(",")}
+    names.update(OBJECTID="shapeid", STATE_ID="stateid", DATA_YEAR="year_record", RouteNumber="route_number", RouteSigning="route_signing")
+    text_fields = {"ROUTE_ID", "RouteName"}
+    def query(params):
+        for attempt in range(6):
+            try:
+                response = requests.get(SOCRATA, params=params, timeout=120, headers=arcgis.HEADERS)
+                response.raise_for_status()
+                return response.json()
+            except (ValueError, requests.RequestException):
+                if attempt == 5:
+                    raise
+                time.sleep(2 ** attempt)
+    total = int(query({"$select": "count(*) as n", "$where": where})[0]["n"])
+    last = -1
+    count = 0
+    parts = sorted(pages.glob("*.jsonl.gz"))
+    for part in parts:
+        last, n = json.loads(part.with_suffix("").with_suffix(".meta").read_text())
+        count += n
+    index = len(parts)
+    while count < total:
+        rows = query({"$select": ",".join([*names.values(), "line"]), "$where": f"{where} AND shapeid>{last}", "$order": "shapeid", "$limit": 5000})
+        if not rows:
+            raise ValueError(f"{code}: expected {total} HPMS features; received {count}")
+        part = pages / f"{index:05d}.jsonl.gz"
+        tmp = part.with_suffix(".tmp")
+        with gzip.open(tmp, "wt", compresslevel=3) as handle:
+            for row in rows:
+                oid = int(row["shapeid"])
+                if oid <= last:
+                    raise ValueError(f"{code}: non-increasing shapeid {oid}")
+                last = oid
+                attrs = {f: row.get(k) if f in text_fields or row.get(k) is None else float(row[k]) for f, k in names.items()}
+                attrs["OBJECTID"] = oid
+                line = row.get("line") or {}
+                coords = line.get("coordinates", [])
+                geometry = arcgis.round_geometry({"paths": [coords] if line.get("type") == "LineString" else coords})
+                handle.write(json.dumps({"a": attrs, "g": geometry}, separators=(",", ":")) + "\n")
+        part.with_suffix("").with_suffix(".meta").write_text(json.dumps([last, len(rows)]))
+        tmp.replace(part)
+        count += len(rows)
+        index += 1
+    if count != total:
+        raise ValueError(f"{code}: {count} records for a {total}-feature release")
+    summary = {"features": count, "pages": index, "layer": SOCRATA, "where": where}
+    done.write_text(json.dumps(summary))
+    log(f"{code}: read {count} federal HPMS features from Socrata")
+    return summary
 
 
 F_SYSTEM = {
@@ -93,7 +158,10 @@ def read_state(code: str, folder_path: Path | None = None):
     import shapely
 
     rows, geoms = [], []
-    for attrs, geometry in arcgis.read_pages(folder_path or folder(code)):
+    source = folder_path or folder(code)
+    if (source / "socrata" / "DONE").exists():
+        source = source / "socrata"
+    for attrs, geometry in arcgis.read_pages(source):
         paths = [path for path in (geometry or {}).get("paths", []) if len(path) >= 2]
         if not paths or attrs.get("F_SYSTEM") is None or attrs.get("FACILITY_TYPE") == 7:
             continue

@@ -860,33 +860,17 @@
    "type": "hpms"
   },
   "surface_donors": [
-   {
-    "type": "arcgis",
-    "name": "vdot_surface_pavement",
-    "url": "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/services/VDOT_Surface_Pavement_Type/FeatureServer/0",
-    "fields": {
-     "surface": "RIM_PVMNT_SURFACE_TYPE_DSC"
-    },
-    "license": "VDOT: use at own risk, no license grant",
-    "license_class": "unstated",
-    "out_fields": "OBJECTID,RIM_PVMNT_SURFACE_TYPE_DSC",
-    "surface_map": {
-     "paved": [
-      "bituminous",
-      "non plant mix",
-      "jrcp",
-      "crcp",
-      "stone/block",
-      "concrete"
-     ],
-     "unpaved": [
-      "^unpaved"
-     ]
-    }
-   },
    "osm"
   ],
-  "class_surface": true
+  "class_surface": true,
+  "withheld": [
+   {
+    "name": "VDOT LRS Route Master, pavement events and ODU horizontal curve inventory",
+    "url": "https://www.arcgis.com/home/item.html?id=f0fab44361e342298880d1d848a4e720",
+    "license_class": "unstated",
+    "reason": "No app redistribution grant established: use federal HPMS, OSM and Census TIGER for distribution; VDOT data for separate evaluation only."
+   }
+  ]
  },
  "AZ": {
   "primary": {
@@ -1244,5 +1228,48 @@
    "osm",
    "tiger"
   ]
+ },
+ "VA@vdot-eval": {
+  "primary": {
+   "type": "arcgis",
+   "name": "VDOT LRS Route Master (evaluation only)",
+   "url": "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/services/LRS_Route_Master/FeatureServer/0",
+   "fields": {
+    "name": "RTE_COMMON_NM",
+    "class": "RTE_CATEGORY_NM"
+   },
+   "out_fields": "OBJECTID,RTE_COMMON_NM,RTE_CATEGORY_NM",
+   "license_class": "unstated",
+   "license": "VDOT digital files are for official Commonwealth business; no redistribution grant established."
+  },
+  "surface_donors": [
+   {
+    "type": "arcgis",
+    "name": "vdot_surface_pavement",
+    "url": "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/services/VDOT_Surface_Pavement_Type/FeatureServer/0",
+    "fields": {
+     "surface": "RIM_PVMNT_SURFACE_TYPE_DSC"
+    },
+    "license": "VDOT: use at own risk, no license grant",
+    "license_class": "unstated",
+    "out_fields": "OBJECTID,RIM_PVMNT_SURFACE_TYPE_DSC",
+    "surface_map": {
+     "paved": [
+      "bituminous",
+      "non plant mix",
+      "jrcp",
+      "crcp",
+      "stone/block",
+      "concrete"
+     ],
+     "unpaved": [
+      "^unpaved"
+     ]
+    }
+   },
+   "osm"
+  ],
+  "class_surface": true,
+  "conflate": []
  }
 }
