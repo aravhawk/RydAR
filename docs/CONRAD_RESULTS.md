@@ -16,6 +16,7 @@ Everything below was measured by a committed script or a CI run; each row names 
 | 6 | #9 | conrad/ws6-study-mode | Opt-in pilot study mode + analysis |
 | 7 | #8 | conrad/ws7-security | Pass API / App Attest audit and fixes, SECURITY.md |
 | 9 | #15 | conrad/ws9-web-redesign | Website redesign and audit |
+| 17 | #25 | conrad/ws17-dash-model | Dash camera model comparison, calibrated Core ML and cleared-only backup; merged into integration |
 | 19 | #27 | conrad/ws19-mac-verify | Real-Mac verification (Xcode 27.2, Core ML on the ANE, Release archive, drives, MPS); merged into integration |
 | - | - | conrad/integration | All of the above merged (test this build); no PR |
 
@@ -139,6 +140,26 @@ Files: `SECURITY.md`, `docs/results/ws7-security.{md,json}`. Reproduce: `cd web 
 
 Files: `docs/web-redesign.md`, `docs/web-redesign/`. The audit found that the old site's tells were not purple gradients but an iOS-settings look (card around every block, icon tiles, stat strip, uppercase eyebrows, system font only, no imagery of real curves). The redesign is a road-plan-sheet identity with real curves drawn from the data. Lighthouse 12.8.2 mobile and axe 4.11: all information, state and county pages 100/100/100/100 before and after, 0 axe violations in light and dark; the Arkansas map page performance is 58 before and 65 after (about 13 MB gzipped of GeoJSON). Page weight rose from about 8 KB to about 91 KB (fonts, figures); LCP about 0.9 s to 1.5 s. Not tested on real iOS Safari or Android Chrome.
 
+## WS17: dash-mode camera model (PR #25, `conrad/ws17-dash-model`)
+
+Everything is measured by committed scripts on Kaggle T4 runs and local scoring; full tables with 95% intervals are in `docs/results/ws17-dash-model.{md,json}`. No labeled Arkansas data exists, so none of this is an Arkansas accuracy. Unevenness on RTK-Q is a quality-class proxy; rows labeled SYNTHETIC are camera effects, not recorded weather.
+
+**License:** RSCD is CC BY-NC, author permission requested 2026-11-29. Permission remains unconfirmed. Dataset attribution: Zhao et al., *IEEE Transactions on Intelligent Transportation Systems* (2023), [doi:10.1109/TITS.2023.3264588](https://doi.org/10.1109/TITS.2023.3264588). Shipping an RSCD-trained model depends on permission. The variants that include RSCD are marked "CC BY-NC, needs author permission for shipping". The backup branch `conrad/integration-cleared-model` (`tools/make_cleared_branch.sh`) ships a model trained only on datasets whose publishers allow commercial reuse.
+
+| Variant | Data | License status | RSCD test sequences (material / friction / unevenness) | Cleared test sets (mean of 6) | Size / latency proxy |
+|---|---|---|---|---|---|
+| Shipped `RoadSurface` (exact normalization) | RSCD only | CC BY-NC, needs author permission for shipping | 0.881 / 0.720 / 0.716 | 0.604 | 5.7 MB, 14 ms CPU |
+| **Best overall** `b_repvit_m09` (RepViT-M0.9) | RSCD + 5 cleared datasets | CC BY-NC, needs author permission for shipping | 0.925 / 0.709 / 0.798 | 0.921 | 9.5 MB, 87 ms CPU |
+| Alternative `b_mnv3_large` | RSCD + 5 cleared datasets | CC BY-NC, needs author permission for shipping | 0.911 / 0.732 / 0.793 | 0.917 | 8.8 MB, 23 ms CPU |
+| RSCD only `r1_rscd_only` | RSCD only | CC BY-NC, needs author permission for shipping | 0.897 / 0.700 / 0.781 | 0.560 | 5.7 MB, 14 ms CPU |
+| **Best cleared-only** `s2_student_kd_cleared` (MobileNetV4-Small, cleared teacher) | RTK, RTK-Q, Seasons, Loudoun gravel, weather-adverse | cleared data only | 0.780 / 0.535 / 0.475 | 0.915 | 5.5 MB, 14 ms CPU |
+
+Gap between best overall and best cleared-only (mean of RSCD sequences, RSCD test days and cleared sets): 0.861 against 0.700, i.e. 0.161. It sits on RSCD-style data (+0.21 on the sequences, +0.26 on the test days) and on the two classes the app acts on: the cleared data has no real water, snow or ice, so the cleared-only model has zero recall for them (the best model finds water in 0.93 of sequence patches and snow/ice in 0.89 of test-day images) and a weak unevenness head. On the cleared test sets the two are level (+0.006).
+
+Against the shipped model on sets it never trained on, every new model is far better: RTK held-out blocks 0.69 to 0.99+, RTK-Q material 0.80 to 1.00, Loudoun gravel 0.49 to 0.99, weather-adverse wet/dry 0.50 to 0.92; unpaved recall on RTK 0.06 to 1.00. On the RSCD sequences the gain is small and inside the intervals. One seed per variant; the mixed models span 0.839 to 0.861 in score, which is a near tie.
+
+The model is the build-time constant `DashModelChoice.bundled` (`.best` on integration, `.clearedOnly` on the backup branch); `rydar.dashModelV2` is on by default and `RoadSurface.mlpackage` stays as the fallback on integration. Credits (RSCD, RTK, RTK-Q, Seasons, Loudoun, weather-adverse, backbone) are in Settings, About, Camera model credits. Reproduce: `ml/README.md` (WS17 section). Risks: the app gate keeps water/snow recall near 0.3 and severe near 0 for every model; the cleared-only model cannot see water or snow; the RepViT package passed simulator parity; physical-device parity and latency are unmeasured.
+
 ## WS19: real-Mac verification (PR: conrad/ws19-mac-verify)
 
 Measured on an M1 Pro MacBook with Xcode 27.2 and iOS 27.2 simulators; details, commands and raw outputs in `docs/results/ws19-mac.md`, `ws19-mac.json` and `ws19-raw/` (on `conrad/integration`). **Simulator and Mac-process numbers are not iPhone numbers**; they compare builds with each other and do not predict an iPhone's speed, memory or battery.
@@ -167,6 +188,7 @@ Failures found by the real-Mac run, not fixed (diagnosis in `docs/results/ws19-m
 | Nationwide coverage (ON by default here) | `MultiStateFlag.defaultEnabled` in `ios/RydAR/MultiStateCoverage.swift`; override per run with launch argument `-rydar.multiStateCoverage NO` |
 | State pack download host | launch argument `-rydar.statePackManifestURL https://.../manifest.json` or `StatePackManager.defaultManifestURL`; layout in `docs/NATIONWIDE.md` |
 | Compact bundled curve store | UserDefaults `rydar.compactCurves` (default off; see `tools/compact/MIGRATION.md`) |
+| WS17 dash model | UserDefaults `rydar.dashModelV2` (on by default); the integration build retains the earlier model as fallback. |
 | Study mode | Settings, Research section (off, needs consent) |
 | Guarded radius | rebuild data with `--radius-method fit_guarded` (default rmin); not applied to shipped data |
 
@@ -184,11 +206,11 @@ Mac test command: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcod
 - **Arkansas versus other states are different sources.** Arkansas is state GIS (153,309 curves); the other states are OpenStreetMap. OSM Arkansas gives 77,144 curves under the same filter and recalls 61.6% of the GIS curves, so counts are not comparable across states. 62% of OSM curves fail the app's sparse-vertex flag; whether to loosen it for OSM packs is undecided.
 - **Compact format is not bit-identical**: 96 to 99% of replayed drives are identical depending on tolerance, and rejected curves are not stored. Simulator latency and memory were measured by WS19 on a Mac; device (iPhone) numbers are still unmeasured.
 - **The guarded radius fit only ever raises speeds** (about 1 in 5 Arkansas curves, up to +12 mph); it is tuned on synthetic data and is not applied to shipped data without a decision.
-- **Surface model:** one seed per experiment; cross-dataset results are barely above the trivial baseline; RSCD is research-only licensed (see above); Core ML parity and MPS training were run by WS19 (see above); the shipped package's input normalization differs from training (per-channel std), with up to 0.033 probability difference from PyTorch on a trained checkpoint, and its accuracy impact is unmeasured.
+- **Surface model:** one seed per variant. The WS17 cleared student has zero water/snow recall on the RSCD evaluation, and RSCD shipping permission remains unconfirmed. Physical-device latency is unmeasured. WS19's normalization finding applies to the old fallback; the default V2 package uses per-channel normalization.
 - **Study mode** has no real data and the timing-memory confound above.
 - **Security:** nothing was run against production Neon or Vercel; the residual F-12 risks above remain; infra recommendations are not applied.
 - **Nationwide app:** untested on a real device or with a real pack download; no host exists yet; passes from non-Arkansas trips need the national validation to be deployed with the matching server data.
 - **Website:** not deployed; imagery for non-Arkansas states is not yet drawn; the nationwide map's detailed tiles (about 1.9 GB of PMTiles) are generated but not hosted.
-- **Real-Mac run (WS19):** all simulator and Mac-process numbers are not iPhone numbers. Live simulator drives of Haden Rd, the Oklahoma pack prompt, five UI flow tests and four largest-text screenshot tours fail in WS18's harness on Xcode 27.2 (causes undiagnosed or harness-side; see the WS19 section). The shipped Core ML package needs reconverting with `ml/ws17/convert.py`. The app-size measurement excludes `us.rydu` (about 130 MB). Launch time, energy, thermals, haptics, GPS, camera on a real road and App Store thinning remain unmeasured (`docs/MAC_CHECKLIST.md`).
+- **Real-Mac run (WS19):** all simulator and Mac-process numbers are not iPhone numbers. Live simulator drives of Haden Rd, the Oklahoma pack prompt, five UI flow tests and four largest-text screenshot tours fail in WS18's harness on Xcode 27.2 (causes undiagnosed or harness-side; see the WS19 section). WS19 measured the old fallback; the default WS17 package was built with the corrected `ml/ws17/convert.py`. The app-size measurement excludes `us.rydu` (about 130 MB). Launch time, energy, thermals, haptics, GPS, camera on a real road and App Store thinning remain unmeasured (`docs/MAC_CHECKLIST.md`).
 - **CI:** the temporary macOS workflow must be deleted before merging to main.
 
