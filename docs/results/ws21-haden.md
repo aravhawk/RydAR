@@ -43,6 +43,24 @@ The final artifact displayed 17 mph for 1495 at fix 14, 250.1 m away. The next l
 
 **Engine handoff:** The fix needs to preserve the current first-cue timing and minimum speed while giving a group instruction that holds through its last bend. A nearest-point distance plus arbitrary padding is not a coverage guarantee; the engine has nearby curve polylines but no driven path to the last bend's exit. Evaluate range-free wording tied to all bends (including intelligibility, localization and time to hear the speed) or a proven conservative route-length bound. Separately, use a real phone trace with GPS timestamps and audio acknowledgments to assess callback backlog and course-related lead loss. No warning logic or UI was changed.
 
+## Fix (Opus 5.5 medium)
+
+**Rule that produced the gap.** `CurveAlerts.spokenLine` (Screening.swift) spoke the range of the last group member's *nearest point* (`CurveApproach.distanceMeters`), and `SpokenCopy.distancePhrase` rounded it to the nearest 50 ft, quarter or half mile, so it could also round down (420 m was "quarter mile", 0.64 mi was "half mile"). `TripMatcher.ingest` (TripEngine.swift, the `chosen` block) then inserts every member into `spokenThisPass`, so no member speaks again. A bend whose far end lay past the spoken range was marked warned with nothing covering it.
+
+**Change.** Each scored curve now carries `reach`, the straight-line distance to its farthest stored point (`Geo.farthestMeters`); `CurveApproach.reachMeters` passes it into the group. A grouped line speaks the largest reach in the group, and `distancePhrase(meters:atLeast: true)` rounds every step up (50 ft or 50 m steps, quarter mile only up to 0.25 mi, half mile only up to 0.5 mi, tenths rounded up). No speed, timing, eligibility, grouping membership, or single-curve line changed. Regression test: `ios/RydARTests/GroupedCoverageTests.swift` (also runs on Linux via a symlink in `tools/replay/Tests/PlatformTests`); it failed with 5 assertion errors before the fix and passes after.
+
+**Haden, recorded final CI fixes, after the fix:** fix 27 "Curves ahead for the next **500 feet**, keep it under 10 mph." (was 400 ft), covering 1495's entry at 429 ft. The exit is at about 526 ft along the road, but its farthest point is only about 150 m in a straight line, so a straight-line range does not guarantee coverage through the end of a bend on a winding road. The engine has no driven path, so this residual stays for the real-device check.
+
+**Acceptance, before (`8c36c89`) vs after, both stores, every spoken warning compared per curve** (`replay ... --warnings`, `tools/replay/classify_warning_changes.py BEFORE.jsonl AFTER.jsonl`):
+
+| Gate | Runs identical | Runs differing | Removed | Later | Higher speed | Shorter range | Longer range, same fix and speed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| GPX fixtures × 5 speeds, both stores | 12 | 8 | 0 | 0 | 0 | 0 | 16 curve-warnings |
+| Synthetic seed 1, 4,000 drives × 2 stores | 5,072 | 2,266 | 0 | 0 | 0 | 0 | 5,166 |
+| Synthetic seed 2, 3 m jitter | 5,002 | 2,377 | 0 | 0 | 0 | 0 | 5,482 |
+
+Every difference is the same warning at the same fix and the same speed with a longer stated range. Classification: for each curve warned before, find its first warning after; removed, later, higher speed or shorter range is a regression. The national RYDU gate was not rerun here; grouped lines there will change wording the same way, so the RYDU reference needs a rerun.
+
 ## Verification scope
 
 All 45 Linux replay package tests passed. The 10 Arkansas GPX drives produced the same JSON as the uninstrumented integration binary, and all 10 had identical warnings between the bundled SQLite and compact stores. The 4,000 seeded Arkansas synthetic drives also reproduced the uninstrumented results (excluding elapsed runtime), including the pre-existing SQLite/compact differences. This is not the nationwide gate in [OFFLINE_US.md](../OFFLINE_US.md): the exact-radius national pack and corresponding SQLite export were not in this checkout.

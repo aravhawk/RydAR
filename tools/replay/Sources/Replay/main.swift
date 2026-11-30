@@ -157,6 +157,20 @@ func run(store: any CurveStore, drive: Drive, scratch: String, jitter: Double, s
     return RunResult(fixes: records, passes: passes)
 }
 
+/// With --warnings <path>, every spoken warning of every run is appended as one JSON line, so two builds can be diffed.
+var warningDump: FileHandle?
+
+func dumpWarnings(_ result: RunResult, drive: Drive, store: String) {
+    guard let warningDump else { return }
+    for (index, fix) in result.fixes.enumerated() {
+        guard let line = fix.spoke else { continue }
+        let row: [String: Any] = ["drive": drive.name, "store": store, "fix": index, "line": line,
+                                  "curves": fix.warned.map(\.curveID)]
+        guard let data = try? JSONSerialization.data(withJSONObject: row, options: [.sortedKeys]) else { continue }
+        warningDump.write(data + Data("\n".utf8))
+    }
+}
+
 // MARK: comparison
 
 struct Totals {
@@ -369,6 +383,11 @@ func options(_ v: String?) -> String {
     return dir
 }
 
+if let path = cli.options["warnings"] {
+    FileManager.default.createFile(atPath: path, contents: nil)
+    warningDump = FileHandle(forWritingAtPath: path)
+}
+
 switch cli.command {
 case "sample":
     // Seeded list of warnable curves from the old file: id, marker lat, marker lon.
@@ -404,6 +423,8 @@ case "gpx":
             let drive = resample(waypoints, speed: speed, name: "\(name)@\(speed)")
             let old = try run(store: stores.old, drive: drive, scratch: scratch, jitter: 0, seed: 0)
             let new = try run(store: stores.new, drive: drive, scratch: scratch, jitter: 0, seed: 0)
+            dumpWarnings(old, drive: drive, store: "old")
+            dumpWarnings(new, drive: drive, store: "new")
             compare(name: drive.name, speed: speed, old: old, new: new, totals: &totals)
             checks.append([
                 "drive": drive.name, "fixes": drive.fixes.count,
@@ -453,6 +474,8 @@ case "synth":
             let noiseSeed = seed &* 1_000_003 &+ sample.id.utf8.reduce(UInt64(1469598103934665603)) { ($0 ^ UInt64($1)) &* 1099511628211 }
             let old = try run(store: stores.old, drive: drive, scratch: scratch, jitter: jitter, seed: noiseSeed)
             let new = try run(store: stores.new, drive: drive, scratch: scratch, jitter: jitter, seed: noiseSeed)
+            dumpWarnings(old, drive: drive, store: "old")
+            dumpWarnings(new, drive: drive, store: "new")
             if cli.options["only-id"] != nil {
                 for (i, fix) in drive.fixes.enumerated() {
                     let a = old.fixes[i], b = new.fixes[i]

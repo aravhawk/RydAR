@@ -69,7 +69,7 @@ struct SpokenCopy {
 
     func groupedWarning(limitMPH: Int, endMeters: Double, count: Int? = nil) -> String {
         let limit = speed(mph: Double(limitMPH), down: true, spoken: true)
-        let distance = distancePhrase(meters: endMeters)
+        let distance = distancePhrase(meters: endMeters, atLeast: true)
         switch language {
         case .english:
             if let count { return "\(count) curves ahead over the next \(distance), keep it under \(limit)." }
@@ -102,14 +102,16 @@ struct SpokenCopy {
 
     /// A distance inside a sentence. English reads "half mile" and "quarter mile"; Spanish reads
     /// "media milla" and "un cuarto de milla". Decimals follow the device's separator in Spanish.
-    func distancePhrase(meters: Double) -> String {
+    /// With atLeast, every rounding goes up, so the phrase never names less road than `meters`.
+    func distancePhrase(meters: Double, atLeast: Bool = false) -> String {
         let m = shownMeters(meters)
+        let round: (Double) -> Double = { atLeast ? ($0 - 1e-9).rounded(.up) : $0.rounded() }
         if distanceUnits == .metric {
             if m < 900 {
-                let rounded = max(100, safeInt((m / 50).rounded()) * 50)
+                let rounded = max(100, safeInt(round(m / 50)) * 50)
                 return language == .spanish ? "\(rounded) metros" : "\(rounded) meters"
             }
-            let km = (m / 100).rounded() / 10
+            let km = round(m / 100) / 10
             if abs(km - 1) < 0.05 { return language == .spanish ? "un kilómetro" : "kilometer" }
             if abs(km - km.rounded()) < 0.001 {
                 let whole = safeInt(km.rounded())
@@ -120,14 +122,16 @@ struct SpokenCopy {
                 : String(format: "%.1f kilometers", km)
         }
         let miles = m / 1609.344
-        if miles >= 0.4 && miles < 0.65 { return language == .spanish ? "media milla" : "half mile" }
-        if miles >= 0.18 && miles < 0.4 { return language == .spanish ? "un cuarto de milla" : "quarter mile" }
+        let half = atLeast ? miles > 0.25 && miles <= 0.5 : miles >= 0.4 && miles < 0.65
+        let quarter = atLeast ? miles >= 0.18 && miles <= 0.25 : miles >= 0.18 && miles < 0.4
+        if half { return language == .spanish ? "media milla" : "half mile" }
+        if quarter { return language == .spanish ? "un cuarto de milla" : "quarter mile" }
         if miles < 0.18 {
             let feet = m * 3.28084
-            let rounded = max(100, safeInt((feet / 50).rounded()) * 50)
+            let rounded = max(100, safeInt(round(feet / 50)) * 50)
             return language == .spanish ? "\(rounded) pies" : "\(rounded) feet"
         }
-        let tenths = (miles * 10).rounded() / 10
+        let tenths = round(miles * 10) / 10
         if abs(tenths - 1) < 0.05 { return language == .spanish ? "una milla" : "mile" }
         if abs(tenths - tenths.rounded()) < 0.001 {
             let whole = safeInt(tenths.rounded())
