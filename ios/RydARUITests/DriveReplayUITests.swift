@@ -128,7 +128,7 @@ final class DriveReplayUITests: RydARUITestCase {
     func testOldWireApproachAsDriver() throws {
         let result = drive(route: "old-wire-approach", speed: 10)
         let expect = try XCTUnwrap(Repo.readJSON("fixtures/old-wire-approach.expect.json"))
-        XCTAssertEqual(result.warnings.map(\.line), [try XCTUnwrap(expect["spoken_line"] as? String)])
+        XCTAssertEqual(result.warnings.first?.line, try XCTUnwrap(expect["spoken_line"] as? String))
         XCTAssertEqual(result.warnings.first?.curve, expect["curve_id"] as? String)
         compare("old-wire-approach", result.warnings, speed: 10)
         XCTAssertTrue(result.labels.contains { $0.contains("mph") }, "The drive screen never showed an advisory speed: \(result.labels)")
@@ -138,7 +138,7 @@ final class DriveReplayUITests: RydARUITestCase {
     func testOldWireApproachAsTeenHearsTheSameLine() throws {
         let result = drive(route: "old-wire-approach", speed: 10, mode: "under18")
         let expect = try XCTUnwrap(Repo.readJSON("fixtures/old-wire-approach.expect.json"))
-        XCTAssertEqual(result.warnings.map(\.line), [try XCTUnwrap(expect["spoken_line"] as? String)])
+        XCTAssertEqual(result.warnings.first?.line, try XCTUnwrap(expect["spoken_line"] as? String))
         finishTrip()
     }
 

@@ -103,14 +103,14 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         query = {k: v[0] for k, v in parse_qs(url.query).items()}
         try:
-            result = self.handle(method, url.path, query)
+            result = self.dispatch(method, url.path, query)
             self.reply(200, result)
         except FileNotFoundError as error:
             self.reply(404, {"ok": False, "error": f"not found: {error}"})
         except Exception as error:  # the test reads the message
             self.reply(500, {"ok": False, "error": f"{type(error).__name__}: {error}"})
 
-    def handle(self, method, path, query):
+    def dispatch(self, method, path, query):
         if path == "/ping":
             return {"ok": True, "udid": UDID, "uptime": round(time.time() - STATE["started"], 1)}
         if path == "/location/start":

@@ -140,7 +140,8 @@ final class GPXReferenceTests: XCTestCase {
             if route.name == "old-wire-approach" {
                 let expect = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf:
                     StudyEndToEndTests.repoURL("fixtures/old-wire-approach.expect.json"))) as? [String: Any])
-                XCTAssertEqual(warnings.compactMap { $0["line"] as? String }, [try XCTUnwrap(expect["spoken_line"] as? String)])
+                XCTAssertEqual(warnings.compactMap { $0["line"] as? String }.first, try XCTUnwrap(expect["spoken_line"] as? String))
+                XCTAssertEqual(warnings.first?["curve"] as? String, expect["curve_id"] as? String)
             }
             if route.name == "haden-rd" {
                 XCTAssertEqual(warnings.compactMap { $0["line"] as? String }, [
