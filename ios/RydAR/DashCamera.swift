@@ -22,6 +22,7 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
     private var session: AVCaptureSession?
     private var request: VNCoreMLRequest?
     private var windows = DashWindows()
+    private var abstain = DashAbstain.off
     private var clock = DashClock()
     private var running = false
     private var surface: RoadSurface?
@@ -43,15 +44,17 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
     }
 
     init(
-        loader: @escaping () throws -> VNCoreMLModel = DashCamera.loadBundled,
+        loader: @escaping () throws -> VNCoreMLModel = { try DashCamera.loadBundled() },
         thermal: @escaping () -> Bool = DashThermal.isSerious
     ) {
         self.loader = loader
         self.thermal = thermal
     }
 
-    static func loadBundled() throws -> VNCoreMLModel {
-        guard let url = Bundle.main.url(forResource: "RoadSurface", withExtension: "mlmodelc") else {
+    /// The shipped model, or `RoadSurfaceV2` when `rydar.dashModelV2` is on and that package is in the bundle.
+    static func loadBundled(useV2: Bool = DashModelPreference.isOn, bundle: Bundle = .main) throws -> VNCoreMLModel {
+        let name = useV2 && DashModelPreference.isBundled(bundle) ? DashModelPreference.resource : "RoadSurface"
+        guard let url = bundle.url(forResource: name, withExtension: "mlmodelc") else {
             throw DashModelError.missingPackage
         }
         let model = try MLModel(contentsOf: url)
@@ -103,7 +106,7 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
             self.session = nil
             self.setPreview(nil)
             self.request = nil
-            self.windows = DashWindows()
+            self.windows = DashWindows(abstain: self.abstain)
             self.clock = DashClock()
             self.didLoadModel = false
         }
@@ -115,7 +118,7 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
             self.running = false
             self.session?.stopRunning()
             // A reading from before the stop says nothing about the road after it.
-            self.windows = DashWindows()
+            self.windows = DashWindows(abstain: self.abstain)
         }
     }
 
@@ -126,7 +129,7 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
     ) {
         if thermal() {
             running = false
-            windows = DashWindows()
+            windows = DashWindows(abstain: abstain)
             let capture = session
             DispatchQueue.global(qos: .userInitiated).async {
                 capture?.stopRunning()
@@ -164,6 +167,8 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
         do {
             model = try loader()
             didLoadModel = true
+            abstain = DashModelPreference.abstain()
+            windows = DashWindows(abstain: abstain)
         } catch {
             didLoadModel = false
             publish(.unconfirmed, material: nil, friction: nil, uneven: nil)

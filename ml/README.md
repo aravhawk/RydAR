@@ -92,3 +92,30 @@ python3 ml/check_coreml.py ml/runs/multi.pt /tmp/RoadSurface.mlpackage
 ```
 
 Do not copy a new package into `ios/` until the Arkansas evaluation beats the shipped model on the same labeled frames. Run `eval_arkansas.py` with the shipped checkpoint first so there is a baseline.
+
+## WS17: dash model comparison, Kaggle runs, and your Arkansas video
+
+The comparison of the dash-mode models (RSCD only, cleared data only, mixed, distilled) is in `docs/results/ws17-dash-model.md`. Code is in `ml/ws17/`.
+
+```
+# 1. Kaggle (GPU, Internet on). Builds a script kernel that clones this repository at a pushed commit.
+python3 ml/ws17/build_kernel.py --sha $(git rev-parse HEAD) --extra="--only m1_mixed,c1_cleared_only" --out /tmp/kernel.py
+python3 ml/ws17/kaggle_run.py --list                      # every variant: group, data, license tag, one-line note
+# 2. Download the kernel output (checkpoints, prediction CSVs, metrics) and compare
+python3 ml/ws17/compare.py --runs <output dir> --out compare.json
+python3 ml/ws17/report.py --compare compare.json --cost <cost.json> --out docs/results/ws17-dash-model
+# 3. Convert (per-channel normalization and the fitted temperature go inside the model) and check
+python3 ml/ws17/convert.py <checkpoint.pt> RoadSurfaceV2.mlpackage --license "<what it was trained on>"
+python3 ml/ws17/check_package.py RoadSurfaceV2.mlpackage <checkpoint.pt> --manifest <test manifest>
+```
+
+Which model the app uses is a build-time constant: `DashModelChoice.bundled` in `ios/RydAR/DashModelChoice.swift`. `ios/RydAR/RoadSurfaceV2.mlpackage` is the model in use; the cleared-only candidate sits in `ios/DashModels/RoadSurfaceCleared.mlpackage` (outside the app target). `tools/make_cleared_branch.sh` builds and re-syncs the branch `conrad/integration-cleared-model`, which is `conrad/integration` with the constant flipped and the RSCD-trained model files removed. Re-run it after every change to integration.
+
+### Your Arkansas video (after you label it with ml/labeling)
+
+```
+python3 ml/ws17/arkansas.py --labels ml/data/arkansas/frames/labels.csv --out ml/runs/arkansas \
+    --model shipped-exactnorm --model ckpt:<the best checkpoint> --model ckpt:<the cleared checkpoint>
+```
+
+This cuts the labeled frames into train, val and test by 30-second blocks of each video (never by frame), scores every `--model` on the test blocks, and prints accuracy with 95% intervals per head and the majority-class baseline. Add `--finetune <checkpoint> [--backbone <name>] [--mix name=cache/prefix:1.0]` to also fine-tune on the train blocks (and keep the mixed data in the training set so the model does not forget it) and score the result on the same test blocks. The result is "accuracy on these test frames from N videos", not Arkansas accuracy; do not replace the model in `ios/` until the fine-tuned model beats the current one on the same test frames.

@@ -4733,6 +4733,28 @@
           }
         }
       }
+    },
+    "Camera model credits": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créditos del modelo de cámara"
+          }
+        }
+      }
+    },
+    "The camera model learned what roads look like from these datasets. It only changes a warning to an earlier or more cautious one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modelo de cámara aprendió cómo se ven las carreteras con estos conjuntos de datos. Solo cambia un aviso a uno más temprano o más prudente."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
