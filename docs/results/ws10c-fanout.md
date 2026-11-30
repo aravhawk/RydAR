@@ -135,3 +135,28 @@ The first estimate for pinned NC was 09:25 UTC based on its earlier 70-minute ru
 ## Acceptance and handoff
 
 For each completed output, compare the SQLite `curves` and `curve_extra` counts with the stats, check that their IDs join one-for-one, reproduce the upstream warning predicate by source, and require the result to include the OSM baseline comparison. Check the TIGER input and per-source provenance, the pinned commit, and all recorded file hashes. After staging in `~/.capy/work/ws10c/records-c/`, transfer accepted records to `~/.capy/work/ws10b/records/` with overwrite disabled and verify the copied hashes. The combining build and 100% identical shipped-warning check are separately owned by agent 1.
+
+## License-clean APP variants
+
+All seven assigned variants were transferred without overwrite by 11:10:38 UTC, with all 14 destination SHA-256s matching. They contain 2,994,574 curves and 1,682,908 warnable curves. MT (16m01s) and NC (33m21s) both beat the 85-minute estimates; PA was the last APP job to finish, at 11:00:25 UTC.
+
+The tagged build uses commit `3762cdcb750e0f488774515ca280e391bdb6d970` and the same pinned x86_64 Linux runtime and Python packages. These states use only FHWA HPMS, OpenStreetMap and Census TIGER; the other statewide sources do not have a stated redistribution grant. The full union remains a separate evaluation dataset. The SQLite `curves` and `curve_extra` counts, per-source counts, exact warnable counts and both output hashes were checked before handoff. Each accepted stats file declares redistribution allowed and only public-domain and ODbL source licenses.
+
+```bash
+RYDAR_WS10_WORK="$WORK" RYDAR_OSM_WORK="$OSM_WORK" \
+  "$VENV/bin/python" -I tools/sources/build.py "$STATE" --tag app
+```
+
+Kaggle used the same code-only archive command with the APP commit, SHA-256 `0ac982745eaebd8e554a6a9eaef8f8f4fefff1d61a85f394c453c271f89da66c`. The private jobs started MT, NC, PA, OH and VT in that order. The additional pinned Linux VM ran WI then WV. APP notebook slugs under `aravhawk`: `ws10c-app-mt`, `ws10c-app-nc`, `ws10c-app-pa`, `ws10c-app-oh`, `ws10c-app-vt`. The output pair retains the `-app` suffix in the VM's `records/` directory.
+
+The PA build pre-staged the full 1,042,201-feature Socrata HPMS cache and the verified Crawford TIGER ZIP after the earlier evaluation runs identified both source failures. WI switched to the pinned Socrata fallback after ArcGIS POST timeouts and verified the same 902,611-feature count on both providers. WV used native ArcGIS with all 332,630 features, matching the independently checked Socrata count.
+
+| State | Builder | Start–finish (UTC) | Wall | Peak RSS (MiB) | Curves | Warnable | HPMS / OSM / TIGER | SQLite / stats SHA-256 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| MT | Kaggle | 10:22:21.317–10:38:22.445 | 961.1 s | 2,433.0 | 630,562 | 235,118 | 19,982 / 346,816 / 263,764 | `7ba315c11bce6b657d6c6cd72f87d8e359f3144ec05cdcd989695edbd19e58b1` / `067c4f47ffd27ae970f4ff650760890309be8e905bc462cfe064a3d5ebc36cd8` |
+| NC | Kaggle | 10:22:22.002–10:55:42.527 | 2,000.5 s | 5,386.2 | 636,693 | 434,949 | 262,026 / 244,401 / 130,266 | `454693bb6978b4e805a936b297afa2fadc6d950216638d94730bea716da377ba` / `4418a861ca748d3fdf4bca840605a817be0b5bc7e880495cd3c74f403830ec8b` |
+| PA | Kaggle | 10:22:26.541–11:00:25.423 | 2,278.9 s | 5,893.6 | 553,426 | 332,681 | 204,306 / 178,238 / 170,882 | `ddecd5a0b6e6eaa19a7500002aa882b3d96da192530809ca3a2c9cd237626490` / `d2d4c4dd60d96c8aaa69169f66f088a17c12a6b3d5bc0af02b3afaf23de771fb` |
+| OH | Kaggle | 10:22:25.483–10:49:16.595 | 1,611.1 s | 3,829.2 | 350,082 | 236,807 | 232,048 / 43,551 / 74,483 | `d3e1c82480fe56c9543b2ce04d7047bd5020e00594f198f54b64abe372e4b366` / `18ae0f0ffbcb61f2bb5f48a8d0c7c14743b21dda027e565ab2abd31501f9d3b8` |
+| VT | Kaggle | 10:22:30.749–10:28:18.969 | 348.2 s | 976.6 | 86,502 | 55,197 | 30,495 / 38,841 / 17,166 | `8faf047dc4bdbb708a1fd3ebd2a31ac49752c290380b366ea301d4419159fc8f` / `57f218fed1635b63a00c73356931efad6625a67a5f4edec1973850227895bd3c` |
+| WI | Additional Linux VM | 10:23:03–10:43:25 | 1,222 s | 3,764.2 | 296,509 | 120,435 | 18,742 / 208,288 / 69,479 | `000593cd50c6eee00c4970121ef69a6132b8076eff29e008d6c30f55acdc5573` / `f403f189b38d6265d5d327c9482431815403ee6caa4260b2b07d482649afa9e9` |
+| WV | Additional Linux VM | 10:43:46–10:51:32 | 466 s | 3,539.9 | 440,800 | 267,721 | 147,570 / 90,594 / 202,636 | `e3cf7f48e093f7b55167f8c5a9261c333aef11d0eab8d1dbcd2280e0718ecc58` / `e83553c4c23673ce8796ea4dfaa9e8c64a3570d1561e5f0613f177dcc28f4ca6` |
