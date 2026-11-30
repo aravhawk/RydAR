@@ -1,59 +1,76 @@
 # RydAR
 
-RydAR is an iPhone co-pilot for tight bends on U.S. roads, and a public curve map at [rydar.org](https://rydar.org) with a curve count for every state. It began in Arkansas, where the app's built-in data and the detailed curve map still are. Arkansas road data ships inside the app; every other state is an on-demand road-data pack built from OpenStreetMap (`docs/NATIONWIDE.md`). The source is [github.com/aravhawk/RydAR](https://github.com/aravhawk/RydAR).
+Spoken curve-speed warnings for iPhone drivers. Free, no account, no ads.
 
-A drive warns from the curve database bundled in the app and from the formula in `ios/RydAR/Screening.swift`. The drive does not wait on the website. A single-curve prompt says, for example, "Slow to 25 mph for the curve ahead," using the low end of the computed range, rounded down. Confidently matched bends on the same named road can share a "Curves ahead" warning, with a separate warning for a notably sharper bend. The base warning lead is 12 seconds of travel, clamped to 100–450 m. The screen shows it as "Suggested speed." That number is the formula's range for the curve, and it is separate from a posted speed sign.
+[RydAR on the App Store](https://apps.apple.com/us/app/id6827042655) · [rydar.org](https://rydar.org)
 
-Teen driver mode speaks the same numeric curve advisories and vibrates twice before each one. It has no camera, curve display, or Live Activity, and it lets the screen sleep. Trips in teen mode are never shared: the upload path refuses them whatever the sharing switch says, and their passes stay on the phone. Pause and end controls remain available for use while parked. The trip choices are Driver and Teen driver. For a road test, an adult drives and a student holds the phone; choose Driver for the adult. Saved passenger trips read as Driver.
+RydAR listens to your location during a trip you start and speaks a suggested speed before a tight curve, for example "Slow to 25 mph for the curve ahead." The suggested speed is worked out from the curve's radius and the road surface. It is a guide, not a posted limit.
 
-While the camera check is running, the drive screen shows a small live thumbnail of what the camera sees and a live Paved or Unpaved label for the road under the car, whether or not a curve is near. Frames are displayed, never saved.
+**Launch coverage: Arkansas only.** The version on the App Store warns on Arkansas roads, and its curve data is built into the app. The nationwide map is built for version 2, which has not been released. The website at [rydar.org](https://rydar.org) has a public curve map with a page for each state.
 
-A warning only plays when there is road left for it: closer than three seconds of travel (and at least 30 m), or once the car is already moving away from the bend, it stays silent. Any confident bend ahead can warn once it is inside its own warning distance, so a sharp bend behind a gentle one is not left until the gentle one is passed. A bend far to the side of the line of travel is treated as another road: it does not warn and its pass is not logged. If GPS fixes stop for more than four seconds the drive screen says so instead of freezing on the last curve.
+## How it works
 
-Sharing is opt-in and starts off (onboarding shows the switch unticked; installs from before this rule were turned off and asked once). Anonymous passes from adult trips are held until the trip ends, then sent together in random order, and only if uploads are still on. Teen-mode passes are never queued. Each install makes one App Attest key, which Apple attests once through `/api/attest`; every trip's batch is then signed on the phone with an assertion (no Apple call, so no attestation rate limit). The key id lives in the Keychain (this device only, not backed up) and is replaced after Reset all data, after sharing is turned off, or when iOS invalidates it. The server keeps a hash of the key id, its public key, a replay counter, and a last-seen week, never linked to passes, and deletes records unused for 180 days. A batch that cannot be sent waits on the phone (not backed up) and is retried on the next trip or launch; it is dropped after five tries or 14 days, and at once if sharing is turned off. The simulator build never uploads. The server keeps the day, not the time, and does not keep passes as rows: each pass is added to a counter per curve, direction, hour, whole-mph speed, app version, and day, so no row belongs to one trip, and the table is periodically rewritten in curve order so physical order shows nothing about arrival. Request limits keep a keyed hash of the network address for 2 days; no address is stored. The public export omits curves with fewer than 3 passes.
+- **Curves.** Each bend in the road data has a radius and a turn angle. The app screens the road ahead of the phone against a curve database stored on the device, so a trip never waits on a network.
+- **Speed.** The suggested speed comes from the standard design relation V = √(15R(e + f)), with the radius R, banking e and side friction f. Unpaved roads use a lower friction value. The formula lives in `ios/RydAR/Screening.swift`.
+- **Timing.** A warning is spoken about 12 seconds before the bend, clamped to between 100 and 450 meters. It stays silent when there is too little road left to be useful.
+- **Driver mode** shows the curve on screen and can run an optional camera check of the road surface (paved or unpaved, plus water, snow or rough road) with a model that runs on the phone. Camera frames are shown, never saved or uploaded.
+- **Teen driver mode** speaks the same warnings, buzzes twice before each one, and has no camera and no curve display, so the screen can sleep.
 
-**Launch coverage: Arkansas only.** Trips need location, Precise Location, and a fix inside covered roads. With multi-state coverage off (the default in this build, `MultiStateFlag.defaultEnabled = false`, because no state-pack host is configured and `StatePackManager.defaultManifestURL` is nil) that means Arkansas (2 km margin at the state line, checked on the phone against `ios/RydAR/ArkansasCounties.json`), Home says "RydAR covers Arkansas roads. More states are coming soon." elsewhere, and a trip that leaves the state shows "Outside Arkansas · No curve data". With `rydar.multiStateCoverage` on, coverage is Arkansas plus every installed state pack, Settings lists the states to download or delete, Home offers the pack for the state the rider is in, and the same screens say "Outside coverage" where no pack is installed. The map works either way.
+## Privacy
 
-## Layout
+- No account and no ads. Location is used only while a trip is running, and only When In Use.
+- Sharing anonymous curve data after a trip is off until you turn it on. Trips in Teen driver mode are never shared.
+- Camera frames never leave the phone.
+- What the server keeps, and the controls around it, are written down in [SECURITY.md](SECURITY.md) and [docs/privacy/teen-and-release.md](docs/privacy/teen-and-release.md).
+
+## Safety
+
+RydAR is a driving aid, not a substitute for attention. Suggested speeds come from the shape of the road, not from posted limits or advisory signs, and gravel, weather, tires or GPS error can call for slower. The road data is a saved snapshot: it does not know about construction, closures, detours or new roads. Set up the app while parked, and drive for what you see.
+
+## Build and test from source
+
+```bash
+# iOS (needs a Mac with Xcode; the deployment target is iOS 17)
+open ios/RydAR.xcodeproj
+xcodebuild test -project ios/RydAR.xcodeproj -scheme RydAR \
+  -destination 'platform=iOS Simulator,name=iPhone 17'
+
+# Website and pass API (Node 24)
+cd web && npm ci && npm run check && npm run build && npm test
+
+# Python tools and ML (Python 3.12)
+python -m pip install scipy matplotlib -r tools/requirements.txt
+python -m pytest tools/{tests,stats,study,compact,rydu,sources} -q
+python -m unittest discover -s ml/tests -t .
+```
+
+The warning engine can also be replayed without Xcode on Linux (see [tools/replay/README.md](tools/replay/README.md)). A change that touches storage, packing or warning behavior must replay with identical warnings; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Repository map
 
 | Path | What it is |
 |---|---|
-| `ios/` | SwiftUI app, Live Activity, bundled `curves.sqlite`, and `RoadSurface.mlpackage` |
-| `web/` | Public map and the anonymous-pass API. The Vercel project root is this folder. |
-| `ml/` | Road-surface checkpoint, Core ML conversion, and the held-out scoring scripts |
-| `fixtures/` | Simulator approach for curve `007-2-3` on N Old Wire Rd |
-| `tools/` | Builders for the statewide curve database and the public map files. The shipped files are already built. `tools/stats/` generates the curve counts every page quotes. |
-| `tools/osm/` | OpenStreetMap pipeline for any US state: curve records, packs, manifest, validation against the Arkansas GIS curves. See `tools/osm/README.md`. |
-| `Contracts/` | Curve table and the anonymous pass shape |
+| `ios/` | SwiftUI app, Live Activity, shared code, tests, and the bundled curve database and camera model |
+| `web/` | Public map and information pages, and the anonymous-pass API (Vercel project root) |
+| `ml/` | Camera model training, evaluation, labeling and Core ML conversion |
+| `tools/` | Road-data builders, the compact on-device formats, the Swift warning replay, and CI helpers |
+| `data/` | Published state and county counts and the state build configuration (not the raw sources) |
+| `fixtures/` | GPX routes and expected results for replay and simulator tests |
+| `Contracts/` | Curve table and anonymous-pass schemas |
+| `docs/` | Documentation index: [docs/README.md](docs/README.md) |
 
-## App
+Engineering results, each with the command that reproduces it, are in [docs/CONRAD_RESULTS.md](docs/CONRAD_RESULTS.md). State-by-state data sources and their licenses are in [docs/data-sources/STATES.md](docs/data-sources/STATES.md).
 
-```bash
-open ios/RydAR.xcodeproj
-```
+## Data and credits
 
-Location is When In Use only. A trip always starts in the foreground, so its updates keep running behind Maps with the location indicator showing; the app never asks for Always. Onboarding asks, with sharing unticked, whether to share anonymous curve data and whether to use the camera check before any trip, and resetting settings never turns either back on. `PrivacyInfo.xcprivacy` declares the shared curve (precise location), pass details (other usage data), and the App Attest key (device ID, app functionality only), none linked to the rider or used for tracking; the App Store privacy label must say the same.
+- **Arkansas:** [Arkansas GIS Office](https://gis.arkansas.gov/) road centerlines.
+- **Other states:** [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL, via Geofabrik extracts), US Census Bureau TIGER/Line roads, and the FHWA Highway Performance Monitoring System. Where a state publishes road data under terms that allow it, the nationwide build uses it as well; the per-state sources and the ones excluded for license reasons are listed in [docs/results/app-licensing.md](docs/results/app-licensing.md).
+- **Camera model:** the road-surface model was trained with the Road Surface Classification Dataset (RSCD): Zhao et al., *IEEE Transactions on Intelligent Transportation Systems*, 2023, [doi:10.1109/TITS.2023.3264588](https://doi.org/10.1109/TITS.2023.3264588). RSCD is released under CC BY-NC. The model also uses data from RTK and RTK-Q (Universidade Federal de Santa Catarina), Bhutad and Patil, Kroeker, and Pareja Prieto, with the RepViT backbone (Wang et al., CVPR 2024). Credits and terms: [docs/camera-model-credits.md](docs/camera-model-credits.md). The same credits appear in the app under Settings, About, Camera model credits.
 
-Builds need `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`. The team is `XLR6H6DKHH`. Install onto an unlocked phone. The curve database and the model ship inside the app. Launch reads neither the full curve table nor the model. The camera check loads the model. A drive queries a bounding box and the road ahead.
+## License
 
-```bash
-DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
-  xcodebuild test -project ios/RydAR.xcodeproj -scheme RydAR \
-  -destination 'platform=iOS Simulator,name=iPhone 17'
-```
+RydAR is open source under the [MIT license](LICENSE), Copyright (c) 2026 Arav Jain. The bundled RSCD-trained camera model weights are trained on CC BY-NC data, are non-commercial, and are not covered by the MIT license; see [ios/RydAR/MODEL_NOTICE.md](ios/RydAR/MODEL_NOTICE.md).
 
-## Website
+## Team
 
-Pushes to `main` deploy the site. The Vercel project root is `web/`. Anonymous passes go to Neon through `DATABASE_URL`. The phone gets a challenge from `https://rydar.org/api/challenge`, registers its key once at `https://rydar.org/api/attest`, then posts one assertion-signed batch per trip to `https://rydar.org/api/pass` (shapes in `Contracts/pass.json`). Uploads need `PASS_CHALLENGE_SECRET` (32+ random characters) in Vercel; without it the challenge, attest, and pass endpoints answer 503 and nothing is stored. `APP_ATTEST_APP_ID` defaults to `XLR6H6DKHH.org.rydar.app`; `APP_ATTEST_ALLOW_DEVELOPMENT=1` also accepts development-environment keys (the app ships the production entitlement, so this is normally off). `npm run check` in `web/` type-checks the API and `npm test` runs its tests, including a real recorded attestation and assertion. `npm run build` generates the static information pages, the 51 state pages, the 75 Arkansas county pages (from the shipped curve files), homepage metadata, the sitemap, and `llms.txt`; `npm run check:seo` checks metadata, structured data, FAQs, internal links, routes, and sitemap coverage. The page routes and the old-address redirects in `vercel.json` are written by the build from the page lists, so nothing there is edited by hand.
-
-Run `npm run build` in `web/` to regenerate the information, state and Arkansas county pages (the county pages now live under `/states/arkansas/`, with permanent redirects from their old addresses), the sitemap, the routes in `vercel.json`, and `llms.txt`, then check them (`scripts/check-seo.mjs`). The same build draws a 1200 by 630 social card for every page (`public/og/`, from `scripts/og-card.mjs`) and the manifest's PNG icons (`public/icons/`, from `scripts/icons.mjs`). Cards share the look of `public/og-image.png`, which the homepage keeps. A card's headline and line come from the page's `card` in `web/content/`. Card text is Liberation Sans Bold (SIL Open Font License, in `scripts/fonts/`). Canonicals, `og:url`, and the sitemap use `https://rydar.org`, set once in `site.origin` in `web/content/pages.mjs`.
-
-## Curve counts
-
-RydAR counts a bend as a curve when the app can warn for it (`canWarn(on:)` in `ios/RydAR/TripEngine.swift`): no data-quality flag, not a closed loop, a radius of at least 50 ft, and not a Private, Ramp or connector road. Arkansas is counted from the Arkansas GIS Office road lines in the shipped database: 168,357 bend rows, of which 153,309 are curves. Every other state is counted from OpenStreetMap by the nationwide pipeline (`tools/osm/`, results in `data/state-manifest.json` and per-county in `data/county-counts.json`), which gives the national total, 6,810,279 curves. The two sources find different bends, so counts compare between OpenStreetMap states and not between Arkansas and the rest. Every curve count on the website, in `llms.txt` and in this file comes from `web/content/stats.json`, which `python3 tools/stats/generate_stats.py` writes from `ios/RydAR/curves.sqlite` and those two pipeline files (all 51 states are in the manifest) (with their sha256 and a per-state and per-county table). `python3 tools/stats/generate_stats.py --check` fails if that file is stale, `--verify-public-map` compares every public Arkansas map feature with the database, and `npm run check:seo` in `web/` fails if any page or this README quotes a count stats.json does not hold. `docs/results/ws4-counts.md` reconciles the database rows to the published Arkansas count step by step, and `ws4-counts.json` lists each number with the command that reproduces it. Never type a count into a page by hand; rerun the script after the database or the manifest changes. `python3 tools/stats/build_us_map.py` redraws the state map from the Census boundary file.
-
-## Camera and timing
-
-The camera model has three heads (material, friction appearance, unevenness) and is converted to Core ML. `RoadSurfaceV2.mlpackage` is the model in use (flag `rydar.dashModelV2`, on by default); `DashModelChoice.bundled` says which candidate of the WS17 comparison it is: `.best` (RepViT-M0.9, trained on RSCD plus five license-cleared datasets) or `.clearedOnly` (MobileNetV4-Conv-Small, trained only on license-cleared data). RSCD is CC BY-NC, author permission requested 2026-11-29; shipping permission remains unconfirmed. Dataset attribution: Zhao et al., *IEEE Transactions on Intelligent Transportation Systems* (2023), [doi:10.1109/TITS.2023.3264588](https://doi.org/10.1109/TITS.2023.3264588). Until permission is confirmed, the branch `conrad/integration-cleared-model` (made by `tools/make_cleared_branch.sh`) carries the cleared-only model instead and no RSCD-trained file. `RoadSurface.mlpackage` is the earlier RSCD-trained model, kept as the fallback when the flag is off. The comparison, with confidence intervals, is in `docs/results/ws17-dash-model.md`; credits are in Settings, About. A paved file can become unpaved. Water, snow, or a severely uneven paved surface can move the warning earlier. The advisory speed stays on the formula. Material switches to unpaved on 3 of the last 6 frames with average unpaved probability at least 0.7, returns on 5 paved frames out of 6 below that average, and holds an accepted unpaved reading through the current curve approach. Water, snow, and severe stay at 0.8. The records are `ml/sequence-test.json` and `ml/phone-gate.json`.
-
-`OnsetNet` remembers where this phone starts braking and can place the warning sooner. Three measured braking starts on that road win over the network. The advisory speed stays on the formula.
+RydAR is built by Arav Jain ([@aravhawk](https://github.com/aravhawk)). To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as described in [SECURITY.md](SECURITY.md).
