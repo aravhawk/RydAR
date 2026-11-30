@@ -25,6 +25,7 @@ The [first follow-up run 46381777221](https://github.com/aravhawk/rydar/actions/
 | Localizations | 0.08 | 0.03 |
 
 The production whole-US `us.rydu` is not in this archive. Drive jobs bundle a small, generated test file instead.
+After WS17 added a second bundled model, [run 46393083285](https://github.com/aravhawk/rydar/actions/runs/46393083285) measured 114.45 MB uncompressed and 51.81 MB zipped (148.19 MB below the comparison threshold). The two compiled models account for 15.65 MB uncompressed and 14.27 MB zipped.
 
 | XCTest metric | Release | Debug |
 |---|---:|---:|
@@ -45,8 +46,11 @@ Core ML parity compares runtime numbers, not road-photo accuracy or Neural Engin
 
 ## Current failure triage
 
-Evidence from the [flow job on run 46384764223](https://github.com/aravhawk/rydar/actions/runs/46384764223):
+The [follow-up run 46393083285](https://github.com/aravhawk/rydar/actions/runs/46393083285) passed the six-entry matrix, the unsigned archive, and per-package Core ML parity. The original model's maximum error was 0.01807 and WS17's new model's was 0.00635; both passed on seven images with no reported argmax flips. The cleared-only variant still has no dedicated hosted result.
 
-- **Audio banner and interruption continuity — harness.** No manual injection events reached the app. Instead one test landed on the paused screen and the other on Review, consistent with DEBUG overlay coordinates hitting Pause and End Trip. The independent automatic interruption recorded an injection, so the replacement harness uses a DEBUG-only trigger after the first engine warning. It asserts the exact injection sequence before asserting that location fixes continue.
-- **Onboarding km/h — unresolved.** XCTest found the button and tapped, but `isSelected` stayed false. The replacement test checks whether the actual visible segment is hittable and verifies the stored choice in Settings. This separates a transient accessibility state from a real persistence failure.
-- **Oklahoma pack — suspected app lifecycle issue, not proven.** Home reported out-of-coverage under the multi-state flag but exposed no pack prompt. The app posted normal test events yet no manifest diagnostics, and the server's only HTTP 200 was from the pre-test curl probe. Home attaches the refresh task to a prompt whose body is empty before the manifest loads. The follow-up tests whether Settings offers the pack when Home fails, to distinguish Home task scheduling from a failed manifest fetch.
+- **Audio continuity — harness fix verified.** The old coordinate taps reached Pause and End Trip instead of injecting notifications. Automatic DEBUG injection logged `interruptBegan`, `interruptEnded`, and `routeLost` in order, and the continuity test passed.
+- **Unavailable banner — app presentation or accessibility.** The event log contains the real 11 mph warning and then the `audioUnavailable` injection, but the test never found `audioBanner` with both pieces of copy. Inspect the `AudioNotice` → `LiveTrip` → `TripStatusNotices` path and compare the rendered label against its accessibility label before concluding that nothing was drawn.
+- **Onboarding km/h — persistence or tap handling.** The XCUI segment was hittable, and the tap returned normally, but after completing onboarding Settings reported the metric switch off. This isn't merely the segment's `isSelected` attribute. A manual simulator tap can distinguish onboarding's `@AppStorage` write path from XCUI tap delivery.
+- **Oklahoma pack — app Home refresh.** Home displayed out-of-coverage copy without a pack prompt. The same session then opened Settings, where the pack appeared; the app recorded `state pack manifest loaded: 1 packs` and the server logged the Settings request after the runner's preflight request. This rules out missing pack data or TLS for that session. Inspect Home's refresh task, currently attached to a prompt whose body remains empty until a matching entry is available.
+- **Study consent — suspected app presentation.** On [run 46399371116](https://github.com/aravhawk/rydar/actions/runs/46399371116), XCTest confirmed the switch was enabled, then edge, center, and native-switch taps left the switch off with no consent sheet. Inspect whether the binding setter runs and whether the sheet attached to the Settings list section presents.
+- **Largest text — harness traversal in follow-up.** Both devices completed all four normal-size tours. The four largest-text tours on each device failed finding the lazy tread row; the current harness scrolls the list viewport directly before looking for it.
