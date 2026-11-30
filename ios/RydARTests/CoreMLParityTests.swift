@@ -29,7 +29,9 @@ final class CoreMLParityTests: XCTestCase {
         let files = ((try? FileManager.default.contentsOfDirectory(at: imagesDirectory, includingPropertiesForKeys: nil)) ?? [])
             .filter { $0.pathExtension == "png" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
         try XCTSkipIf(files.isEmpty, "ml/parity/images is outside the test sandbox")
-        let url = try XCTUnwrap(Bundle.main.url(forResource: "RoadSurface", withExtension: "mlmodelc"))
+        let models = Bundle.main.urls(forResourcesWithExtension: "mlmodelc", subdirectory: nil) ?? []
+        XCTAssertEqual(models.count, 1, "Expected exactly one bundled Core ML model")
+        let url = try XCTUnwrap(models.first)
         let configuration = MLModelConfiguration()
         configuration.computeUnits = units
         let model = try MLModel(contentsOf: url, configuration: configuration)

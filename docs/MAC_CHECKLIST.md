@@ -1,8 +1,8 @@
 # Mac checklist: what still needs Arav's Mac or a real phone
 
-Everything else in the Mac and iPhone test path now runs on GitHub-hosted macOS runners (WS18, see `docs/results/ws18-mac-ci.md`).
-That covers builds and unit tests on six simulator and iOS combinations, a UI test target, simulated drives, screenshots, an
-unsigned Release archive and Core ML numeric parity. This page lists only what a simulator on a CI runner cannot decide.
+WS18 ran builds and unit tests on six simulator and iOS combinations, a UI test target, simulated drives, screenshots, an
+unsigned Release archive and Core ML numeric parity. See [hosted results and remaining UI failures](results/ws18-mac-ci.md) and
+[WS19 real-Mac results](results/ws19-mac.md). This page lists what a simulator on a CI runner cannot decide.
 Each item has the fastest way to do it.
 
 ## Sanity run (about 10 minutes)
@@ -16,7 +16,7 @@ Each item has the fastest way to do it.
 |---|---|---|
 | Signed archive and install on a real iPhone | CI builds with `CODE_SIGNING_ALLOWED=NO`; no certificates or profiles live in the repo | Xcode → select your iPhone → Product → Run. The team (XLR6H6DKHH) and automatic signing are already in the project. |
 | App Store Connect upload | Needs your Apple ID and distribution certificate | Product → Archive → Distribute App → App Store Connect → Upload (or `xcodebuild -exportArchive` with an export options plist). |
-| App thinning size and the App Store "download size" per device | Thinning needs a signed export | After upload: App Store Connect → TestFlight → the build → file sizes. Compare with the unsigned proxy in `docs/results/ws18-mac-ci.md` (zipped Payload). |
+| App thinning size and the App Store "download size" per device | Thinning needs a signed export | After upload: App Store Connect → TestFlight → the build → file sizes. Compare with the unsigned proxy in `docs/results/ws18-mac-ci.md` (zipped Payload). Include the production `us.rydu` (about 130 MB, not in git) if offline-US ships. |
 | TestFlight install on a clean phone | Needs the build uploaded and your device | TestFlight app → install → open once, check the first-launch prompts. |
 | Live Activity on the Lock Screen and Dynamic Island | The simulator shows Live Activities poorly and has no Dynamic Island on every model | Start a trip on a Dynamic Island iPhone, lock the phone, look at the card. |
 

@@ -287,7 +287,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install coremltools numpy pillow
-          python ml/parity/predict_coreml.py --package ios/RydAR/RoadSurface.mlpackage --images ml/parity/images --out build/ws18/coreml/python.json
+          packages=(ios/RydAR/*.mlpackage)
+          if [[ ${#packages[@]} -ne 1 || ! -d "${packages[0]}" ]]; then
+            printf 'Expected one bundled model package, found: %s\n' "${packages[*]}" >&2
+            exit 1
+          fi
+          python ml/parity/predict_coreml.py --package "${packages[0]}" --images ml/parity/images --out build/ws18/coreml/python.json
       - name: Pick and boot the simulator
         id: sim
         run: |
