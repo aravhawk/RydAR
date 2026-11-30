@@ -102,11 +102,11 @@ def main() -> int:
         trained_on_rscd = license_tag == "RSCD"
         backbone = None
         if name in BASELINES:
-            data, status = "RSCD only (trained by WS5)", "CC BY-NC, needs author permission for shipping"
+            data, status = "RSCD only (trained by WS5)", "non-commercial training data (CC BY-NC)"
         else:
             note = meta.get("note", "")
             data = DATA["CLEARED"] if not trained_on_rscd else (DATA["RSCD"] if name.startswith("r1") else DATA["MIXED"])
-            status = "CC BY-NC, needs author permission for shipping" if trained_on_rscd else "cleared data only"
+            status = "non-commercial training data (CC BY-NC)" if trained_on_rscd else "cleared data only"
         args_ = entry.get("args") or {}
         info = {"name": name, "data": data, "license": status, "trained_on_rscd": trained_on_rscd, "note": meta.get("note", BASELINES.get(name, ""))}
         info["rscd_seq"] = {h: acc(entry, ("rscd_testseq", h)) for h in ("material", "friction", "uneven")}
@@ -142,7 +142,7 @@ def main() -> int:
     md = []
     md.append("### Selection\n")
     md.append(f"Eligible: at most {MAX_PARAMS_M:.0f} M parameters, so the EfficientNetV2-S teachers (20.5 M) are comparisons, not candidates. Score is the mean of three numbers, fixed before reading the table: RSCD test sequences, RSCD held-out test days, and the cleared test sets (listed under the tables).\n")
-    md.append(f"- **Best overall:** `{best_overall['name']}` ({best_overall['note']}), score {best_overall['score']:.3f}. Trained with RSCD: CC BY-NC, needs author permission for shipping.")
+    md.append(f"- **Best overall:** `{best_overall['name']}` ({best_overall['note']}), score {best_overall['score']:.3f}. Trained with RSCD: non-commercial training data (CC BY-NC).")
     md.append(f"- **Best cleared-only:** `{best_cleared['name']}` ({best_cleared['note']}), score {best_cleared['score']:.3f}. No RSCD in training, pretraining, or distillation.")
     md.append(f"- **Gap:** {best_overall['score'] - best_cleared['score']:.3f} in score; RSCD sequences {best_overall['score_rscd_seq'] - best_cleared['score_rscd_seq']:+.3f}, RSCD days {best_overall['score_rscd_days'] - best_cleared['score_rscd_days']:+.3f}, cleared sets {best_overall['score_cleared'] - best_cleared['score_cleared']:+.3f}.\n")
 

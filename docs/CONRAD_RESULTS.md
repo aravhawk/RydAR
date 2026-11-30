@@ -133,7 +133,7 @@ Files: `docs/results/surface-model.{md,json}` (20-epoch, headline), `surface-mod
 
 Cross-dataset: RSCD-trained models scored 0.725 (e1) and 0.750 (e2) zero-shot on the RTK dataset (701 images, Brazil), against 0.715 for always guessing paved; both confidence intervals include that baseline. Training on RTK alone scored 0.566 on RSCD days, below always-paved. **None of this is Arkansas accuracy**: no labeled Arkansas data exists. The labeling tool (`ml/labeling/`) and Arkansas eval script (`ml/eval_arkansas.py`) are ready.
 
-**License finding (needs a decision):** the dataset authors' own site (thu-rsxd.com) states RSCD is CC BY-NC for academic research only. The shipped `RoadSurface.mlpackage` was trained on RSCD, so its license basis for a free App Store app is unsupported. Only RTK (CC BY 4.0) is cleared. Options: obtain written permission from the authors, retrain on cleared data (e.g. Arav's own labeled Arkansas video), or ship without a learned model. I did not change the shipped model.
+**Dataset license:** the authors publish RSCD under CC BY-NC for academic research. The earlier `RoadSurface.mlpackage` was trained on RSCD and remains the fallback. See the [camera model notice](../ios/RydAR/MODEL_NOTICE.md).
 
 ## WS6: study mode (PR #9)
 
@@ -232,21 +232,21 @@ Focus, notices, and ordered passes also matched. All nine geographic comparison 
 
 Everything is measured by committed scripts on Kaggle T4 runs and local scoring; full tables with 95% intervals are in `docs/results/dash-model.{md,json}`. No labeled Arkansas data exists, so none of this is an Arkansas accuracy. Unevenness on RTK-Q is a quality-class proxy; rows labeled SYNTHETIC are camera effects, not recorded weather.
 
-**License:** RSCD is CC BY-NC, author permission requested 2026-11-29. Permission remains unconfirmed. Dataset attribution: Zhao et al., *IEEE Transactions on Intelligent Transportation Systems* (2023), [doi:10.1109/TITS.2023.3264588](https://doi.org/10.1109/TITS.2023.3264588). Shipping an RSCD-trained model depends on permission. The variants that include RSCD are marked "CC BY-NC, needs author permission for shipping". The backup branch `conrad/integration-cleared-model` (`tools/make_cleared_branch.sh`) ships a model trained only on datasets whose publishers allow commercial reuse.
+**Model and license:** `conrad/integration` bundles the RSCD-trained `b_repvit_m09` as the default. RSCD is CC BY-NC; author permission was requested 2026-11-29 and no reply has been confirmed. The [model notice](../ios/RydAR/MODEL_NOTICE.md) gives attribution and explains the MIT carve-out. The `backup/cleared-model` tag preserves the cleared-only build, which can be regenerated with `tools/make_cleared_branch.sh`.
 
 | Variant | Data | License status | RSCD test sequences (material / friction / unevenness) | Cleared test sets (mean of 6) | Size / latency proxy |
 |---|---|---|---|---|---|
-| Shipped `RoadSurface` (exact normalization) | RSCD only | CC BY-NC, needs author permission for shipping | 0.881 / 0.720 / 0.716 | 0.604 | 5.7 MB, 14 ms CPU |
-| **Best overall** `b_repvit_m09` (RepViT-M0.9) | RSCD + 5 cleared datasets | CC BY-NC, needs author permission for shipping | 0.925 / 0.709 / 0.798 | 0.921 | 9.5 MB, 87 ms CPU |
-| Alternative `b_mnv3_large` | RSCD + 5 cleared datasets | CC BY-NC, needs author permission for shipping | 0.911 / 0.732 / 0.793 | 0.917 | 8.8 MB, 23 ms CPU |
-| RSCD only `r1_rscd_only` | RSCD only | CC BY-NC, needs author permission for shipping | 0.897 / 0.700 / 0.781 | 0.560 | 5.7 MB, 14 ms CPU |
+| Shipped `RoadSurface` (exact normalization) | RSCD only | non-commercial training data (CC BY-NC) | 0.881 / 0.720 / 0.716 | 0.604 | 5.7 MB, 14 ms CPU |
+| **Best overall** `b_repvit_m09` (RepViT-M0.9) | RSCD + 5 cleared datasets | non-commercial training data (CC BY-NC) | 0.925 / 0.709 / 0.798 | 0.921 | 9.5 MB, 87 ms CPU |
+| Alternative `b_mnv3_large` | RSCD + 5 cleared datasets | non-commercial training data (CC BY-NC) | 0.911 / 0.732 / 0.793 | 0.917 | 8.8 MB, 23 ms CPU |
+| RSCD only `r1_rscd_only` | RSCD only | non-commercial training data (CC BY-NC) | 0.897 / 0.700 / 0.781 | 0.560 | 5.7 MB, 14 ms CPU |
 | **Best cleared-only** `s2_student_kd_cleared` (MobileNetV4-Small, cleared teacher) | RTK, RTK-Q, Seasons, Loudoun gravel, weather-adverse | cleared data only | 0.780 / 0.535 / 0.475 | 0.915 | 5.5 MB, 14 ms CPU |
 
 Gap between best overall and best cleared-only (mean of RSCD sequences, RSCD test days and cleared sets): 0.861 against 0.700, i.e. 0.161. It sits on RSCD-style data (+0.21 on the sequences, +0.26 on the test days) and on the two classes the app acts on: the cleared data has no real water, snow or ice, so the cleared-only model has zero recall for them (the best model finds water in 0.93 of sequence patches and snow/ice in 0.89 of test-day images) and a weak unevenness head. On the cleared test sets the two are level (+0.006).
 
 Against the shipped model on sets it never trained on, every new model is far better: RTK held-out blocks 0.69 to 0.99+, RTK-Q material 0.80 to 1.00, Loudoun gravel 0.49 to 0.99, weather-adverse wet/dry 0.50 to 0.92; unpaved recall on RTK 0.06 to 1.00. On the RSCD sequences the gain is small and inside the intervals. One seed per variant; the mixed models span 0.839 to 0.861 in score, which is a near tie.
 
-The model is the build-time constant `DashModelChoice.bundled` (`.best` on integration, `.clearedOnly` on the backup branch); `rydar.dashModelV2` is on by default and `RoadSurface.mlpackage` stays as the fallback on integration. Credits (RSCD, RTK, RTK-Q, Seasons, Loudoun, weather-adverse, backbone) are in Settings, About, Camera model credits. Reproduce: `ml/README.md` (WS17 section). Risks: the app gate keeps water/snow recall near 0.3 and severe near 0 for every model; the cleared-only model cannot see water or snow; the RepViT package passed simulator parity; physical-device parity and latency are unmeasured.
+The model is the build-time constant `DashModelChoice.bundled` (`.best` on integration, `.clearedOnly` at `backup/cleared-model`); `rydar.dashModelV2` is on by default and `RoadSurface.mlpackage` stays as the fallback on integration. Credits (RSCD, RTK, RTK-Q, Seasons, Loudoun, weather-adverse, backbone) are in Settings, About, Camera model credits. Reproduce: `ml/README.md` (WS17 section). Risks: the app gate keeps water/snow recall near 0.3 and severe near 0 for every model; the cleared-only model cannot see water or snow; the RepViT package passed simulator parity; physical-device parity and latency are unmeasured.
 
 ## WS18: hosted Mac and iOS simulator
 
@@ -306,7 +306,7 @@ Mac test command: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcod
 - **Road counts do not establish Arkansas-equivalent source quality.** Arkansas keeps its unchanged state-GIS bundle, while the national file uses conflated sources with variable geometry and surface completeness. The earlier WS3 packs are OSM-only. Neither road-length retention nor exact encoding tests measures real-road warning recall.
 - **Compact format is not bit-identical**: 96 to 99% of replayed drives are identical depending on tolerance, and rejected curves are not stored. Simulator latency and memory were measured by WS19 on a Mac; device (iPhone) numbers are still unmeasured.
 - **The guarded radius fit only ever raises speeds** (about 1 in 5 Arkansas curves, up to +12 mph); it is tuned on synthetic data and is not applied to shipped data without a decision.
-- **Surface model:** one seed per variant. The WS17 cleared student has zero water/snow recall on the RSCD evaluation, and RSCD shipping permission remains unconfirmed. Physical-device latency is unmeasured. WS19's normalization finding applies to the old fallback; the default V2 package uses per-channel normalization.
+- **Surface model:** one seed per variant. The WS17 cleared student has zero water/snow recall on the RSCD evaluation, and author permission for RSCD remains unconfirmed. Physical-device latency is unmeasured. WS19's normalization finding applies to the old fallback; the default V2 package uses per-channel normalization.
 - **Study mode** has no real data and the timing-memory confound above.
 - **Security:** nothing was run against production Neon or Vercel; the residual F-12 risks above remain; infra recommendations are not applied.
 - **Nationwide app:** untested on a real device or with a real pack download; no host exists yet; passes from non-Arkansas trips need the national validation to be deployed with the matching server data.

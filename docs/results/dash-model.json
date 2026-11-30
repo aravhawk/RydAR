@@ -7,7 +7,7 @@
   {
    "name": "shipped",
    "data": "RSCD only (trained by WS5)",
-   "license": "CC BY-NC, needs author permission for shipping",
+   "license": "non-commercial training data (CC BY-NC)",
    "trained_on_rscd": false,
    "note": "shipped RoadSurface.mlpackage, as deployed",
    "rscd_seq": {
@@ -71,7 +71,7 @@
   {
    "name": "shipped-exactnorm",
    "data": "RSCD only (trained by WS5)",
-   "license": "CC BY-NC, needs author permission for shipping",
+   "license": "non-commercial training data (CC BY-NC)",
    "trained_on_rscd": false,
    "note": "shipped weights, exact per-channel normalization",
    "rscd_seq": {
@@ -309,7 +309,7 @@
   {
    "name": "m1_mixed",
    "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
-   "license": "CC BY-NC, needs author permission for shipping",
+   "license": "non-commercial training data (CC BY-NC)",
    "trained_on_rscd": true,
    "note": "RSCD + cleared, dataset-balanced sampling",
    "rscd_seq": {
@@ -396,7 +396,7 @@
   {
    "name": "m2_rscd_pretrain_finetune",
    "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
-   "license": "CC BY-NC, needs author permission for shipping",
+   "license": "non-commercial training data (CC BY-NC)",
    "trained_on_rscd": true,
    "note": "start from r1 (RSCD), then fine-tune on RSCD + cleared",
    "rscd_seq": {
@@ -483,7 +483,7 @@
   {
    "name": "r1_rscd_only",
    "data": "RSCD only",
-   "license": "CC BY-NC, needs author permission for shipping",
+   "license": "non-commercial training data (CC BY-NC)",
    "trained_on_rscd": true,
    "note": "RSCD only, improved recipe (GPU aug, EMA, label smoothing, temperature)",
    "rscd_seq": {
@@ -570,7 +570,7 @@
   {
    "name": "b_convnext_atto",
    "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
-   "license": "CC BY-NC, needs author permission for shipping",
+   "license": "non-commercial training data (CC BY-NC)",
    "trained_on_rscd": true,
    "note": "mixed data, ConvNeXt-Atto backbone, 12 epochs",
    "rscd_seq": {
@@ -657,7 +657,7 @@
   {
    "name": "b_edgenext_xxs",
    "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
-   "license": "CC BY-NC, needs author permission for shipping",
+   "license": "non-commercial training data (CC BY-NC)",
    "trained_on_rscd": true,
    "note": "mixed data, EdgeNeXt-XXS backbone, 12 epochs",
    "rscd_seq": {
@@ -918,7 +918,7 @@
   {
    "name": "b_effnet_lite0",
    "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
-   "license": "CC BY-NC, needs author permission for shipping",
+   "license": "non-commercial training data (CC BY-NC)",
    "trained_on_rscd": true,
    "note": "mixed data, EfficientNet-Lite0 backbone, 12 epochs",
    "rscd_seq": {
@@ -1005,7 +1005,7 @@
   {
    "name": "b_mnv3_large",
    "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
-   "license": "CC BY-NC, needs author permission for shipping",
+   "license": "non-commercial training data (CC BY-NC)",
    "trained_on_rscd": true,
    "note": "mixed data, MobileNetV3-Large backbone, 12 epochs",
    "rscd_seq": {
@@ -1092,7 +1092,7 @@
   {
    "name": "b_mnv4_medium",
    "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
-   "license": "CC BY-NC, needs author permission for shipping",
+   "license": "non-commercial training data (CC BY-NC)",
    "trained_on_rscd": true,
    "note": "mixed data, MobileNetV4-Conv-Medium backbone, 12 epochs",
    "rscd_seq": {
@@ -1179,7 +1179,7 @@
   {
    "name": "b_repvit_m09",
    "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
-   "license": "CC BY-NC, needs author permission for shipping",
+   "license": "non-commercial training data (CC BY-NC)",
    "trained_on_rscd": true,
    "note": "mixed data, RepViT-M0.9 backbone, 12 epochs",
    "rscd_seq": {
@@ -1266,7 +1266,7 @@
   {
    "name": "s1_student_kd_mixed",
    "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
-   "license": "CC BY-NC, needs author permission for shipping",
+   "license": "non-commercial training data (CC BY-NC)",
    "trained_on_rscd": true,
    "note": "MobileNetV4-Conv-Small student distilled from t1 on mixed data",
    "rscd_seq": {
@@ -1353,7 +1353,7 @@
   {
    "name": "t1_teacher_mixed",
    "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
-   "license": "CC BY-NC, needs author permission for shipping",
+   "license": "non-commercial training data (CC BY-NC)",
    "trained_on_rscd": true,
    "note": "big teacher (EfficientNetV2-S), mixed data; not for the app",
    "rscd_seq": {

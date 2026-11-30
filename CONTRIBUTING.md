@@ -14,3 +14,5 @@ Use a topic branch from `conrad/integration` and open a focused pull request aga
 Nothing may raise a suggested speed, delay a warning, or silence one. Run the identical-warnings replay gate against the same reference inputs before and after changes to storage, data packing, or warning behavior. Report differences, including warning timing and ordering; do not accept them by loosening the gate.
 
 Never commit credentials, private trip data, raw downloads, or generated record databases. Keep app and replay fixtures intact. Check the [source catalog](docs/data-sources/STATES.md) and the [model dataset terms](docs/results/datasets.md) before adding data or models. Report sensitive security issues privately via [SECURITY.md](SECURITY.md).
+
+Project code is licensed under [MIT](LICENSE). The bundled RSCD-trained weights have [separate terms](ios/RydAR/MODEL_NOTICE.md).

@@ -14,11 +14,11 @@ One timm MobileNetV4-Conv-Small trunk (`mobilenetv4_conv_small.e2400_r224_in1k`)
 
 `cant_tell` is on each head. It was not trained, because the set has no non-road crops. The phone does not treat a reading as "not a road."
 
-Images: RSCD (Tsinghua), Mendeley DOI `10.17632/w86hvkrzc5`. The Mendeley and figshare deposits say CC BY 4.0, but the authors' official site (thu-rsxd.com) says RSCD is CC BY-NC, academic research only. This repo follows the authors' site: RSCD is research-only, and a model trained on it needs the authors' written permission before it ships in the app (see `docs/results/surface-dataset-licenses.md`). The 27 folder names already carry the three properties. RSCD has no speed label, so this dataset is not a speed predictor. The million-image RSXD release (CC BY-NC) and StreetSurfaceVis (CC BY-SA) are not used.
+Images: RSCD (Tsinghua), Mendeley DOI `10.17632/w86hvkrzc5`. The Mendeley and figshare deposits say CC BY 4.0, but the authors' official site (thu-rsxd.com) says RSCD is CC BY-NC, academic research only. This repository follows the authors' CC BY-NC designation; see the [model notice](../ios/RydAR/MODEL_NOTICE.md). The 27 folder names already carry the three properties. RSCD has no speed label, so this dataset is not a speed predictor. The million-image RSXD release (CC BY-NC) and StreetSurfaceVis (CC BY-SA) are not used.
 
 ## Split
 
-This is the only trained vision model, so it is the only split.
+The split below is for the earlier fallback model.
 
 - Train: 90% of each of the 27 class folders. Snow and ice stay in, with material and unevenness masked. Gravel and mud stay in, with unevenness masked.
 - Validation: the other 10% of each folder, for early stopping only. Neighboring frames can leak across this cut because the folders do not name the drive. The validation accuracy in `ml/runs/roadsurface.metrics.json` is an early-stopping score. It is not a claim about the model.
@@ -58,7 +58,7 @@ Added after the Beijing-only model above. Nothing here replaces `ios/RydAR/RoadS
 | `ml/fetch_rscd_subset.py` | Downloads a seeded, class-balanced subset of the RSCD train set with HTTP range requests instead of the 6 GB zip. |
 | `ml/check_coreml.py` | Checks a converted package's inputs, outputs, and labels, and on a Mac compares Core ML to PyTorch. |
 
-Dataset licenses (what may go into a free App Store app) are in `docs/results/surface-dataset-licenses.md`. Only RTK is cleared; RSCD is research-only per its authors. Read it before adding a dataset.
+See the [historical dataset review](../docs/results/surface-dataset-licenses.md) and the [current model dataset terms](../docs/results/datasets.md) before adding a dataset.
 
 ### Mac setup (Apple silicon, 16 GB)
 
@@ -109,7 +109,7 @@ python3 ml/ws17/convert.py <checkpoint.pt> RoadSurfaceV2.mlpackage --license "<w
 python3 ml/ws17/check_package.py RoadSurfaceV2.mlpackage <checkpoint.pt> --manifest <test manifest>
 ```
 
-Which model the app uses is a build-time constant: `DashModelChoice.bundled` in `ios/RydAR/DashModelChoice.swift`. `ios/RydAR/RoadSurfaceV2.mlpackage` is the model in use; the cleared-only candidate sits in `ios/DashModels/RoadSurfaceCleared.mlpackage` (outside the app target). `tools/make_cleared_branch.sh` builds and re-syncs the branch `conrad/integration-cleared-model`, which is `conrad/integration` with the constant flipped and the RSCD-trained model files removed. Re-run it after every change to integration.
+Integration bundles `b_repvit_m09` as `ios/RydAR/RoadSurfaceV2.mlpackage` (`DashModelChoice.bundled = .best`). The tag `backup/cleared-model` preserves the cleared-only variant; `tools/make_cleared_branch.sh` regenerates it. See the [model notice](../ios/RydAR/MODEL_NOTICE.md).
 
 ### Your Arkansas video (after you label it with ml/labeling)
 

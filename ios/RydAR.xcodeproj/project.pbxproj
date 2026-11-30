@@ -60,6 +60,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
+				MODEL_NOTICE.md,
 			);
 			target = CA0000000000000000000001 /* RydAR */;
 		};

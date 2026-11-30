@@ -18,6 +18,8 @@
 - [Training, evaluation, and conversion](../ml/README.md)
 - [Dash model comparison](results/dash-model.md), [dataset terms](results/datasets.md), and [camera model credits](camera-model-credits.md)
 
+The project code is under the [MIT license](../LICENSE). The [bundled RSCD-trained camera model weights](../ios/RydAR/MODEL_NOTICE.md) were trained on CC BY-NC data, are non-commercial, and are not covered by MIT.
+
 ## Privacy, security, and release
 
 - [Privacy, Teen mode, and release consistency](privacy/teen-and-release.md)

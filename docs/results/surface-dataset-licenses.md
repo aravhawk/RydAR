@@ -10,7 +10,7 @@ The bar used here is conservative. "Usable" means the license text itself permit
 
 | Dataset | License | Free App Store model OK? | Used in this repo |
 |---|---|---|---|
-| RSCD (all releases), per the authors' official site thu-rsxd.com | CC BY-NC ("only open to academic research, not for any commercial use") | **Research-only.** A model trained on it cannot ship in the app without the authors' written permission | Research experiments only (`rscd` adapter, Kaggle run); the already-shipped model was trained on it, see below |
+| RSCD (all releases), per the authors' official site thu-rsxd.com | CC BY-NC ("only open to academic research, not for any commercial use") | **Research-only.** The authors limit use of the dataset to non-commercial research | Training and evaluation, including the earlier fallback and current integration default |
 | RTK (Road Traversing Knowledge), Brazil | CC BY 4.0 (Mendeley) | **Usable** with attribution; the LAPIX page states no license of its own | Yes (`rtk` adapter) |
 | BDD100K | Berkeley BAIR Commons custom license | **Research-only**, commercial only for BDD/BAIR Commons members | No |
 | Mapillary Vistas (v1.2, v2.0) | CC BY-NC-SA 4.0 per secondary sources; first-party page not readable from this machine | **Research-only** (unverified at source) | No |
@@ -32,9 +32,9 @@ Datasets with no road-surface labels (BDD100K weather tags, Cityscapes, ACDC, Da
 
 ### RSCD (Tsinghua University, State Key Laboratory of Automotive Safety and Energy), all releases
 - **Authoritative source: the authors' own site, https://thu-rsxd.com/ (the RSXD home page, which lists RSCD as part of RSXD).** Verbatim: "The RSXD (including RSCD and RSRD) is licensed under the permissive CC BY-NC. The datasets are released based on the resources of Tsinghua University, who possesses the complete copy right. The RSXD is only open to academic research, not for any commercial use." The dataset's own page, https://thu-rsxd.com/rscd/, carries no separate license and points to the same site.
-- **Ruling: research-only.** Do not ship, or distribute with the app, any model trained on RSCD unless the authors grant commercial permission in writing. Contact on the paper: Yintao Wei, weiyt@tsinghua.edu.cn. Attribution required for research use: cite Zhao, He, Lv, Min, Wei, "A Comprehensive Implementation of Road Surface Classification for Vehicle Driving Assistance: Dataset, Models, and Deployment", IEEE T-ITS 24(8), 2023, doi 10.1109/TITS.2023.3264588, and the Data in Brief article (doi 10.1016/j.dib.2022.108483).
+- **Publisher terms: non-commercial research.** Author permission was requested on 2026-11-29; no reply has been confirmed. Contact on the paper: Yintao Wei, weiyt@tsinghua.edu.cn. Attribution required for research use: cite Zhao, He, Lv, Min, Wei, "A Comprehensive Implementation of Road Surface Classification for Vehicle Driving Assistance: Dataset, Models, and Deployment", IEEE T-ITS 24(8), 2023, doi 10.1109/TITS.2023.3264588, and the Data in Brief article (doi 10.1016/j.dib.2022.108483).
 - For the record, other copies of the same data carry other labels: the authors' 2022 Mendeley and figshare deposits of the 370k release say CC BY 4.0 (the Data in Brief article itself is CC BY, which covers the article text); the Kaggle mirror says CC BY-NC 4.0; the old GitHub page says MIT. These are not relied on.
-- Use in this repo: RSCD is used only for research experiments (training and measuring on Kaggle, docs/results/surface-model.md). The `rscd` adapter in `ml/datasets.py` is marked research-only for that reason.
+- Use in this repo: RSCD is used for the [training experiments](surface-model.md) and in both camera model packages on integration. The `rscd` adapter in `ml/datasets.py` is marked research-only for that reason.
 
 ### RTK, Road Traversing Knowledge (UFSC, Brazil)
 - Source: https://data.mendeley.com/datasets/hssswvmjwf , licence line: "CC BY 4.0". 701 images (352x288), 12 segmentation classes including roadAsphalt, roadPaved, roadUnpaved, captured "in good weather and daylight conditions" in Santa Catarina.
@@ -83,7 +83,7 @@ Datasets with no road-surface labels (BDD100K weather tags, Cityscapes, ACDC, Da
 - Kaggle road-surface uploads (e.g. RDD2022 mirror, "Road Surface Recognition Dataset", DatasetJalan, PVS): each uploader sets its own license and many are re-uploads. I did not clear any of them. **Unclear.** The Kaggle RSCD mirror shows how a mirror can disagree with the original.
 
 ## What this means
-- **Only RTK is cleared for the app**, and it is tiny (701 daytime images, material only). Everything else useful is research-only or unclear.
-- **The shipped `RoadSurface.mlpackage` was trained on RSCD**, which the authors' site restricts to academic research. Before an App Store release the project must do one of: get written commercial permission from the RSCD authors (weiyt@tsinghua.edu.cn), retrain on data it has the right to use (its own labeled Arkansas video is the cleanest source, see ml/labeling/; RoadSaW/RoadSC from VISCODA can be licensed commercially on request), or ship without the learned model. `ml/README.md` and the `convert_coreml.py` model description still cite RSCD as CC BY 4.0; those sentences are corrected in this PR.
+- Of the candidates assessed in this earlier review, RTK was cleared. See the [later provenance review](datasets.md) for all five cleared datasets used by the current model.
+- Both models bundled on integration use RSCD training data. See the [model notice](../../ios/RydAR/MODEL_NOTICE.md) for the dataset terms and cleared-only backup.
 - RSCD stays in this repo as a research dataset: the Kaggle training and the measurements in docs/results/surface-model.md use it, and say so.
 - Adding a dataset means writing an adapter and first putting a row in this file. Do not point `--dataset` at a research-only set when the checkpoint is meant for the app.
