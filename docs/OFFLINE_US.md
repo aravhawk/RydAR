@@ -1,8 +1,8 @@
 # Offline US: the whole country inside the app, no downloads
 
-Flag **off** by default. With it on, RydAR reads every state from one bundled file (`us.rydu`, format RYDU) instead of the
-bundled Arkansas data plus downloaded state packs. Measured results: `docs/results/ws11-offline-us.md`. Format and
-rebuild: `tools/rydu/README.md`.
+Flag **off** by default. With it on, RydAR reads 49 states and DC from `us.rydu` and keeps Arkansas on the unchanged
+bundled store. No state-pack downloads are needed in this mode. Measured conflated-build results:
+`docs/results/ws11-conflated-national.md`. Format: `tools/rydu/README.md`.
 
 ## The flag
 
@@ -18,14 +18,14 @@ Off is the app as it was: nothing in this branch changes behavior until the flag
 
 `BundledCurveStore.open` (`CompactCurveStore.swift`) is the one place that picks the road file:
 
-1. flag `rydar.offlineUS` on and `us.rydu` in the bundle: `RydUStore`. It already holds every state, so installed state
-   packs are not added to it (`MultiStateCurveStore` is not used);
+1. flag `rydar.offlineUS` on and `us.rydu` in the bundle: a composite of the Arkansas store and `RydUStore`. Warning
+   lookups use one store at a time. Installed state packs and the experimental Arkansas overlay are not added;
 2. else the compact Arkansas file when `rydar.compactCurves` is on;
 3. else the SQLite file, plus state packs when `rydar.multiStateCoverage` is on. Unchanged.
 
 If the flag is on but the file is missing or unreadable, the app falls through to 2 and 3 (it never opens with no data). One question decides the rest of the app: `OfflineUSFlag.isActive` (flag on and a readable file in the bundle). It gates the coverage outline, the US-wide copy, and hides the state-pack controls, the Home download prompt and the manifest refresh.
 The coverage gate (`AppCoverage.current`) and the copy (`CoverageCopy`: "Outside coverage", "All coverage") use the outlines stored
-in `us.rydu` and the US-wide wording while the flag is on and the file is present.
+in `us.rydu` plus the bundled Arkansas outline, and use the US-wide wording while the flag is on and the file is present.
 
 The file is bundled as a resource named `us.rydu` (`RydUStore.bundleURL`). It is git-ignored: build it with
 `tools/rydu/build_us.py` (about 3 minutes) and add it to the app target before an archive. The reader memory-maps the
@@ -51,31 +51,38 @@ file, so the size costs disk, not memory.
   curves over 511 degrees use an escape.
 - **Marker.** The map pin position is an 8 bit fraction of the path length. It is used only for the pin (the engine uses
   the polyline). Measured displacement against the reference is in the results file; it is the same coding RYDC uses.
-- **Arkansas.** In `us.rydu` Arkansas comes from OpenStreetMap like every other state (WS3), not from the Arkansas GIS
-  Office file the app bundles today. The comparisons are against the same OSM data stored losslessly. Replacing the GIS
-  data by OSM data in Arkansas is a separate decision.
-- **Order of co-located curves.** The store returns nearby curves in map order, SQLite in row order. In 5 of 24,000
-  synthetic drives that changes only the order of the completed-pass list inside one update; the same curves complete,
-  no spoken warning, focus curve or notice differs.
+- **Arkansas.** Keep the 153,309 shipped warnable curves and legacy history. The experimental overlay still silenced at
+  least one approach for 295 curves after a 60 m exclusion, so it stays off. A hypothetical exact-ID/off-grid escape
+  payload adds 1,777,714 bytes; it was measured but not shipped.
+- **Lookup order.** A Washington dry-run warning went missing because RYDU returned block order and SQLite returned
+  bounding-box index order. The RYDU lookup now sorts by those bounding-box fields. The exact drive warns at the
+  same fix and speed, and the final replay gave identical 20/20 GPX, 42,141/42,141 synthetic, and 21,693/21,693
+  jittered warnings, with identical focus, notices and ordered passes.
+- **Source gate.** Use the licensed variants, not the evaluation artifact. The
+  [licensing table](https://github.com/aravhawk/RydAR/blob/f589466/docs/results/ws10-app-licensing.md) documents
+  exclusions, including evaluation-only VDOT/ODU inputs. The [provenance table](https://github.com/aravhawk/RydAR/blob/f589466/docs/results/ws10-national-provenance.md)
+  marks retained input road length, not warning recall. Attribution and applicable share-alike duties remain.
 - **Download size.** Not measured; see Size limits below.
 
 ## Bundling us_exact.rydu for a TestFlight build
 
-The file is 129,831,367 bytes and git-ignored, so it never travels with a checkout. Four steps, no signing change.
+The licensed file is 197,717,693 bytes (10,339,070 curves, 19.12 B/curve), 30.55× smaller than its lossless SQLite
+reference and 7.74% above the earlier modeled floor. It is git-ignored and never travels with a checkout.
 
 **1. Get the file.** Either build it or copy the one built for this PR.
 
-- Build (needs the 51 per-state record files from `tools/osm`, about 10 GB, and Swift 5.9+; about 3 minutes):
+- Build from 50 selected, license-gated WS10 SQLite files and their stats. Name them `<ST>.sqlite` and
+  `<ST>.stats.json`, substituting the licensed variant wherever necessary. Omit Arkansas from both input records
+  and the coverage manifest's `packs` list. For this run the incremental pack/verify took 93 s:
   ```
   cd tools/replay && swift build -c release --product rydu-build && cd ../..
-  python3 tools/rydu/build_us.py --records <dir with the 51 <ST>.sqlite and <ST>.stats.json> --work /tmp/rydu-work \
+  python3 tools/rydu/build_us.py --records <licensed-records-dir> --coverage <coverage-without-AR.json> --work /tmp/rydu-work \
       --out ios/RydAR/us.rydu --exact-radius --builder tools/replay/.build/release/rydu-build
   ```
-  It ends with "verify: 0 of 6734177 curves differ" (it decodes every block it wrote and compares every curve). Use
-  `--exact-radius`: without it the file is the 93 MB variant that flipped one warning in 24,000 synthetic drives.
-- Or copy the finished file from the Capy machine of this thread (`~/.capy/work/ws11/us_exact.rydu`). Check it:
-  `sha256sum us_exact.rydu` must print `f52e53050c2b41245a58ccb071dc7f74ee62b3309e80a2e66020e68cfdc17c04` (built from the
-  Geofabrik extracts of 2026-11-29).
+  The measured build ended with "verify: 0 of 10339070 curves differ". Use `--exact-radius`; lossy radius made a
+  warning differ in earlier testing and is not a release fallback.
+- Or copy the licensed artifact from the build machine (`~/.capy/work/ws10b/national/us_exact.rydu`). Its SHA-256 is
+  `d928ca8ed16a751e18a4a6f7cdfe90dc16f2cc056193f9dc2e87ed0dab2af617`.
 
 **2. Place it.** Save it as `ios/RydAR/us.rydu`, next to `curves.sqlite`. The `RydAR` folder is a file-system synchronized group
 in the Xcode project (`PBXFileSystemSynchronizedRootGroup`, only `Info.plist` is excluded), the same mechanism that already ships
@@ -87,8 +94,8 @@ If Xcode does not list it, drag the file onto the RydAR target and tick "RydAR" 
 
 **3. Switch it on.** The flag is one constant, `OfflineUSFlag.defaultEnabled` in `ios/RydAR/RydUStore.swift`: set it to `true`.
 With it on and the file in the bundle (`OfflineUSFlag.isActive`):
-- `BundledCurveStore.open` returns `RydUStore` (state packs are not added to it);
-- `AppCoverage.current` is the outline stored in the file; the copy switches to the US-wide wording (`CoverageCopy`);
+- `BundledCurveStore.open` preserves the Arkansas store alongside RYDU (state packs are not added);
+- `AppCoverage.current` combines the file and Arkansas outlines; the copy switches to the US-wide wording (`CoverageCopy`);
 - the Settings Road data pack controls, the Home "download this state" prompt and the manifest refresh stay off, the
   OpenStreetMap attribution link stays on.
 
@@ -101,21 +108,19 @@ the built iPhone page and `docs/app-store-copy.md` must all say so, or the web j
 "Arkansas only" for a build that covers the country). For a TestFlight build, change those lines in the same commit, or keep
 the constant `false` and use the scheme argument above on test devices.
 
-The US file replaces the bundled Arkansas data while the flag is on. `curves.sqlite` stays in the bundle (it is the fallback when
-the flag is off); remove it from `ios/RydAR/` in a release build once the flag ships on, to save about 33 MB of download.
+Keep `curves.sqlite` in the bundle. It serves Arkansas in offline mode and is also the fallback when the flag is off.
+Both nationwide flags remain off by default. State-pack hosting is separate and is not configured here.
 
 ### Size limits
 
 The 200 MB figure in Apple's documentation is the over-the-air download limit and applies to the **compressed download size** of
 a device variant, which App Store Connect shows per build (https://developer.apple.com/help/app-store-connect/manage-builds/view-builds-and-metadata/;
 a variant above it gets a warning icon and an email). It is not the size of the files on disk, and it is not measured here:
-CI builds an unsigned simulator app, so there is no thinned, compressed variant to measure. What is measured: `us_exact.rydu` is
-129,831,367 bytes and gzip -6 shrinks it by 0.4% (129,366,587), so it adds about 129 MB to the download; `curves.sqlite` is
-92,467,200 bytes and gzips to 33,119,267. The rest of the app is not measured. Read the real number in App Store Connect (Builds,
+CI builds an unsigned simulator app, so there is no thinned, compressed variant to measure. The RYDU alone is 197,717,693
+bytes on disk, before the unchanged Arkansas data or app resources. Read the real number in App Store Connect (Builds,
 the build's App File Sizes table) on the first TestFlight upload. The uncompressed limit is 4 GB for iOS
 (https://developer.apple.com/help/app-store-connect/reference/app-uploads/maximum-build-file-sizes/), far above this file.
-If the download size is over 200 MB, the 93 MB variant (`build_us.py` without `--exact-radius`) is the fallback, with the one
-flipped warning in 24,000 synthetic drives documented in `docs/results/ws11-offline-us.md`.
+If the download size is over 200 MB, measure a packaging alternative without weakening the identical-warning gate.
 
 ## Known limits
 
