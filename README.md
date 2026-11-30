@@ -69,8 +69,8 @@ Engineering results, each with the command that reproduces it, are in [docs/CONR
 
 ## License
 
-RydAR is open source under the [MIT license](LICENSE), Copyright (c) 2026 Arav Jain, Aarush Divakarla, and Heram Nagabhairu. The bundled RSCD-trained camera model weights are trained on CC BY-NC data, are non-commercial, and are not covered by the MIT license; see [ios/RydAR/MODEL_NOTICE.md](ios/RydAR/MODEL_NOTICE.md).
+RydAR is open source under the [MIT license](LICENSE), Copyright (c) 2026 Arav Jain, Heram Nagabhairu, and Aarush Divakarla. The bundled RSCD-trained camera model weights are trained on CC BY-NC data, are non-commercial, and are not covered by the MIT license; see [ios/RydAR/MODEL_NOTICE.md](ios/RydAR/MODEL_NOTICE.md).
 
 ## Team
 
-RydAR is built by Arav Jain ([@aravhawk](https://github.com/aravhawk)), Aarush Divakarla, and Heram Nagabhairu. To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as described in [SECURITY.md](SECURITY.md).
+RydAR is built by Arav Jain ([@aravhawk](https://github.com/aravhawk)), Heram Nagabhairu, and Aarush Divakarla. To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as described in [SECURITY.md](SECURITY.md).
