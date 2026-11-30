@@ -21,7 +21,7 @@ final class AudioAndLifecycleUITests: RydARUITestCase {
         startAdultTrip()
         HostAgent.call("/location/start", ["route": "old-wire-approach", "speed": "10"])
         for _ in 0..<20 where fixCount() < 2 { pause(1) }
-        tap("uiTest-audioUnavailable")
+        press("uiTest-audioUnavailable")
         let banner = require("audioBanner", timeout: 15)
         XCTAssertTrue(banner.label.contains("Audio unavailable"), "Banner said: \(banner.label)")
         XCTAssertTrue(banner.label.contains("Slow to 11 mph"), "The banner should carry the warning itself: \(banner.label)")
@@ -38,11 +38,11 @@ final class AudioAndLifecycleUITests: RydARUITestCase {
             if before >= 3 { break }
         }
         XCTAssertGreaterThanOrEqual(before, 3, "No fixes reached the trip")
-        tap("uiTest-interruptBegan")
+        press("uiTest-interruptBegan")
         pause(1)
-        tap("uiTest-interruptEnded")
+        press("uiTest-interruptEnded")
         pause(1)
-        tap("uiTest-routeLost")
+        press("uiTest-routeLost")
         pause(6)
         XCTAssertTrue(el("pauseTrip").waitForExistence(timeout: 10),
                       "The trip ended after an audio interruption or route loss. Header: \(el("driveHeader").exists ? el("driveHeader").label : "none"). Screen: \(app.debugDescription.prefix(1500))")

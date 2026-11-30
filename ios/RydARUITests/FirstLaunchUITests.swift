@@ -17,7 +17,8 @@ final class FirstLaunchUITests: RydARUITestCase {
         let units = require("onboardingUnits")
         scrollIntoView(units)
         units.buttons["km/h"].tap()
-        XCTAssertTrue(units.buttons["km/h"].isSelected, "km/h was not selected")
+        expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: units.buttons["km/h"])
+        waitForExpectations(timeout: 8)
 
         tap("tread-Not sure")
         snap("first-launch-onboarding-bottom")

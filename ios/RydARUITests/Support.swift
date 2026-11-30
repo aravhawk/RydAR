@@ -170,6 +170,13 @@ class RydARUITestCase: XCTestCase {
         }
     }
 
+    /// Taps the middle of an element without scrolling. The test overlay buttons sit at the bottom edge and are never
+    /// "hittable", so scrollIntoView would swipe the drive screen over and over, which can land on Pause.
+    func press(_ identifier: String) {
+        let element = require(identifier, timeout: 15)
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
     /// Flips a switch by tapping its trailing edge. The middle of a settings row is the label, which does not toggle.
     func flip(_ identifier: String) {
         let element = el(identifier)

@@ -37,6 +37,13 @@ enum UITestHook {
         #endif
     }
 
+    /// A line for the CI log when something outside the engine fails quietly, such as a state pack manifest fetch.
+    static func diagnostic(_ text: String) {
+        #if DEBUG
+        UITestProbe.shared.noteDiagnostic(text)
+        #endif
+    }
+
     /// Every fix the engine handled during a trip.
     static func handled(_ update: TripUpdate, curve: Curve?) {
         #if DEBUG
@@ -207,6 +214,15 @@ final class UITestProbe: ObservableObject {
         var event: [String: Any] = [:]
         event["type"] = "notice"
         event["line"] = line
+        event["t"] = elapsed()
+        append(event)
+    }
+
+    func noteDiagnostic(_ text: String) {
+        guard UITestSupport.isOn else { return }
+        var event: [String: Any] = [:]
+        event["type"] = "diagnostic"
+        event["line"] = text
         event["t"] = elapsed()
         append(event)
     }

@@ -42,13 +42,21 @@ final class StatePackController: ObservableObject {
 
     /// Fetches the manifest. Without a configured URL, or with the flag off, it does nothing.
     func refresh() async {
-        guard MultiStateFlag.isEnabled(defaults), !OfflineUSFlag.isActive(defaults), let store else { return }
+        guard MultiStateFlag.isEnabled(defaults), !OfflineUSFlag.isActive(defaults), let store else {
+            UITestHook.diagnostic("state pack refresh skipped: multiState \(MultiStateFlag.isEnabled(defaults)), offlineUS \(OfflineUSFlag.isActive(defaults)), store \(self.store != nil)")
+            return
+        }
         installed = store.installed()
-        guard manifestURL != nil else { return }
+        guard manifestURL != nil else {
+            UITestHook.diagnostic("state pack refresh skipped: no manifest URL")
+            return
+        }
         do {
             manifest = try await manager(store).fetchManifest()
             message = nil
+            UITestHook.diagnostic("state pack manifest loaded: \(manifest?.packs.count ?? 0) packs from \(manifestURL?.absoluteString ?? "")")
         } catch {
+            UITestHook.diagnostic("state pack manifest fetch failed: \(error)")
             message = "Couldn't reach the road data list. Try again when you're online."
         }
     }
