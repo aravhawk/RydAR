@@ -100,7 +100,9 @@ final class DriveReplayUITests: RydARUITestCase {
 
     func finishTrip() {
         if el("pauseTrip").exists {
-            tap("pauseTrip")
+            if !el("endTrip").exists {
+                tap("pauseTrip")
+            }
             tap("endTrip")
             tap("debriefDone", timeout: 30)
         }

@@ -124,15 +124,15 @@ class RydARUITestCase: XCTestCase {
     func reveal(_ identifier: String, timeout: TimeInterval = 30, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let element = el(identifier)
         var swipes = 0
-        while !element.exists && swipes < 10 {
+        while !element.exists && swipes < 24 {
             if element.waitForExistence(timeout: swipes == 0 ? 3 : 0.5) { break }
-            app.swipeUp()
+            scrollPage(up: true)
             swipes += 1
         }
         swipes = 0
         while !element.exists && swipes < 14 {
             if element.waitForExistence(timeout: 0.5) { break }
-            app.swipeDown()
+            scrollPage(up: false)
             swipes += 1
         }
         if !element.exists { return require(identifier, timeout: timeout, file: file, line: line) }
@@ -171,8 +171,21 @@ class RydARUITestCase: XCTestCase {
     func scrollIntoView(_ element: XCUIElement, attempts: Int = 14) {
         var tries = 0
         while !element.isHittable && tries < attempts {
-            app.swipeUp()
+            scrollPage(up: true)
             tries += 1
+        }
+    }
+
+    private func scrollPage(up: Bool) {
+        let collection = app.collectionViews.firstMatch
+        let scroll = app.scrollViews.firstMatch
+        let viewport = collection.exists ? collection : (scroll.exists ? scroll : app)
+        let top = viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+        let bottom = viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.70))
+        if up {
+            bottom.press(forDuration: 0.05, thenDragTo: top)
+        } else {
+            top.press(forDuration: 0.05, thenDragTo: bottom)
         }
     }
 
@@ -185,7 +198,7 @@ class RydARUITestCase: XCTestCase {
     }
 
     func scrollToTop() {
-        for _ in 0..<6 { app.swipeDown() }
+        for _ in 0..<6 { scrollPage(up: false) }
     }
 
     /// The onboarding location step. The system prompt can already be up when the screen appears, so answer it first.

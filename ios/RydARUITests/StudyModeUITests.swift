@@ -30,6 +30,7 @@ final class StudyModeUITests: RydARUITestCase {
         try XCTSkipUnless(Env.study, "STUDY_ENABLED is not set for this build")
         openSettings()
         reveal("studyMode")
+        XCTAssertTrue(el("studyMode").isEnabled, "The app disabled Pilot study mode; check the simulator study store")
         pause(1)
         flip("studyMode")
         var attempts = ["edge"]
