@@ -100,6 +100,8 @@ class CoreMLRef:
                     out = out * args["gamma"].float()
                 if args.get("beta") is not None:
                     out = out + args["beta"].float()
+            elif kind == "sigmoid":
+                out = torch.sigmoid(args["x"])
             elif kind == "gelu":
                 mode = str(args.get("mode", "EXACT"))
                 out = F.gelu(args["x"], approximate="tanh" if mode == "TANH_APPROXIMATION" else "none")
