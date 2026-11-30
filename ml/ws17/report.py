@@ -168,13 +168,13 @@ def main() -> int:
     md.append("| Variant | Data | License status | RSCD seq (mat/fric/uneven) | Cleared sets (mean of 6) | Score | Worst SYNTHETIC condition (mat/fric/uneven, RSCD seq) | Params M | Core ML MB | CPU ms (1 thread) |")
     md.append("|---|---|---|---|---|---|---|---|---|---|")
     for r in rows:
-        back = (r["_entry"].get("backbone") or "")
+        back = r["_entry"].get("backbone") or ("mobilenetv4_conv_small.e2400_r224_in1k" if r["name"] in BASELINES else "")
         c = cost.get(back, {})
         r["cost"] = c
         s = r["synthetic"]
         worst = "n/a" if not s else " / ".join(f"{s[h]['worst']:.2f}" for h in ("material", "friction", "uneven"))
         seq = " / ".join(f3(r["rscd_seq"][h]) for h in ("material", "friction", "uneven"))
-        md.append(f"| {r['name']} | {r['data']} | {r['license']} | {seq} | {f3(r['score_cleared'])} | {f3(r['score'])} | {worst} | {r['params_m'] if r['params_m'] is None else round(r['params_m'], 2)} | {c.get('coreml_fp16_mb', 'n/a')} | {c.get('cpu_ms_1thread_median', 'n/a')} |")
+        md.append(f"| {r['name']} | {r['data']} | {r['license']} | {seq} | {f3(r['score_cleared'])} | {f3(r['score'])} | {worst} | {c.get('params_m', 'n/a') if r['params_m'] is None else round(r['params_m'], 2)} | {c.get('coreml_fp16_mb', 'n/a')} | {c.get('cpu_ms_1thread_median', 'n/a')} |")
     md.append("")
     md.append("### Table 4: the classes the app acts on (recall)\n")
     md.append("| Variant | water (seq) | water (days) | snow/ice (days) | severe (seq) | unpaved RTK held-out | unpaved RTK-Q | unpaved Seasons | unpaved Loudoun |")
