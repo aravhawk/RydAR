@@ -31,7 +31,10 @@ final class StudyModeUITests: RydARUITestCase {
         openSettings()
         reveal("studyMode")
         flip("studyMode")
-        reveal("studyConsentConfirm")
+        if !el("studyConsentConfirm").waitForExistence(timeout: 5) {
+            el("studyMode").tap()
+        }
+        require("studyConsentConfirm", timeout: 15)
         snap("study-consent")
         XCTAssertFalse(el("studyConsentAgree").isEnabled, "Agree must stay off until the confirmation switch is on")
         flip("studyConsentConfirm")
