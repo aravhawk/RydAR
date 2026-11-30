@@ -12,6 +12,16 @@ enum DashModelChoice: String, CaseIterable {
     static let bundled: DashModelChoice = .best
 
     var trainedOnRSCD: Bool { self == .best }
+
+    /// The network the bundled model is built on (see ml/ws17 and docs/results/ws17-dash-model.md).
+    var backbone: DashCredit {
+        switch self {
+        case .best:
+            return DashCredit(id: "repvit", name: "RepViT-M0.9 (timm weights, Apache 2.0)", terms: "Wang et al., RepViT: Revisiting Mobile CNN From ViT Perspective, CVPR 2024.", url: URL(string: "https://huggingface.co/timm/repvit_m0_9.dist_450e_in1k")!)
+        case .clearedOnly:
+            return DashCredit(id: "mobilenetv4", name: "MobileNetV4-Conv-Small (timm weights, Apache 2.0)", terms: "Qin et al., MobileNetV4: Universal Models for the Mobile Ecosystem, ECCV 2024.", url: URL(string: "https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k")!)
+        }
+    }
 }
 
 struct DashCredit: Equatable, Identifiable {
@@ -40,6 +50,7 @@ enum DashCredits {
             DashCredit(id: "seasons", name: "Unpaved and Paved Road Surface with Seasons", terms: "Bhutad and Patil. CC BY 4.0.", url: URL(string: "https://data.mendeley.com/datasets/tj2m7zz4rg")!),
             DashCredit(id: "loudoun", name: "Gravel Roads of Loudoun County, Virginia", terms: "Kroeker. MIT license.", url: URL(string: "https://www.kaggle.com/datasets/goldfinch/cycling-images")!),
             DashCredit(id: "weather", name: "Weather Adverse Road Defect", terms: "Pareja Prieto. Apache 2.0 license.", url: URL(string: "https://www.kaggle.com/datasets/lauraparejaprieto/weather-adverse-road-defect-semantic-segmentation")!),
+            choice.backbone,
         ]
         return list
     }

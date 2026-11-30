@@ -58,7 +58,7 @@ final class DashAbstainTests: XCTestCase {
         let cleared = DashCredits.entries(for: .clearedOnly).map(\.id)
         XCTAssertTrue(best.contains("rscd"))
         XCTAssertFalse(cleared.contains("rscd"))
-        XCTAssertEqual(Set(best).subtracting(["rscd"]), Set(cleared))
+        XCTAssertEqual(Set(best).subtracting(["rscd", DashModelChoice.best.backbone.id]), Set(cleared).subtracting([DashModelChoice.clearedOnly.backbone.id]))
         XCTAssertTrue(DashCredits.entries(for: .best).first { $0.id == "rscd" }!.terms.contains("10.1109/TITS.2023.3264588"))
         XCTAssertEqual(DashModelChoice.bundled.trainedOnRSCD, DashCredits.entries().contains { $0.id == "rscd" })
     }
