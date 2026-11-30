@@ -89,7 +89,7 @@ final class DashModelParityTests: XCTestCase {
                 millis.append(Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000)
             }
             millis.sort()
-            print("DASH_MODEL_LATENCY \(DashModelChoice.bundled.rawValue) units=\(label) median_ms=\(String(format: "%.2f", millis[15])) p90_ms=\(String(format: "%.2f", millis[27]))")
+            print("RYDAR-PERF DASH_MODEL_LATENCY \(DashModelChoice.bundled.rawValue) units=\(label) median_ms=\(String(format: "%.2f", millis[15])) p90_ms=\(String(format: "%.2f", millis[27]))")
             XCTAssertLessThan(millis[15], 200, "one prediction must fit well inside the 5 frames per second budget")
         }
     }
