@@ -110,7 +110,7 @@ def pipeline(code: str, do_validate: bool, force: bool, keep_raw: bool, do_pack:
     flags["single_source_warnable"] = single_warnable
     single_summary = REPO / "data" / "sources" / "results-single" / f"{code}.json"
     summary = {"state": code, "build": stats, "flags": flags, "pack": json.loads(pack_meta.read_text()) if pack_meta.exists() and pack_fresh else None,
-               
+
                "validation": json.loads(result_path.read_text()) if result_path.exists() else None,
                "single_source": json.loads(single_summary.read_text()) if single_summary.exists() else None,
                "stages": json.loads((W10 / "state" / f"{code}.json").read_text())}
