@@ -4,7 +4,7 @@
 
 The bundled RSCD-trained camera model weights are non-commercial and are not covered by the repository's [MIT license](../../LICENSE).
 
-Credit: Zhao et al., *IEEE Transactions on Intelligent Transportation Systems*, 2023, DOI [10.1109/TITS.2023.3264588](https://doi.org/10.1109/TITS.2023.3264588). Author permission was requested on 2026-11-29; no reply has been confirmed.
+Credit: Zhao et al., *IEEE Transactions on Intelligent Transportation Systems*, 2023, DOI [10.1109/TITS.2023.3264588](https://doi.org/10.1109/TITS.2023.3264588). The dataset author gave permission on 2026-12-01 for the free RydAR app. That permission does not cover commercial use.
 
 The default model also uses these datasets:
 

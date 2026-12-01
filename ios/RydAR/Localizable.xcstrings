@@ -2880,6 +2880,17 @@
         }
       }
     },
+    "The RSCD weights are CC BY-NC, for non-commercial use. The dataset author gave permission on 2026-12-01 for the free RydAR app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los pesos de RSCD son CC BY-NC, para uso no comercial. El autor del conjunto de datos dio permiso el 2026-12-01 para la app gratuita RydAR."
+          }
+        }
+      }
+    },
     "Suggested range %@": {
       "extractionState": "manual",
       "localizations": {

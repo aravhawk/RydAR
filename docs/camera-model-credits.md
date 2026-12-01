@@ -14,4 +14,4 @@ Credits for Settings → About → Camera model credits on integration, which bu
 
 The Settings, About, Camera model credits screen (`DashCreditsScreen`) already shows these from `DashCredits`; the RSCD entry appears only when `DashModelChoice.bundled` is `.best`.
 
-RSCD is CC BY-NC according to the authors' site. Author permission was requested 2026-11-29; no reply yet. See the [model notice](../ios/RydAR/MODEL_NOTICE.md) and [dataset provenance](results/datasets.md).
+RSCD is CC BY-NC according to the authors' site, so the weights are non-commercial. The dataset author gave permission on 2026-12-01 for the free RydAR app; that permission does not cover commercial use. The app (Settings, About, Camera model credits, English and Spanish) and the how-it-works page on the website say this. See the [model notice](../ios/RydAR/MODEL_NOTICE.md) and [dataset provenance](results/datasets.md).
