@@ -4,7 +4,7 @@ This is an unsigned simulator test. It does not measure an iPhone's battery, hea
 
 ## Repository soak (hosted workload)
 
-The manual `soak-2h` job in [conrad-temp-macos-ui.yml](../../.github/workflows/conrad-temp-macos-ui.yml) repeats Old Wire Road. It uses `vmmap -summary`, `ps` and `lsof` to capture the simulator process. The hosted job's route and sampler differ from the Mac run below.
+The manual `soak-2h` job in [conrad-temp-macos-ui.yml](https://github.com/aravhawk/RydAR/blob/conrad/integration/.github/workflows/conrad-temp-macos-ui.yml) repeats Old Wire Road. It uses `vmmap -summary`, `ps` and `lsof` to capture the simulator process. The hosted job's route and sampler differ from the Mac run below.
 
 ```sh
 UDID=<dedicated-simulator-id>

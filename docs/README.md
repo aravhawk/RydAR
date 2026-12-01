@@ -35,6 +35,7 @@ The project code is under the [MIT license](../LICENSE). The [bundled RSCD-train
 
 ## Maintainers
 
+- [v2.0.0 release runbook](maintainers/release-runbook-v2.md)
 - [v2.0.0 release readiness](maintainers/release-readiness-v2.md)
 - [Run the Release simulator soak](maintainers/release-soak-v2.md)
 - [Mac and iPhone checklist](maintainers/mac-checklist.md) and [App Store checklist](maintainers/app-store-checklist.md)
