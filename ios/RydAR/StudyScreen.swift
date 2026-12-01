@@ -75,7 +75,19 @@ struct StudyConsentView: View {
     }
 }
 
-private struct StudyExportFile: Identifiable {
+enum StudySheet: Identifiable {
+    case consent
+    case export(StudyExportFile)
+
+    var id: String {
+        switch self {
+        case .consent: return "consent"
+        case .export(let file): return "export-\(file.id.absoluteString)"
+        }
+    }
+}
+
+struct StudyExportFile: Identifiable {
     let url: URL
     var id: URL { url }
 }
@@ -94,9 +106,8 @@ private struct StudyShareSheet: UIViewControllerRepresentable {
 struct StudySettingsSection: View {
     @AppStorage(StudySettings.enabledKey) private var enabled = false
     @AppStorage(StudySettings.modeKey) private var modeRaw = StudyAssignmentMode.randomized.rawValue
-    @State private var showConsent = false
+    @State private var sheet: StudySheet?
     @State private var showDelete = false
-    @State private var exportFile: StudyExportFile?
     @State private var passCount = 0
     @State private var errorMessage: String?
 
@@ -113,23 +124,27 @@ struct StudySettingsSection: View {
                     } else if settings.hasConsented {
                         enabled = true
                     } else {
-                        showConsent = true
+                        sheet = .consent
                     }
                 }
             ))
             .disabled(store == nil)
             .accessibilityIdentifier("studyMode")
-            .sheet(isPresented: $showConsent) {
-                StudyConsentView(
-                    onAgree: {
-                        settings.agree()
-                        enabled = true
-                        showConsent = false
-                    },
-                    onCancel: { showConsent = false }
-                )
+            .sheet(item: $sheet) { sheet in
+                switch sheet {
+                case .consent:
+                    StudyConsentView(
+                        onAgree: {
+                            settings.agree()
+                            enabled = true
+                            self.sheet = nil
+                        },
+                        onCancel: { self.sheet = nil }
+                    )
+                case .export(let file):
+                    StudyShareSheet(url: file.url)
+                }
             }
-            .sheet(item: $exportFile) { file in StudyShareSheet(url: file.url) }
             .alert("Delete study data?", isPresented: $showDelete) {
                 Button("Delete", role: .destructive) { deleteAll() }
                 Button("Cancel", role: .cancel) {}
@@ -177,7 +192,7 @@ struct StudySettingsSection: View {
     private func export() {
         do {
             guard let store else { return }
-            exportFile = StudyExportFile(url: try store.exportCSV())
+            sheet = .export(StudyExportFile(url: try store.exportCSV()))
         } catch {
             errorMessage = error.localizedDescription
         }
