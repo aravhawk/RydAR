@@ -65,11 +65,11 @@ Engineering results, each with the command that reproduces it, are in [docs/CONR
 
 - **Arkansas:** [Arkansas GIS Office](https://gis.arkansas.gov/) road centerlines.
 - **Other states:** [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL, via Geofabrik extracts), US Census Bureau TIGER/Line roads, and the FHWA Highway Performance Monitoring System. Where a state publishes road data under terms that allow it, the nationwide build uses it as well; the per-state sources and the ones excluded for license reasons are listed in [docs/results/app-licensing.md](docs/results/app-licensing.md).
-- **Camera model:** the road-surface model was trained with the Road Surface Classification Dataset (RSCD): Zhao et al., *IEEE Transactions on Intelligent Transportation Systems*, 2023, [doi:10.1109/TITS.2023.3264588](https://doi.org/10.1109/TITS.2023.3264588). RSCD is released under CC BY-NC. The model also uses data from RTK and RTK-Q (Universidade Federal de Santa Catarina), Bhutad and Patil, Kroeker, and Pareja Prieto, with the RepViT backbone (Wang et al., CVPR 2024). Credits and terms: [docs/camera-model-credits.md](docs/camera-model-credits.md). The same credits appear in the app under Settings, About, Camera model credits.
+- **Camera model:** the road-surface model was trained with the Road Surface Classification Dataset (RSCD). Dr. Tong Zhao gave written permission on 2026-12-01 to use the RSCD-trained model in the free RydAR app only; it does not cover commercial use. See the [RSCD credits and paper citation](docs/CREDITS_TEXT.md) and the [full camera model credits](docs/camera-model-credits.md) for the other training datasets and the RepViT backbone. In the app, see Settings → About → Camera model credits.
 
 ## License
 
-RydAR is open source under the [MIT license](LICENSE), Copyright (c) 2026 Arav Jain, Heram Nagabhairu, and Aarush Divakarla. The bundled RSCD-trained camera model weights are trained on CC BY-NC data, are non-commercial, and are not covered by the MIT license; see [ios/RydAR/MODEL_NOTICE.md](ios/RydAR/MODEL_NOTICE.md).
+The RydAR source code is open source under the [MIT license](LICENSE), Copyright (c) 2026 Arav Jain, Heram Nagabhairu, and Aarush Divakarla. The bundled RSCD-trained camera model weights are licensed under CC BY-NC for non-commercial use, not under MIT; see the [camera model notice](ios/RydAR/MODEL_NOTICE.md).
 
 ## Team
 

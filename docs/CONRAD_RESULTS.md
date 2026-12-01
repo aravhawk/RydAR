@@ -232,7 +232,7 @@ Focus, notices, and ordered passes also matched. All nine geographic comparison 
 
 Everything is measured by committed scripts on Kaggle T4 runs and local scoring; full tables with 95% intervals are in `docs/results/dash-model.{md,json}`. No labeled Arkansas data exists, so none of this is an Arkansas accuracy. Unevenness on RTK-Q is a quality-class proxy; rows labeled SYNTHETIC are camera effects, not recorded weather.
 
-**Model and license:** `conrad/integration` bundles the RSCD-trained `b_repvit_m09` as the default. RSCD is CC BY-NC; author permission was requested 2026-11-29 and no reply has been confirmed. The [model notice](../ios/RydAR/MODEL_NOTICE.md) gives attribution and explains the MIT carve-out. The `backup/cleared-model` tag preserves the cleared-only build, which can be regenerated with `tools/make_cleared_branch.sh`.
+**Model and license:** `conrad/integration` bundles the RSCD-trained `b_repvit_m09` as the default. On 2026-12-01, Dr. Tong Zhao gave written permission for use in the free RydAR app only; the weights remain CC BY-NC for non-commercial use. The [model notice](../ios/RydAR/MODEL_NOTICE.md) gives attribution and explains the MIT carve-out. The `backup/cleared-model` tag preserves the cleared-only build, which can be regenerated with `tools/make_cleared_branch.sh`.
 
 | Variant | Data | License status | RSCD test sequences (material / friction / unevenness) | Cleared test sets (mean of 6) | Size / latency proxy |
 |---|---|---|---|---|---|
@@ -306,7 +306,7 @@ Mac test command: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcod
 - **Road counts do not establish Arkansas-equivalent source quality.** Arkansas keeps its unchanged state-GIS bundle, while the national file uses conflated sources with variable geometry and surface completeness. The earlier WS3 packs are OSM-only. Neither road-length retention nor exact encoding tests measures real-road warning recall.
 - **Compact format is not bit-identical**: 96 to 99% of replayed drives are identical depending on tolerance, and rejected curves are not stored. Simulator latency and memory were measured by WS19 on a Mac; device (iPhone) numbers are still unmeasured.
 - **The guarded radius fit only ever raises speeds** (about 1 in 5 Arkansas curves, up to +12 mph); it is tuned on synthetic data and is not applied to shipped data without a decision.
-- **Surface model:** one seed per variant. The WS17 cleared student has zero water/snow recall on the RSCD evaluation, and author permission for RSCD remains unconfirmed. Physical-device latency is unmeasured. WS19's normalization finding applies to the old fallback; the default V2 package uses per-channel normalization.
+- **Surface model:** one seed per variant. The WS17 cleared student has zero water/snow recall on the RSCD evaluation. Written permission dated 2026-12-01 covers only the free RydAR app, and the RSCD-trained weights remain non-commercial under CC BY-NC. Physical-device latency is unmeasured. WS19's normalization finding applies to the old fallback; the default V2 package uses per-channel normalization.
 - **Study mode** has no real data and the timing-memory confound above.
 - **Security:** nothing was run against production Neon or Vercel; the residual F-12 risks above remain; infra recommendations are not applied.
 - **Nationwide app:** untested on a real device or with a real pack download; no host exists yet; passes from non-Arkansas trips need the national validation to be deployed with the matching server data.

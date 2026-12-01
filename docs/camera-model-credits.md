@@ -2,7 +2,7 @@
 
 Credits for Settings → About → Camera model credits on integration, which bundles the RSCD-trained model.
 
-- Road Surface Classification Dataset (RSCD): Zhao et al., *IEEE Transactions on Intelligent Transportation Systems*, 2023, doi [10.1109/TITS.2023.3264588](https://doi.org/10.1109/TITS.2023.3264588).
+- Road Surface Classification Dataset (RSCD): see the [canonical English and Spanish credits](CREDITS_TEXT.md) for the paper citation, the CC BY-NC weights license, and the written permission dated 2026-12-01 for the free app only.
 - Road Traversing Knowledge (RTK), Universidade Federal de Santa Catarina, [CC BY 4.0](https://data.mendeley.com/datasets/hssswvmjwf).
 - Road Traversing Knowledge for Quality Classification (RTK-Q), Universidade Federal de Santa Catarina, [CC BY 4.0](https://data.mendeley.com/datasets/ffwgjdfn86).
 - Unpaved and Paved Road Surface with Seasons, Bhutad and Patil, [CC BY 4.0](https://data.mendeley.com/datasets/tj2m7zz4rg).
@@ -14,4 +14,4 @@ Credits for Settings → About → Camera model credits on integration, which bu
 
 The Settings, About, Camera model credits screen (`DashCreditsScreen`) already shows these from `DashCredits`; the RSCD entry appears only when `DashModelChoice.bundled` is `.best`.
 
-RSCD is CC BY-NC according to the authors' site, so the weights are non-commercial. On 2026-12-01, dataset author Dr. Tong Zhao gave written permission to use the model only in RydAR, which is free; that permission does not cover commercial use. See docs/CREDITS_TEXT.md for the canonical wording. The app (Settings, About, Camera model credits, English and Spanish) and the how-it-works page on the website say this. See the [model notice](../ios/RydAR/MODEL_NOTICE.md) and [dataset provenance](results/datasets.md).
+The app shows the RSCD notice in English and Spanish, and the website's How It Works page shows it in English. See the [model notice](../ios/RydAR/MODEL_NOTICE.md) for the license terms and [dataset provenance](results/datasets.md) for the training sources.
