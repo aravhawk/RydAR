@@ -123,10 +123,13 @@ class Handler(BaseHTTPRequestHandler):
             seconds = int(os.environ.get("RYDAR_SOAK_SECONDS", "0"))
             if seconds <= 0 or STATE.get("soak"):
                 return {"ok": False, "error": "soak is disabled or already started"}
-            STATE["soak"] = subprocess.Popen([
-                "python3", str(ROOT / "tools/ci/simulator_soak.py"), "sample",
-                "--seconds", str(seconds), "--out", str(OUT / "soak"),
-            ])
+            corpus = os.environ.get("RYDAR_SOAK_CORPUS") == "1"
+            script = "corpus_soak.py" if corpus else "simulator_soak.py"
+            args = ["python3", str(ROOT / "tools/ci" / script), "sample",
+                    "--seconds", str(seconds), "--out", str(OUT / "soak")]
+            if corpus:
+                args.extend(["--footprint", str(OUT / "process_footprint")])
+            STATE["soak"] = subprocess.Popen(args)
             return {"ok": True}
         if path == "/soak/status":
             summary = OUT / "soak" / "process-summary.json"
@@ -134,6 +137,18 @@ class Handler(BaseHTTPRequestHandler):
                 return json.loads(summary.read_text())
             sampler = STATE.get("soak")
             return {"running": sampler is not None and sampler.poll() is None}
+        if path == "/location/status":
+            player = STATE.get("player")
+            return {"running": player is not None and player.poll() is None}
+        if path == "/events/first-curve":
+            with STATE["lock"]:
+                log = STATE["events"]
+                if log is not None:
+                    for line in Path(log.name).read_text().splitlines():
+                        event = json.loads(line)
+                        if event.get("type") == "curve":
+                            return {"warning": event}
+            return {"warning": None}
         if path in ("/preferences/units", "/history/trip-count"):
             bundle = "org.rydar.app"
             container = simctl("get_app_container", UDID, bundle, "data")

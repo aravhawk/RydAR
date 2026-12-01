@@ -13,13 +13,19 @@ on:
       - tools/ci/run_ui_tests.sh
       - tools/ci/sim_host_agent.py
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Focused simulator verification
+        type: choice
+        options: [all, offline, ios17-smoke]
+        default: all
 
 permissions:
   contents: read
 
 jobs:
   behavior:
-    if: startsWith(github.ref, 'refs/heads/conrad/')
+    if: startsWith(github.ref, 'refs/heads/conrad/') && (github.event_name == 'push' || inputs.suite == 'all')
     name: iOS behavior (${{ matrix.id }})
     runs-on: macos-26
     timeout-minutes: 35
@@ -72,7 +78,7 @@ jobs:
           if-no-files-found: ignore
 
   device-matrix:
-    if: startsWith(github.ref, 'refs/heads/conrad/')
+    if: startsWith(github.ref, 'refs/heads/conrad/') && (github.event_name == 'push' || inputs.suite == 'all')
     name: Setup smoke (${{ matrix.id }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
@@ -140,3 +146,76 @@ jobs:
             build/ws18/observed/
             build/ws18/screens/
           if-no-files-found: ignore
+
+  offline-retry:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'offline' && startsWith(github.ref, 'refs/heads/conrad/')
+    name: Offline clean simulator
+    runs-on: macos-26
+    timeout-minutes: 35
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      TAG: offline-clean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick, boot and verify the destination
+        id: sim
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          UDID=$(python3 tools/ci/pick_sim.py --device "iPhone 17 Pro" --ios 26 --boot)
+          xcodebuild -project ios/RydAR.xcodeproj -scheme RydARUITests -showdestinations > build/destinations.txt
+          grep -F "$UDID" build/destinations.txt
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: Run offline coverage
+        run: bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" offline-clean -parallel-testing-enabled NO -only-testing:RydARUITests/OfflineCoverageUITests
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-clean
+          path: |
+            build/*.log
+            build/*.txt
+            build/offline-clean.xcresult
+            build/ws18/events/
+            build/ws18/screens/
+
+  oldest-ios-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'ios17-smoke' && startsWith(github.ref, 'refs/heads/conrad/')
+    name: Oldest iOS drive smoke (${{ matrix.ios }})
+    runs-on: macos-15
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        ios: ["17.0", "17.5"]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      TAG: oldest-ios-${{ matrix.ios }}
+      IOS: ${{ matrix.ios }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and boot the requested iOS runtime
+        id: sim
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          { sw_vers; xcodebuild -version; xcodebuild -downloadPlatform iOS -buildVersion "$IOS"; } 2>&1 | tee build/runtime-install.log
+          UDID=$(python3 tools/ci/pick_sim.py --device "iPhone SE (3rd generation)" --ios "$IOS" --boot 2> >(tee build/simulator.txt >&2))
+          xcodebuild -project ios/RydAR.xcodeproj -scheme RydARUITests -showdestinations > build/destinations.txt
+          grep -F "$UDID" build/destinations.txt
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: Build and run one fresh-install drive test
+        run: |
+          bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" oldest-ios -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 300 \
+            -only-testing:RydARUITests/OldestIOSSmokeUITests
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oldest-ios-${{ matrix.ios }}
+          path: |
+            build/*.log
+            build/*.txt
+            build/oldest-ios.xcresult
+            build/ws18/events/
+            build/ws18/screens/
