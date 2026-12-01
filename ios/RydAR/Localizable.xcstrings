@@ -2880,13 +2880,13 @@
         }
       }
     },
-    "The RSCD weights are CC BY-NC, for non-commercial use. The dataset author gave permission on 2026-12-01 for the free RydAR app.": {
+    "The model weights are licensed under CC BY-NC for non-commercial use, not under MIT. On 2026-12-01, dataset author Dr. Tong Zhao gave written permission to use the model only in RydAR, which is free. The permission does not cover commercial use.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los pesos de RSCD son CC BY-NC, para uso no comercial. El autor del conjunto de datos dio permiso el 2026-12-01 para la app gratuita RydAR."
+            "value": "Los pesos del modelo se distribuyen bajo la licencia CC BY-NC para uso no comercial, no bajo la licencia MIT. El 2026-12-01, el Dr. Tong Zhao, autor del conjunto de datos, dio permiso por escrito para usar el modelo únicamente en RydAR, que es una app gratuita. El permiso no cubre el uso comercial."
           }
         }
       }

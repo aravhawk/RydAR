@@ -19,7 +19,7 @@ struct DashCreditsScreen: View {
             }
             if DashCredits.entries().contains(where: { $0.id == "rscd" }) {
                 Section {
-                    Text("The RSCD weights are CC BY-NC, for non-commercial use. The dataset author gave permission on 2026-12-01 for the free RydAR app.")
+                    Text("The model weights are licensed under CC BY-NC for non-commercial use, not under MIT. On 2026-12-01, dataset author Dr. Tong Zhao gave written permission to use the model only in RydAR, which is free. The permission does not cover commercial use.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("rscdPermissionNote")
