@@ -65,6 +65,12 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
         return try VNCoreMLModel(for: model)
     }
 
+    static func makeRequest(for model: VNCoreMLModel) -> VNCoreMLRequest {
+        let request = VNCoreMLRequest(model: model)
+        request.imageCropAndScaleOption = .scaleFill
+        return request
+    }
+
     func noteMatchedSurface(_ surface: RoadSurface?) {
         surfaceLock.lock()
         self.surface = surface
@@ -138,21 +144,26 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
             return
         }
         guard running, clock.allow(Date()), let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-        guard let request, let patch = roadBuffer(from: pixelBuffer) else { return }
+        guard let request, let heads = predict(pixelBuffer, request: request) else { return }
+        let votes = windows.observe(material: heads.material, friction: heads.friction, uneven: heads.uneven)
+        publish(.running, material: votes.0, friction: votes.1, uneven: votes.2)
+    }
+
+    func predict(_ pixelBuffer: CVPixelBuffer, request: VNCoreMLRequest) -> (material: [Float], friction: [Float], uneven: [Float])? {
+        guard let patch = roadBuffer(from: pixelBuffer) else { return nil }
         let handler = VNImageRequestHandler(cvPixelBuffer: patch, orientation: .up, options: [:])
         do {
             try handler.perform([request])
         } catch {
-            return
+            return nil
         }
-        guard let observations = request.results as? [VNCoreMLFeatureValueObservation] else { return }
+        guard let observations = request.results as? [VNCoreMLFeatureValueObservation] else { return nil }
         var heads: [String: [Float]] = [:]
         for observation in observations {
             heads[observation.featureName] = probabilities(observation)
         }
-        guard let material = heads["material"], let friction = heads["friction"], let uneven = heads["uneven"] else { return }
-        let votes = windows.observe(material: material, friction: friction, uneven: uneven)
-        publish(.running, material: votes.0, friction: votes.1, uneven: votes.2)
+        guard let material = heads["material"], let friction = heads["friction"], let uneven = heads["uneven"] else { return nil }
+        return (material, friction, uneven)
     }
 
     private func startOnQueue() {
@@ -174,9 +185,7 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
             publish(.unconfirmed, material: nil, friction: nil, uneven: nil)
             return
         }
-        let visionRequest = VNCoreMLRequest(model: model)
-        visionRequest.imageCropAndScaleOption = .scaleFill
-        request = visionRequest
+        request = Self.makeRequest(for: model)
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
             configureSession()

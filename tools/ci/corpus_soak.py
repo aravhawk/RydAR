@@ -21,13 +21,17 @@ SPEED = 18
 SAMPLE_SECONDS = 30
 
 
-def generate(corpus, output, seconds):
+def generate(corpus, output, seconds, *, routes=ROUTES, segment_starts=None, padding=90):
     output.mkdir(parents=True, exist_ok=True)
     itinerary = {"seconds": seconds, "speed_mps": SPEED, "segments": []}
     whole = ET.Element("gpx", version="1.1", creator="RydAR simulator soak",
                        xmlns="http://www.topografix.com/GPX/1/1")
     track = ET.SubElement(whole, "trk")
-    for index, name in enumerate(ROUTES):
+    if segment_starts is None:
+        segment_starts = [seconds * index // len(routes) for index in range(len(routes))]
+    if len(segment_starts) != len(routes) or sorted(set(segment_starts)) != list(segment_starts):
+        raise ValueError("Segment starts must be ordered and unique")
+    for index, (name, start, end) in enumerate(zip(routes, segment_starts, [*segment_starts[1:], seconds])):
         source = ET.parse(corpus / f"{name}.gpx")
         points = [(float(p.attrib["lat"]), float(p.attrib["lon"])) for p in source.findall(".//{*}wpt")]
         positions, distances = [points[0]], [0.0]
@@ -40,10 +44,9 @@ def generate(corpus, output, seconds):
         length = distances[-1]
         if length <= SPEED:
             raise ValueError(f"Source GPX too short: {name}")
-        start, end = seconds * index // len(ROUTES), seconds * (index + 1) // len(ROUTES)
         segment = ET.SubElement(track, "trkseg")
         playback = ET.Element("gpx", version="1.1", creator="RydAR simulator soak")
-        for second in range(end - start + 91):
+        for second in range(end - start + padding + 1):
             phase = second * SPEED % (2 * length)
             distance = min(phase, 2 * length - phase)
             lo = min(bisect.bisect_right(distances, distance) - 1, len(distances) - 2)

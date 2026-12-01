@@ -1,0 +1,115 @@
+name: Conrad temp CI (WS24 release memory)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Memory experiment
+        type: choice
+        options: [budget, instruments, control]
+        default: budget
+
+permissions:
+  contents: read
+
+jobs:
+  drive:
+    if: startsWith(github.ref, 'refs/heads/conrad/')
+    runs-on: macos-26
+    timeout-minutes: 180
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      RYDAR_WS24_MODE: ${{ inputs.mode }}
+      RYDAR_SOAK_CORPUS: "1"
+      OUT_DIR: build/ws18
+      TAG: ws24
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare toolchain and boot the simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          mkdir -p build/ws24
+          { xcodebuild -version; sw_vers; uname -m; sysctl hw.memsize; sysctl vm.swapusage; memory_pressure -Q || true; } > build/ws24/host.txt
+          UDID=$(python3 tools/ci/pick_sim.py --device "iPhone 17 Pro" --ios 26 --boot 2> build/ws24/sim.txt)
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          SECONDS_TO_DRIVE=$([ "$RYDAR_WS24_MODE" = instruments ] && echo 1920 || echo 7200)
+          echo "RYDAR_SOAK_SECONDS=$SECONDS_TO_DRIVE" >> "$GITHUB_ENV"
+          xcrun clang -Wall -Wextra -Werror tools/ci/ws24_footprint.c -o build/ws24/ws24_footprint
+          xcrun clang -Wall -Wextra -Werror -framework Foundation tools/ci/ws24_memory_warning.m -o build/ws24/ws24_memory_warning
+          build/ws24/ws24_footprint sample "$$"
+          python3 tools/ci/ws24_memory.py prepare --mode "$RYDAR_WS24_MODE" --seconds "$SECONDS_TO_DRIVE" --out "$OUT_DIR/gpx"
+
+      - name: Drive the unsigned Release app
+        run: |
+          set -euo pipefail
+          date '+%Y-%m-%d %H:%M:%S' > build/ws24/log-start.txt
+          bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" ws24-drive \
+            -configuration Release ENABLE_TESTABILITY=YES -parallel-testing-enabled NO -test-timeouts-enabled NO \
+            -only-testing:RydARUITests/ReleaseSoakUITests
+          test -s "$OUT_DIR/soak/ui-summary.json"
+
+      - name: Collect process lifetime and memory pressure logs
+        if: always() && steps.sim.outputs.udid != ''
+        run: |
+          export UDID='${{ steps.sim.outputs.udid }}'
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          import os
+          import subprocess
+
+          out = Path("build/ws24")
+          mark = out / "log-start.txt"
+          if not mark.exists():
+              raise SystemExit("Drive did not start")
+          start = mark.read_text().strip()
+          process = Path(os.environ["OUT_DIR"]) / "soak/process-summary.json"
+          data = json.loads(process.read_text()) if process.exists() else {}
+          bounds = ["--start", data.get("started_local", start).replace("T", " ")]
+          if data.get("ended_local"):
+              bounds += ["--end", data["ended_local"].replace("T", " ")]
+          predicate = ('eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "memorystatus" '
+                       'OR eventMessage CONTAINS[c] "memory warning" OR eventMessage CONTAINS[c] "memory pressure"')
+          for name, command in (("host", ["/usr/bin/log"]),
+                                ("sim", ["xcrun", "simctl", "spawn", os.environ["UDID"], "log"])):
+              with (out / f"{name}-memory.log").open("w") as file:
+                  try:
+                      result = subprocess.run(command + ["show", "--style", "compact", "--info", *bounds,
+                                                         "--predicate", predicate], stdout=file,
+                                              stderr=subprocess.STDOUT, timeout=90)
+                      print(f"\nlog show exit code {result.returncode}", file=file)
+                  except subprocess.TimeoutExpired:
+                      print("\nlog show timed out after 90 seconds", file=file)
+          PY
+          { sysctl vm.swapusage; memory_pressure -Q || true; } >> build/ws24/host.txt
+
+      - name: Wait for Instruments summary export
+        if: always() && env.RYDAR_WS24_MODE == 'instruments'
+        run: |
+          set -euo pipefail
+          PID=$(python3 -c 'import json; print(json.load(open("build/ws18/soak/process-summary.json"))["instruments_pid"])')
+          for i in {1..90}; do
+            if ! kill -0 "$PID" 2>/dev/null; then break; fi
+            sleep 10
+          done
+          find build/ws24/instruments -maxdepth 2 -type f -not -path '*.trace/*' -print
+          test -s build/ws24/instruments/instruments-summary.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ws24-${{ env.RYDAR_WS24_MODE }}
+          path: |
+            build/ws18/soak/
+            build/ws18/gpx/soak-plan.json
+            build/ws18/screens/ws24/
+            build/ws24/*.txt
+            build/ws24/*.log
+            build/ws24/instruments/**/*.json
+            build/ws24/instruments/**/*.csv
+            build/ws24/instruments/**/*.log
+            !build/ws24/instruments/**/*.trace/**
+            build/agent-ws24-drive.log
+            build/ws24-drive.log
+          if-no-files-found: warn

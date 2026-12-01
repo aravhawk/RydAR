@@ -119,6 +119,14 @@ class Handler(BaseHTTPRequestHandler):
     def dispatch(self, method, path, query):
         if path == "/ping":
             return {"ok": True, "udid": UDID, "uptime": round(time.time() - STATE["started"], 1)}
+        if path == "/soak/arm":
+            mode = os.environ.get("RYDAR_WS24_MODE")
+            if not mode:
+                return {"ok": True}
+            script = ROOT / "tools/ci/ws24_memory.py"
+            subprocess.run(["python3", str(script), "arm", "--mode", mode, "--udid", UDID,
+                            "--out", str(OUT / "soak")], check=True, timeout=50)
+            return {"ok": True}
         if path == "/soak/start":
             seconds = int(os.environ.get("RYDAR_SOAK_SECONDS", "0"))
             if seconds <= 0 or STATE.get("soak"):
@@ -129,6 +137,11 @@ class Handler(BaseHTTPRequestHandler):
                     "--seconds", str(seconds), "--out", str(OUT / "soak")]
             if corpus:
                 args.extend(["--footprint", str(OUT / "process_footprint")])
+            if mode := os.environ.get("RYDAR_WS24_MODE"):
+                args = [
+                    "python3", str(ROOT / "tools/ci/ws24_memory.py"), "sample", "--mode", mode,
+                    "--seconds", str(seconds), "--udid", UDID, "--out", str(OUT / "soak"),
+                ]
             STATE["soak"] = subprocess.Popen(args)
             return {"ok": True}
         if path == "/soak/status":
@@ -172,9 +185,15 @@ class Handler(BaseHTTPRequestHandler):
             stop_player()
             simctl("location", UDID, "clear")
             text = "".join(f"{lat:.7f},{lon:.7f}\n" for lat, lon in points)
-            STATE["player"] = subprocess.Popen(
-                ["xcrun", "simctl", "location", UDID, "start", f"--speed={speed}", f"--interval={interval}", "-"],
-                stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True)
+            soak = os.environ.get("RYDAR_WS24_MODE")
+            log = (OUT / "soak/playback.log").open("a") if soak else None
+            try:
+                STATE["player"] = subprocess.Popen(
+                    ["xcrun", "simctl", "location", UDID, "start", f"--speed={speed}", f"--interval={interval}", "-"],
+                    stdin=subprocess.PIPE, stdout=log or subprocess.DEVNULL, stderr=log or subprocess.DEVNULL, text=True)
+            finally:
+                if log:
+                    log.close()
             STATE["player"].stdin.write(text)
             STATE["player"].stdin.close()
             return {"ok": True, "route": gpx.name, "points": len(points), "speed": speed, "interval": interval, "first": points[0], "last": points[-1]}
