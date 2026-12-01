@@ -40,8 +40,11 @@ modify warning code, or qualify the iPhone's real location, audio, or suspension
 - **Coverage:** Each curve visit that received a clean cue before its projected entry needs an
   accepted pre-entry cue in the fault run. Its spoken speed must be at or below the member's
   own advisory and its lead must be at least 30 m or three seconds of reported travel speed,
-  whichever is greater. A miss is excused only when no fix from the first clean cue's station
-  to (but not including) entry was delivered and accepted, or when the fault is
+  whichever is greater. An outage or GPS-rejection fault excuses a miss only if it leaves no
+  sequence of three accepted fixes, at most five seconds apart, from the first clean cue's
+  station through the latest station that still gives enough warning lead at the reported
+  speed. This includes eligible fixes after GPS returns. Sparse sampling with accepted fixes
+  is still checked. A miss is also excused when no fix at all was accepted before entry, or when the fault is
   `low_speed_crawl` and every accepted fix in that window reports a speed at or below the
   member's warning threshold. A visit without a projected entry isn't a coverage observation.
 

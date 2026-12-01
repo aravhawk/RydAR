@@ -251,6 +251,25 @@ def test_visit_coverage_excuses_only_absent_or_rejected_fixes_and_low_speed_craw
     assert [v["kind"] for v in report["violations"]] == ([] if excused else ["missing_curve_visit_coverage"])
 
 
+@pytest.mark.parametrize(("name", "kept", "excused"), [
+    ("dropout_5s", (6, 7), True),
+    ("dropout_5s", (5, 6, 7), False),
+    ("dropout_5s", (1, 7, 8), True),
+    ("background_distance_filtered", (6, 7), False),
+])
+def test_coverage_outage_requires_three_continuous_timely_fixes(name, kept, excused):
+    d = drive(15)
+    d["curve_spans"] = {"a": [{"entry_m": 110, "exit_m": 130}]}
+    clean = output(d, {1: warning(10, "a")})
+    fault = {**d, "fault": {"name": name},
+             "fixes": [f for i, f in enumerate(d["fixes"]) if i in kept or i >= 9]}
+    report = findings(d, clean, fault, output(fault))
+    assert not report["violations"] if excused else report["violations"][0]["kind"] == "missing_curve_visit_coverage"
+    evidence, = report["coverage_excuses"] if excused else report["violations"]
+    assert evidence["accepted_fixes_before_minimum"] == len(kept)
+    assert evidence["first_legal_chance_m"] == (70 if kept == (5, 6, 7) else None)
+
+
 def test_recovery_reports_clean_opportunities_and_first_valid_warning():
     d = drive()
     fault = transform(d, "dropout_5s", 12)

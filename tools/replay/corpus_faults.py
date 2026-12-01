@@ -31,6 +31,8 @@ METERS_PER_DEGREE = 111_320
 MILE_M = 1609.344
 MPH_PER_MPS = 2.23694
 EXTRA_CUES_PER_VISIT = 1
+REQUIRED_FIXES = 3
+MATCH_GAP_SECONDS = 5
 
 
 def _offset(fix, east, north):
@@ -241,6 +243,7 @@ def findings(clean_input, clean_output, fault_input, fault_output):
     warned_passages, after_pass, extra_cues = Counter(), Counter(), Counter()
     pre_entry, covered = set(), set()
     best_cue_lead = {}
+    higher_than_clean_members = set()
     utterances = []
     for i, fix, row in fault_rows:
         speed, reach = _speech(row["spoken"]) if row["spoken"] else (None, None)
@@ -310,7 +313,9 @@ def findings(clean_input, clean_output, fault_input, fault_output):
                 metrics["no_speed_reference"] += 1
             elif speed is not None:
                 metrics["speed_compared"] += 1
-                metrics["higher_than_clean_visit"] += speed > before
+                if speed > before:
+                    metrics["higher_than_clean_visit"] += 1
+                    higher_than_clean_members.add(curve)
 
             entry_m = entry(curve, visit)
             if entry_m is not None:
@@ -349,22 +354,43 @@ def findings(clean_input, clean_output, fault_input, fault_output):
             flag(name, observed=peak, clean_peak=clean_peak, excess=excess, limit=1)
 
     metrics["coverage_covered"] = sum(key in covered for key in opportunities)
+    coverage_excuses = []
     if not clean_check:
         stations = [fix["s_m"] for _, fix, _ in fault_rows]
+        clean_stations = [fix["s_m"] for _, fix, _ in clean_rows]
+        outage_fault = meta.get("name") in {*OUTAGES, "accuracy_degradation", "stale_fixes"}
         for (curve, visit), (start, entry_m, warn_above) in opportunities.items():
             if (curve, visit) in covered:
                 continue
             start_index, entry_index = bisect_left(stations, start), bisect_left(stations, entry_m)
-            accepted = [f for _, f, row in fault_rows[start_index:entry_index] if row["gps_good"]]
-            if not accepted:
+            window = fault_rows[start_index:entry_index]
+            accepted = [f for _, f, row in window if row["gps_good"]]
+            timely = [f for f in accepted if entry_m - f["s_m"] >= _minimum_lead(f)]
+            first_chance = None
+            streak, previous_t = 0, -math.inf
+            for _, fix, row in window:
+                if not row["gps_good"] or entry_m - fix["s_m"] < _minimum_lead(fix):
+                    continue
+                streak = streak + 1 if fix["t"] - previous_t <= MATCH_GAP_SECONDS else 1
+                previous_t = fix["t"]
+                if streak >= REQUIRED_FIXES:
+                    first_chance = fix
+                    break
+            clean_count = bisect_left(clean_stations, entry_m) - bisect_left(clean_stations, start)
+            lost_gps = not accepted or (outage_fault and len(accepted) < clean_count)
+            evidence = dict(curve=curve, visit=visit, clean_cue_m=start, entry_m=entry_m,
+                            clean_lead_m=entry_m - start, accepted_fixes=len(accepted),
+                            accepted_fixes_before_minimum=len(timely),
+                            first_legal_chance_m=first_chance["s_m"] if first_chance else None)
+            if lost_gps and first_chance is None:
                 metrics["coverage_excused_gps"] += 1
+                coverage_excuses.append(evidence)
             elif meta.get("name") == "low_speed_crawl" and all(f["speed"] * MPH_PER_MPS <= warn_above for f in accepted):
                 metrics["coverage_excused_low_speed"] += 1
             else:
                 fault_lead, minimum_lead = best_cue_lead.get((curve, visit), (None, None))
-                flag("missing_curve_visit_coverage", curve=curve, visit=visit,
-                     clean_cue_m=start, entry_m=entry_m, clean_lead_m=entry_m - start,
-                     fault_lead_m=fault_lead, minimum_fault_lead_m=minimum_lead, accepted_fixes=len(accepted))
+                flag("missing_curve_visit_coverage", **evidence,
+                     fault_lead_m=fault_lead, minimum_fault_lead_m=minimum_lead)
 
     recovery = None
     if "outage_end_t" in meta:
@@ -382,9 +408,9 @@ def findings(clean_input, clean_output, fault_input, fault_output):
             if not row["gps_good"]:
                 streak, last_good = 0, None
                 continue
-            streak = streak + 1 if last_good is not None and f["t"] - last_good <= 5 else 1
+            streak = streak + 1 if last_good is not None and f["t"] - last_good <= MATCH_GAP_SECONDS else 1
             last_good = f["t"]
-            if streak >= 3:
+            if streak >= REQUIRED_FIXES:
                 confirmed_at = last_good
                 break
         post_gap = []
@@ -410,7 +436,8 @@ def findings(clean_input, clean_output, fault_input, fault_output):
                                                          if start <= f["t"] < end),
                         clean_warning_opportunities=len(post_gap),
                         clean_warning_opportunities_after_warmup=len(eligible), missing_curves=bypassed)
-    return {"violations": violations, "metrics": metrics, "recovery": recovery}
+    return {"violations": violations, "metrics": metrics, "recovery": recovery,
+            "coverage_excuses": coverage_excuses, "higher_than_clean_members": sorted(higher_than_clean_members)}
 
 
 def minimize_failure(drive, still_fails, max_trials=40, protected=()):
