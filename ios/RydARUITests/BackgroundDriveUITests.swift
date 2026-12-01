@@ -2,16 +2,11 @@ import XCTest
 
 final class BackgroundDriveUITests: RydARUITestCase {
     func testOldWireAdultRequestsTheGoldenWarningFromTheBackground() throws {
-        let golden = try XCTUnwrap(Repo.readJSON("fixtures/old-wire-approach.expect.json"))
-        let warnings = try drive("old-wire-approach", mode: "adult", speed: 10, full: true)
-        XCTAssertEqual(warnings.compactMap { $0["line"] as? String }, [try XCTUnwrap(golden["spoken_line"] as? String)])
-        XCTAssertEqual(warnings.compactMap { $0["curve"] as? String }, [try XCTUnwrap(golden["curve_id"] as? String)])
+        try assertOldWireWarnings(mode: "adult")
     }
 
     func testOldWireTeenRequestsTheGoldenWarningFromTheBackground() throws {
-        let golden = try XCTUnwrap(Repo.readJSON("fixtures/old-wire-approach.expect.json"))
-        let warnings = try drive("old-wire-approach", mode: "under18", speed: 10, full: true, coverSheet: true)
-        XCTAssertEqual(warnings.compactMap { $0["line"] as? String }, [try XCTUnwrap(golden["spoken_line"] as? String)])
+        try assertOldWireWarnings(mode: "under18", coverSheet: true)
     }
 
     func testOldWirePassengerRemainsSilentInTheBackground() throws {
@@ -30,6 +25,13 @@ final class BackgroundDriveUITests: RydARUITestCase {
     func testCorpusAlaskaKeepsReceivingFixesFromTheBackground() throws { try driveCorpus("ak-turnagain-arm-forward") }
     func testCorpusHawaiiKeepsReceivingFixesFromTheBackground() throws { try driveCorpus("hi-tantalus-forward") }
     func testCorpusOklahomaKeepsReceivingFixesFromTheBackground() throws { try driveCorpus("ok-talimena-forward") }
+
+    private func assertOldWireWarnings(mode: String, coverSheet: Bool = false) throws {
+        let golden = try XCTUnwrap(Repo.readJSON("fixtures/system/old-wire-background.expect.json"))
+        let warnings = try drive("old-wire-approach", mode: mode, speed: 10, full: true, coverSheet: coverSheet)
+        XCTAssertEqual(warnings.compactMap { $0["line"] as? String }, try XCTUnwrap(golden["lines"] as? [String]))
+        XCTAssertEqual(warnings.compactMap { $0["curve"] as? String }, try XCTUnwrap(golden["matched_curve_ids"] as? [String]))
+    }
 
     private func driveCorpus(_ route: String) throws {
         try XCTSkipUnless(FileManager.default.isReadableFile(atPath: Repo.url("build/ws18/gpx/\(route).gpx").path),
