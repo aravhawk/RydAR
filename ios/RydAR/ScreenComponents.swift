@@ -337,9 +337,10 @@ struct DriveGlanceMap: View {
     @State private var builtAt = Date()
     @State private var memoryWarning = false
 
-    init(latitude: Double, longitude: Double) {
+    init(latitude: Double, longitude: Double, warningVisible: Bool = false) {
         self.latitude = latitude
         self.longitude = longitude
+        self.warningVisible = warningVisible
         _position = State(initialValue: Self.camera(latitude: latitude, longitude: longitude))
     }
 
