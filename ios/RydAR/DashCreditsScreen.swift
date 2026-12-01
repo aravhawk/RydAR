@@ -17,6 +17,14 @@ struct DashCreditsScreen: View {
             } footer: {
                 Text("The camera model learned what roads look like from these datasets. It only changes a warning to an earlier or more cautious one.")
             }
+            if DashCredits.entries().contains(where: { $0.id == "rscd" }) {
+                Section {
+                    Text("The RSCD weights are CC BY-NC, for non-commercial use. The dataset author gave permission on 2026-12-01 for the free RydAR app.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("rscdPermissionNote")
+                }
+            }
         }
         .navigationTitle("Camera model credits")
         .navigationBarTitleDisplayMode(.inline)
