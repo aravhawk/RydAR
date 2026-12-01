@@ -2,7 +2,13 @@
 
 The unit matrix, unsigned Release archive and bundled-model parity passed. The UI harness ran on hosted simulators and produced screenshots and drive traces, but not all UI scenarios passed.
 
-## Integration follow-up after repository cleanup
+## Post-cleanup integration verification
+
+[Run 46559954292](https://github.com/aravhawk/rydar/actions/runs/46559954292) on `825df3c` passed the study job (2/2) after PR #35 consolidated consent and export into one sheet. Flows passed 16 tests with one expected skip, including first-launch onboarding; the persisted units preference was `metric` after relaunch and Settings agreed. Both screenshot tours passed 8/8.
+
+Drives passed 7/9. Haden spoke all four target speeds; the assertion parsed the grouped cue's 650-foot range as mph. The Oklahoma pack installed and the route spoke one grouped 15 mph cue over 900 feet, against the separate 15/16 mph reference. These were the only failed tests in the workflow's first attempt.
+
+## Earlier integration follow-up after repository cleanup
 
 [Run 46539792713](https://github.com/aravhawk/rydar/actions/runs/46539792713) on `10171dc` passed the study job (2/2) after the harness scrolled both study switches into the viewport. The prior [study failure](https://github.com/aravhawk/rydar/actions/runs/46530011975/job/142256183129) showed the switch's frame extending below the viewport; the screenshot cut off the row under Research. It was the known consent-tap flake, not a changed test or docs path.
 
