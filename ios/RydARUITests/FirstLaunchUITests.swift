@@ -44,6 +44,7 @@ final class FirstLaunchUITests: RydARUITestCase {
         Repo.writeJSON(evidence, to: "build/ws18/observed/onboarding-units.json")
         XCTAssertEqual(afterRelaunch["units"] as? String, "metric", "Expected metric in the persisted app preference: \(evidence)")
         XCTAssertEqual(settingsValue, "1", "Settings did not reflect the persisted preference: \(evidence)")
+        XCTAssertEqual(reveal("settingsUpload").value as? String, "0", "A new install must not opt into sharing")
     }
 
     func testOnboardingShowsSettingsLinkWhenLocationDenied() throws {

@@ -13,6 +13,7 @@ Endpoints (GET unless noted; every answer is JSON):
   /location/set?lat=..&lon=..   /location/clear
   /privacy?action=grant|revoke|reset&service=location&bundle=org.rydar.app
   /preferences/units            reads only the simulator app's persisted display-units preference
+  /history/trip-count           counts test-container trips without returning any rows
   /ui?appearance=dark|light    /ui?content_size=accessibility-extra-extra-extra-large
   /screenshot?name=login        writes OUT_DIR/screens/<name>.png
   /events/open?name=X           the next /event lines go to OUT_DIR/events/X.jsonl
@@ -25,6 +26,7 @@ import json
 import os
 import plistlib
 import re
+import sqlite3
 import subprocess
 import threading
 import time
@@ -132,12 +134,17 @@ class Handler(BaseHTTPRequestHandler):
                 return json.loads(summary.read_text())
             sampler = STATE.get("soak")
             return {"running": sampler is not None and sampler.poll() is None}
-        if path == "/preferences/units":
+        if path in ("/preferences/units", "/history/trip-count"):
             bundle = "org.rydar.app"
             container = simctl("get_app_container", UDID, bundle, "data")
             if container.returncode:
                 return {"ok": False, "error": "app data container unavailable"}
-            preferences = Path(container.stdout.strip()) / "Library" / "Preferences" / f"{bundle}.plist"
+            library = Path(container.stdout.strip()) / "Library"
+            if path == "/history/trip-count":
+                path = library / "Application Support" / "RydAR" / "passlog.sqlite"
+                with sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True) as db:
+                    return {"ok": True, "trips": db.execute("SELECT COUNT(*) FROM trips").fetchone()[0]}
+            preferences = library / "Preferences" / f"{bundle}.plist"
             if not preferences.is_file():
                 return {"ok": True, "units": None}
             with preferences.open("rb") as source:

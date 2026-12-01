@@ -1,0 +1,142 @@
+name: Conrad temp CI (iOS setup, units and offline)
+
+on:
+  push:
+    branches: [conrad/integration]
+    paths:
+      - .github/workflows/conrad-temp-ios-readiness.yml
+      - ios/RydARUITests/DriveUnitsUITests.swift
+      - ios/RydARUITests/FirstLaunchUITests.swift
+      - ios/RydARUITests/OfflineCoverageUITests.swift
+      - ios/RydARUITests/SettingsResetAndTeenLockUITests.swift
+      - tools/ci/pick_sim.py
+      - tools/ci/run_ui_tests.sh
+      - tools/ci/sim_host_agent.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  behavior:
+    if: startsWith(github.ref, 'refs/heads/conrad/')
+    name: iOS behavior (${{ matrix.id }})
+    runs-on: macos-26
+    timeout-minutes: 35
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      TAG: ${{ matrix.id }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: units
+            only: >-
+              -only-testing:RydARTests/LocalizationTests
+              -only-testing:RydARTests/UnitDefaultsTests
+              -only-testing:RydARUITests/ModesAndSettingsUITests/testSpanishInterface
+              -only-testing:RydARUITests/DriveUnitsUITests
+          - id: first-launch
+            only: >-
+              -only-testing:RydARUITests/FirstLaunchUITests
+              -only-testing:RydARUITests/SettingsResetAndTeenLockUITests
+          - id: offline
+            only: >-
+              -only-testing:RydARUITests/OfflineCoverageUITests
+    steps:
+      - uses: actions/checkout@v4
+      - name: Boot the simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          UDID=$(python3 tools/ci/pick_sim.py --device "iPhone 17 Pro" --ios 26 --boot)
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: Run the focused simulator tests
+        run: bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" "${{ matrix.id }}" -parallel-testing-enabled NO ${{ matrix.only }}
+      - name: Export test summary
+        if: always()
+        run: |
+          result="build/${{ matrix.id }}.xcresult"
+          [ ! -d "$result" ] || xcrun xcresulttool get test-results summary --path "$result" --compact > build/summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: behavior-${{ matrix.id }}
+          path: |
+            build/*.log
+            build/*.xcresult
+            build/summary.json
+            build/ws18/events/
+            build/ws18/observed/
+            build/ws18/screens/
+          if-no-files-found: ignore
+
+  device-matrix:
+    if: startsWith(github.ref, 'refs/heads/conrad/')
+    name: Setup smoke (${{ matrix.id }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: se-ios17, runner: macos-26, xcode: "26.6", ios: "17", device: "iPhone SE (3rd generation)" }
+          - { id: max-ios17, runner: macos-26, xcode: "26.6", ios: "17", device: "iPhone 15 Pro Max" }
+          - { id: se-ios18, runner: macos-15, xcode: "26.3", ios: "18", device: "iPhone SE (3rd generation)" }
+          - { id: max-ios18, runner: macos-15, xcode: "26.3", ios: "18", device: "iPhone 16 Pro Max" }
+          - { id: se-ios26, runner: macos-26, xcode: "26.6", ios: "26", device: "iPhone SE (3rd generation)" }
+          - { id: max-ios26, runner: macos-26, xcode: "26.6", ios: "26", device: "iPhone 17 Pro Max" }
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
+      TAG: ${{ matrix.id }}
+      DEVICE: ${{ matrix.device }}
+      IOS: ${{ matrix.ios }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prefer iOS 17.0; try 17.5 when the runner cannot use it
+        if: matrix.ios == '17'
+        run: |
+          set -o pipefail
+          mkdir -p build
+          {
+            xcodebuild -version
+            for version in 17.0 17.5; do
+              echo "Trying iOS $version"
+              if xcodebuild -downloadPlatform iOS -buildVersion "$version" &&
+                 python3 tools/ci/pick_sim.py --device "$DEVICE" --ios "$version" --boot; then
+                echo "IOS=$version" >> "$GITHUB_ENV"
+                exit 0
+              fi
+            done
+            xcrun simctl list runtimes
+            exit 1
+          } 2>&1 | tee build/runtime-install.log
+      - name: Boot and record the actual runtime
+        id: sim
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          { xcodebuild -version; sw_vers; } | tee build/host.txt
+          UDID=$(python3 tools/ci/pick_sim.py --device "$DEVICE" --ios "$IOS" --boot 2> >(tee build/simulator.txt >&2))
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: Walk setup, check persisted units and verify Spanish
+        run: |
+          bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" matrix-smoke -parallel-testing-enabled NO \
+            -only-testing:RydARUITests/FirstLaunchUITests/testFirstLaunchOnboardingThroughHome \
+            -only-testing:RydARUITests/ModesAndSettingsUITests/testSpanishInterface
+      - name: Export test summary
+        if: always()
+        run: |
+          result=build/matrix-smoke.xcresult
+          [ ! -d "$result" ] || xcrun xcresulttool get test-results summary --path "$result" --compact > build/summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: setup-smoke-${{ matrix.id }}
+          path: |
+            build/*.log
+            build/*.txt
+            build/summary.json
+            build/ws18/observed/
+            build/ws18/screens/
+          if-no-files-found: ignore

@@ -9,6 +9,7 @@ The device is created with simctl when the runtime has none of that name. Everyt
 """
 import argparse
 import json
+import re
 import subprocess
 import sys
 
@@ -24,11 +25,14 @@ def version(identifier):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", required=True, help="Device type name, e.g. 'iPhone 17 Pro Max'")
-    parser.add_argument("--ios", default="latest", help="latest, oldest, or a major version such as 18")
+    parser.add_argument("--ios", default="latest", help="latest, oldest, a major version, or an exact major.minor")
     parser.add_argument("--boot", action="store_true")
     args = parser.parse_args()
 
-    runtimes = [r for r in json.loads(simctl("list", "runtimes", "available", "-j"))["runtimes"] if r["identifier"].startswith("com.apple.CoreSimulator.SimRuntime.iOS-")]
+    runtimes = [
+        r for r in json.loads(simctl("list", "runtimes", "available", "-j"))["runtimes"]
+        if re.fullmatch(r"com\.apple\.CoreSimulator\.SimRuntime\.iOS-\d+(?:-\d+)*", r["identifier"])
+    ]
     if not runtimes:
         sys.exit("no iOS runtime is installed")
     runtimes.sort(key=lambda r: version(r["identifier"]))
@@ -37,14 +41,15 @@ def main():
     elif args.ios == "oldest":
         runtime = runtimes[0]
     else:
-        matching = [r for r in runtimes if version(r["identifier"])[0] == int(args.ios)]
+        requested = tuple(map(int, args.ios.split(".")))
+        matching = [r for r in runtimes if version(r["identifier"])[:len(requested)] == requested]
         if not matching:
             sys.exit(f"no iOS {args.ios} runtime; installed: {[r['name'] for r in runtimes]}")
         runtime = matching[-1]
     print(f"runtime {runtime['name']} ({runtime['buildversion']}) {runtime['identifier']}", file=sys.stderr)
 
     devices = json.loads(simctl("list", "devices", "available", "-j"))["devices"].get(runtime["identifier"], [])
-    found = [d for d in devices if d["name"] == args.device]
+    found = [d for d in devices if d["name"] in (args.device, f"ci-{args.device}")]
     if found:
         udid = found[0]["udid"]
     else:
