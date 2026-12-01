@@ -10,6 +10,8 @@ Drives passed 7/9. Haden spoke all four target speeds; the assertion parsed the 
 
 ### Drive assertion follow-up
 
+[Run 46584969275, UI drives job](https://github.com/aravhawk/RydAR/actions/runs/46584969275/job/142428992930) on `9daec4c` passed **12/12** on iPhone 17 Pro/iOS 26.5: 9 drive scenarios and 3 transcript parser tests, with no skips. Haden handled 217 fixes, came within 0.62 m of the endpoint, and requested 17, 10 (grouped over 650 ft), 13, and 12 mph in that order. Oklahoma handled 65 fixes and requested the single 15 mph cue covering 900 ft. The full workflow is separate from this completed job.
+
 The speed parser now requires a number tied to `mph` or a `Slow to N` cue, so the Haden range cannot be read as speed. The regression uses the spoken transcript from run 46559954292.
 
 Oklahoma's old expectation comes from `GPXReferenceTests`, which feeds the same downloaded fixture to the matcher with 12 m between one-second fixes. The full Swift engine also produces separate 15/16 mph cues with true 12 m spacing (fixes 16/30) and with original GPX waypoints on a clean one-second clock (fixes 19/37). Feeding the raw simulator fix capture from run 46559954292 to the engine reproduces a single 15 mph cue at fix 21, marking both North Shartel Avenue curve IDs (`40109-14-121611`, `40109-14-121612`). This is input-dependent engine grouping, not a simulator-only warning path. The grouping code admits confident bends on the same named road, breaks at the Standard 400 m gap limit or an 8 mph sharper bend, and speaks the lowest speed. PR #33 changes the range, not membership.

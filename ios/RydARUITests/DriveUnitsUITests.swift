@@ -4,16 +4,16 @@ final class DriveUnitsUITests: RydARUITestCase {
     private let route = "old-wire-approach"
 
     func testEnglishImperialWarningAndDistance() {
-        verify(language: "en", metric: false, speed: "11 mph", distance: "\\d+(?:\\.\\d+)? (?:ft|mi)\\b",
+        verify(language: "en", metric: false, speedUnit: "mph", distance: "^Next curve in \\d+(?:\\.\\d+)? (?:ft|mi)\\b",
                spoken: "Slow to 11 mph for the curve ahead.")
     }
 
     func testSpanishMetricWarningAndDistanceAfterRelaunch() {
-        verify(language: "es", metric: true, speed: "17 km/h", distance: "\\d+(?:[.,]\\d+)? (?:m|km)\\b",
+        verify(language: "es", metric: true, speedUnit: "km/h", distance: "^Próxima curva en \\d+(?:[.,]\\d+)? (?:m|km)\\b",
                spoken: "Reduzca a 17 kilómetros por hora para la curva que viene.")
     }
 
-    private func verify(language: String, metric: Bool, speed: String, distance: String, spoken: String) {
+    private func verify(language: String, metric: Bool, speedUnit: String, distance: String, spoken: String) {
         let fixture = DriveReplayUITests.routeInfo(route, speed: 10)
         HostAgent.privacy("grant")
         HostAgent.setLocation(fixture.start.0, fixture.start.1)
@@ -41,6 +41,10 @@ final class DriveUnitsUITests: RydARUITestCase {
         var labels = Set<String>()
         var warning: String?
         var curve: String?
+        let matchesReadout: (String) -> Bool = { label in
+            label.contains(spoken) && label.hasSuffix(" " + speedUnit) &&
+                label.range(of: distance, options: .regularExpression) != nil
+        }
         while Date() < deadline {
             let readout = el("driveReadout")
             if readout.exists { labels.insert(readout.label) }
@@ -49,7 +53,7 @@ final class DriveUnitsUITests: RydARUITestCase {
                 warning = event["line"] as? String
                 curve = event["curve"] as? String
             }
-            if let warning, warning != spoken || labels.contains(where: { $0.contains(speed) && $0.range(of: distance, options: .regularExpression) != nil }) {
+            if let warning, warning != spoken || labels.contains(where: matchesReadout) {
                 snap(tag)
                 break
             }
@@ -60,7 +64,7 @@ final class DriveUnitsUITests: RydARUITestCase {
                        to: "build/ws18/observed/units-\(tag).json")
         XCTAssertEqual(warning, spoken)
         XCTAssertEqual(curve, "007-2-3")
-        XCTAssertTrue(labels.contains { $0.contains(speed) && $0.range(of: distance, options: .regularExpression) != nil },
-                      "No readout with both the advisory speed \(speed) and expected distance units: \(labels)")
+        XCTAssertTrue(labels.contains(where: matchesReadout),
+                      "No readout with the exact advisory, range in \(speedUnit), and expected distance units: \(labels)")
     }
 }
