@@ -6,10 +6,10 @@ Use English images for English (U.S.) and Spanish images for the selected Spanis
 
 Captures use the existing screenshot tour on a Mac with Xcode 27.2 and iOS 27.2, with light appearance and default text size. The source revision is `617d7cf`; the app and widget view sources match the initial release draft. The tour mounts simulator-only test fixtures; the Arkansas-only flags remain off for national data.
 
-| Locale | Large Dynamic Island (iPhone 18 Pro Max in the 17 Pro Max size class) |
-| --- | --- |
-| English (U.S.) | [Home](en/promax-03-home.jpg), [Settings](en/promax-06-settings-top.jpg) |
-| Spanish | [Inicio](es/promax-03-home.jpg), [Ajustes](es/promax-06-settings-top.jpg) |
+| Locale | Large Dynamic Island (iPhone 18 Pro Max in the 17 Pro Max size class) | Medium Dynamic Island (iPhone 18 Pro) |
+| --- | --- | --- |
+| English (U.S.) | [Home](en/promax-03-home.jpg), [Settings](en/promax-06-settings-top.jpg) | [Home](en/pro-03-home.jpg), [Settings](en/pro-06-settings-top.jpg) |
+| Spanish | [Inicio](es/promax-03-home.jpg), [Ajustes](es/promax-06-settings-top.jpg) | [Inicio](es/pro-03-home.jpg), [Ajustes](es/pro-06-settings-top.jpg) |
 
 To regenerate on macOS from the exact integration app revision before rebuilding the release branch, boot the applicable simulator, then run:
 
