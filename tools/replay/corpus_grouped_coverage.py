@@ -7,9 +7,11 @@ import re
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 
 from corpus_expected import PACE, observe
 from corpus_replay import SQLITE_AR, read_rows
+from corpus_routes import Centerline
 from corpus_smoke import make_drive
 
 
@@ -48,13 +50,32 @@ def main():
             check=True, stdout=subprocess.DEVNULL,
         )
         routes = {row["id"]: row for row in read_rows(path / "routes.jsonl")}
-        drives = [make_drive(path / "gpx" / f"{seed}-forward.gpx", False, PACE["speed_mps"]) for seed, _ in CASES]
+        gpx_paths = [path / "gpx" / f"{seed}-forward.gpx" for seed, _ in CASES]
+        drives = [make_drive(gpx, False, PACE["speed_mps"]) for gpx in gpx_paths]
+        centerlines = {
+            gpx.stem: Centerline([(float(point.attrib["lon"]), float(point.attrib["lat"]))
+                                  for point in ET.parse(gpx).findall(".//{*}wpt")])
+            for gpx in gpx_paths
+        }
         faster = routes["ky-red-river-gorge-forward-p5"]
         cases = [(f"{seed}-forward", member) for seed, member in CASES]
         cases.append((faster["id"], dict(CASES)["ky-red-river-gorge"]))
-        for (route, member), events in zip(cases, observe(args, "old", path, drives + [faster]), strict=True):
+        drives.append(faster)
+        for (route, member), drive, events in zip(cases, drives, observe(args, "old", path, drives), strict=True):
             station = routes[route]["curve_spans"][member][0]["entry_m"]
-            prior_cues = [event for event in events if member in event["curve_ids"] and event["station_m"] < station]
+            prior_cues = []
+            for event in events:
+                if member not in event["curve_ids"]:
+                    continue
+                cue_station = event["station_m"]
+                if route in centerlines:
+                    fix = drive["fixes"][event["fix_index"]]
+                    projected = centerlines[route].project((fix["lon"], fix["lat"]), unique=True)
+                    if projected is None:
+                        raise ValueError(f"{route}: can't project cue at fix {event['fix_index']} onto the centerline")
+                    cue_station = projected[0]
+                if cue_station < station:
+                    prior_cues.append(event | {"station_m": cue_station})
             covering = [
                 event for event in prior_cues if len(event["curve_ids"]) == 1
                 or (route != faster["id"] and event["station_m"] + heard_meters(event["line"]) >= station)
@@ -63,14 +84,14 @@ def main():
                 cue = covering[0]
                 lead = station - cue["station_m"]
                 minimum_lead = max(30, 3 * cue["input_speed_mps"])
-                detail = (f"covered at {cue['station_m']:.1f} m, lead {lead:.1f} m "
+                detail = (f"covered at {cue['station_m']:.1f} m (fix {cue['fix_index']}), lead {lead:.1f} m "
                           f"at {cue['input_speed_mps']:.2f} m/s (minimum {minimum_lead:.1f} m): {cue['line']}")
                 if lead < minimum_lead:
                     failures += 1
                     detail += " [insufficient lead]"
             else:
                 failures += 1
-                detail = "not covered; " + "; ".join(f"{e['station_m']:.0f} m: {e['line']}" for e in prior_cues)
+                detail = "not covered; " + "; ".join(f"{e['station_m']:.1f} m: {e['line']}" for e in prior_cues)
             print(f"{route}, {member}, entry {station:.1f} m: {detail}", flush=True)
     return int(bool(failures))
 
