@@ -1,5 +1,21 @@
 # iOS system behavior
 
+## WS23-B1: installed upgrade, setup, units and offline coverage
+
+These are simulator tests, not signed iPhone installs or road tests. The commands are in the [Mac and iPhone checklist](../maintainers/mac-checklist.md#ws23-b1-installed-upgrade-and-setup).
+
+| Item / test ID | Evidence |
+| --- | --- |
+| 8 — `V1SandboxSeedTests` → `InstalledUpgradeUITests` | [Hosted 46590555555](https://github.com/aravhawk/RydAR/actions/runs/46590555555), queued. On the Mac (iPhone 17 Pro, iOS 27.2), v1 seed **passed 1/1** and persisted one trip, one warned pass, one approach-memory row and one curve-memory row. The first snapshot incorrectly expected v2's `driver_profile` table in v1; the corrected snapshot validated the existing v1 sandbox, and the local v2 stage is running without uninstalling v1. |
+| 6 — `DriveUnitsUITests`, `LocalizationTests`, `UnitDefaultsTests`, Spanish Settings smoke | [Hosted 46589967801](https://github.com/aravhawk/RydAR/actions/runs/46589967801), queued. The drive tests assert the actual warning request, curve ID, advisory-speed and distance units, including Spanish metric after a cold relaunch. They do not measure synthesized audio. |
+| 7 — `FirstLaunchUITests` and `SettingsResetAndTeenLockUITests` | Same hosted run, queued. The tests check no initial sharing opt-in, settings reset preserving trip rows, a parent passcode allowing one Driver trip, rejected reset on a wrong passcode, and a successful reset returning to onboarding with no trips. |
+| 9 — `OfflineCoverageUITests` | Same hosted run, queued. The test denies access to the test pack service, checks that an uncovered Oklahoma start stays blocked, then replays Old Wire using the installed Arkansas data. Simulator networking stays up for the test harness; this is not an Airplane Mode test. |
+| 11 — `setup-smoke-*` (onboarding plus Spanish) | Same hosted run, queued. The matrix requests an iPhone SE and a Pro Max on iOS 17, 18 and 26. It attempts 17.0 first and records any fallback to 17.5. The [earlier WS18 unit run](hosted-macos.md) measured all six sizes/OS combinations with iOS 17.5 as the oldest, not 17.0. |
+
+The upgrade starts with an unsigned build of `241319b1bd458b48d069cef4b1838b73f6ea6f5f`: its iOS tree matches the Arkansas-only `origin/main` tree and declares version 1.0.0 build 5. There is no tag or signed archive proving the exact App Store binary. The test plays validated Old Wire fixes into the actual v1 engine, which writes trip, pass and timing-memory rows in v1's app container. The runner checks the same data-container UUID and verifies the two installed bundle versions, the preserved preferences and existing database rows, and a new v2 trip. The v2 version/build overrides (2.0.0/6) only apply to the test build. The live verification replays through simulator Core Location and observes the app's speech request; it does not check the delivered audio. Both stores use schema version 1, so preservation is the gate, not proof of a schema-version migration or rekeying all historical curve IDs.
+
+On a physical phone, separately upgrade a real Arkansas-only v1 install to a signed candidate without deleting the app. Check the persisted settings and trip history, then verify spoken warnings and local data with Airplane Mode enabled. A simulator model can catch layout and OS regressions but cannot certify older-device performance, physical controls, GPS reception, or sound output.
+
 ## WS23-B2: drive system behavior (simulator)
 
 Reproduce with the [drive system simulator commands](../maintainers/ios-system-simulator.md). Results here cover the iOS simulator or test doubles, not a physical phone or road.

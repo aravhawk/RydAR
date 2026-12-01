@@ -31,3 +31,28 @@ These three cases remained red in [hosted run 46495689447](https://github.com/ar
 - **App Store Connect upload:** Product → Archive → Distribute App → App Store Connect. WS19 only built an unsigned archive.
 - **App thinning and real download size:** after the upload, App Store Connect → TestFlight → the build → size per device. The unsigned proxy is in `docs/results/real-mac.md`; add `us.rydu` (about 130 MB, not in git) to the bundle first if the offline-US flag ships, because it is not in the measured archive.
 - **TestFlight on a clean phone:** install from TestFlight, open once, check onboarding and every first-launch prompt.
+
+## WS23-B1 installed upgrade and setup
+
+Use your own fresh booted simulator (`SIM_UDID`); the upgrade runner refuses a simulator with an existing RydAR install. Use the working tree containing the WS23-B1 tests. With other runs on the same Mac, isolate the port and derived data as shown.
+
+```bash
+RYDAR_AGENT_PORT=28765 RYDAR_PACKS_PORT=28766 \
+  bash tools/ci/run_installed_upgrade.sh "$SIM_UDID"
+
+export RYDAR_AGENT_PORT=28765 RYDAR_PACKS_PORT=28766
+export RYDAR_DERIVED_DATA="$PWD/build/dd-ws23b1"
+TAG=units bash tools/ci/run_ui_tests.sh "$SIM_UDID" units -parallel-testing-enabled NO \
+  -only-testing:RydARTests/LocalizationTests -only-testing:RydARTests/UnitDefaultsTests \
+  -only-testing:RydARUITests/ModesAndSettingsUITests/testSpanishInterface \
+  -only-testing:RydARUITests/DriveUnitsUITests
+TAG=first-launch bash tools/ci/run_ui_tests.sh "$SIM_UDID" first-launch -parallel-testing-enabled NO \
+  -only-testing:RydARUITests/FirstLaunchUITests -only-testing:RydARUITests/SettingsResetAndTeenLockUITests
+TAG=offline bash tools/ci/run_ui_tests.sh "$SIM_UDID" offline -parallel-testing-enabled NO \
+  -only-testing:RydARUITests/OfflineCoverageUITests
+TAG=matrix bash tools/ci/run_ui_tests.sh "$SIM_UDID" matrix-smoke -parallel-testing-enabled NO \
+  -only-testing:RydARUITests/FirstLaunchUITests/testFirstLaunchOnboardingThroughHome \
+  -only-testing:RydARUITests/ModesAndSettingsUITests/testSpanishInterface
+```
+
+Find the upgrade bundle/sandbox snapshots under `build/ws18/upgrade`, the XCTest logs and result bundles under `build`, and screenshots and warning diagnostics under `build/ws18`. The [hosted readiness workflow](../../.github/workflows/conrad-temp-ios-readiness.yml) records the actual iOS runtime for each matrix entry. The [results](../results/ios-system-behavior.md#ws23-b1-installed-upgrade-setup-units-and-offline-coverage) distinguish observed passes from queued work.
