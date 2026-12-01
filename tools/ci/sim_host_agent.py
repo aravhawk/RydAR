@@ -185,9 +185,15 @@ class Handler(BaseHTTPRequestHandler):
             stop_player()
             simctl("location", UDID, "clear")
             text = "".join(f"{lat:.7f},{lon:.7f}\n" for lat, lon in points)
-            STATE["player"] = subprocess.Popen(
-                ["xcrun", "simctl", "location", UDID, "start", f"--speed={speed}", f"--interval={interval}", "-"],
-                stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True)
+            soak = os.environ.get("RYDAR_WS24_MODE")
+            log = (OUT / "soak/playback.log").open("a") if soak else None
+            try:
+                STATE["player"] = subprocess.Popen(
+                    ["xcrun", "simctl", "location", UDID, "start", f"--speed={speed}", f"--interval={interval}", "-"],
+                    stdin=subprocess.PIPE, stdout=log or subprocess.DEVNULL, stderr=log or subprocess.DEVNULL, text=True)
+            finally:
+                if log:
+                    log.close()
             STATE["player"].stdin.write(text)
             STATE["player"].stdin.close()
             return {"ok": True, "route": gpx.name, "points": len(points), "speed": speed, "interval": interval, "first": points[0], "last": points[-1]}

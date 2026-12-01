@@ -37,7 +37,7 @@ def check(*args):
 
 def prepare(mode, seconds, out):
     subprocess.run(["python3", "tools/replay/corpus_routes.py", "--gpx-only", "--out", str(TOOLS / "corpus")], check=True)
-    if mode == "budget":
+    if mode in ("budget", "control"):
         starts = range(0, seconds, SEGMENT)
         routes = [ROUTES[index % len(ROUTES)] for index in range(len(starts))]
         starts = [tick + (OVERLAP if tick in WARNING_TICKS else 0) for tick in starts]
@@ -63,9 +63,13 @@ def budget(helper, pid):
             "mode": "fatal-kernel-task-limit" if native else "sampled-phys-footprint-sigkill"}
 
 
-def signature(udid):
-    binary = check("xcrun", "simctl", "get_app_container", udid, "org.rydar.app", "app") + "/RydAR"
-    return "^" + re.escape(binary) + "([[:space:]]|$)"
+def app_pid(udid):
+    processes = check("pgrep", "-fl", r"/RydAR\.app/RydAR([[:space:]]|$)").splitlines()
+    matches = [p.split(maxsplit=1)[0] for p in processes
+               if re.search(r"/CoreSimulator/Devices/" + re.escape(udid) + r"/.*/RydAR\.app/RydAR(?:\s|$)", p)]
+    if len(matches) != 1:
+        raise RuntimeError(f"Expected one RydAR process in simulator {udid}; found {matches!r}")
+    return matches[0]
 
 
 def warn(udid):
@@ -77,7 +81,7 @@ def warn(udid):
 
 def arm(mode, udid, out):
     out.mkdir(parents=True, exist_ok=True)
-    pid, = check("pgrep", "-f", signature(udid)).split()
+    pid = app_pid(udid)
     enforcement = budget(str(TOOLS / "ws24_footprint"), pid) if mode == "budget" else None
     print(enforcement, flush=True)
     (out / "budget-arm.json").write_text(json.dumps({"pid": int(pid), "enforcement": enforcement}, indent=2) + "\n")
@@ -93,8 +97,7 @@ def measure(mode, seconds, udid, soak):
     try:
         summary.update(json.loads((soak / "budget-arm.json").read_text()))
         pid = str(summary["pid"])
-        app_signature = signature(udid)
-        if check("pgrep", "-f", app_signature) != pid:
+        if app_pid(udid) != pid:
             raise RuntimeError("App PID changed before measurement")
         with (soak / "process.csv").open("w", newline="", buffering=1) as csvfile:
             writer = csv.writer(csvfile)
@@ -122,7 +125,7 @@ def measure(mode, seconds, udid, soak):
             for elapsed, job in pending:
                 output, _ = job.communicate(timeout=5)
                 summary["warnings"].append({"sent_elapsed_s": elapsed, **json.loads(output)})
-            summary["same_pid_at_end"] = check("pgrep", "-f", app_signature) == pid
+            summary["same_pid_at_end"] = app_pid(udid) == pid
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         summary["errors"].append(str(error))
     finally:
@@ -155,7 +158,7 @@ def measure(mode, seconds, udid, soak):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["prepare", "arm", "sample", "warn"])
-    parser.add_argument("--mode", choices=["budget", "instruments"])
+    parser.add_argument("--mode", choices=["budget", "instruments", "control"])
     parser.add_argument("--out", type=Path)
     parser.add_argument("--udid")
     parser.add_argument("--seconds", type=int)

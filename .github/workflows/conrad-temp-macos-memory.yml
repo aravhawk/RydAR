@@ -6,7 +6,7 @@ on:
       mode:
         description: Memory experiment
         type: choice
-        options: [budget, instruments]
+        options: [budget, instruments, control]
         default: budget
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
           { xcodebuild -version; sw_vers; uname -m; sysctl hw.memsize; sysctl vm.swapusage; memory_pressure -Q || true; } > build/ws24/host.txt
           UDID=$(python3 tools/ci/pick_sim.py --device "iPhone 17 Pro" --ios 26 --boot 2> build/ws24/sim.txt)
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
-          SECONDS_TO_DRIVE=$([ "$RYDAR_WS24_MODE" = budget ] && echo 7200 || echo 1920)
+          SECONDS_TO_DRIVE=$([ "$RYDAR_WS24_MODE" = instruments ] && echo 1920 || echo 7200)
           echo "RYDAR_SOAK_SECONDS=$SECONDS_TO_DRIVE" >> "$GITHUB_ENV"
           xcrun clang -Wall -Wextra -Werror tools/ci/ws24_footprint.c -o build/ws24/ws24_footprint
           xcrun clang -Wall -Wextra -Werror -framework Foundation tools/ci/ws24_memory_warning.m -o build/ws24/ws24_memory_warning
