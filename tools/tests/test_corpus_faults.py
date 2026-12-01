@@ -130,6 +130,31 @@ def test_group_range_requires_entry_for_clean_and_fault_but_not_exit_or_radial_r
         assert (issue["kind"], issue["curve"], issue["required_m"]) == ("group_route_range_short", "b", 130)
 
 
+@pytest.mark.parametrize(("recue", "station", "mph", "creep", "cleared"), [
+    ("standalone", 140, 17, False, True),
+    ("standalone", 180, 17, False, False),
+    ("standalone", 140, 18, False, False),
+    ("group", 140, 10, False, False),
+    (None, None, None, True, True),
+    (None, None, None, False, False),
+])
+def test_group_entry_shortfall_needs_own_safe_timely_recue_or_sustained_low_speed(recue, station, mph, creep, cleared):
+    d = drive(25)
+    d["curve_spans"] = {"b": [{"entry_m": 200, "exit_m": 220}]}
+    members = [member("a", 10), member("b", 17)]
+    group = ("Curves ahead for the next 400 feet, keep it under 10 mph.", members)
+    warnings = {3: group}
+    if recue:
+        warnings[station // 10] = warning(mph, "b", 17) if recue == "standalone" else group
+    for fix in d["fixes"][16:20]:
+        fix["speed"] = 8 if creep else 10
+    clean = output(d, warnings)
+    report = findings(d, clean, d, clean)
+    assert not any(v["kind"] == "group_route_range_short" for v in report["violations"]) is cleared
+    assert report["metrics"]["group_entry_recued"] == (cleared and not creep)
+    assert report["metrics"]["group_entry_excused_low_speed"] == creep
+
+
 def test_after_pass_counts_only_excess_for_the_same_curve_and_visit():
     d = drive(35)
     d["curve_spans"] = {"a": [{"entry_m": 70, "exit_m": 80}, {"entry_m": 150, "exit_m": 200}],

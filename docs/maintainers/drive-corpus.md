@@ -25,9 +25,11 @@ modify warning code, or qualify the iPhone's real location, audio, or suspension
   members. Replay emits each member's advisory and unrounded trigger threshold for the dry,
   standard-car setup with no camera or personalization. A higher speed than the clean cue is
   informational: a fault can turn a group warning at 10 mph into a valid standalone at 17 mph.
-- **Grouped range:** The spoken range must reach each member's along-route entry when the route
-  span is known. Any shortfall is a violation, even if the member is re-cued later. Shortfalls
-  to the along-route exit or to the farthest stored vertex are informational.
+- **Grouped range:** If the spoken range ends before a member's projected entry, the member
+  needs a later standalone cue at or below its own advisory with the same minimum lead as a
+  coverage cue. Excuse the shortfall only when accepted fixes show that the effective speed
+  stayed at or below the member's warning threshold from the range end to entry. Shortfalls to
+  the along-route exit or to the farthest stored vertex are informational.
 - **After-pass and repeats:** Count the excess over the clean run for each curve visit, using
   projected spans or clean engine completions when no spans are available. Allow one extra cue
   per curve visit for any fault, whether it repeats an earlier cue or comes after the pass.

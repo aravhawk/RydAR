@@ -33,6 +33,7 @@ MPH_PER_MPS = 2.23694
 EXTRA_CUES_PER_VISIT = 1
 REQUIRED_FIXES = 3
 MATCH_GAP_SECONDS = 5
+SPEED_UNCERTAINTY_CAP_MPS = 0.5
 
 
 def _offset(fix, east, north):
@@ -231,6 +232,7 @@ def findings(clean_input, clean_output, fault_input, fault_output):
                    clean_repeats=sum(max(0, count - 1) for key, count in clean_members.items()
                                      if exits.get(key[0]) or completions.get(key[0])),
                    repeats=0, extra_repeats=0, group_members_exit_short=0, group_members_radial_short=0,
+                   group_entry_short=0, group_entry_recued=0, group_entry_excused_low_speed=0,
                    coverage_opportunities=len(opportunities), coverage_covered=0,
                    coverage_excused_gps=0, coverage_excused_low_speed=0,
                    clean_completed=sum(len(row["completed"]) for _, _, row in clean_rows),
@@ -244,6 +246,7 @@ def findings(clean_input, clean_output, fault_input, fault_output):
     pre_entry, covered = set(), set()
     best_cue_lead = {}
     higher_than_clean_members = set()
+    standalone_cues, short_groups = defaultdict(list), []
     utterances = []
     for i, fix, row in fault_rows:
         speed, reach = _speech(row["spoken"]) if row["spoken"] else (None, None)
@@ -327,6 +330,8 @@ def findings(clean_input, clean_output, fault_input, fault_output):
                     best_cue_lead.setdefault(key, (lead, minimum_lead))
                     if lead >= minimum_lead:
                         covered.add(key)
+                        if len(row["warned"]) == 1:
+                            standalone_cues[key].append(i)
             if len(row["warned"]) < 2 or reach is None:
                 continue
             member_reach = member.get("reach_m")
@@ -340,8 +345,24 @@ def findings(clean_input, clean_output, fault_input, fault_output):
                 metrics["group_members_exit_short"] += reach + 0.01 < boundaries[visit] - station
                 required = entry_m - station
                 if reach < required and not math.isclose(reach, required, rel_tol=0, abs_tol=1e-9):
-                    flag("group_route_range_short", i, curve, visit=visit, entry_m=entry_m,
-                         spoken_m=reach, required_m=required)
+                    short_groups.append((i, curve, visit, station, entry_m, reach, member["warn_above_mph"]))
+
+    stations = [fix["s_m"] for _, fix, _ in fault_rows]
+    for i, curve, visit, station, entry_m, reach, warn_above in short_groups:
+        metrics["group_entry_short"] += 1
+        if any(cue_i > i for cue_i in standalone_cues[(curve, visit)]):
+            metrics["group_entry_recued"] += 1
+            continue
+        start, end = bisect_left(stations, station + reach), bisect_left(stations, entry_m)
+        accepted = [f for _, f, row in fault_rows[start:end] if row["gps_good"]]
+        if accepted and all(
+            max(0, f["speed"] - min(f["sacc"], SPEED_UNCERTAINTY_CAP_MPS)) * MPH_PER_MPS <= warn_above
+            for f in accepted
+        ):
+            metrics["group_entry_excused_low_speed"] += 1
+            continue
+        flag("group_route_range_short", i, curve, visit=visit, entry_m=entry_m, cue_station_m=station,
+             spoken_m=reach, required_m=entry_m - station, accepted_fixes_after_range=len(accepted))
 
     for suffix, field, width, limit in (("minute", "t", 60, RATE_PER_MINUTE), ("km", "s_m", 1000, RATE_PER_KM)):
         name = "max_warnings_per_" + suffix
@@ -356,7 +377,6 @@ def findings(clean_input, clean_output, fault_input, fault_output):
     metrics["coverage_covered"] = sum(key in covered for key in opportunities)
     coverage_excuses = []
     if not clean_check:
-        stations = [fix["s_m"] for _, fix, _ in fault_rows]
         clean_stations = [fix["s_m"] for _, fix, _ in clean_rows]
         outage_fault = meta.get("name") in {*OUTAGES, "accuracy_degradation", "stale_fixes"}
         for (curve, visit), (start, entry_m, warn_above) in opportunities.items():
