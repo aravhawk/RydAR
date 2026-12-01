@@ -5,7 +5,7 @@ import XCTest
 
 @MainActor
 final class DriveSystemBehaviorTests: XCTestCase {
-    func testLocationDelegateRejectsCoarseJitterAndStaleFixesAndRecoversAfterATunnel() async throws {
+    func testLocationDelegateRejectsCoarseJitterAndStaleFixesAndRecoversAfterATunnel() throws {
         let (engine, speech, _) = try makePlatformEngine()
         engine.coverageProvider = { nil }
         try engine.beginTrip(driverMode: .adult, startSensors: false)
@@ -37,14 +37,16 @@ final class DriveSystemBehaviorTests: XCTestCase {
         XCTAssertEqual(engine.warningAvailability, .gpsLost)
         XCTAssertEqual(speech.spoken, ["GPS signal lost. Curve warnings are paused."])
 
+        let recovery = lastFix.addingTimeInterval(8)
         for step in 0...3 {
-            manager.emit(north: Double(100 + step * 12))
+            let moment = recovery.addingTimeInterval(Double(step))
+            let fix = PlatformFixtures.fix(north: Double(100 + step * 12), speed: 12, at: moment)
+            engine.handle(fix: fix, now: moment)
             XCTAssertEqual(updates.last?.gpsStatus, "GPS ready")
             XCTAssertEqual(engine.warningAvailability, step == 3 ? .on : .gpsLost)
-            if step < 3 { try await Task.sleep(for: .milliseconds(1100)) }
         }
         XCTAssertEqual(notices, [.gpsLost, .gpsRestored])
-        XCTAssertEqual(engine.noticeLine(), "GPS restored. Curve warnings are on.")
+        XCTAssertEqual(engine.noticeLine(at: recovery.addingTimeInterval(3)), "GPS restored. Curve warnings are on.")
         XCTAssertEqual(speech.spoken.count, 1)
         XCTAssertEqual(speech.taps, 2)
     }
