@@ -25,6 +25,7 @@ export TEST_RUNNER_RYDAR_AGENT=http://127.0.0.1:8765
 export TEST_RUNNER_RYDAR_PACKS=https://127.0.0.1:8766
 export TEST_RUNNER_RYDAR_TAG="${TAG:-local}"
 export TEST_RUNNER_RYDAR_STUDY="${STUDY:-}"
+export TEST_RUNNER_RYDAR_SOAK_SECONDS="${RYDAR_SOAK_SECONDS:-}"
 export NSUnbufferedIO=YES
 
 xcodebuild test \

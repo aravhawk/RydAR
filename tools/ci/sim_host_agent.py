@@ -117,6 +117,21 @@ class Handler(BaseHTTPRequestHandler):
     def dispatch(self, method, path, query):
         if path == "/ping":
             return {"ok": True, "udid": UDID, "uptime": round(time.time() - STATE["started"], 1)}
+        if path == "/soak/start":
+            seconds = int(os.environ.get("RYDAR_SOAK_SECONDS", "0"))
+            if seconds <= 0 or STATE.get("soak"):
+                return {"ok": False, "error": "soak is disabled or already started"}
+            STATE["soak"] = subprocess.Popen([
+                "python3", str(ROOT / "tools/ci/simulator_soak.py"), "sample",
+                "--seconds", str(seconds), "--out", str(OUT / "soak"),
+            ])
+            return {"ok": True}
+        if path == "/soak/status":
+            summary = OUT / "soak" / "process-summary.json"
+            if summary.is_file():
+                return json.loads(summary.read_text())
+            sampler = STATE.get("soak")
+            return {"running": sampler is not None and sampler.poll() is None}
         if path == "/preferences/units":
             bundle = "org.rydar.app"
             container = simctl("get_app_container", UDID, bundle, "data")

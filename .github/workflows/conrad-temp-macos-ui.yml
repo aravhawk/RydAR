@@ -7,9 +7,15 @@ on:
   push:
     branches: ["conrad/ws18-**", "conrad/integration", "conrad/integration-cleared-model"]
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Simulator suite to run
+        type: choice
+        default: standard
+        options: [standard, soak-2h]
 
 concurrency:
-  group: conrad-temp-ui-${{ github.ref_name }}
+  group: conrad-temp-ui-${{ github.ref_name }}${{ inputs.suite == 'soak-2h' && '-soak' || '' }}
   cancel-in-progress: false
 
 permissions:
@@ -18,6 +24,7 @@ permissions:
 jobs:
   # 1. The whole unit suite on a matrix: small and large iPhone, newest iOS and an older iOS.
   matrix:
+    if: inputs.suite != 'soak-2h'
     name: Unit tests (${{ matrix.id }})
     strategy:
       fail-fast: false
@@ -105,6 +112,7 @@ jobs:
 
   # 2 and 3. XCUITest flows, simulated drives, study on and off, and the screenshot tour. One job definition, five entries.
   ui:
+    if: inputs.suite != 'soak-2h'
     name: UI (${{ matrix.id }})
     strategy:
       fail-fast: false
@@ -234,6 +242,7 @@ jobs:
 
   # 5. Unsigned Release archive: sizes, then launch time, memory and CPU on the simulator with a Release app.
   release:
+    if: inputs.suite != 'soak-2h'
     name: Release archive, size, launch and memory
     runs-on: macos-26
     timeout-minutes: 75
@@ -294,6 +303,7 @@ jobs:
 
   # 6. Core ML: the app's bundled model on the simulator against coremltools on the Mac, same fixed images.
   coreml:
+    if: inputs.suite != 'soak-2h'
     name: Core ML parity (bundled model)
     runs-on: macos-26
     timeout-minutes: 60
@@ -348,3 +358,40 @@ jobs:
             build/ws18/coreml
             build/coreml.log
           if-no-files-found: ignore
+
+  soak-2h:
+    name: Release simulator soak (two hours)
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'soak-2h' && startsWith(github.ref, 'refs/heads/conrad/')
+    runs-on: macos-26
+    timeout-minutes: 180
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      RYDAR_SOAK_SECONDS: 7200
+      OUT_DIR: build/ws18
+      TAG: soak-2h
+    steps:
+      - uses: actions/checkout@v4
+      - name: Boot the simulator and generate continuous playback
+        id: sim
+        run: |
+          set -euo pipefail
+          UDID=$(python3 tools/ci/pick_sim.py --device "iPhone 17 Pro" --ios 26 --boot)
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          python3 tools/ci/simulator_soak.py route --seconds "$RYDAR_SOAK_SECONDS" \
+            --source fixtures/old-wire-approach.gpx --out "$OUT_DIR/gpx/soak-2h.gpx"
+      - name: Run unsigned Release and sample its process
+        run: |
+          bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" soak-2h \
+            -configuration Release ENABLE_TESTABILITY=YES -parallel-testing-enabled NO -test-timeouts-enabled NO \
+            -only-testing:RydARUITests/ReleaseSoakUITests
+          test -s "$OUT_DIR/soak/process.csv" && test -s "$OUT_DIR/soak/ui-summary.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-2h
+          path: |
+            build/ws18/soak/
+            build/ws18/screens/soak-2h/
+            build/soak-2h.log
+            build/agent-soak-2h.log
+          if-no-files-found: warn
