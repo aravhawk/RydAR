@@ -129,6 +129,12 @@ class Handler(BaseHTTPRequestHandler):
                     "--seconds", str(seconds), "--out", str(OUT / "soak")]
             if corpus:
                 args.extend(["--footprint", str(OUT / "process_footprint")])
+            if mode := os.environ.get("RYDAR_WS24_MODE"):
+                args = [
+                    "python3", str(ROOT / "tools/ci/ws24_memory.py"), mode,
+                    "--seconds", str(seconds), "--udid", UDID, "--out", str(ROOT / "build/ws24"),
+                    "--soak", str(OUT / "soak"),
+                ]
             STATE["soak"] = subprocess.Popen(args)
             return {"ok": True}
         if path == "/soak/status":
@@ -166,6 +172,9 @@ class Handler(BaseHTTPRequestHandler):
                 units = plistlib.load(source).get("rydar.units")
             return {"ok": True, "units": units if units in ("imperial", "metric") else None}
         if path == "/location/start":
+            if os.environ.get("RYDAR_WS24_MODE") and query["route"] == "soak-2h":
+                routes = (ROOT / "build/ws24/routes").glob("*.gpx")
+                return {"ok": True, "points": sum(len(gpx_points(route)) for route in routes), "segmented": True}
             gpx = find_route(query["route"])
             points = gpx_points(gpx)
             speed, interval = float(query.get("speed", 10)), float(query.get("interval", 1))
