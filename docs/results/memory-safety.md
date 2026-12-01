@@ -11,7 +11,7 @@ All footprints use MiB (2²⁰ bytes). Process memory is not installed RAM. Simu
 | Hosted simulator Release control | Diverse corpus drive, map on, camera off | None enforced | Pending | Pending | [46617487367](https://github.com/aravhawk/rydar/actions/runs/46617487367) | Separate control without simulated memory warnings. |
 | Hosted simulator Release budget | Diverse corpus drive, map on, camera off; simulated memory warnings at 60 and 90 min | 400 MiB target | Pending | Pending | [46620015036](https://github.com/aravhawk/rydar/actions/runs/46620015036) | Native enforcement must pass readback and an overrun control. Otherwise a sampled host guard enforces the threshold at sample times only. |
 | Hosted simulator Release Instruments | First 30 min of the budget workload on a separate runner | None enforced | Pending | Pending | [46620016801](https://github.com/aravhawk/rydar/actions/runs/46620016801) | Instrumented footprint includes measurement overhead. Mapped image bytes aren't persistent allocation bytes. |
-| Hosted simulator Release camera | RoadSurfaceV2, 5,000 synthetic input frames at the app's input size and cadence | None enforced | Pending | Pending | [46617775604](https://github.com/aravhawk/rydar/actions/runs/46617775604) | CPU-only inference does not establish an upper bound for iPhone activation memory; it doesn't measure hardware capture, preview or ANE/GPU allocation. |
+| Hosted simulator Release camera | RoadSurfaceV2, 5,000 synthetic input frames at the app's input size and cadence | None enforced | Pending | Pending | Pending | Simulator inference has no iPhone ANE and doesn't pin the backend to CPU-only. It doesn't measure hardware capture, preview or iPhone GPU/ANE allocation and isn't an upper bound for iPhone activation memory. |
 
 ## What the map evidence shows
 
@@ -37,8 +37,10 @@ These scenarios leave headroom against the community figure, but neither gives a
 Use the unsigned [temporary memory workflow](../../.github/workflows/conrad-temp-macos-memory.yml) on a `conrad/` branch. Use a dedicated hosted runner. The budget probe sets and reads back a fatal 64 MiB task limit on a throwaway child, touches 128 MiB, and checks for SIGKILL before claiming the app's native 400 MiB limit is effective. The fallback samples `proc_pid_rusage(RUSAGE_INFO_V4)` once per second and SIGKILLs the app if a sample reaches 400 MiB. It isn't a hard kernel cap or a simulation of device-wide pressure. Lifetime peak from the kernel is reported separately and includes app startup.
 
 ```sh
-gh workflow run conrad-temp-macos-memory.yml --ref conrad/ws24-capped-drive -f mode=budget
-gh workflow run conrad-temp-macos-memory.yml --ref conrad/ws24-profile-drive -f mode=instruments
+# Set REF to the branch containing these workflows, e.g. conrad/integration after merge.
+gh workflow run conrad-temp-macos-memory.yml --ref "$REF" -f mode=budget
+gh workflow run conrad-temp-macos-memory.yml --ref "$REF" -f mode=instruments
+gh workflow run conrad-temp-ws24-camera.yml --ref "$REF"
 gh run download 46620015036 -n ws24-budget
 gh run download 46620016801 -n ws24-instruments
 gh run download 46585155546 -n soak-2h

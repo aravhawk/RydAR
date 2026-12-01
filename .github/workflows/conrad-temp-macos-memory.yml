@@ -1,12 +1,6 @@
 name: Conrad temp CI (WS24 release memory)
 
 on:
-  push:
-    branches: [conrad/ws24-capped-drive, conrad/ws24-profile-drive]
-    paths:
-      - .github/workflows/conrad-temp-macos-memory.yml
-      - tools/ci/ws24_*
-      - tools/ci/sim_host_agent.py
   workflow_dispatch:
     inputs:
       mode:
@@ -25,7 +19,7 @@ jobs:
     timeout-minutes: 180
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      RYDAR_WS24_MODE: ${{ inputs.mode || (github.ref_name == 'conrad/ws24-profile-drive' && 'instruments' || 'budget') }}
+      RYDAR_WS24_MODE: ${{ inputs.mode }}
       RYDAR_SOAK_CORPUS: "1"
       OUT_DIR: build/ws18
       TAG: ws24

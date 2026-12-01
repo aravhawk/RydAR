@@ -38,7 +38,7 @@ final class DashCameraMemoryTests: XCTestCase {
             }
             let sample = try footprint()
             sampledPeak = max(sampledPeak, sample.current)
-            if count == 500 || count == 5000 {
+            if count.isMultiple(of: 500) {
                 print("RYDAR-PERF DASH_CAMERA_MEMORY model=RoadSurfaceV2 frames=\(count) input=1280x720 target_hz=5 elapsed=\(start.duration(to: clock.now)) baseline_bytes=\(baseline.current) current_bytes=\(sample.current) sampled_peak_bytes=\(sampledPeak) baseline_process_peak_bytes=\(baseline.peak) process_peak_bytes=\(sample.peak)")
             }
         }

@@ -1,8 +1,6 @@
 name: Conrad temp CI (WS24 Camera Memory)
 
 on:
-  push:
-    branches: [conrad/ws24-camera]
   workflow_dispatch:
 
 permissions:
@@ -10,7 +8,7 @@ permissions:
 
 jobs:
   camera-memory:
-    if: github.ref == 'refs/heads/conrad/ws24-camera'
+    if: startsWith(github.ref, 'refs/heads/conrad/')
     runs-on: macos-26
     timeout-minutes: 45
     env:
@@ -36,8 +34,8 @@ jobs:
             -resultBundlePath build/camera-memory.xcresult \
             ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             2>&1 | tee build/camera-memory.log | tail -n 160
-          grep -E 'RYDAR-PERF DASH_CAMERA_MEMORY .*frames=(500|5000) ' build/camera-memory.log | tee build/camera-memory-results.txt
-          test "$(wc -l < build/camera-memory-results.txt)" -eq 2
+          grep -E '^RYDAR-PERF DASH_CAMERA_MEMORY .*frames=[0-9]+ ' build/camera-memory.log | tee build/camera-memory-results.txt
+          test "$(wc -l < build/camera-memory-results.txt)" -eq 10
       - uses: actions/upload-artifact@v4
         if: always()
         with:
