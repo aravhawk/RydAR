@@ -5,6 +5,8 @@ the production Swift engine at `conrad/integration` `ef06795`. They are not road
 
 ## Summary
 
+See [grouped curve coverage in v2.0.0](grouped-coverage-fix.md) for the shipped fix and its replay results.
+
 1. **One real safety defect, and it is present on clean drives.** On winding roads a grouped cue's spoken range can end
    before a member curve begins along the road. That member is then never warned on its own. 15 of 83 measurable clean
    group members start beyond the spoken range, and 7 of those never get another cue.

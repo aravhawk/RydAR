@@ -90,7 +90,7 @@ artifacts used in the [results](../results/drive-corpus.md):
 python3 tools/replay/corpus_routes.py --gpx-only --gpx-without-expectations --out "$W/gpx-reference"
 python3 tools/replay/corpus_expected.py --gpx-dir "$W/gpx-reference/gpx" \
   --replay "$W/national/baseline-build/release/replay" \
-  --engine-ref 0112d448acd492d1cf2f62b8f881a968da841eb0 \
+  --engine-ref 0664715b65f045c0916a32c47f19c100fd2654bb \
   --sqlite "$W/reference.sqlite" --rydu "$W/us_exact.rydu" \
   --out tools/replay/corpus_expected_warnings.json
 ```
