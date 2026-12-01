@@ -145,10 +145,12 @@ jobs:
   python:
     if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'conrad/')
     name: Python tools + ml tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -158,6 +160,11 @@ jobs:
           pip install scipy -r tools/requirements.txt
       - name: Check relative documentation links
         run: python tools/ci/check_doc_links.py
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.2.1"
+      - name: Check pinned engine replay on Arkansas fixtures
+        run: bash tools/ci/drive_corpus.sh
       - name: tools tests
         run: |
           if [ -d tools/tests ]; then python -m pytest tools/tests -q; else echo "no tools/tests"; fi
