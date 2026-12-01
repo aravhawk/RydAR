@@ -653,9 +653,8 @@ struct TripMatcher {
                   let track = tracks[item.curve.id], track.minDistance > DriveRules.onCurveMeters else { continue }
             let advisory = advisorySpeedMPH(item.range)
             let slowerPending = scored.contains { other in
-                other.ahead && other.distance < item.distance && coverage.members.contains(other.curve.id)
+                coverage.members.contains(other.curve.id) && tracks[other.curve.id] != nil
                     && advisorySpeedMPH(other.range) < advisory
-                    && (tracks[other.curve.id]?.minDistance ?? 0) > DriveRules.onCurveMeters
             }
             if !slowerPending {
                 spokenThisPass.remove(item.curve.id)

@@ -99,6 +99,35 @@ final class GroupedCoverageTests: XCTestCase {
         }
     }
 
+    func testFasterGroupedMemberWaitsUntilTheSlowerBendIsPassed() throws {
+        let slower = PlatformFixtures.curve(id: "slower", north: 120, length: 120, radius: 60)
+        let faster = PlatformFixtures.curve(id: "faster", north: 345, length: 30, radius: 160)
+        let start = PlatformFixtures.date(hour: 14)
+        var matcher = TripMatcher()
+        matcher.begin(driverMode: .adult)
+        var groupSpoke = false
+        var slowerCompleted = false
+        var fasterSpoke = false
+        for (index, north) in stride(from: 0.0, through: 310.0, by: 10).enumerated() {
+            let fix = PlatformFixtures.fix(north: north, speed: 20, at: start.addingTimeInterval(Double(index)))
+            let update = matcher.ingest(fix: fix, nearby: [slower, faster], now: fix.timestamp)
+            slowerCompleted = slowerCompleted || update.completed.contains { $0.curveID == slower.id }
+            let ids = update.warnedCurves.map(\.curveID)
+            if ids == [slower.id, faster.id] {
+                XCTAssertEqual(update.spokenLine, "Curves ahead for the next quarter mile, keep it under 10 mph.")
+                groupSpoke = true
+            }
+            if ids == [faster.id] {
+                XCTAssertTrue(slowerCompleted, "A faster cue fired at \(north) m while the slower member was pending")
+                XCTAssertEqual(update.spokenLine, "Slow to \(advisorySpeedMPH(screeningRange(radiusFeet: faster.radiusFeet, surface: faster.surface))) mph for the curve ahead.")
+                fasterSpoke = true
+            }
+        }
+        XCTAssertTrue(groupSpoke)
+        XCTAssertTrue(slowerCompleted)
+        XCTAssertTrue(fasterSpoke)
+    }
+
     func testGroupCoverageUsesTheDistanceNamedByTheFormatter() {
         let imperial = SpokenCopy(language: .english, speedUnits: .imperial, distanceUnits: .imperial, locale: Locale(identifier: "en_US"))
         let metric = SpokenCopy(language: .spanish, speedUnits: .imperial, distanceUnits: .metric, locale: Locale(identifier: "es_US"))
