@@ -16,6 +16,8 @@ The upgrade starts with an unsigned build of `241319b1bd458b48d069cef4b1838b73f6
 
 The Spanish accessibility readout also exposed mixed-language range copy (“Rango sugerido 18 to 23 km/h”) and a doubled period after the advisory sentence. These are existing presentation defects, not changes to the warning numbers or speech request; no app source was changed by this suite.
 
+Hosted upgrade attempt [46591194126](https://github.com/aravhawk/RydAR/actions/runs/46591194126) stopped before installing v1: Xcode 26.6 requires an explicit `CoreLocation` import for the historical test target. The runner now adds it only to the disposable v1 test file. The pinned v1 app code is unchanged.
+
 On a physical phone, separately upgrade a real Arkansas-only v1 install to a signed candidate without deleting the app. Check the persisted settings and trip history, then verify spoken warnings and local data with Airplane Mode enabled. A simulator model can catch layout and OS regressions but cannot certify older-device performance, physical controls, GPS reception, or sound output.
 
 ## WS23-B2: drive system behavior (simulator)

@@ -20,6 +20,13 @@ trap 'git worktree remove --force "$SCRATCH/v1" 2>/dev/null || true; rm -rf "$SC
 git worktree add --detach "$SCRATCH/v1" "$V1"
 cp tools/ci/upgrade/V1SandboxSeedTests.swift "$SCRATCH/v1/ios/RydARTests/"
 cp fixtures/old-wire-approach.gpx "$SCRATCH/v1/ios/RydARTests/"
+python3 - "$SCRATCH/v1/ios/RydARTests/TripEngineTests.swift" <<'PY'
+from pathlib import Path
+import sys
+
+test = Path(sys.argv[1])
+test.write_text("import CoreLocation\n" + test.read_text())
+PY
 rm -rf build/upgrade-v1.xcresult
 printf 'simulator=%s\nv1=%s\nv2=%s\n' "$UDID" "$V1" "$(git rev-parse HEAD)" | tee "$OUT/sources.txt"
 
