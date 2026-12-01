@@ -21,7 +21,7 @@ get() {
 
 get / 200 '/states'
 get /iphone-app 200 'Arkansas roads today'
-get /data-and-privacy 200 'Teen'
+get /data-and-privacy 200 'Trips in Teen driver mode are never uploaded'
 get /how-it-works
 get /curve-speed-calculator
 get /states 200 '/states/district-of-columbia'

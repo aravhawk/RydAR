@@ -6,7 +6,7 @@ These fields are for the Arkansas-only build. No account is required. If release
 
 **What's New**
 
-RydAR adds Teen Driver mode with spoken warnings and haptics, an optional parent passcode, and Spanish support. You can review a trip after you park and save reports about wrong or missing curves. Sharing is off until you choose to turn it on, and teen trips are never shared. Curve warnings work on Arkansas roads with built-in curve data.
+RydAR adds Teen Driver mode with spoken warnings and haptics, an optional parent passcode, and Spanish support. You can save reports about wrong or missing curves. Sharing is off until you choose to turn it on, and teen trips are never shared. Curve warnings work on Arkansas roads with built-in curve data.
 
 **Promotional Text**
 
@@ -30,7 +30,7 @@ The map uses a saved road snapshot and doesn't know about construction, closures
 
 **Novedades**
 
-RydAR añade el modo Conductor adolescente, con avisos de voz y vibración, un código parental opcional y compatibilidad con español. Puedes revisar un viaje al estacionar y guardar informes de curvas incorrectas o ausentes. El intercambio de datos está desactivado hasta que decidas activarlo y nunca se aplica a viajes de adolescentes. Los avisos funcionan en carreteras de Arkansas con datos integrados.
+RydAR añade el modo Conductor adolescente, con avisos de voz y vibración, un código parental opcional y compatibilidad con español. Puedes guardar informes de curvas incorrectas o ausentes. El intercambio de datos está desactivado hasta que decidas activarlo y nunca se aplica a viajes de adolescentes. Los avisos funcionan en carreteras de Arkansas con datos integrados.
 
 **Texto promocional**
 
@@ -56,7 +56,7 @@ RydAR provides optional spoken curve-speed advisories. It is not a navigation ap
 
 The location background mode lets an explicitly started trip receive precise location fixes while Maps or another app is open. The background location indicator is shown. Audio background mode allows a short spoken cue during that trip, including over music or navigation. RydAR requests When In Use, not Always. End the trip to stop these trip services. The optional adult-mode camera check processes frames on the phone without saving or uploading them.
 
-Teen Driver mode has spoken warnings and haptics, no driving display, no camera and no upload. An optional parent passcode is stored locally. Anonymous curve sharing is off by default and never applies to teen trips. Reset all data deletes local app data. Already shared aggregate counters cannot be tied back to an individual; the App Attest key record is removed after 180 idle days.
+Teen Driver mode has spoken warnings and haptics, no driving display, no camera and no upload. An optional parent passcode is stored locally. Anonymous curve sharing is off by default and never applies to teen trips. Reset all data deletes local user data. Already shared aggregate counters cannot be tied back to an individual; the App Attest key record is removed after 180 idle days.
 
 To test while parked, complete onboarding with Precise Location allowed While Using the App, keep sharing off and start a trip. Choose the adult mode first, then end the trip and repeat with Teen Driver mode. For an Arkansas Xcode location simulation, use the public Old Wire Road fixture: https://github.com/aravhawk/RydAR/blob/main/fixtures/old-wire-approach.gpx . If the PR hasn't merged yet, use the pinned candidate link supplied with the submission. Inject the first waypoint before opening Home, then run the route as a moving GPX simulation during the trip. A stationary phone or a location outside Arkansas isn't expected to issue a warning. The simulator harness runs the same fixture at a preset speed; its test tooling is not included in the reviewed build.
 
