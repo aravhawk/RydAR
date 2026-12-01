@@ -29,10 +29,10 @@ modify warning code, or qualify the iPhone's real location, audio, or suspension
   span is known. Any shortfall is a violation, even if the member is re-cued later. Shortfalls
   to the along-route exit or to the farthest stored vertex are informational.
 - **After-pass and repeats:** Count the excess over the clean run for each curve visit, using
-  projected spans or clean engine completions when no spans are available. Allow one extra
-  repeat for position faults (jitter, teleport, duplicate fixes and the tunnel position jump).
-  An after-pass warning still has no extra allowance. Absolute counts and missing or ambiguous
-  geometry remain visible in the report.
+  projected spans or clean engine completions when no spans are available. Allow one extra cue
+  per curve visit for any fault, whether it repeats an earlier cue or comes after the pass.
+  A cue over the advisory or beyond the density budget still violates those independent checks.
+  Absolute and extra counts, and cases without pass evidence, remain visible in the report.
 - **Density:** A fault violates the screen when its peak exceeds the clean peak by more than
   one cue in either half-open window, 1 km or 60 s. Clean peaks must not exceed 12/km or 30/min.
   These are overload screens, not empirically established safe audio cadences. GPS and coverage

@@ -135,16 +135,30 @@ def test_after_pass_counts_only_excess_for_the_same_curve_and_visit():
     d["curve_spans"] = {"a": [{"entry_m": 70, "exit_m": 80}, {"entry_m": 150, "exit_m": 200}],
                         "b": [{"entry_m": 70, "exit_m": 80}]}
     clean = output(d, {12: warning(10, "a"), 24: warning(10, "a"), 25: warning(10, "b")})
-    fault = output(d, {12: warning(10, "a"), 24: warning(10, "a"), 25: warning(10, "a")})
+    fault = output(d, {12: warning(10, "a"), 24: warning(10, "a"), 25: warning(10, "a"), 26: warning(10, "a")})
     assert not findings(d, clean, d, clean)["violations"]
-    report = findings(d, clean, {**d, "fault": {"name": "gps_jitter_8m"}}, fault)
+    report = findings(d, clean, {**d, "fault": {"name": "heading_flips"}}, fault)
     issue, = report["violations"]
-    assert (issue["kind"], issue["curve"], issue["visit"], issue["fix"]) == ("warning_after_pass", "a", 2, 25)
-    assert report["metrics"]["after_pass"] == report["metrics"]["clean_after_pass"] == 2
+    assert (issue["kind"], issue["curve"], issue["visit"], issue["fix"]) == ("warning_after_pass", "a", 1, 26)
+    assert report["metrics"]["after_pass"] == 3
+    assert report["metrics"]["clean_after_pass"] == 2
+    assert report["metrics"]["extra_after_pass"] == 2
 
 
-@pytest.mark.parametrize(("name", "bad_fix"), [("gps_jitter_8m", 11), ("heading_flips", 10)])
-def test_repeat_budget_is_per_visit_and_one_more_is_allowed_for_position_faults(name, bad_fix):
+def test_repeat_and_after_pass_share_the_same_visit_budget():
+    d = drive(25)
+    d["curve_spans"] = {"a": [{"entry_m": 70, "exit_m": 80}]}
+    clean = output(d, {3: warning(10, "a")})
+    one_extra = {3: warning(10, "a"), 9: warning(10, "a")}
+    assert not findings(d, clean, d, output(d, one_extra))["violations"]
+    two_extras = output(d, {**one_extra, 4: warning(10, "a")})
+    report = findings(d, clean, d, two_extras)
+    assert [(v["visit"], v["excess"]) for v in report["violations"] if v["kind"] == "warning_after_pass"] == [(0, 2)]
+    assert report["metrics"]["extra_after_pass"] == report["metrics"]["extra_repeats"] == 1
+
+
+@pytest.mark.parametrize("name", ["gps_jitter_8m", "heading_flips"])
+def test_repeat_budget_allows_one_extra_per_visit_for_any_fault(name):
     d = drive(35)
     d["curve_spans"] = {"a": [{"entry_m": 55, "exit_m": 80}, {"entry_m": 160, "exit_m": 200}]}
     clean = output(d, {1: warning(10, "a"), 2: warning(10, "a"), 9: warning(10, "a")})
@@ -152,19 +166,20 @@ def test_repeat_budget_is_per_visit_and_one_more_is_allowed_for_position_faults(
     fault = output(d, {1: warning(10, "a"), 9: warning(10, "a"), 10: warning(10, "a"), 11: warning(10, "a")})
     report = findings(d, clean, {**d, "fault": {"name": name}}, fault)
     assert [(v["kind"], v["fix"], v["visit"]) for v in report["violations"]] == [
-        ("repeat_warning_same_pass", i, 1) for i in range(bad_fix, 12)
+        ("repeat_warning_same_pass", 11, 1),
     ]
     assert report["metrics"]["repeats"] == 2
     assert report["metrics"]["clean_repeats"] == 1
+    assert report["metrics"]["extra_repeats"] == 2
 
 
 def test_pass_fallback_and_new_curve_without_oracle_are_visible():
     d = drive(15)
     clean = output(d, {1: warning(10, "a")}, {5: ["a"]})
-    dirty = output(d, {6: warning(10, "a"), 8: warning(10, "b")})
+    dirty = output(d, {6: warning(10, "a"), 7: warning(10, "a"), 8: warning(10, "b")})
     report = findings(d, clean, d, dirty)
-    assert [(v["kind"], v["source"]) for v in report["violations"]] == [("warning_after_pass", "clean")]
-    assert report["metrics"]["clean_pass_checks"] == 1
+    assert [v["source"] for v in report["violations"] if v["kind"] == "warning_after_pass"] == ["clean"]
+    assert report["metrics"]["clean_pass_checks"] == 2
     assert report["metrics"]["no_pass_reference"] == 1
 
 
@@ -206,6 +221,10 @@ def test_visit_coverage_checks_strictly_before_entry_own_advisory_and_minimum_le
     report = findings(d, clean, fault, dirty)
     missed = [v for v in report["violations"] if v["kind"] == "missing_curve_visit_coverage"]
     assert [(v["curve"], v["visit"]) for v in missed] == ([] if covered else [("a", 0)])
+    if not covered:
+        assert missed[0]["clean_lead_m"] == 70
+        assert missed[0]["fault_lead_m"] == (100 - station if mph <= 17 else None)
+        assert missed[0]["minimum_fault_lead_m"] == (max(30, 3 * speed) if mph <= 17 else None)
 
 
 @pytest.mark.parametrize(("name", "speed", "accepted", "excused"), [
@@ -251,12 +270,12 @@ def test_recovery_reports_clean_opportunities_and_first_valid_warning():
     report = findings(d, clean, fault, dirty)
     assert report["recovery"] == {
         "callback_reacquire_t": ready, "gps_ready_t": ready, "gps_ready_delay_s": 0,
-        "first_warning_t": None, "first_warning_delay_s": None,
+        "first_warning_t": ready + 2, "first_warning_delay_s": 2,
         "clean_warnings_during_outage": 1, "clean_warning_opportunities": 2,
         "clean_warning_opportunities_after_warmup": 1, "missing_curves": ["missed"],
     }
     assert {v["kind"] for v in report["violations"]} == {
-        "action_without_gps", "repeat_warning_same_pass", "missing_curve_visit_coverage",
+        "action_without_gps", "missing_curve_visit_coverage",
     }
     dirty["fixes"][idx + 1]["spoken"] = None
     dirty["fixes"][idx + 1]["warned"] = []

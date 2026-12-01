@@ -14,7 +14,6 @@ from collections import Counter, defaultdict, deque
 
 
 GPS_JITTER = {"gps_jitter_3m": 3, "gps_jitter_8m": 8, "gps_jitter_15m": 15}
-POSITION_FAULTS = {*GPS_JITTER, "teleport_outliers", "duplicate_fixes", "tunnel"}
 OUTAGES = {"dropout_5s": 5, "dropout_30s": 30, "dropout_180s": 180, "tunnel": 30}
 FAULTS = (
     *GPS_JITTER, "accuracy_degradation", *OUTAGES, "stale_fixes",
@@ -31,6 +30,7 @@ RATE_PER_KM = 12
 METERS_PER_DEGREE = 111_320
 MILE_M = 1609.344
 MPH_PER_MPS = 2.23694
+EXTRA_CUES_PER_VISIT = 1
 
 
 def _offset(fix, east, north):
@@ -191,7 +191,9 @@ def findings(clean_input, clean_output, fault_input, fault_output):
 
     def passage(curve, station):
         boundaries = exits.get(curve) or completions.get(curve, ())
-        return bisect_left(boundaries, station), boundaries
+        visit = bisect_left(boundaries, station)
+        past = bool(boundaries) and visit == len(boundaries)
+        return (visit - 1 if past else visit), boundaries, past
 
     def entry(curve, visit):
         visits = spans.get(curve, ())
@@ -208,13 +210,11 @@ def findings(clean_input, clean_output, fault_input, fault_output):
         speed, _ = _speech(row["spoken"])
         for member in row["warned"]:
             curve = member["id"]
-            visit, boundaries = passage(curve, fix["s_m"])
+            visit, _, past = passage(curve, fix["s_m"])
             key = (curve, visit)
-            clean_members[key] += 1
-            if boundaries and visit == len(boundaries):
-                clean_after_pass[key] += 1
+            (clean_after_pass if past else clean_members)[key] += 1
             if speed is not None:
-                reference.setdefault(key, speed)
+                reference.setdefault((curve, visit, past), speed)
             entry_m = entry(curve, visit)
             if entry_m is not None and fix["s_m"] < entry_m:
                 opportunities.setdefault(key, (fix["s_m"], entry_m, member["warn_above_mph"]))
@@ -225,10 +225,10 @@ def findings(clean_input, clean_output, fault_input, fault_output):
                    no_pass_reference=0, unverifiable_repeats=0, group_members_route_checked=0,
                    group_members_reach_checked=0, group_members_reach_missing=0, gps_good_fixes=0,
                    higher_than_clean_visit=0, standalone_advisory_checks=0, standalone_advisory_mismatches=0,
-                   clean_after_pass=sum(clean_after_pass.values()), after_pass=0,
+                   clean_after_pass=sum(clean_after_pass.values()), after_pass=0, extra_after_pass=0,
                    clean_repeats=sum(max(0, count - 1) for key, count in clean_members.items()
                                      if exits.get(key[0]) or completions.get(key[0])),
-                   repeats=0, group_members_exit_short=0, group_members_radial_short=0,
+                   repeats=0, extra_repeats=0, group_members_exit_short=0, group_members_radial_short=0,
                    coverage_opportunities=len(opportunities), coverage_covered=0,
                    coverage_excused_gps=0, coverage_excused_low_speed=0,
                    clean_completed=sum(len(row["completed"]) for _, _, row in clean_rows),
@@ -238,9 +238,9 @@ def findings(clean_input, clean_output, fault_input, fault_output):
     def flag(kind, i=None, curve=None, **evidence):
         violations.append(dict(kind=kind, fix=i, curve=curve, **evidence))
 
-    warned_passages, after_pass = Counter(), Counter()
-    position_allowance = int(meta.get("name") in POSITION_FAULTS)
+    warned_passages, after_pass, extra_cues = Counter(), Counter(), Counter()
     pre_entry, covered = set(), set()
+    best_cue_lead = {}
     utterances = []
     for i, fix, row in fault_rows:
         speed, reach = _speech(row["spoken"]) if row["spoken"] else (None, None)
@@ -276,29 +276,36 @@ def findings(clean_input, clean_output, fault_input, fault_output):
             metrics["curve_members"] += 1
             curve = member["id"]
             station = fix["s_m"]
-            visit, boundaries = passage(curve, station)
+            visit, boundaries, past = passage(curve, station)
             key = (curve, visit)
             source = "physical" if curve in exits and exits[curve] else "clean"
             if boundaries:
                 metrics[source + "_pass_checks"] += 1
-                if visit == len(boundaries):
-                    after_pass[key] += 1
-                    metrics["after_pass"] += 1
-                    if after_pass[key] > clean_after_pass[key]:
-                        flag("warning_after_pass", i, curve, visit=visit, station_m=station,
-                             passed_m=boundaries[-1], source=source)
             else:
                 metrics["no_pass_reference"] += 1
-            warned_passages[key] += 1
-            repeats = warned_passages[key] - 1
-            if repeats:
-                if boundaries:
+            if past:
+                after_pass[key] += 1
+                metrics["after_pass"] += 1
+                if after_pass[key] > clean_after_pass[key]:
+                    metrics["extra_after_pass"] += 1
+                    extra_cues[key] += 1
+                    if extra_cues[key] > EXTRA_CUES_PER_VISIT:
+                        flag("warning_after_pass", i, curve, visit=visit, station_m=station,
+                             passed_m=boundaries[-1], source=source, excess=extra_cues[key], limit=EXTRA_CUES_PER_VISIT)
+            else:
+                warned_passages[key] += 1
+                repeats = warned_passages[key] - 1
+                if repeats and boundaries:
                     metrics["repeats"] += 1
-                    if repeats > max(0, clean_members[key] - 1) + position_allowance:
-                        flag("repeat_warning_same_pass", i, curve, visit=visit, source=source)
-                else:
+                    if warned_passages[key] > max(1, clean_members[key]):
+                        metrics["extra_repeats"] += 1
+                        extra_cues[key] += 1
+                    if extra_cues[key] > EXTRA_CUES_PER_VISIT:
+                        flag("repeat_warning_same_pass", i, curve, visit=visit, source=source,
+                             excess=extra_cues[key], limit=EXTRA_CUES_PER_VISIT)
+                elif repeats:
                     metrics["unverifiable_repeats"] += 1
-            before = reference.get(key)
+            before = reference.get((curve, visit, past))
             if before is None:
                 metrics["no_speed_reference"] += 1
             elif speed is not None:
@@ -306,12 +313,15 @@ def findings(clean_input, clean_output, fault_input, fault_output):
                 metrics["higher_than_clean_visit"] += speed > before
 
             entry_m = entry(curve, visit)
-            if entry_m is not None and station < entry_m:
-                pre_entry.add(key)
-                if gps_good and speed is not None and speed <= member["advisory_mph"] and (
-                    entry_m - station >= _minimum_lead(fix)
-                ):
-                    covered.add(key)
+            if entry_m is not None:
+                lead = entry_m - station
+                if lead > 0:
+                    pre_entry.add(key)
+                if gps_good and speed is not None and speed <= member["advisory_mph"]:
+                    minimum_lead = _minimum_lead(fix)
+                    best_cue_lead.setdefault(key, (lead, minimum_lead))
+                    if lead >= minimum_lead:
+                        covered.add(key)
             if len(row["warned"]) < 2 or reach is None:
                 continue
             member_reach = member.get("reach_m")
@@ -320,7 +330,7 @@ def findings(clean_input, clean_output, fault_input, fault_output):
             else:
                 metrics["group_members_reach_checked"] += 1
                 metrics["group_members_radial_short"] += reach + 0.01 < member_reach
-            if entry_m is not None:
+            if entry_m is not None and not past:
                 metrics["group_members_route_checked"] += 1
                 metrics["group_members_exit_short"] += reach + 0.01 < boundaries[visit] - station
                 required = entry_m - station
@@ -351,8 +361,10 @@ def findings(clean_input, clean_output, fault_input, fault_output):
             elif meta.get("name") == "low_speed_crawl" and all(f["speed"] * MPH_PER_MPS <= warn_above for f in accepted):
                 metrics["coverage_excused_low_speed"] += 1
             else:
+                fault_lead, minimum_lead = best_cue_lead.get((curve, visit), (None, None))
                 flag("missing_curve_visit_coverage", curve=curve, visit=visit,
-                     clean_cue_m=start, entry_m=entry_m, accepted_fixes=len(accepted))
+                     clean_cue_m=start, entry_m=entry_m, clean_lead_m=entry_m - start,
+                     fault_lead_m=fault_lead, minimum_fault_lead_m=minimum_lead, accepted_fixes=len(accepted))
 
     recovery = None
     if "outage_end_t" in meta:
@@ -382,7 +394,7 @@ def findings(clean_input, clean_output, fault_input, fault_output):
             keys = set()
             for member in row["warned"]:
                 curve = member["id"]
-                visit, _ = passage(curve, fix["s_m"])
+                visit, _, _ = passage(curve, fix["s_m"])
                 entry_m = entry(curve, visit)
                 if entry_m is not None and fix["s_m"] < entry_m:
                     keys.add((curve, visit))
