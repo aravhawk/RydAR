@@ -27,6 +27,7 @@ def capture(udid, path):
     db_path = data / "Library/Application Support/RydAR/passlog.sqlite"
     with sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True) as db:
         db.row_factory = sqlite3.Row
+        tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         snapshot = {
             "version": info["CFBundleShortVersionString"],
             "build": info["CFBundleVersion"],
@@ -39,6 +40,7 @@ def capture(udid, path):
             "rows": {
                 table: {row[key]: dict(row) for row in db.execute(f"SELECT * FROM {table}")}
                 for table, key in KEYS.items()
+                if table in tables
             },
         }
     path.write_text(json.dumps(snapshot, indent=2, sort_keys=True) + "\n")
@@ -60,7 +62,7 @@ def validate(snapshot, version, build):
 def validate_seed(before):
     validate(before, "1.0.0", "5")
     for table in ("trips", "trip_passes", "approach_memory", "curve_memory"):
-        require(before["rows"][table], f"v1 fixture left {table} empty")
+        require(before["rows"].get(table), f"v1 fixture left {table} missing or empty")
     require(any(row["curve_id"] == "007-2-3" and row["spoke"] == 1
                 for row in before["rows"]["trip_passes"].values()),
             "v1 fixture did not record the warned Old Wire pass")
@@ -70,6 +72,7 @@ def compare(before, after):
     validate_seed(before)
     validate(after, "2.0.0", "6")
     require(before["data_uuid"] == after["data_uuid"], "App data container changed during the update")
+    require(set(KEYS) <= set(after["rows"]), "The updated app did not open all v2 history tables")
     for table, rows in before["rows"].items():
         for identifier, row in rows.items():
             updated = after["rows"][table].get(identifier)
