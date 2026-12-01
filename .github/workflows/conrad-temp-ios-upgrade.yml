@@ -1,0 +1,45 @@
+name: Conrad temp CI (installed iOS upgrade)
+
+on:
+  push:
+    branches: [conrad/integration]
+    paths:
+      - .github/workflows/conrad-temp-ios-upgrade.yml
+      - ios/RydARUITests/InstalledUpgradeUITests.swift
+      - tools/ci/run_installed_upgrade.sh
+      - tools/ci/upgrade/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installed-upgrade:
+    if: startsWith(github.ref, 'refs/heads/conrad/')
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Boot the simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          UDID=$(python3 tools/ci/pick_sim.py --device "iPhone 17 Pro" --ios 26 --boot)
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: Run the installed v1 to v2 upgrade
+        run: bash tools/ci/run_installed_upgrade.sh "${{ steps.sim.outputs.udid }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installed-upgrade
+          path: |
+            build/ws18/upgrade/
+            build/ws18/events/
+            build/ws18/screens/upgrade/
+            build/upgrade-v2.log
+            build/agent-upgrade-v2.log
+            build/upgrade-v1.xcresult
+            build/upgrade-v2.xcresult
+          if-no-files-found: ignore
