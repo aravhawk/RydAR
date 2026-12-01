@@ -92,7 +92,7 @@ Local ID `soak-0112d44`: Xcode 27.2 (27B52), simulator iPhone 18 Pro Max on iOS 
 
 **Interpretation:** Likely acceptable for an eight-hour drive at the observed absolute size and slowing growth rate, but not proven. Simulator maps, pressure and process accounting differ from an iPhone. Confirm with a two-hour physical-device Instruments Allocations run. The slope flag is not a standalone go/no-go verdict.
 
-Reproduce the commands and statistics using the [Release simulator soak guide](../maintainers/release-soak-v2.md) and [241-row process CSV](ws23-c-soak/process.csv). The XCTest output reports 1 passed; the sampler exits 1 for the slope threshold. The hosted [soak 46585155546](https://github.com/aravhawk/rydar/actions/runs/46585155546) uses a different, Old Wire-only workload and was pending when these measurements were written.
+Reproduce the commands and statistics using the [Release simulator soak guide](../maintainers/release-soak-v2.md) and [241-row process CSV](ws23-c-soak/process.csv). The XCTest output reports 1 passed; the sampler exits 1 for the slope threshold. The hosted [soak 46585155546](https://github.com/aravhawk/rydar/actions/runs/46585155546) used an Old Wire-only loop. Its [227 observed samples](ws23-c-soak/hosted-loop-process.csv) had a **110.50 MiB** peak and **−0.065 MiB/h** slope. The app-side observation ran **7,211.50 s**, but the job failed because 14 of 241 footprint reads timed out. The flat observed data are useful as a comparison, not a clean hosted pass. The [summary](ws23-c-soak/hosted-loop-summary.json) identifies each missing timestamp.
 
 ### Mac simulator: accelerated engine without the drive map
 

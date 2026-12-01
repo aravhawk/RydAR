@@ -1,0 +1,69 @@
+{
+  "seconds": 7200,
+  "samples": 227,
+  "errors": [
+    {
+      "tick_s": 0,
+      "error": "Command '('vmmap', '-summary', '16954')' timed out after 20 seconds"
+    },
+    {
+      "tick_s": 90,
+      "error": "Command '('vmmap', '-summary', '16954')' timed out after 20 seconds"
+    },
+    {
+      "tick_s": 150,
+      "error": "Command '('vmmap', '-summary', '16954')' timed out after 20 seconds"
+    },
+    {
+      "tick_s": 240,
+      "error": "Command '('vmmap', '-summary', '16954')' timed out after 20 seconds"
+    },
+    {
+      "tick_s": 390,
+      "error": "Command '('vmmap', '-summary', '16954')' timed out after 20 seconds"
+    },
+    {
+      "tick_s": 630,
+      "error": "Command '('vmmap', '-summary', '16954')' timed out after 20 seconds"
+    },
+    {
+      "tick_s": 690,
+      "error": "Command '('vmmap', '-summary', '16954')' timed out after 20 seconds"
+    },
+    {
+      "tick_s": 750,
+      "error": "Command '('vmmap', '-summary', '16954')' timed out after 20 seconds"
+    },
+    {
+      "tick_s": 780,
+      "error": "Command '('vmmap', '-summary', '16954')' timed out after 20 seconds"
+    },
+    {
+      "tick_s": 870,
+      "error": "Command '('vmmap', '-summary', '16954')' timed out after 20 seconds"
+    },
+    {
+      "tick_s": 1350,
+      "error": "Command '('vmmap', '-summary', '16954')' timed out after 20 seconds"
+    },
+    {
+      "tick_s": 2010,
+      "error": "Command '('vmmap', '-summary', '16954')' timed out after 20 seconds"
+    },
+    {
+      "tick_s": 2040,
+      "error": "Command '('vmmap', '-summary', '16954')' timed out after 20 seconds"
+    },
+    {
+      "tick_s": 2130,
+      "error": "Command '('vmmap', '-summary', '16954')' timed out after 20 seconds"
+    }
+  ],
+  "footprint_slope_mib_h": -0.06459037167096647,
+  "max_footprint_mib": 110.5,
+  "max_rss_mib": 335.015625,
+  "max_cpu_percent": 35.1,
+  "max_threads": 15,
+  "max_fds": 21,
+  "passed": false
+}
