@@ -71,10 +71,25 @@ func driveAccessibilitySummary(
     range: String?
 ) -> String {
     let leading = distance.map { String(localized: "Next curve in \($0)") }
-    return [leading, headline, notice, surface, range]
+    let parts = [leading, headline, notice, surface, range]
         .compactMap { $0 }
+        .map { $0.trimmingCharacters(in: .whitespaces) }
         .filter { !$0.isEmpty }
-        .joined(separator: ". ")
+        .map { part in
+            var trimmed = part
+            while let last = trimmed.last, ".!?".contains(last) { trimmed.removeLast() }
+            return trimmed
+        }
+    return parts.joined(separator: ". ")
+}
+
+/// "22 to 25 mph" in English and "22 a 25 mph" in Spanish; the unit follows the rider's setting.
+/// Display only. Spoken warnings are built in SpokenCopy.
+func suggestedSpeedRangeText(low: Double, high: Double, bundle: Bundle = .main) -> String {
+    let lowText = displaySpeed(mph: low, down: true)
+    let highText = displaySpeed(mph: high, down: true)
+    let unit = UnitSystem.current.speedUnit
+    return String(localized: "\(lowText) to \(highText) \(unit)", bundle: bundle)
 }
 
 /// A full-width alert for the adult drive screen. It is the visual channel for deaf and

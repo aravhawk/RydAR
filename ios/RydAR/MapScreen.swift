@@ -274,7 +274,7 @@ struct MapScreen: View {
     private func curveSpokenDetail(_ curve: Curve) -> String {
         let range = screeningRange(radiusFeet: curve.radiusFeet, surface: curve.surface, tread: TreadStore.choice ?? .unsure)
         let surface = localizedText(curve.surface == .paved ? "Paved road" : "Unpaved road")
-        let speeds = "\(displaySpeed(mph: range.low, down: true)) to \(displaySpeed(mph: range.high, down: true)) \(UnitSystem.current.speedUnit)"
+        let speeds = suggestedSpeedRangeText(low: range.low, high: range.high)
         return String(localized: "\(surface), radius \(radiusText(feet: curve.radiusFeet)), suggested speed \(speeds)")
     }
 

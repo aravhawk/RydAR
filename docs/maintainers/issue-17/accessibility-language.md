@@ -96,3 +96,7 @@ Edited hooks: `TripEngine.bundled()` (one line), `TripScreenBridge` (alert and r
 
 - macOS CI (`conrad-temp-macos.yml`): builds the app and runs all iOS tests on the simulator; Python job runs the catalog check.
 - Not run on a device: voice, vibration, VoiceOver, landscape camera, sunlight legibility, Spanish rendering.
+
+## Spanish copy fix: suggested range connector (needs native review)
+
+The drive and map screens built the suggested speed range with an English "to" even in Spanish ("Rango sugerido 18 to 23 km/h"). The range now comes from one formatter, `suggestedSpeedRangeText`, backed by the catalog key `%lld to %lld %@` with the Spanish value `%lld a %lld %@`. The VoiceOver summary also strips trailing punctuation from each part before joining with ". ", which removes the doubled period. **Needs native-Spanish review:** "Rango sugerido 18 a 23 km/h" and the new catalog entry. Spoken warnings are built in `SpokenCopy` and are unchanged, in English and in Spanish.

@@ -293,7 +293,7 @@ struct DriveScreen: View {
                                     threshold: trip.drive.cameraThreshold).0
             surface = localizedText(fused == .paved ? "Paved" : "Unpaved")
             if let screening = trip.drive.screeningRange {
-                let text = "\(displaySpeed(mph: screening.low, down: true)) to \(displaySpeed(mph: screening.high, down: true)) \(UnitSystem.current.speedUnit)"
+                let text = suggestedSpeedRangeText(low: screening.low, high: screening.high)
                 range = String(localized: "Suggested range \(text)")
             }
         }

@@ -92,4 +92,31 @@ final class MapEncodingTests: XCTestCase {
         XCTAssertTrue(MapEncoding.legendText(for: .paved).contains("solid"))
         XCTAssertTrue(MapEncoding.legendText(for: .unpaved).contains("dashed"))
     }
+
+    func testSuggestedRangeUsesTheLocaleConnectorInBothUnits() throws {
+        let key = UnitSystem.key
+        let saved = UserDefaults.standard.string(forKey: key)
+        defer { UserDefaults.standard.set(saved, forKey: key) }
+        let spanishPath = try XCTUnwrap(Bundle(for: Self.self).path(forResource: "es", ofType: "lproj")
+            ?? Bundle.main.path(forResource: "es", ofType: "lproj"))
+        let spanish = try XCTUnwrap(Bundle(path: spanishPath))
+        let english = Bundle.main
+
+        UserDefaults.standard.set(UnitSystem.imperial.rawValue, forKey: key)
+        XCTAssertEqual(suggestedSpeedRangeText(low: 22, high: 25, bundle: english), "22 to 25 mph")
+        XCTAssertEqual(suggestedSpeedRangeText(low: 22, high: 25, bundle: spanish), "22 a 25 mph")
+
+        UserDefaults.standard.set(UnitSystem.metric.rawValue, forKey: key)
+        XCTAssertEqual(suggestedSpeedRangeText(low: 11, high: 14, bundle: english), "17 to 22 km/h")
+        XCTAssertEqual(suggestedSpeedRangeText(low: 11, high: 14, bundle: spanish), "17 a 22 km/h")
+    }
+
+    func testSummaryDoesNotDoublePunctuation() {
+        let text = driveAccessibilitySummary(
+            distance: "400 ft", headline: "Main Street", notice: "Slow down.",
+            surface: "Paved", range: "Suggested range 22 to 25 mph"
+        )
+        XCTAssertFalse(text.contains(".."))
+        XCTAssertEqual(text, "Next curve in 400 ft. Main Street. Slow down. Paved. Suggested range 22 to 25 mph")
+    }
 }
