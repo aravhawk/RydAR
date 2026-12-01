@@ -101,8 +101,9 @@ def measure(mode, seconds, udid, out, soak):
             writer.writerow(("elapsed_s", "pid", "physical_footprint_bytes", "lifetime_peak_bytes"))
             start = time.monotonic()
             warning_at = {3600, 5400} if mode == "budget" else set()
+            route_seconds = seconds if mode == "budget" else seconds - 120
             segments = {offset + (120 if offset in warning_at else 0): route
-                        for offset, route in zip(range(0, seconds, SEGMENT), ROUTES)}
+                        for offset, route in zip(range(0, route_seconds, SEGMENT), ROUTES)}
             for tick in range(seconds + 1):
                 time.sleep(max(0, start + tick - time.monotonic()))
                 if tick in segments:
@@ -114,7 +115,8 @@ def measure(mode, seconds, udid, out, soak):
                     summary["segments"].append({"tick_s": tick, "route": route})
                 if tick == 0 and mode == "instruments":
                     profile = subprocess.Popen(["python3", "tools/ci/ws24_instruments.py", "--pid", pid,
-                                                "--seconds", str(seconds - 60), "--out", str(out / "instruments")])
+                                                "--seconds", str(route_seconds), "--out", str(out / "instruments")],
+                                               env={**os.environ, "SIMULATOR_UDID": udid})
                 if playback and playback.poll() is not None:
                     raise RuntimeError(f"simctl location exited {playback.returncode}")
                 footprint, peak = map(int, check(helper, "sample", pid).split())
