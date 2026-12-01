@@ -4,12 +4,18 @@
 
 Reproduce with the [drive system simulator commands](../maintainers/ios-system-simulator.md). Results here cover the iOS simulator or test doubles, not a physical phone or road.
 
+### Warning replay gate (Linux, not simulator)
+
+Baseline `e53002a` and test revision `6278a79` produced **55 byte-identical trace JSON files**, totaling **30,252 fixes and 21 warnings**, at 12 m/s and 10 m spacing with the bundled Arkansas SQLite store. That includes **13 repository and tunnel-segment inputs / 801 fixes / 4 warnings**, and **42 WS23-A inputs / 29,451 fixes / 17 warnings**. The corpus count does not imply road-data coverage outside Arkansas in this replay. The test changes touched **0** app sources, project files, shared sources, widget sources, or replay sources.
+
+Reproduce with [the Linux parity command](../maintainers/ios-system-simulator.md#replay-gate-linux).
+
 ### Limits and closest equivalents
 
 | Requested check | What this build can show |
 | --- | --- |
 | GPS fixes stop for more than four seconds | There is no four-second notice in this baseline. [The GPS notice machine](../../ios/RydAR/DriveNotices.swift) announces loss after **6 seconds** without a good fix and recovery after **3 seconds** of continuous good fixes. [The separate drive display hold](../../ios/RydAR/LiveTrip.swift) treats no callbacks as missing only after **more than 15 seconds**. The delegate and simulator gap tests exercise the implemented behavior; they do not change it. |
-| Reduced accuracy | On the Mac's iOS 27.2 runtime, `xcrun simctl help privacy` lists **no** Precise Location switch. The unit seam passes `.reducedAccuracy` through the actual readiness predicate and asserts the resulting copy and start block. It doesn't claim Settings granted a coarse fix. |
+| Location denied at first launch / reduced accuracy | The denied onboarding button has **no** stable identifier ([OnboardingScreen](../../ios/RydAR/OnboardingScreen.swift)), so the UI case checks the first Home launch with onboarding preseeded and denial already in place. On the Mac's iOS 27.2 runtime, `xcrun simctl help privacy` lists **no** Precise Location switch. The unit seam passes `.reducedAccuracy` through the actual readiness predicate and asserts the resulting copy and start block. It doesn't claim Settings granted a coarse fix. |
 | Mid-trip location revocation | `xcrun simctl help privacy` says some permission changes terminate the running app. The test records whether the simulator terminated it, then checks that the app shows the denied state and won't start another trip. That is not evidence the in-flight trip survived revocation. |
 | Camera / notifications | The permission helper has **no** notification service, and `rg -n 'UNUserNotificationCenter|requestAuthorization' ios/RydAR` finds no user-notification request. ActivityKit authorization is separate. Camera denial uses the first-use alert, when present; fallback copy has no stable identifier, so the camera case uses the static text and checks absence of `liveRoadSurface`. |
 | Low battery | `rg -in 'batterylevel|batterystate|low battery' ios/RydAR` finds **no** app battery-level observer or low-battery notice. The injected Low Power Mode and thermal notifications check the separate camera/HUD policy and warning parity. |

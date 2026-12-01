@@ -27,10 +27,19 @@ final class BackgroundDriveUITests: RydARUITestCase {
     func testDCCookKeepsReceivingFixesFromTheBackground() throws { _ = try drive("system/dc-cook-drive-southeast", national: true) }
     func testRICaddyRockKeepsReceivingFixesFromTheBackground() throws { _ = try drive("system/ri-caddy-rock-road", national: true) }
     func testRISandPondKeepsReceivingFixesFromTheBackground() throws { _ = try drive("system/ri-sand-pond-road", national: true) }
+    func testCorpusAlaskaKeepsReceivingFixesFromTheBackground() throws { try driveCorpus("ak-turnagain-arm-forward") }
+    func testCorpusHawaiiKeepsReceivingFixesFromTheBackground() throws { try driveCorpus("hi-tantalus-forward") }
+    func testCorpusOklahomaKeepsReceivingFixesFromTheBackground() throws { try driveCorpus("ok-talimena-forward") }
+
+    private func driveCorpus(_ route: String) throws {
+        try XCTSkipUnless(FileManager.default.isReadableFile(atPath: Repo.url("build/ws18/gpx/\(route).gpx").path),
+                          "Generate the WS23-A corpus with corpus_routes.py --gpx-only --out build/ws18")
+        _ = try drive(route, arkansasStart: true)
+    }
 
     private func drive(_ route: String, mode: String = "adult", speed: Double = 12, national: Bool = false,
-                       full: Bool = false, coverSheet: Bool = false) throws -> [[String: Any]] {
-        let info = DriveReplayUITests.routeInfo(route, speed: speed)
+                       full: Bool = false, coverSheet: Bool = false, arkansasStart: Bool = false) throws -> [[String: Any]] {
+        let info = DriveReplayUITests.routeInfo(arkansasStart ? "old-wire-approach" : route, speed: speed)
         XCTAssertGreaterThan(info.seconds, 8)
         XCTAssertEqual(HostAgent.call("/privacy", ["action": "grant", "bundle": Env.bundleID])["ok"] as? Bool, true)
         HostAgent.setLocation(info.start.0, info.start.1)
