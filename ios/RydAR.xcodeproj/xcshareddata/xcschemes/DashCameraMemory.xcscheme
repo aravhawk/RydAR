@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme LastUpgradeVersion="2710" version="1.7">
+   <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES">
+      <BuildActionEntries>
+         <BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="NO">
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="CA0000000000000000000001" BuildableName="RydAR.app" BlueprintName="RydAR" ReferencedContainer="container:RydAR.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+      </BuildActionEntries>
+   </BuildAction>
+   <TestAction buildConfiguration="Release" selectedDebuggerIdentifier="" selectedLauncherIdentifier="Xcode.IDEFoundation.Launcher.PosixSpawn" shouldUseLaunchSchemeArgsEnv="NO">
+      <Testables>
+         <TestableReference skipped="NO" parallelizable="NO">
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="CA0000000000000000000002" BuildableName="RydARTests.xctest" BlueprintName="RydARTests" ReferencedContainer="container:RydAR.xcodeproj">
+            </BuildableReference>
+            <SelectedTests>
+               <Test Identifier="DashCameraMemoryTests/testRoadSurfaceV2MemoryAtFiveHz()">
+               </Test>
+            </SelectedTests>
+         </TestableReference>
+      </Testables>
+      <EnvironmentVariables>
+         <EnvironmentVariable key="RYDAR_DASH_MEMORY_SOAK" value="1" isEnabled="YES">
+         </EnvironmentVariable>
+      </EnvironmentVariables>
+   </TestAction>
+</Scheme>

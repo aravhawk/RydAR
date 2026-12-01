@@ -1,0 +1,48 @@
+name: Conrad temp CI (WS24 Camera Memory)
+
+on:
+  push:
+    branches: [conrad/ws24-camera]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  camera-memory:
+    if: github.ref == 'refs/heads/conrad/ws24-camera'
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Boot an iPhone simulator and record the toolchain
+        id: sim
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          { xcodebuild -version; sw_vers; uname -m; } | tee build/camera-host.txt
+          UDID=$(python3 tools/ci/pick_sim.py --device "iPhone 17 Pro" --ios 26 --boot 2> >(tee build/camera-simulator.txt >&2))
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: Measure 5000 camera predictions in Release
+        env:
+          SIM_UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          set -euo pipefail
+          xcodebuild test -project ios/RydAR.xcodeproj -scheme DashCameraMemory \
+            -configuration Release -destination "id=$SIM_UDID" -parallel-testing-enabled NO \
+            -only-testing:RydARTests/DashCameraMemoryTests/testRoadSurfaceV2MemoryAtFiveHz \
+            -resultBundlePath build/camera-memory.xcresult \
+            ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            2>&1 | tee build/camera-memory.log | tail -n 160
+          grep -E 'RYDAR-PERF DASH_CAMERA_MEMORY .*frames=(500|5000) ' build/camera-memory.log | tee build/camera-memory-results.txt
+          test "$(wc -l < build/camera-memory-results.txt)" -eq 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ws24-camera-memory
+          path: |
+            build/camera-*.txt
+            build/camera-memory.log
+            build/camera-memory.xcresult
