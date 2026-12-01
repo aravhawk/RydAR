@@ -119,4 +119,11 @@ final class MapEncodingTests: XCTestCase {
         XCTAssertFalse(text.contains(".."))
         XCTAssertEqual(text, "Next curve in 400 ft. Main Street. Slow down. Paved. Suggested range 22 to 25 mph")
     }
+
+    func testGlanceMapRebuildWaitsForTheTimerAndHoldsDuringAWarning() {
+        XCTAssertFalse(GlanceMapRefresh.shouldRebuild(secondsSinceBuild: 599, warningVisible: false, memoryWarning: false))
+        XCTAssertTrue(GlanceMapRefresh.shouldRebuild(secondsSinceBuild: 600, warningVisible: false, memoryWarning: false))
+        XCTAssertTrue(GlanceMapRefresh.shouldRebuild(secondsSinceBuild: 5, warningVisible: false, memoryWarning: true))
+        XCTAssertFalse(GlanceMapRefresh.shouldRebuild(secondsSinceBuild: 5000, warningVisible: true, memoryWarning: true))
+    }
 }

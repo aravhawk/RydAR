@@ -1,6 +1,7 @@
 import AVFoundation
 import SwiftUI
 import MapKit
+import UIKit
 
 enum RydarTheme {
     static let accent = Color.teal
@@ -314,10 +315,27 @@ struct DashCameraCard: View {
 }
 
 /// A small map of where the rider is. It does not pan, zoom, or take taps.
+/// MapKit keeps vector tiles and polygon groups for as long as a map view lives, so a two hour drive keeps growing.
+/// The drive screen therefore rebuilds the glance map on a timer and after a memory warning. A rebuild waits while a
+/// warning banner is on screen, so a blank map never shows during a warning.
+enum GlanceMapRefresh {
+    static let interval: TimeInterval = 600
+    static let retryWhileWarning: TimeInterval = 5
+
+    static func shouldRebuild(secondsSinceBuild: TimeInterval, warningVisible: Bool, memoryWarning: Bool) -> Bool {
+        if warningVisible { return false }
+        return memoryWarning || secondsSinceBuild >= interval
+    }
+}
+
 struct DriveGlanceMap: View {
     var latitude: Double
     var longitude: Double
+    var warningVisible = false
     @State private var position: MapCameraPosition
+    @State private var generation = 0
+    @State private var builtAt = Date()
+    @State private var memoryWarning = false
 
     init(latitude: Double, longitude: Double) {
         self.latitude = latitude
@@ -344,8 +362,27 @@ struct DriveGlanceMap: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Your location")
         .accessibilityIdentifier("driveMap")
+        .id(generation)
         .onChange(of: latitude) { _, _ in position = Self.camera(latitude: latitude, longitude: longitude) }
         .onChange(of: longitude) { _, _ in position = Self.camera(latitude: latitude, longitude: longitude) }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
+            memoryWarning = true
+        }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: UInt64(GlanceMapRefresh.retryWhileWarning * 1_000_000_000))
+                if GlanceMapRefresh.shouldRebuild(
+                    secondsSinceBuild: Date().timeIntervalSince(builtAt),
+                    warningVisible: warningVisible,
+                    memoryWarning: memoryWarning
+                ) {
+                    position = Self.camera(latitude: latitude, longitude: longitude)
+                    generation += 1
+                    builtAt = Date()
+                    memoryWarning = false
+                }
+            }
+        }
     }
 
     private static func camera(latitude: Double, longitude: Double) -> MapCameraPosition {
