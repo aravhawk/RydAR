@@ -75,11 +75,7 @@ class RydARUITestCase: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         addUIInterruptionMonitor(withDescription: "Location permission") { alert in
-            for label in ["Allow While Using App", "Allow Once", "Allow", "Permitir al usar la app", "Permitir una vez"] where alert.buttons[label].exists {
-                alert.buttons[label].tap()
-                return true
-            }
-            return false
+            return RydARUITestCase.tapAllow(in: alert)
         }
         let ping = HostAgent.call("/ping")
         XCTAssertEqual(ping["ok"] as? Bool, true, "The host agent is not reachable at \(Env.agent): \(ping). Start tools/ci/sim_host_agent.py.")
@@ -247,15 +243,23 @@ class RydARUITestCase: XCTestCase {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let alert = springboard.alerts.firstMatch
         guard alert.waitForExistence(timeout: timeout) else { return false }
-        for label in ["Allow While Using App", "Allow Once", "Allow", "Permitir al usar la app", "Permitir una vez"] {
-            let button = alert.buttons[label]
+        if !Self.tapAllow(in: alert) { alert.buttons.element(boundBy: 1).tap() }
+        return true
+    }
+
+    /// Taps the first Allow-style button of a permission alert. Querying by label alone can match the same button
+    /// twice (location and camera prompts, small screens, iOS 26), which XCTest reports as a failure, so every query
+    /// goes through firstMatch.
+    static func tapAllow(in alert: XCUIElement) -> Bool {
+        let labels = ["Allow While Using App", "Allow Once", "Allow", "Permitir al usar la app", "Permitir una vez"]
+        for label in labels {
+            let button = alert.buttons.matching(identifier: label).firstMatch
             if button.exists {
                 button.tap()
                 return true
             }
         }
-        alert.buttons.element(boundBy: 1).tap()
-        return true
+        return false
     }
 
     func snap(_ name: String) {
