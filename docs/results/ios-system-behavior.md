@@ -71,3 +71,23 @@ The corrected [Old Wire transcript fixture](../../fixtures/system/old-wire-backg
 - Change Precise Location and revoke authorization in Settings during a real trip. The readiness seam cannot prove Core Location's coarse-fix shape or the process lifecycle on physical hardware.
 - Exercise Low Power Mode, battery threshold, and thermal load on hardware. The test seam doesn't heat the phone, drain the battery, or exercise hardware camera and motion behavior.
 - Drive through a real GPS dead zone and out again. Simulator location clearing and deliberately poor `CLLocation` objects don't establish antenna behavior, multipath, or the real time to reacquire satellites.
+
+## WS23-C: Release soak and matrix
+
+### Mac simulator: unsigned two-hour Release
+
+Local ID `soak-0112d44`: Xcode 27.2 (27B52), simulator iPhone 18 Pro Max on iOS 27.2, MacBook Pro M1 Pro. The app binary was built at `0112d44` with signing disabled; the repository still reports 1.0.0 build 5. App, shared, widget and project sources were unchanged through `b6ad311` (`git diff --exit-code 0112d44 b6ad311 -- ios/RydAR ios/Shared ios/RydARLiveActivity ios/RydAR.xcodeproj/project.pbxproj`).
+
+| Check | Observed |
+| --- | --- |
+| Trip lifetime | `WS23CReleaseSoakTests/testReleaseDriveSoak` passed 1/1 in 7,229.326 s, including UI setup. The foreground trip still had an enabled **Pause** control after playback. No process loss during the 241 samples on the same PID over 7,200.009 s; XCTest tore the process down after the assertion. |
+| Playback | 2,086 waypoints at 19.107690 m/s; Old Wire repeats with synthetic border connectors. The Release build does not expose the location/warning test probe, so exact fix delivery and warning counts are unmeasured. No inference from default Arkansas coverage outside the state. |
+| Physical footprint | Peak **149.71 MiB**. After the first 5 min, **+39.53 MiB/h** (approximate within-run 95% block interval **33.78–45.14**); maximum gain over the 5-min point **57.44 MiB**. Failed our preselected **20 MiB/h** slope budget; stayed under the **64 MiB** growth budget. These budgets are our test rules, not iOS limits. |
+| Late behavior | Last 30 min **+5.53 MiB/h** (block interval **0.18–11.06**), +2.56 MiB endpoint-to-endpoint. Minutes 5–30 were nearly flat at **+0.05 MiB/h**. Growth slowed but a plateau was not demonstrated. No same-process 20-minute extension: the PID was gone after XCTest teardown. |
+| Other process counters | Median **0.073%**, peak **0.197%** of one Mac core per sample interval; max **28** threads and **26** FDs. Instruments was not started: 1-min host load was **644.09** at launch. |
+
+**MapKit/VectorKit is the strongest lead, not a complete attribution.** Live `vmmap -summary`, `footprint -p`, and `heap -s` at minutes 85 and 115 showed 144.9→148.8 MiB (vmmap); dirty Malloc Small 89→90 MB and untagged 29→32 MB (rounded footprint output); 206→293 VectorKit polygon groups (+311,808 bytes) and 229→275 GeoServices vector tiles (+188,416 bytes). Named Espresso/Core ML and Core Audio/AudioToolbox heap totals did not change; SQLite page-cache dirty bytes stayed 0, with 112→64 KB reclaimable. The two `leaks -quiet` scans each reported 58 allocations and 1,856 bytes. The unsigned process restricted what the scanners could inspect, and we did not have a startup category capture. These snapshots do not assign the whole rise to MapKit or rule out other ownership.
+
+**Interpretation:** Likely acceptable for an eight-hour drive at the observed absolute size and slowing growth rate, but not proven. Simulator maps, pressure and process accounting differ from an iPhone. Confirm with a two-hour physical-device Instruments Allocations run. The slope flag is not a standalone go/no-go verdict.
+
+Reproduce the commands and statistics using the [Release simulator soak guide](../maintainers/release-soak-v2.md) and [241-row process CSV](ws23-c-soak/process.csv). The XCTest output reports 1 passed; the sampler exits 1 for the slope threshold. The hosted [soak 46585155546](https://github.com/aravhawk/rydar/actions/runs/46585155546) uses a different, Old Wire-only workload and was pending when these measurements were written.

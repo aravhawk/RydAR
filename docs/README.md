@@ -35,6 +35,8 @@ The project code is under the [MIT license](../LICENSE). The [bundled RSCD-train
 
 ## Maintainers
 
+- [v2.0.0 release readiness](maintainers/release-readiness-v2.md)
+- [Run the Release simulator soak](maintainers/release-soak-v2.md)
 - [Mac and iPhone checklist](maintainers/mac-checklist.md) and [App Store checklist](maintainers/app-store-checklist.md)
 - [Run the iOS drive system simulator checks](maintainers/ios-system-simulator.md)
 - [Drive corpus replay contract](maintainers/drive-corpus.md)
