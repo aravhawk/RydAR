@@ -10,7 +10,7 @@ mkdir -p "$1"
 work=$(cd "$1" && pwd)
 drives=$2
 shift 2
-baseline=${DRIVE_CORPUS_BASELINE:-0112d448acd492d1cf2f62b8f881a968da841eb0}
+baseline=${DRIVE_CORPUS_BASELINE:-0664715b65f045c0916a32c47f19c100fd2654bb}
 base_commit=$(git -C "$root" rev-parse --verify "$baseline^{commit}")
 base_tree="$work/baseline-$base_commit"
 if [[ ! -d "$base_tree" ]]; then
@@ -32,11 +32,12 @@ replay = Path("tools/replay/Sources/Replay")
 main = replay / "main.swift"
 original = subprocess.check_output(["git", "-C", str(baseline), "show", f"HEAD:{main}"], text=True)
 anchor = 'case "trace":'
-if original.count(anchor) != 1:
-    raise SystemExit("Pinned replay entrypoint changed; cannot instrument it")
-(baseline / main).write_text(original.replace(
-    anchor, 'case "corpus":\n    try runCorpus(options: cli.options, scratch: scratch)\n\n' + anchor))
-shutil.copyfile(root / replay / "Corpus.swift", baseline / replay / "Corpus.swift")
+if 'case "corpus":' not in original:
+    if original.count(anchor) != 1:
+        raise SystemExit("Pinned replay entrypoint changed; cannot instrument it")
+    (baseline / main).write_text(original.replace(
+        anchor, 'case "corpus":\n    try runCorpus(options: cli.options, scratch: scratch)\n\n' + anchor))
+    shutil.copyfile(root / replay / "Corpus.swift", baseline / replay / "Corpus.swift")
 PY
 
 build_jobs=${DRIVE_CORPUS_BUILD_JOBS:-4}
