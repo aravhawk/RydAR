@@ -398,6 +398,9 @@ struct TripMatcher {
     private var streak = 0
     private var lastMatchAt: Date?
     private var spokenThisPass: Set<String> = []
+    private var groupedCoverage: [String: (start: Double, endMeters: Double)] = [:]
+    private var odometerMeters = 0.0
+    private var lastAcceptedFix: LocationFix?
     /// Bends that were due a warning but were too close or already behind. They never speak late.
     private var silencedThisPass: Set<String> = []
     private var tracks: [String: ApproachTrack] = [:]
@@ -413,6 +416,9 @@ struct TripMatcher {
         streak = 0
         lastMatchAt = nil
         spokenThisPass = []
+        groupedCoverage = [:]
+        odometerMeters = 0
+        lastAcceptedFix = nil
         silencedThisPass = []
         tracks = [:]
         lockedID = nil
@@ -427,6 +433,7 @@ struct TripMatcher {
         streak = 0
         lastMatchAt = nil
         spokenThisPass = []
+        groupedCoverage = [:]
         silencedThisPass = []
         tracks = [:]
         lockedID = nil
@@ -440,6 +447,9 @@ struct TripMatcher {
         streak = 0
         lastMatchAt = nil
         spokenThisPass = []
+        groupedCoverage = [:]
+        odometerMeters = 0
+        lastAcceptedFix = nil
         silencedThisPass = []
         tracks = [:]
         lockedID = nil
@@ -497,6 +507,14 @@ struct TripMatcher {
                 longitude: coordinate?.longitude
             )
         }
+
+        if let previous = lastAcceptedFix {
+            odometerMeters += Geo.distanceMeters(
+                fromLat: previous.latitude, fromLon: previous.longitude,
+                toLat: fix.latitude, toLon: fix.longitude
+            )
+        }
+        lastAcceptedFix = fix
 
         let scored = score(
             fix: fix,
@@ -613,17 +631,25 @@ struct TripMatcher {
             if passed {
                 tracks.removeValue(forKey: item.curve.id)
                 spokenThisPass.remove(item.curve.id)
+                groupedCoverage.removeValue(forKey: item.curve.id)
                 silencedThisPass.remove(item.curve.id)
                 if track.minDistance <= DriveRules.passRecordMeters {
                     completed.append(makePass(track, at: moment))
                 }
             } else {
                 tracks[item.curve.id] = track
+                if let coverage = groupedCoverage[item.curve.id],
+                   odometerMeters - coverage.start > coverage.endMeters,
+                   item.ahead, track.minDistance > DriveRules.onCurveMeters {
+                    spokenThisPass.remove(item.curve.id)
+                    groupedCoverage.removeValue(forKey: item.curve.id)
+                }
             }
         }
         for identifier in tracks.keys where !seen.contains(identifier) {
             guard let track = tracks.removeValue(forKey: identifier) else { continue }
             spokenThisPass.remove(identifier)
+            groupedCoverage.removeValue(forKey: identifier)
             silencedThisPass.remove(identifier)
             if track.entered, track.minDistance <= DriveRules.passRecordMeters {
                 completed.append(makePass(track, at: moment))
@@ -687,8 +713,12 @@ struct TripMatcher {
             prompt = .speak
             spokenLine = CurveAlerts.spokenLine(stretch: chosen.stretch, counted: engineContext.alertLevel == .grouped)
             warnedCurves = chosen.stretch.map { StudyWarnedCurve(curveID: $0.id, distanceMeters: $0.distanceMeters) }
+            let endMeters = CurveAlerts.groupedEndMeters(stretch: chosen.stretch)
             for approach in chosen.stretch {
                 spokenThisPass.insert(approach.id)
+                if let endMeters {
+                    groupedCoverage[approach.id] = (odometerMeters, endMeters)
+                }
                 if var track = tracks[approach.id] {
                     track.spoke = true
                     track.warnDistance = approach.distanceMeters
