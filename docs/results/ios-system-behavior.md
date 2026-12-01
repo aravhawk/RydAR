@@ -10,6 +10,17 @@ Baseline `e53002a` and test revision `6278a79` produced **55 byte-identical trac
 
 Reproduce with [the Linux parity command](../maintainers/ios-system-simulator.md#replay-gate-linux).
 
+### Simulator evidence
+
+| Run | Evidence |
+| --- | --- |
+| Arav's Mac, Xcode 27.2 / iPhone 17 Pro / iOS 27.2, `system-smoke.xcresult` at `9daec4c` | **2/2 passed**. The Alaska corpus route delivered **9 moving fixes in 10.0 seconds** before app activation, then returned to the same drive screen. The first Home launch with location denied showed the Settings action and blocked start. |
+| Same simulator, initial `ui-system` at `6278a79` | **1 UI case passed**: the injected audio fallback banner displayed the warning words. The broad attempt was stopped after the first case took **308 seconds** during startup contention. |
+| Same simulator, `system-unit-focused.xcresult` at `9daec4c` | **38/39 cases passed**: 19 audio, 15 power, and 4 other system tests including the actual simulator ActivityKit create/update/end case. The GPS recovery test's nominal 3.3-second wall-clock sequence took **5.867 seconds** and did not count as steady recovery. Revision `888a7d3` uses the engine's injected clock for the recovery assertion; it leaves the delegate ingestion checks and app code unchanged. |
+| Hosted [UI run 46587016776](https://github.com/aravhawk/RydAR/actions/runs/46587016776) and [Mac run 46587016813](https://github.com/aravhawk/RydAR/actions/runs/46587016813), revision `888a7d3` | Queued; no pass reported. The complete revised local test selection is also running. |
+
+The focused local run selectors are `RydARUITests/BackgroundDriveUITests/testCorpusAlaskaKeepsReceivingFixesFromTheBackground` and `RydARUITests/DrivePermissionUITests/testLocationDeniedAtFirstHomeLaunchShowsSettingsAction`. Use them with the [simulator command](../maintainers/ios-system-simulator.md#reproduce) after exporting the corpus. To reproduce the focused unit selection, use only the three `RydARTests` selectors in that command.
+
 ### Limits and closest equivalents
 
 | Requested check | What this build can show |
