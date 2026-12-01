@@ -10,38 +10,47 @@ modify warning code, or qualify the iPhone's real location, audio, or suspension
    fallback for both. Require identical per-fix focus, advisory, speech string, warning-member IDs,
    GPS/coverage state, notice events, and ordered completed passes. No timing tolerance or
    warning-count-only comparison. Measure numeric geometry separately from the warning-output gate.
-2. Fault runs have bounded process wall time and resident memory and must exit normally. Check
-   warning density in distance and time, compare reported warning speeds for common curve IDs,
-   check past-curve evidence and grouped range coverage, and measure first valid warning after
-   reacquisition. Missing clean warnings, missing pass evidence, and no post-gap opportunity are
-   unobserved cases, not proof. Keep a reproducible failing drive for violations rather than
-   changing the engine or updating the clean reference.
+2. Fault runs have bounded process wall time and resident memory and must exit normally. Evaluate
+   the properties below against a clean run of the same route and store. Check grouped range,
+   advisory speed and absolute density on clean drives too. Keep a reproducer for each kind of
+   violation rather than changing the clean reference to hide it.
 3. Test launch coverage independently from the national comparison. Use the actual Arkansas
    launch outline and bundled Arkansas store with multi-state and offline-US disabled. Verify
    that only Arkansas is covered; leaving and entering need the production boundary margin and
    confirmation time. National availability is not evidence of launch coverage.
 
-The fault screens use any half-open 1 km or 60 s window, with limits of 12 and 30 curve utterances
-respectively. A cue closer than about 83 m to the next (sustained for 1 km), or every 2 s for
-a minute, is a useful overload screen; those limits are not empirically established safe audio
-cadences. Coverage and GPS status notices are tracked separately from curve speech. The process
-timeout is 600 s per shard and the Linux process peak-RSS ceiling is 1,536 MiB; neither is a
-claim about phone performance.
+### Fault properties
 
-The clean speed oracle compares the *spoken* limit for a curve visit, including when a clean
-grouped warning becomes a standalone warning under fault. Missing speed comparators are counted.
-Pass evidence uses a strict map-geometry alignment when available and engine-reported clean
-completion otherwise. A pass warning on an ambiguous, parallel or repeated road may need manual
-triage; missing evidence and measured violations are logged separately. PR #33's range check
-uses the farthest stored vertex from the reported fix. We also compare with the projected
-along-road exit where independent geometry is unambiguous; a radial pass does not imply an
-along-road pass.
+- **Advisory speed:** The spoken limit must not exceed the lowest own advisory of the warned
+  members. Replay emits each member's advisory and unrounded trigger threshold for the dry,
+  standard-car setup with no camera or personalization. A higher speed than the clean cue is
+  informational: a fault can turn a group warning at 10 mph into a valid standalone at 17 mph.
+- **Grouped range:** The spoken range must reach each member's along-route entry when the route
+  span is known. Any shortfall is a violation, even if the member is re-cued later. Shortfalls
+  to the along-route exit or to the farthest stored vertex are informational.
+- **After-pass and repeats:** Count the excess over the clean run for each curve visit, using
+  projected spans or clean engine completions when no spans are available. Allow one extra
+  repeat for position faults (jitter, teleport, duplicate fixes and the tunnel position jump).
+  An after-pass warning still has no extra allowance. Absolute counts and missing or ambiguous
+  geometry remain visible in the report.
+- **Density:** A fault violates the screen when its peak exceeds the clean peak by more than
+  one cue in either half-open window, 1 km or 60 s. Clean peaks must not exceed 12/km or 30/min.
+  These are overload screens, not empirically established safe audio cadences. GPS and coverage
+  status notices don't count as curve cues.
+- **Coverage:** Each curve visit that received a clean cue before its projected entry needs an
+  accepted pre-entry cue in the fault run. Its spoken speed must be at or below the member's
+  own advisory and its lead must be at least 30 m or three seconds of reported travel speed,
+  whichever is greater. A miss is excused only when no fix from the first clean cue's station
+  to (but not including) entry was delivered and accepted, or when the fault is
+  `low_speed_crawl` and every accepted fix in that window reports a speed at or below the
+  member's warning threshold. A visit without a projected entry isn't a coverage observation.
 
-For dropouts, count callback recovery, accepted GPS recovery and the first warning not already
-rejected by the fault screens. The missing-warning screen starts after three accepted fixes with
-no gap over 5 s, and compares clean warning opportunities after that point. It cannot promise
-that a drive has an eligible curve, or that a curve encountered during the outage can still be
-warned about safely after reacquisition.
+The JSON separates `clean_violations` from `fault_violations`; either makes its `pass` false.
+Dropout recovery is informational: track when callbacks and accepted GPS return, the first
+warning not rejected by the checks, and clean cue opportunities after three accepted fixes
+with no gap over 5 s. Count an opportunity only if the clean cue station is before the
+member's projected entry. The process timeout is 600 s per shard and the Linux peak-RSS
+ceiling is 1,536 MiB; neither is a claim about phone performance.
 
 ## Simulator handoff
 
@@ -63,8 +72,11 @@ delivery and speech scheduling can move those timings; don't use them as exact s
 assertions without checking the fix stream. The GPX does not encode pace or faults. The richer
 seeded stress trajectories in the results are separate from this constant-pace model.
 
-Ubuntu CI verifies every launch sidecar against the candidate engine, keeps engine parity hard,
-and uploads the bundled Arkansas fault report without failing the job on fault findings.
+Ubuntu CI verifies every launch sidecar against the candidate engine and keeps engine parity
+hard. The smoke replay projects spans independently from the checked-in GPX routes and bundled
+SQLite geometry. CI uploads the Arkansas report without failing on property findings while
+they remain unresolved. Removing `--report-only` will make clean and fault findings fail the
+job; it does not change the property definitions.
 
 To regenerate the checked-in expectations from the pinned baseline build and the same national
 artifacts used in the [results](../results/drive-corpus.md):

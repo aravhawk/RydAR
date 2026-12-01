@@ -179,6 +179,14 @@ def batch(args, drives, directory):
         fault_refs = {"launch": run["launch"]} if args.launch_only else {
             "old": ref, "new": run["candidate_rydu"]
         }
+        result["clean"] = {}
+        for arm, clean_run in fault_refs.items():
+            check = findings(drive, clean_run, drive, clean_run)
+            result["clean"][arm] = check
+            for kind in {issue["kind"] for issue in check["violations"]}:
+                case = directory / f"failure-clean_{arm}-{kind}.jsonl"
+                if not case.exists():
+                    write_rows(case, [drive, drive])
         for name in select_faults(args, drive):
             pending.append((drive, fault_refs, result, name))
 
@@ -212,13 +220,20 @@ def batch(args, drives, directory):
 
 
 def summarize(args, results, runs, elapsed, work):
+    all_clean = [check for row in results for check in row["clean"].values()]
     all_faults = [fault for row in results for fault in row["faults"]]
     issues = Counter(error["kind"] for fault in all_faults for error in fault["violations"])
-    measurements = Counter()
-    for fault in all_faults:
-        measurements.update({key: value for key, value in fault["metrics"].items() if not key.startswith("max_")})
-    for key in ("max_warnings_per_minute", "max_warnings_per_km"):
-        measurements[key] = max((fault["metrics"][key] for fault in all_faults), default=0)
+    clean_issues = Counter(error["kind"] for check in all_clean for error in check["violations"])
+
+    def measurements(checks):
+        result = Counter()
+        for check in checks:
+            for key, value in check["metrics"].items():
+                if key.startswith(("max_", "clean_max_", "warning_excess_")):
+                    result[key] = max(result.get(key, value), value)
+                else:
+                    result[key] += value
+        return result
     diffs = Counter()
     compared = Counter()
     for row in results:
@@ -251,7 +266,8 @@ def summarize(args, results, runs, elapsed, work):
         "fault_runs": len(all_faults), "fault_runs_injected": sum(f["injected"] for f in all_faults),
         "fault_fixes": sum(f["fixes"] for f in all_faults),
         "fault_runs_by_name": Counter(f["name"] for f in all_faults),
-        "fault_violations": issues, "fault_measurements": measurements,
+        "clean_violations": clean_issues, "clean_measurements": measurements(all_clean),
+        "fault_violations": issues, "fault_measurements": measurements(all_faults),
         "fault_outages": {"runs": len(recoveries), "gps_reacquired": len(ready),
                           "max_ready_delay_s": max(ready, default=None), "with_warning": len(delays),
                           "median_first_warning_s": sorted(delays)[len(delays) // 2] if delays else None,
@@ -264,7 +280,7 @@ def summarize(args, results, runs, elapsed, work):
         "resource_limits": {"timeout_per_shard_s": args.timeout, "peak_rss_mib": args.max_rss_mib},
         "resource_errors": resource_errors, "resources": resources,
         "reproducers": sorted(str(f.relative_to(work)) for f in work.glob("*/*.jsonl")),
-        "pass": not (any(diffs.values()) or issues or coverage_errors or resource_errors),
+        "pass": not (any(diffs.values()) or clean_issues or issues or coverage_errors or resource_errors),
         "drive_results": results,
     }
 
@@ -291,7 +307,7 @@ def main():
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--report-only", action="store_true",
-                        help="report fault findings without making them the exit status; never bypasses zero-diff")
+                        help="report property findings without making them the exit status; never bypasses zero-diff")
     args = parser.parse_args()
     if not args.launch_only and not (args.sqlite and args.rydu and args.baseline):
         parser.error("national mode requires --sqlite, --rydu and --baseline")

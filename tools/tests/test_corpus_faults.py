@@ -33,8 +33,13 @@ def output(d, warnings=None, completed=None):
     }
 
 
-def warning(speed, curve):
-    return f"Slow to {speed} mph for the curve ahead.", [{"id": curve, "distance_m": 45}]
+def member(curve, advisory, reach=45):
+    return {"id": curve, "distance_m": 45, "reach_m": reach, "advisory_mph": advisory,
+            "warn_above_mph": advisory + 0.5}
+
+
+def warning(speed, curve, advisory=None):
+    return f"Slow to {speed} mph for the curve ahead.", [member(curve, speed if advisory is None else advisory)]
 
 
 @pytest.mark.parametrize("name", FAULTS)
@@ -91,27 +96,66 @@ def test_motion_fault_magnitudes_and_sampling_intervals():
     assert [f["s_m"] for f in background["fixes"][:4]] == [0, 50, 100, 150]
 
 
-def test_speed_post_pass_duplicates_and_group_range_have_separate_evidence():
+def test_speed_uses_member_advisory_not_haden_clean_group_minimum():
     d = drive(25)
-    d["curve_spans"] = {
-        "a": [{"entry_m": 70, "exit_m": 80}],
-        "b": [{"entry_m": 170, "exit_m": 190}],
-    }
-    clean = output(d, {2: warning(10, "a"), 10: warning(20, "b")}, {11: ["a"], 22: ["b"]})
-    group = ("Curves ahead for the next 400 feet, keep it under 15 mph.",
-             [{"id": "a", "distance_m": 45, "reach_m": 60},
-              {"id": "b", "distance_m": 120, "reach_m": 126}])
-    dirty = output(d, {3: group, 4: warning(10, "a"), 9: warning(10, "a")})
-    report = findings(d, clean, d, dirty)
-    assert {(v["kind"], v["fix"], v["curve"]) for v in report["violations"]} == {
-        ("higher_speed", 3, "a"),
-        ("group_range_short", 3, "b"),
-        ("group_route_range_short", 3, "b"),
-        ("repeat_warning_same_pass", 4, "a"),
-        ("warning_after_pass", 9, "a"),
-    }
-    assert report["metrics"]["physical_pass_checks"] == 4
+    group = "Curves ahead for the next 400 feet, keep it under {} mph."
+    members = [member("a", 10), member("b", 17), member("c", 12)]
+    clean = output(d, {2: (group.format(10), members)})
+    standalone = output(d, {3: warning(17, "b")})
+    report = findings(d, clean, d, standalone)
+    assert not report["violations"]
+    assert report["metrics"]["higher_than_clean_visit"] == 1
+    assert report["metrics"]["standalone_advisory_checks"] == 1
+    assert report["metrics"]["standalone_advisory_mismatches"] == 0
+    fast = output(d, {3: (group.format(15), members)})
+    assert findings(d, clean, d, fast)["violations"] == [
+        {"kind": "speed_above_member_advisory", "fix": 3, "curve": "a", "advisory_mph": 10, "fault_mph": 15},
+    ]
+
+
+def test_group_range_requires_entry_for_clean_and_fault_but_not_exit_or_radial_reach():
+    d = drive(25)
+    d["curve_spans"] = {"a": [{"entry_m": 100, "exit_m": 190}], "b": [{"entry_m": 160, "exit_m": 180}]}
+    line = "Curves ahead for the next {} feet, keep it under 10 mph."
+    members = [member("a", 10, 190), member("b", 17)]
+    ample = output(d, {3: (line.format(450), members)})
+    short = output(d, {3: (line.format(400), members)})
+    report = findings(d, ample, d, ample)
+    assert not report["violations"]
     assert report["metrics"]["group_members_route_checked"] == 2
+    assert report["metrics"]["group_members_exit_short"] == 2
+    assert report["metrics"]["group_members_radial_short"] == 1
+    for clean in (short, ample):
+        issue, = findings(d, clean, d, short)["violations"]
+        assert (issue["kind"], issue["curve"], issue["required_m"]) == ("group_route_range_short", "b", 130)
+
+
+def test_after_pass_counts_only_excess_for_the_same_curve_and_visit():
+    d = drive(35)
+    d["curve_spans"] = {"a": [{"entry_m": 70, "exit_m": 80}, {"entry_m": 150, "exit_m": 200}],
+                        "b": [{"entry_m": 70, "exit_m": 80}]}
+    clean = output(d, {12: warning(10, "a"), 24: warning(10, "a"), 25: warning(10, "b")})
+    fault = output(d, {12: warning(10, "a"), 24: warning(10, "a"), 25: warning(10, "a")})
+    assert not findings(d, clean, d, clean)["violations"]
+    report = findings(d, clean, {**d, "fault": {"name": "gps_jitter_8m"}}, fault)
+    issue, = report["violations"]
+    assert (issue["kind"], issue["curve"], issue["visit"], issue["fix"]) == ("warning_after_pass", "a", 2, 25)
+    assert report["metrics"]["after_pass"] == report["metrics"]["clean_after_pass"] == 2
+
+
+@pytest.mark.parametrize(("name", "bad_fix"), [("gps_jitter_8m", 11), ("heading_flips", 10)])
+def test_repeat_budget_is_per_visit_and_one_more_is_allowed_for_position_faults(name, bad_fix):
+    d = drive(35)
+    d["curve_spans"] = {"a": [{"entry_m": 55, "exit_m": 80}, {"entry_m": 160, "exit_m": 200}]}
+    clean = output(d, {1: warning(10, "a"), 2: warning(10, "a"), 9: warning(10, "a")})
+    assert not findings(d, clean, d, clean)["violations"]
+    fault = output(d, {1: warning(10, "a"), 9: warning(10, "a"), 10: warning(10, "a"), 11: warning(10, "a")})
+    report = findings(d, clean, {**d, "fault": {"name": name}}, fault)
+    assert [(v["kind"], v["fix"], v["visit"]) for v in report["violations"]] == [
+        ("repeat_warning_same_pass", i, 1) for i in range(bad_fix, 12)
+    ]
+    assert report["metrics"]["repeats"] == 2
+    assert report["metrics"]["clean_repeats"] == 1
 
 
 def test_pass_fallback_and_new_curve_without_oracle_are_visible():
@@ -131,12 +175,61 @@ def test_warn_rate_is_sliding_window_and_counts_group_as_one_utterance():
     warnings = {i: warning(10, str(i)) for i in range(95, 95 + 31)}
     _, members = warnings[95]
     warnings[95] = ("Curves ahead for the next quarter mile, keep it under 10 mph.",
-                    [{"id": "other", "reach_m": 50}, *members])
+                    [member("other", 10), *members])
     report = findings(d, output(d), d, output(d, warnings))
     assert {v["kind"] for v in report["violations"]} == {"max_warnings_per_km", "max_warnings_per_minute"}
     assert report["metrics"]["max_warnings_per_km"] == 31 > RATE_PER_KM
     assert report["metrics"]["max_warnings_per_minute"] == 31
     assert report["metrics"]["curve_members"] == 32
+    clean = output(d, {i: warnings[i] for i in range(95, 95 + 30)})
+    fault = output(d, warnings)
+    relative = findings(d, clean, d, fault)
+    assert not relative["violations"]
+    assert relative["metrics"]["clean_max_warnings_per_km"] == 30
+    assert relative["metrics"]["warning_excess_per_minute"] == 1
+    assert {v["kind"] for v in findings(d, fault, d, fault)["violations"]} == {
+        "max_warnings_per_km", "max_warnings_per_minute",
+    }
+
+
+@pytest.mark.parametrize(("station", "speed", "mph", "covered"), [
+    (70, 10, 17, True), (80, 10, 17, False), (100, 10, 17, False),
+    (50, 20, 17, False), (40, 20, 17, True), (70, 10, 18, False),
+])
+def test_visit_coverage_checks_strictly_before_entry_own_advisory_and_minimum_lead(station, speed, mph, covered):
+    d = drive(30)
+    d["curve_spans"] = {"a": [{"entry_m": 100, "exit_m": 120}, {"entry_m": 200, "exit_m": 220}]}
+    clean = output(d, {3: warning(17, "a"), 15: warning(17, "a")})
+    fault = copy.deepcopy(d)
+    fault["fixes"][station // 10]["speed"] = speed
+    dirty = output(fault, {station // 10: warning(mph, "a", 17), 15: warning(17, "a")})
+    report = findings(d, clean, fault, dirty)
+    missed = [v for v in report["violations"] if v["kind"] == "missing_curve_visit_coverage"]
+    assert [(v["curve"], v["visit"]) for v in missed] == ([] if covered else [("a", 0)])
+
+
+@pytest.mark.parametrize(("name", "speed", "accepted", "excused"), [
+    ("dropout_5s", 10, False, "gps"),
+    ("accuracy_degradation", 10, False, "gps"),
+    ("low_speed_crawl", 1.5, True, "low_speed"),
+    ("low_speed_crawl", 10, True, None),
+    ("heading_flips", 1.5, True, None),
+])
+def test_visit_coverage_excuses_only_absent_or_rejected_fixes_and_low_speed_crawl(name, speed, accepted, excused):
+    d = drive(15)
+    d["curve_spans"] = {"a": [{"entry_m": 80, "exit_m": 100}]}
+    clean = output(d, {3: warning(10, "a")})
+    fault = copy.deepcopy(d)
+    fault["fault"] = {"name": name}
+    if name == "dropout_5s":
+        del fault["fixes"][3:8]
+    else:
+        for f in fault["fixes"][3:8]:
+            f.update(speed=speed, hacc=5 if accepted else 65)
+    report = findings(d, clean, fault, output(fault))
+    assert report["metrics"]["coverage_excused_gps"] == (excused == "gps")
+    assert report["metrics"]["coverage_excused_low_speed"] == (excused == "low_speed")
+    assert [v["kind"] for v in report["violations"]] == ([] if excused else ["missing_curve_visit_coverage"])
 
 
 def test_recovery_reports_clean_opportunities_and_first_valid_warning():
@@ -144,9 +237,15 @@ def test_recovery_reports_clean_opportunities_and_first_valid_warning():
     fault = transform(d, "dropout_5s", 12)
     outage = fault["fault"]["outage_start_t"]
     ready = fault["fault"]["reacquire_t"]
+    d["curve_spans"] = {
+        "hidden": [{"entry_m": (outage + 3) * 10, "exit_m": (outage + 4) * 10}],
+        "seen": [{"entry_m": (ready + 6) * 10, "exit_m": (ready + 10) * 10}],
+        "missed": [{"entry_m": (ready + 8) * 10, "exit_m": (ready + 10) * 10}],
+        "past": [{"entry_m": (ready + 2) * 10, "exit_m": (ready + 3) * 10}],
+    }
     idx = next(i for i, f in enumerate(fault["fixes"]) if f["t"] == ready)
     clean = output(d, {outage: warning(10, "hidden"), ready + 1: warning(10, "seen"),
-                       ready + 4: warning(10, "missed")}, {ready + 5: ["seen"]})
+                       ready + 4: warning(10, "missed"), ready + 5: warning(10, "past")})
     fault["fixes"][idx + 1]["age"] = 8
     dirty = output(fault, {idx + 1: warning(10, "seen"), idx + 2: warning(10, "seen")})
     report = findings(d, clean, fault, dirty)
@@ -157,7 +256,7 @@ def test_recovery_reports_clean_opportunities_and_first_valid_warning():
         "clean_warning_opportunities_after_warmup": 1, "missing_curves": ["missed"],
     }
     assert {v["kind"] for v in report["violations"]} == {
-        "action_without_gps", "repeat_warning_same_pass", "missing_warning_after_dropout",
+        "action_without_gps", "repeat_warning_same_pass", "missing_curve_visit_coverage",
     }
     dirty["fixes"][idx + 1]["spoken"] = None
     dirty["fixes"][idx + 1]["warned"] = []
