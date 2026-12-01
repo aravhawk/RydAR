@@ -122,6 +122,9 @@ final class GPXReferenceTests: XCTestCase {
                 warning["lon"] = fix.longitude
                 let mph: Double = (fix.speedMps * 2.2369363 * 10).rounded() / 10
                 warning["mph"] = mph
+                if route.source == "state-pack-OK" {
+                    warning["warnedCurveIDs"] = update.warnedCurves.map(\.curveID)
+                }
                 warnings.append(warning)
             }
             var record: [String: Any] = [:]
@@ -133,6 +136,17 @@ final class GPXReferenceTests: XCTestCase {
             record["tread"] = "unsure"
             record["camera"] = "off"
             record["warnings"] = warnings
+            if route.source == "state-pack-OK" {
+                let ids = Set(warnings.flatMap { $0["warnedCurveIDs"] as? [String] ?? [] })
+                var geometry: [String: [[Double]]] = [:]
+                for id in ids {
+                    let curve = try XCTUnwrap(store.curve(id: id))
+                    geometry[id] = curve.coordinates.isEmpty
+                        ? [[curve.latitude, curve.longitude]]
+                        : curve.coordinates.map { [$0.latitude, $0.longitude] }
+                }
+                record["warnedCurveGeometry"] = geometry
+            }
             let data = try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys])
             try data.write(to: outDirectory.appendingPathComponent("\(route.name).json"))
             summary.append("\(route.name): \(warnings.count) warning(s) \(warnings.compactMap { $0["line"] as? String })")

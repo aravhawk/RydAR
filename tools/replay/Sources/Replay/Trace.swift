@@ -11,13 +11,13 @@ private struct RecordedFix: Decodable {
 }
 
 func runTrace(options: [String: String], routePath: String?, scratch: String) throws {
-    guard let database = options["old"],
+    guard (options["old"] == nil) != (options["compact"] == nil),
           let speed = Double(options["speed"] ?? "15"), speed.isFinite, speed > 0,
           let noise = Double(options["course-noise"] ?? "0"), (0...180).contains(noise),
           let jitter = Double(options["time-jitter"] ?? "0"), (0..<0.5).contains(jitter),
           let epoch = Double(options["epoch"] ?? "1800000000"), epoch.isFinite,
           let seed = UInt64(options["seed"] ?? "1") else {
-        fatalError("trace requires --old, positive --speed, --course-noise of 0...180 and --time-jitter of 0..<0.5")
+        fatalError("trace requires exactly one of --old or --compact, positive --speed, --course-noise of 0...180 and --time-jitter of 0..<0.5")
     }
     var fixes: [DriveFix]
     let labels: [Int]
@@ -62,7 +62,12 @@ func runTrace(options: [String: String], routePath: String?, scratch: String) th
         }
         labels = Array(fixes.indices)
     }
-    let store = try SQLiteCurveStore(databaseURL: URL(fileURLWithPath: database))
+    let store: any CurveStore
+    if let compact = options["compact"] {
+        store = try CompactCurveStore(fileURL: URL(fileURLWithPath: compact))
+    } else {
+        store = try SQLiteCurveStore(databaseURL: URL(fileURLWithPath: options["old"]!))
+    }
     let result = try run(store: store, drive: Drive(name: routePath ?? "capture", speed: speed, fixes: fixes),
                          scratch: scratch, jitter: 0, seed: seed, start: Date(timeIntervalSince1970: epoch))
     let warnings: [[String: Any]] = result.fixes.enumerated().compactMap { index, fix in

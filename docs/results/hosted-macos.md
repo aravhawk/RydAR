@@ -8,6 +8,30 @@ The unit matrix, unsigned Release archive and bundled-model parity passed. The U
 
 Drives passed 7/9. Haden spoke all four target speeds; the assertion parsed the grouped cue's 650-foot range as mph. The Oklahoma pack installed and the route spoke one grouped 15 mph cue over 900 feet, against the separate 15/16 mph reference. These were the only failed tests in the workflow's first attempt.
 
+### Drive assertion follow-up
+
+The speed parser now requires a number tied to `mph` or a `Slow to N` cue, so the Haden range cannot be read as speed. The regression uses the spoken transcript from run 46559954292.
+
+Oklahoma's old expectation comes from `GPXReferenceTests`, which feeds the same downloaded fixture to the matcher with 12 m between one-second fixes. The full Swift engine also produces separate 15/16 mph cues with true 12 m spacing (fixes 16/30) and with original GPX waypoints on a clean one-second clock (fixes 19/37). Feeding the raw simulator fix capture from run 46559954292 to the engine reproduces a single 15 mph cue at fix 21, marking both North Shartel Avenue curve IDs (`40109-14-121611`, `40109-14-121612`). This is input-dependent engine grouping, not a simulator-only warning path. The grouping code admits confident bends on the same named road, breaks at the Standard 400 m gap limit or an 8 mph sharper bend, and speaks the lowest speed. PR #33 changes the range, not membership.
+
+The actual simulator cue began about 26 m before the first matcher reference cue, measured southbound. Its 900 ft range is 274.32 m; the farthest stored points of the two warned curves are 203.73 m and 259.78 m from the logged cue position. The UI assertion still requires a 15 mph cue, rejects any cue above 16 mph or later than the reference positions, and checks the spoken group covers both curves. This is simulator/replay evidence, not a road result.
+
+Reproduce from the repository root with Swift 6.2 and the UI drives artifact:
+
+```sh
+OUT="$(mktemp -d)"
+gh run download 46559954292 -n ui-drives -D "$OUT/ui"
+python3 tools/ci/make_test_assets.py --statepack-dir "$OUT"
+jq -c 'select(.type=="fix" and .mph>20)' \
+  "$OUT/ui/ws18/events/ok-north-shartel-avenue-adult.jsonl" > "$OUT/capture.jsonl"
+swift build --package-path tools/replay --product replay
+R=tools/replay/.build/debug/replay
+ROUTE=fixtures/synthetic/ok-north-shartel-avenue.gpx
+"$R" trace --compact "$OUT/OK.rydc" --speed 12 --spacing original "$ROUTE"
+"$R" trace --compact "$OUT/OK.rydc" --speed 12 --spacing 12 "$ROUTE"
+"$R" trace --compact "$OUT/OK.rydc" --speed 12 --capture "$OUT/capture.jsonl"
+```
+
 ## Earlier integration follow-up after repository cleanup
 
 [Run 46539792713](https://github.com/aravhawk/rydar/actions/runs/46539792713) on `10171dc` passed the study job (2/2) after the harness scrolled both study switches into the viewport. The prior [study failure](https://github.com/aravhawk/rydar/actions/runs/46530011975/job/142256183129) showed the switch's frame extending below the viewport; the screenshot cut off the row under Research. It was the known consent-tap flake, not a changed test or docs path.

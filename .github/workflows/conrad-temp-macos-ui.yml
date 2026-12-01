@@ -125,6 +125,7 @@ jobs:
             reference: "1"
             only: >-
               -only-testing:RydARUITests/DriveReplayUITests
+              -only-testing:RydARUITests/WarningTranscriptTests
           - id: study
             device: "iPhone 17 Pro"
             tag: study

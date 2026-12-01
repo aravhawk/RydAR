@@ -177,10 +177,7 @@ final class DriveReplayUITests: RydARUITestCase {
 
     func testHadenRoadFourCurves() throws {
         let result = drive(route: "haden-rd", speed: 15, verifyEndpoint: true)
-        func speeds(_ lines: [String]) -> [Int] {
-            lines.compactMap { $0.components(separatedBy: CharacterSet.decimalDigits.inverted).first { Int($0) != nil && $0 != "550" }.flatMap { Int($0) } }.sorted()
-        }
-        XCTAssertEqual(speeds(result.warnings.map(\.line)), [10, 12, 13, 17],
+        XCTAssertEqual(result.warnings.compactMap { WarningTranscript.advisoryMPH($0.line) }.sorted(), [10, 12, 13, 17],
                        "Haden Rd has four curves. The advisory speeds the app spoke should be 10, 12, 13 and 17 mph: \(result.warnings.map(\.line))")
         finishTrip()
     }
@@ -229,8 +226,41 @@ final class DriveReplayUITests: RydARUITestCase {
         app.terminate()
 
         let result = drive(route: "ok-north-shartel-avenue", speed: 12, flags: PacksAndOfflineUITests.manifestArguments, reset: false)
-        compare("ok-north-shartel-avenue", result.warnings, speed: 12)
-        XCTAssertGreaterThanOrEqual(result.warnings.count, 1)
+        let reference = try XCTUnwrap(Repo.readJSON("build/ws18/reference/ok-north-shartel-avenue.json"))
+        let expected = try XCTUnwrap(reference["warnings"] as? [[String: Any]])
+        XCTAssertEqual(expected.compactMap { $0["line"] as? String }.compactMap(WarningTranscript.advisoryMPH), [15, 16])
+        let first = try XCTUnwrap(result.warnings.first, "No Oklahoma warning was spoken")
+        let speeds = result.warnings.compactMap { WarningTranscript.advisoryMPH($0.line) }
+        XCTAssertEqual(speeds.count, result.warnings.count)
+        XCTAssertTrue(speeds.allSatisfy { $0 <= 16 })
+        XCTAssertEqual(speeds.first, 15)
+        XCTAssertEqual(first.curve, expected.first?["curve"] as? String)
+        XCTAssertEqual(first.mph, number(expected.first?["mph"]), accuracy: 4)
+
+        // This fixture approaches both curves southbound; latitude orders the first cues
+        // independent of the number and cadence of simulator fixes. Allow only rounding noise.
+        let roundingDegrees = 0.00002
+        let firstReference = number(try XCTUnwrap(expected.first)["lat"])
+        XCTAssertGreaterThanOrEqual(first.latitude + roundingDegrees, firstReference, "Initial Oklahoma warning arrived late")
+        if let groupRange = WarningTranscript.groupedRangeMeters(first.line) {
+            XCTAssertEqual(speeds, [15])
+            let geometry = try XCTUnwrap(reference["warnedCurveGeometry"] as? [String: [[Double]]])
+            XCTAssertEqual(geometry.count, 2, "The reference must cover both Oklahoma bends")
+            for (id, points) in geometry {
+                let reach = try XCTUnwrap(points.map {
+                    let north = ($0[0] - first.latitude) * 111_320
+                    let east = ($0[1] - first.longitude) * 111_320 * cos(first.latitude * .pi / 180)
+                    return hypot(north, east)
+                }.max())
+                XCTAssertGreaterThanOrEqual(groupRange + 1, reach, "Grouped cue does not cover \(id)")
+            }
+        } else {
+            XCTAssertEqual(speeds, [15, 16])
+            compare("ok-north-shartel-avenue", result.warnings, speed: 12)
+            let second = try XCTUnwrap(result.warnings.dropFirst().first)
+            let secondReference = number(try XCTUnwrap(expected.dropFirst().first)["lat"])
+            XCTAssertGreaterThanOrEqual(second.latitude + roundingDegrees, secondReference, "Second Oklahoma warning arrived late")
+        }
         finishTrip()
     }
 }

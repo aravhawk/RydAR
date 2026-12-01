@@ -31,6 +31,7 @@ swift test --scratch-path ~/.capy/work/ws1/build-test   # RYDAR_CURVES_SQLITE=..
 
 `trace` lists the engine's spoken lines and all warned curve IDs at each announcement. Omit
 `--spacing` to use the original waypoints; `--speed` is the reported speed, independent of spacing.
+Use `--compact <pack.rydc>` instead of `--old <curves.sqlite>` to replay against a state-pack fixture.
 See [WS21](../../docs/results/haden-grouped-warnings.md) for timestamp jitter and simulator capture examples.
 
 `run_all.sh` runs the whole chain and writes `docs/results/compact-format.json`.
