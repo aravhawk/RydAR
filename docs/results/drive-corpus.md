@@ -1,8 +1,87 @@
 # Drive corpus and engine stress
 
-**Release gate: pending the full national run.** These are Linux replays through the production
+**Clean parity passed; the fault safety gate did not.** These are Linux replays through the production
 Swift warning engine, not simulator or on-road results. The inputs, comparisons, and pass criteria
 are specified in the [replay contract](../maintainers/drive-corpus.md).
+
+## Pinned synthetic-on-real-roads matrix
+
+All 42 synthetic drives passed exact comparison (23,153 fixes, 409 warnings) across candidate
+SQLite, candidate RYDU, baseline SQLite and baseline RYDU. That's **0 changed fixes in each
+of the three comparisons** against candidate SQLite. The drive set covers 35 states, 293.675 km,
+317 independently aligned traversals of 302 distinct curve IDs, and six TIGERweb-confirmed border
+crossings. It includes nine dense urban drives, twelve mountain drives, four desert drives,
+three gravel drives, seven coastal or lakeshore drives and one non-border highway drive.
+Alaska and Hawaii both exercised warning-bearing routes.
+
+The full matrix applied 19 named faults to every drive on both national stores: 1,596 injected
+replays and 800,240 fixes, with zero crashes or timeouts and 66,744 KiB maximum observed process
+RSS. The matrix took 146.746 s wall time at four workers (Linux operation
+`01M8R1PSFN4D5FFGTDQGDKSYV0`); max shard duration was 52.749 s.
+Fault replay reached 11 curve cues in a 1 km window and 9 in a 60 s window (limits 12 and 30).
+
+| Screen | Observations across both stores |
+| --- | --- |
+| Spoken speed versus the equivalent clean curve visit | 17,070 comparisons; 334 higher limits; 248 members without a comparable clean limit |
+| Warning after a pass | 944 flags: 870 with route-projected exit evidence, 74 with clean-engine completion evidence; 1,310 members had neither form of pass evidence |
+| Repeat on a single passage | 682 flags: 538 with projected exit evidence, 144 with clean-engine evidence; 8 other repeats had no pass evidence |
+| Grouped range | 0 radial shortfalls in 4,662 member checks; 748 shortfalls in 2,864 along-route checks |
+| Outages | 334/336 had an accepted post-gap fix, all at the scheduled gap end; 224 had a first valid warning (45 s median, 483 s max after accepted GPS); 8 missed clean member opportunities after warmup |
+| Launch coverage | 41 confirmed transitions, 0 coverage assertion failures; AR→MO leaves coverage at t=286 s; MO→AR enters at t=422 s after starting outside. The four OR↔WA and IL↔MO drives remain outside after their initial notice at t=6 s. |
+
+The pass flags are replay screens, not confirmed on-road errors. The range rows distinguish
+the PR #33 radial contract from the stricter road-along-the-route requirement. Counts include
+both stores, so a finding can appear twice. Clean parity doesn't offset failures in the
+fault checks.
+
+Curves below are distinct IDs matched, warned or completed by candidate SQLite on the clean
+drive, not geometry-target counts. Each route had zero changed fixes. “Clear” refers only to
+the fault screens on that row.
+
+| Drive ID | State(s) | km | Curves | Clean warnings | Fault runs | Fault result |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| `ak-rainbow-valley-forward` | AK | 2.765 | 13 | 13 | 38 | 72 fault findings |
+| `ak-turnagain-arm-forward` | AK | 9.674 | 5 | 5 | 38 | Clear |
+| `al-little-river-forward` | AL | 5.162 | 7 | 5 | 38 | 2 fault findings |
+| `ar-haden-forward` | AR | 2.136 | 4 | 3 | 38 | 32 fault findings |
+| `ar-haden-reverse` | AR | 2.140 | 5 | 4 | 38 | 2 fault findings |
+| `ar-mo-bella-vista-forward` | AR → MO | 9.484 | 13 | 4 | 38 | Clear |
+| `az-oak-creek-forward` | AZ | 4.798 | 6 | 5 | 38 | Clear |
+| `ca-lombard-forward` | CA | 1.677 | 0 | 0 | 38 | Clear |
+| `co-lookout-mountain-forward` | CO | 8.615 | 19 | 9 | 38 | 112 fault findings |
+| `ct-merritt-forward` | CT | 9.586 | 42 | 28 | 38 | 52 fault findings |
+| `de-cape-henlopen-forward` | DE | 4.343 | 11 | 2 | 38 | 2 fault findings |
+| `fl-miami-forward` | FL | 6.256 | 3 | 1 | 38 | Clear |
+| `ga-atlanta-forward` | GA | 4.189 | 5 | 4 | 38 | Clear |
+| `hi-tantalus-forward` | HI | 10.882 | 57 | 49 | 38 | 1312 fault findings |
+| `id-white-bird-forward` | ID | 5.778 | 13 | 8 | 38 | 44 fault findings |
+| `il-chicago-forward` | IL | 4.480 | 4 | 0 | 38 | Clear |
+| `il-mo-i-70-forward` | IL → MO | 6.863 | 9 | 3 | 38 | 2 fault findings |
+| `ky-red-river-gorge-forward` | KY | 12.297 | 34 | 37 | 38 | 198 fault findings |
+| `la-new-orleans-forward` | LA | 4.594 | 3 | 1 | 38 | Clear |
+| `ma-boston-forward` | MA | 3.493 | 18 | 3 | 38 | Clear |
+| `me-acadia-forward` | ME | 11.979 | 15 | 12 | 38 | Clear |
+| `mi-detroit-forward` | MI | 2.821 | 8 | 4 | 38 | Clear |
+| `mn-duluth-forward` | MN | 3.864 | 3 | 2 | 38 | Clear |
+| `ar-mo-bella-vista-reverse` | MO → AR | 9.451 | 14 | 9 | 38 | Clear |
+| `il-mo-i-70-reverse` | MO → IL | 6.832 | 9 | 5 | 38 | Clear |
+| `mt-beartooth-forward` | MT | 17.854 | 50 | 44 | 38 | 380 fault findings |
+| `nc-blue-ridge-forward` | NC | 7.094 | 15 | 10 | 38 | 40 fault findings |
+| `nh-kancamagus-forward` | NH | 7.292 | 5 | 4 | 38 | 2 fault findings |
+| `nm-sandia-crest-forward` | NM | 5.489 | 17 | 12 | 38 | 36 fault findings |
+| `nv-red-rock-forward` | NV | 10.386 | 27 | 23 | 38 | 96 fault findings |
+| `ny-manhattan-forward` | NY | 3.596 | 1 | 0 | 38 | Clear |
+| `ok-talimena-forward` | OK | 13.025 | 3 | 4 | 38 | Clear |
+| `or-pacific-coast-forward` | OR | 18.441 | 61 | 43 | 38 | 232 fault findings |
+| `or-wa-interstate-bridge-forward` | OR → WA | 5.847 | 16 | 10 | 38 | 64 fault findings |
+| `pa-pittsburgh-forward` | PA | 5.755 | 10 | 2 | 38 | Clear |
+| `ri-newport-forward` | RI | 4.070 | 11 | 7 | 38 | Clear |
+| `tn-smokies-forward` | TN | 4.146 | 5 | 4 | 38 | Clear |
+| `tx-big-bend-forward` | TX | 18.327 | 10 | 14 | 38 | Clear |
+| `va-skyline-forward` | VA | 4.394 | 5 | 2 | 38 | Clear |
+| `or-wa-interstate-bridge-reverse` | WA → OR | 5.873 | 14 | 4 | 38 | 36 fault findings |
+| `wa-deception-pass-forward` | WA | 5.394 | 15 | 6 | 38 | Clear |
+| `wy-yellowstone-forward` | WY | 2.533 | 6 | 4 | 38 | Clear |
 
 ## Recorded GPS inputs
 
@@ -29,6 +108,8 @@ Nominal and native JSONL SHA-256: `cacc7fe65e73046d5f0d43a7ed91ae739660389b9811b
 and `9e1e8c26e95f14190e11bdb8fce41c7988b2728e28fc084209c7b54c7fc3a360`. The 17 nominal drives
 produced 13 warnings and 0 changed fixes in each of the three comparisons against candidate SQLite.
 The 68.413 km comparison took 8.097 s with 56,232 KiB peak process RSS. Reproduce below.
+The [derived trace manifest](../../tools/replay/corpus_real_trace_ids.json) contains IDs and
+per-row SHA-256 only, never coordinates or recorded timestamps.
 
 OpenStreetMap's [trace-point API](https://wiki.openstreetmap.org/wiki/API_v0.6#GPS_traces)
 is not used as a source: one I-280-area request returned 5,000 timestamped points across 102
@@ -61,14 +142,51 @@ python3 tools/replay/corpus_routes.py --gpx-only --out "$W/simulator"
 python3 tools/replay/corpus_routes.py --reference "$W/reference.sqlite" \
   --arkansas ios/RydAR/curves.sqlite --out "$W/routes-pinned"
 bash tools/replay/run_corpus.sh "$W/national" "$W/routes-pinned/routes.jsonl" \
-  --sqlite "$W/reference.sqlite" --rydu "$W/us_exact.rydu" --seed 23 --jobs 4 --batch-size 5
+  --sqlite "$W/reference.sqlite" --rydu "$W/us_exact.rydu" --seed 23 --jobs 4 --batch-size 5 --report-only
 bash tools/replay/run_corpus.sh "$W/recorded" "$W/public-real.jsonl" \
   --sqlite "$W/reference.sqlite" --rydu "$W/us_exact.rydu" --fault-mode none
 bash tools/ci/drive_corpus.sh "$W/smoke"
 ```
 
+`--report-only` collects fault failures without making them the process exit status; the JSON
+still says `"pass": false`. It never bypasses an exact-comparison, coverage or resource failure.
+
 The offline Arkansas fixture smoke had 8 drives, 598 fixes, 16 warnings and zero changed fixes
-against the pinned engine (28 Python tests; 57.5 s including both clean Swift builds).
+against the pinned engine. Its curated three-fault subset applied 24/24 variants (1,754 fixes)
+without findings. The initial clean-only smoke took 57.5 s including both clean Swift builds.
+
+The 42-drive synthetic JSONL has SHA-256
+`e1240374a67862efa8dd754d1af78612750dec437c99d5c1da0e2e17931ae7ba`.
+The 183,493-byte [geometry bundle](../../tools/replay/corpus_route_geometry.json.gz) contains
+reduced, hash-pinned OSM centerlines and Census boundary geometry, not GPS recordings.
+The real roads are routed with [OSRM](https://project-osrm.org/); the conflated curve store
+supplies independent curve alignments where geometry fits the route unambiguously. This uses actual
+continuous centerlines rather than extending curve endpoints along synthetic straight lines.
+
+## Public Arkansas Kaggle cross-check
+
+These two private Ubuntu 24.04 CPU sessions use the checked-in Arkansas assets only and are not
+national-store or baseline comparisons. Every downloaded file passed `sha256sum -c SHA256SUMS`;
+both reports match local runs after excluding resource measurements and scratch paths.
+
+| Notebook under `aravhawk` | Session | Clean drives / fixes | Fault runs / fixes | Replay / total s | Peak RSS, KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `ws23-a-ar-fault-shard-0` v1 | 376527285 | 4 / 504 | 76 / 8,229 | 13.513 / 123.654 | 38,648 |
+| `ws23-a-ar-fault-shard-1` v1 | 376527287 | 4 / 489 | 76 / 7,963 | 10.769 / 86.948 | 38,684 |
+
+152/152 variants were injected across 19 faults. There were 0 higher speeds in 357 comparable
+members, 0 radial shorts in 68 grouped-member checks, 33 along-route shortfalls, two repeats and
+one post-pass flag. Neither shard passed the complete fault gate. There were no resource or
+launch-coverage failures; these fixtures do not cross a border.
+
+```bash
+python3 tools/replay/corpus_kaggle.py --ref 925e39c37e04de3426b654f5241d9dcc6a7c5c86 --out "$W/notebooks"
+```
+
+Submit both generated scripts as private, Internet-enabled CPU notebooks. Source archive SHA-256:
+`d78efdc40f2086d7d2cf8c1bb81c5232880b5ce5ff82ed42fa8d19930cbff614`.
+The notebook emits the exact commands and toolchain in `provenance.json`. No national artifacts
+or recorded traces were uploaded.
 
 ## Haden four-fix reproducers
 
@@ -83,6 +201,35 @@ the member's standalone advisory computation increased.
 python3 tools/replay/corpus_check_case.py "$W/smoke/candidate-build/release/replay" \
   fixtures/synthetic/haden-fault-replay.jsonl
 ```
+
+Other witnesses use the generated route and retain the original clean replay as the oracle:
+
+| Drive ID | Fault | Violation and curve | Reduced fault fixes |
+| --- | --- | --- | ---: |
+| `ak-rainbow-valley-forward` | `gps_jitter_3m` | `warning_after_pass`, `02020-6-21431`: t=90 s, 116.875 m past the projected exit; also present in the full clean replay | 3 |
+| `ar-haden-reverse` | `teleport_outliers` | `repeat_warning_same_pass`, `007-517-1492`; the reduced case retains the injected outlier at t=69 s | 5 |
+| `nm-sandia-crest-forward` | `dropout_30s` | `missing_warning_after_dropout`, `35001-13-286302`; GPS accepted at t=162 s and a different warning recovered at t=183 s | 141 |
+
+To reproduce any row, set `ID`, `FAULT`, `KIND`, and `CURVE` from the table:
+
+```bash
+R="$W/national/candidate-build/release/replay"
+B="$W/national/baseline-build/release/replay"
+python3 tools/replay/corpus_replay.py --replay "$R" --baseline "$B" \
+  --drives "$W/routes-pinned/routes.jsonl" --only "$ID" --fault "$FAULT" --seed 23 \
+  --sqlite "$W/reference.sqlite" --rydu "$W/us_exact.rydu" \
+  --out "$W/case.json" --work "$W/cases" --report-only
+CASE="$(jq -r .work "$W/case.json")/0000/failure-fault_old-$KIND.jsonl"
+python3 tools/replay/corpus_check_case.py "$R" "$CASE" --arm old \
+  --sqlite "$W/reference.sqlite" --rydu "$W/us_exact.rydu" \
+  --reduce "$KIND" --curve "$CURVE" --reduced-out "$W/reduced.jsonl"
+python3 tools/replay/corpus_check_case.py "$R" "$W/reduced.jsonl" --arm old \
+  --sqlite "$W/reference.sqlite" --rydu "$W/us_exact.rydu" --expect-clear
+```
+
+The last command fails when the condition is reproduced. Dropout reduction keeps the complete
+callback window from before the gap through the projected passage; it cannot make a false missing
+warning by deleting the observation window.
 
 ## Real drive only
 

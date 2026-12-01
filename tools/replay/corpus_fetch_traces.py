@@ -203,10 +203,16 @@ def main():
                 drives.append(make_drive(drive_id, "nyc", "NY", "urban", nyc_rows(path), args.native))
     except (KeyError, OSError, ValueError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
+    rows = [json.dumps(drive, separators=(",", ":"), allow_nan=False) for drive in drives]
+    if not args.native:
+        pins = json.loads(Path(__file__).with_name("corpus_real_trace_ids.json").read_text())
+        expected = {row["id"]: row["jsonl_row_sha256"] for row in pins if row["source"] in selected}
+        actual = {drive["id"]: hashlib.sha256(row.encode()).hexdigest()
+                  for drive, row in zip(drives, rows, strict=True)}
+        if actual != expected:
+            parser.error("recorded trace IDs or fix hashes do not match the pinned manifest")
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    with args.out.open("w") as out:
-        for drive in drives:
-            out.write(json.dumps(drive, separators=(",", ":"), allow_nan=False) + "\n")
+    args.out.write_text("\n".join(rows) + "\n", encoding="utf-8")
     manifest = args.out.with_suffix(".sources.json")
     manifest.write_text(json.dumps({
         "sources": sources,

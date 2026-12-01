@@ -178,6 +178,13 @@ def test_minimizer_keeps_exact_failure_and_preserves_source_time():
     assert smaller["minimization"]["trials"] <= 40
 
 
+def test_minimizer_keeps_the_protected_observation_window():
+    d = drive(30)
+    result = minimize_failure(d, lambda candidate: any(f["t"] == 18 for f in candidate["fixes"]),
+                              protected=range(4, 9))
+    assert result["minimization"]["retained_fix_indices"] == [4, 5, 6, 7, 8, 18]
+
+
 def test_misaligned_replay_output_fails_closed():
     d = drive(10)
     result = output(d)

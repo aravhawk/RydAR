@@ -325,23 +325,24 @@ def findings(clean_input, clean_output, fault_input, fault_output):
     return {"violations": violations, "metrics": metrics, "recovery": recovery}
 
 
-def minimize_failure(drive, still_fails, max_trials=40):
+def minimize_failure(drive, still_fails, max_trials=40, protected=()):
     """Delta-debug fix deletions while an identical failure signature survives.
 
     The callback replays a candidate against the original clean oracle and
     returns true only for the selected violation (for example kind and curve).
-    Absolute times/stations and the original fault metadata are retained.
+    Absolute times/stations, protected fix indices and fault metadata are retained.
     Returns a bounded reproducer, not a guarantee of global minimality.
     """
     fixes = drive["fixes"]
-    kept = list(range(len(fixes)))
+    required = set(protected)
+    kept = [i for i in range(len(fixes)) if i not in required]
     partitions, trials = 2, 0
     while len(kept) > 1 and trials < max_trials:
         size = math.ceil(len(kept) / partitions)
         for start in range(0, len(kept), size):
             candidate = kept[:start] + kept[start + size:]
             trials += 1
-            if still_fails({**drive, "fixes": [fixes[i] for i in candidate]}):
+            if still_fails({**drive, "fixes": [fixes[i] for i in sorted(required.union(candidate))]}):
                 kept = candidate
                 partitions = max(2, partitions - 1)
                 break
@@ -351,5 +352,6 @@ def minimize_failure(drive, still_fails, max_trials=40):
             if partitions >= len(kept):
                 break
             partitions = min(len(kept), partitions * 2)
-    return {**drive, "fixes": [fixes[i] for i in kept],
-            "minimization": {"source_fixes": len(fixes), "retained_fix_indices": kept, "trials": trials}}
+    retained = sorted(required.union(kept))
+    return {**drive, "fixes": [fixes[i] for i in retained],
+            "minimization": {"source_fixes": len(fixes), "retained_fix_indices": retained, "trials": trials}}
