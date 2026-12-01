@@ -414,4 +414,11 @@ private final class StudySpyPrompt: PromptPlaying {
     var taps = 0
     func speakWarning(_ line: String) throws { spoken.append(line) }
     func playCurveTap() { taps += 1 }
+
+    func testStudySheetsHaveDistinctIdentities() {
+        let first = StudySheet.export(StudyExportFile(url: URL(fileURLWithPath: "/tmp/a.csv")))
+        let second = StudySheet.export(StudyExportFile(url: URL(fileURLWithPath: "/tmp/b.csv")))
+        XCTAssertNotEqual(StudySheet.consent.id, first.id)
+        XCTAssertNotEqual(first.id, second.id)
+    }
 }
