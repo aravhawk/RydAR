@@ -36,6 +36,12 @@ ROUTE=fixtures/synthetic/ok-north-shartel-avenue.gpx
 "$R" trace --compact "$OUT/OK.rydc" --speed 12 --capture "$OUT/capture.jsonl"
 ```
 
+## Backup two-hour Release soak
+
+[Run 46585155546](https://github.com/aravhawk/RydAR/actions/runs/46585155546) stayed on the active, unpaused trip for **7,211.5 seconds**. The process sampler recorded **227/241** samples from one PID. It measured a **110.5 MiB** peak physical footprint, **335.0 MiB** peak RSS, **35.1%** peak process CPU, and a warm footprint slope of **−0.06 MiB/h**. The job failed the completeness gate because 14 `vmmap` calls timed out during the first 35.5 minutes, not because an observed memory sample exceeded its budget. It recorded zero sampled visible banners; Release did not expose speech or fix counters, so this proves neither warning continuity nor two hours of accepted fixes. This Old Wire-only backup is separate from [the local multi-route Release soak](ios-system-behavior.md#ws23-c-release-soak-and-matrix).
+
+Reproduce with `gh workflow run conrad-temp-macos-ui.yml --ref conrad/integration -f suite=soak-2h`; the `soak-2h` artifact contains the per-process CSV and summaries.
+
 ## Earlier integration follow-up after repository cleanup
 
 [Run 46539792713](https://github.com/aravhawk/rydar/actions/runs/46539792713) on `10171dc` passed the study job (2/2) after the harness scrolled both study switches into the viewport. The prior [study failure](https://github.com/aravhawk/rydar/actions/runs/46530011975/job/142256183129) showed the switch's frame extending below the viewport; the screenshot cut off the row under Research. It was the known consent-tap flake, not a changed test or docs path.
