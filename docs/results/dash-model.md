@@ -2,7 +2,7 @@
 
 Model note: Claude Sonnet 5.5 did the work from the start and again from 2026-11-30 03:45 UTC; GPT 6.1 Terra worked between 00:21 and 03:45 UTC (the cleared-branch fallback fix, the credits text, and waiting on Kaggle). Everything below was measured by the committed scripts on Kaggle T4 runs (seed 17, one run per variant) and on the local machine; each number is copied from the run outputs listed at the end. **No labeled Arkansas data exists, so none of this is an Arkansas accuracy.** Rows marked SYNTHETIC are camera effects from `ml/augment.py`, not recorded weather.
 
-> **RSCD is CC BY-NC.** The authors describe it as for academic research. Author permission was requested on 2026-11-29; no reply has been confirmed. Integration bundles the RSCD-trained `b_repvit_m09`. See the [model notice](../../ios/RydAR/MODEL_NOTICE.md) for attribution and license terms.
+> **RSCD is CC BY-NC.** The authors describe it as for academic research. On 2026-12-01, Dr. Tong Zhao gave written permission for use in the free RydAR app only; the weights remain CC BY-NC for non-commercial use. Integration bundles the RSCD-trained `b_repvit_m09`. See the [model notice](../../ios/RydAR/MODEL_NOTICE.md) for attribution and license terms.
 
 ## Verdict
 
