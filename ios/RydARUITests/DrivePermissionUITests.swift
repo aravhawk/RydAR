@@ -41,8 +41,8 @@ final class DrivePermissionUITests: RydARUITestCase {
         XCTAssertEqual(require("cameraStatus").label, "Camera check is on.")
         startTrip(as: "adult")
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let deny = springboard.alerts.buttons["Don’t Allow"].firstMatch
-        let asciiDeny = springboard.alerts.buttons["Don't Allow"].firstMatch
+        let deny = springboard.alerts.firstMatch.buttons.matching(identifier: "Don’t Allow").firstMatch
+        let asciiDeny = springboard.alerts.firstMatch.buttons.matching(identifier: "Don't Allow").firstMatch
         if deny.waitForExistence(timeout: 12) {
             deny.tap()
         } else if asciiDeny.exists {
