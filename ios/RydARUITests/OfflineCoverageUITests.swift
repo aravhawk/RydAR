@@ -8,6 +8,11 @@ final class OfflineCoverageUITests: RydARUITestCase {
         let unavailablePack = ["-rydar.multiStateCoverage", "YES", "-rydar.offlineUS", "NO",
                                "-rydar.statePackManifestURL", "https://127.0.0.1:1/manifest.json"]
         launch(extra: unavailablePack)
+        let allow = app.buttons["allowTripLocation"]
+        if allow.waitForExistence(timeout: 6) {
+            allow.tap()
+            _ = allowLocationPrompt()
+        }
         let start = require("startTrip", timeout: 60)
         require("tripReadiness")
         let unavailable = waitForEvent(type: "diagnostic", prefix: "state pack manifest fetch failed:", timeout: 60)

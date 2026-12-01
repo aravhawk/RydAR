@@ -140,6 +140,15 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/location/status":
             player = STATE.get("player")
             return {"running": player is not None and player.poll() is None}
+        if path == "/events/first-curve":
+            with STATE["lock"]:
+                log = STATE["events"]
+                if log is not None:
+                    for line in Path(log.name).read_text().splitlines():
+                        event = json.loads(line)
+                        if event.get("type") == "curve":
+                            return {"warning": event}
+            return {"warning": None}
         if path in ("/preferences/units", "/history/trip-count"):
             bundle = "org.rydar.app"
             container = simctl("get_app_container", UDID, bundle, "data")
