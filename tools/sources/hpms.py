@@ -69,7 +69,7 @@ def label_of(name, number, signing) -> str:
     text = name.strip() if isinstance(name, str) else ""
     if text and not PLACEHOLDER.match(text) and "PRIVATE" not in text.upper():
         return text.title() if text.isupper() else text
-    if number == number and number and int(signing or 0) in SIGN:
+    if number == number and number and signing == signing and signing is not None and int(signing) in SIGN:
         return f"{SIGN[int(signing)]}{int(number)}"
     return ""
 
