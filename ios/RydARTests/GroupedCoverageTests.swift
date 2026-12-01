@@ -68,7 +68,7 @@ final class GroupedCoverageTests: XCTestCase {
         let start = PlatformFixtures.date(hour: 14)
         var cues: [(station: Double, fix: LocationFix, line: String, ids: [String])] = []
         for (index, (north, east, course)) in route.enumerated() {
-            var fix = PlatformFixtures.fix(north: Double(north), speed: 14, at: start.addingTimeInterval(Double(index)))
+            var fix = PlatformFixtures.fix(north: Double(north), speed: 14, at: start.addingTimeInterval(Double(index) * 15 / 14))
             fix.longitude += Double(east) / Geo.metersPerDegreeLongitude(PlatformFixtures.baseLat)
             fix.courseDegrees = Double(course)
             let update = matcher.ingest(fix: fix, nearby: curves, now: fix.timestamp)

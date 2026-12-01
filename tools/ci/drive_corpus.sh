@@ -22,4 +22,9 @@ with open(sys.argv[1]) as file:
 assert report["zero_diff"] and report["compared_drives"]["baseline_launch"] == 8
 assert report["warnings"] > 0, "fixture became vacuous"
 assert report["fault_runs"] == report["fault_runs_injected"] == 152
+haden = next(drive for drive in report["drive_results"] if drive["id"] == "haden-rd-reverse-15")
+jitter = next(fault for fault in haden["faults"] if fault["name"] == "gps_jitter_15m")
+assert jitter["injected"], "Haden jitter regression became vacuous"
+assert not any(finding["kind"] == "higher_speed" and finding["curve"] == "007-517-1495"
+               for finding in jitter["violations"]), "Haden jitter raised the advisory already in force for 007-517-1495"
 PY

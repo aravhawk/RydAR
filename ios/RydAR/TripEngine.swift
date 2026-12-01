@@ -398,9 +398,9 @@ struct TripMatcher {
     private var streak = 0
     private var lastMatchAt: Date?
     private var spokenThisPass: Set<String> = []
-    private var groupedCoverage: [String: (start: Double, endMeters: Double)] = [:]
+    private var groupedCoverage: [String: (start: Double, endMeters: Double, members: Set<String>)] = [:]
     private var odometerMeters = 0.0
-    private var lastAcceptedFix: LocationFix?
+    private var lastAcceptedAt: Date?
     /// Bends that were due a warning but were too close or already behind. They never speak late.
     private var silencedThisPass: Set<String> = []
     private var tracks: [String: ApproachTrack] = [:]
@@ -418,7 +418,7 @@ struct TripMatcher {
         spokenThisPass = []
         groupedCoverage = [:]
         odometerMeters = 0
-        lastAcceptedFix = nil
+        lastAcceptedAt = nil
         silencedThisPass = []
         tracks = [:]
         lockedID = nil
@@ -449,7 +449,7 @@ struct TripMatcher {
         spokenThisPass = []
         groupedCoverage = [:]
         odometerMeters = 0
-        lastAcceptedFix = nil
+        lastAcceptedAt = nil
         silencedThisPass = []
         tracks = [:]
         lockedID = nil
@@ -508,13 +508,11 @@ struct TripMatcher {
             )
         }
 
-        if let previous = lastAcceptedFix {
-            odometerMeters += Geo.distanceMeters(
-                fromLat: previous.latitude, fromLon: previous.longitude,
-                toLat: fix.latitude, toLon: fix.longitude
-            )
+        if let previous = lastAcceptedAt, fix.timestamp > previous {
+            let dt = min(fix.timestamp.timeIntervalSince(previous), DriveRules.matchGapSeconds)
+            odometerMeters += max(0, fix.speedMps) * dt
         }
-        lastAcceptedFix = fix
+        lastAcceptedAt = max(lastAcceptedAt ?? fix.timestamp, fix.timestamp)
 
         let scored = score(
             fix: fix,
@@ -638,12 +636,6 @@ struct TripMatcher {
                 }
             } else {
                 tracks[item.curve.id] = track
-                if let coverage = groupedCoverage[item.curve.id],
-                   odometerMeters - coverage.start + item.distance > coverage.endMeters,
-                   item.ahead, track.minDistance > DriveRules.onCurveMeters {
-                    spokenThisPass.remove(item.curve.id)
-                    groupedCoverage.removeValue(forKey: item.curve.id)
-                }
             }
         }
         for identifier in tracks.keys where !seen.contains(identifier) {
@@ -653,6 +645,21 @@ struct TripMatcher {
             silencedThisPass.remove(identifier)
             if track.entered, track.minDistance <= DriveRules.passRecordMeters {
                 completed.append(makePass(track, at: moment))
+            }
+        }
+        for item in scored where item.ahead {
+            guard let coverage = groupedCoverage[item.curve.id],
+                  odometerMeters - coverage.start + item.distance > coverage.endMeters,
+                  let track = tracks[item.curve.id], track.minDistance > DriveRules.onCurveMeters else { continue }
+            let advisory = advisorySpeedMPH(item.range)
+            let slowerPending = scored.contains { other in
+                other.ahead && other.distance < item.distance && coverage.members.contains(other.curve.id)
+                    && advisorySpeedMPH(other.range) < advisory
+                    && (tracks[other.curve.id]?.minDistance ?? 0) > DriveRules.onCurveMeters
+            }
+            if !slowerPending {
+                spokenThisPass.remove(item.curve.id)
+                groupedCoverage.removeValue(forKey: item.curve.id)
             }
         }
 
@@ -714,10 +721,11 @@ struct TripMatcher {
             let warning = CurveAlerts.warning(stretch: chosen.stretch, counted: engineContext.alertLevel == .grouped)
             spokenLine = warning.line
             warnedCurves = chosen.stretch.map { StudyWarnedCurve(curveID: $0.id, distanceMeters: $0.distanceMeters) }
+            let members = warning.endMeters == nil ? [] : Set(chosen.stretch.map(\.id))
             for approach in chosen.stretch {
                 spokenThisPass.insert(approach.id)
                 if let endMeters = warning.endMeters {
-                    groupedCoverage[approach.id] = (odometerMeters, endMeters)
+                    groupedCoverage[approach.id] = (odometerMeters, endMeters, members)
                 }
                 if var track = tracks[approach.id] {
                     track.spoke = true
