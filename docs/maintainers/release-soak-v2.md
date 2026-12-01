@@ -59,3 +59,32 @@ PY
 ```
 
 The Release warning probe is compiled out. The local trip lifetime result cannot establish the number of curve alerts requested or spoken. For a real phone, record Allocations for two hours on a mounted device and check warning audibility, map VM tags, memory behavior under device pressure, battery and temperature separately.
+
+## Accelerated engine-only diagnostic
+
+Run this in a disposable worktree. It uses the same `LocationFix(CLLocation)`, `TripEngine.handle`, SQLite `PassLog` and `PromptPlaying` request path, but supplies the timestamp and counts speech requests instead of synthesizing audio. It doesn't open the drive map or run the sensor delegate or camera. The bundled Arkansas store is intentional: playing the other states does not prove national-store performance.
+
+```sh
+UDID=<dedicated-simulator-id>
+OUT="$PWD/build/ws23c-engine"
+python3 tools/replay/corpus_routes.py --gpx-only --out "$OUT/corpus"
+python3 tools/ci/make_engine_soak_input.py "$OUT/corpus/gpx" "$OUT/fixes.tsv"
+cp tools/ci/engine-soak-test.swift ios/RydARTests/WS23CEngineSoakTests.swift
+xcodebuild test -project ios/RydAR.xcodeproj -scheme RydAR -configuration Debug \
+  -destination "id=$UDID" -parallel-testing-enabled NO -jobs 2 \
+  -derivedDataPath "$OUT/dd" -resultBundlePath "$OUT/engine.xcresult" \
+  -only-testing:RydARTests/WS23CEngineSoakTests ONLY_ACTIVE_ARCH=YES \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+```
+
+While XCTest runs, use another shell with the same `OUT` to capture the before/after leak counts. The test waits up to 30 seconds for each capture. `leaks` can exit nonzero when it finds blocks; compare counts and bytes between captures.
+
+```sh
+for phase in before after; do
+  while [ ! -s "$OUT/pid-$phase" ]; do sleep 2; done
+  leaks -quiet "$(cat "$OUT/pid-$phase")" > "$OUT/leaks-$phase.txt"
+  touch "$OUT/observed-$phase"
+done
+```
+
+Run the slope function above on [the saved engine samples](../results/ws23-c-soak/engine.csv), using `simulated_seconds` and `physical_footprint_bytes` instead of the Release-column names. Exclude the first 1,800 simulated seconds for the post-warm-up fit. Use a fresh output directory for each measurement and shut down the dedicated simulator afterward.
