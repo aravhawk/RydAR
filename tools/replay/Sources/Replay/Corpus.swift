@@ -20,6 +20,7 @@ private enum CorpusError: Error {
     case missingOption(String)
     case malformedOutline
     case invalidFix(String)
+    case missingWarnedCurve(String)
     case inconsistentLaunchFlags
 }
 
@@ -118,12 +119,16 @@ private func observeCorpus(
             courseDegrees: fix.course, horizontalAccuracyMeters: fix.hacc,
             timestamp: moment.addingTimeInterval(-fix.age)
         ), braking: false, now: moment)
-        let warned: [[String: Any]] = update.warnedCurves.map { member in
-            let curve = geometry[member.curveID] ?? store.curve(id: member.curveID)
+        let warned: [[String: Any]] = try update.warnedCurves.map { member in
+            guard let curve = geometry[member.curveID] ?? store.curve(id: member.curveID) else {
+                throw CorpusError.missingWarnedCurve(member.curveID)
+            }
             geometry[member.curveID] = curve
-            let reach = curve.map { Geo.farthestMeters(latitude: fix.lat, longitude: fix.lon, curve: $0) }
+            let surface = fuseSurface(fileLabel: curve.surface, camera: nil, threshold: DriveRules.materialConfidence).0
+            let range = screeningRange(radiusFeet: curve.radiusFeet, surface: surface, tread: engine.tread)
             return ["id": member.curveID, "distance_m": member.distanceMeters,
-                    "reach_m": reach as Any? ?? NSNull()]
+                    "reach_m": Geo.farthestMeters(latitude: fix.lat, longitude: fix.lon, curve: curve),
+                    "advisory_mph": advisorySpeedMPH(range), "warn_above_mph": range.low]
         }
         let record: [String: Any] = [
             "t": fix.t, "matched": update.matchedCurveID as Any? ?? NSNull(),

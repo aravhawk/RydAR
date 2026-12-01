@@ -46,38 +46,20 @@ def main():
         checks = {"clean": findings(clean, clean_out, clean, clean_out),
                   "fault": findings(clean, clean_out, fault, fault_out)}
         if args.reduce:
-            def has_violation(result):
-                return any(v["kind"] == args.reduce and (not args.curve or v["curve"] == args.curve)
-                           for v in result["violations"])
+            targets = [v for v in checks["fault"]["violations"]
+                       if v["kind"] == args.reduce and (not args.curve or v["curve"] == args.curve)]
 
-            if not has_violation(checks["fault"]):
+            if not targets:
                 parser.error("selected violation did not reproduce")
-            recovery = checks["fault"]["recovery"]
-            protected = []
-            if recovery and args.reduce == "missing_warning_after_dropout":
-                outage = fault["fault"]
-                targets = {args.curve} if args.curve else set(recovery["missing_curves"])
-                last_opportunity = max(
-                    f["t"] for f in clean_out["fixes"]
-                    if f["t"] >= recovery["gps_ready_t"] and targets.intersection(w["id"] for w in f["warned"])
-                )
-                end_station = max((span["exit_m"] for curve in targets
-                                   for span in clean.get("curve_spans", {}).get(curve, [])), default=0)
-                protected = [
-                    i for i, f in enumerate(fault["fixes"])
-                    if f["t"] >= outage["outage_start_t"] - 6 and (
-                        f["t"] <= max(last_opportunity + 5, recovery["first_warning_t"] or 0)
-                        or f["s_m"] <= end_station + 25)
-                ]
+            visits = {(v["curve"], v.get("visit")) for v in targets}
+            windows = [(v["clean_cue_m"], v["entry_m"]) for v in targets if "clean_cue_m" in v]
+            protected = [i for i, f in enumerate(fault["fixes"])
+                         if any(start <= f["s_m"] < end for start, end in windows)]
 
             def still_fails(variant):
                 result = findings(clean, clean_out, variant, observe([variant])[0])
-                if recovery and args.reduce == "missing_warning_after_dropout":
-                    if (result["recovery"]["gps_ready_t"] != recovery["gps_ready_t"]
-                            or result["recovery"]["clean_warning_opportunities_after_warmup"]
-                            != recovery["clean_warning_opportunities_after_warmup"]):
-                        return False
-                return has_violation(result)
+                return any(v["kind"] == args.reduce and (v["curve"], v.get("visit")) in visits
+                           for v in result["violations"])
 
             reduced = minimize_failure(fault, still_fails, args.max_trials, protected)
             write_rows(args.reduced_out, [clean, reduced])
