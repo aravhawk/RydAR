@@ -14,4 +14,4 @@ Credits for Settings → About → Camera model credits on integration, which bu
 
 The Settings, About, Camera model credits screen (`DashCreditsScreen`) already shows these from `DashCredits`; the RSCD entry appears only when `DashModelChoice.bundled` is `.best`.
 
-See the [model notice](../ios/RydAR/MODEL_NOTICE.md) for the license terms and [dataset provenance](results/datasets.md) for the training sources.
+The app shows the RSCD notice in English and Spanish, and the website's How It Works page shows it in English. See the [model notice](../ios/RydAR/MODEL_NOTICE.md) for the license terms and [dataset provenance](results/datasets.md) for the training sources.

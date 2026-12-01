@@ -12,10 +12,10 @@ on:
         description: Simulator suite to run
         type: choice
         default: standard
-        options: [standard, soak-2h, soak-corpus-2h]
+        options: [standard, soak-2h, soak-corpus-2h, se-ui]
 
 concurrency:
-  group: conrad-temp-ui-${{ github.ref_name }}${{ startsWith(inputs.suite, 'soak-') && format('-{0}', inputs.suite) || '' }}
+  group: conrad-temp-ui-${{ github.ref_name }}${{ inputs.suite != 'standard' && inputs.suite != '' && format('-{0}', inputs.suite) || '' }}
   cancel-in-progress: false
 
 permissions:
@@ -24,7 +24,7 @@ permissions:
 jobs:
   # 1. The whole unit suite on a matrix: small and large iPhone, newest iOS and an older iOS.
   matrix:
-    if: "!startsWith(inputs.suite, 'soak-')"
+    if: github.event_name == 'push' || inputs.suite == 'standard'
     name: Unit tests (${{ matrix.id }})
     strategy:
       fail-fast: false
@@ -110,9 +110,9 @@ jobs:
           path: build/RydAR.xcresult
           if-no-files-found: ignore
 
-  # 2 and 3. XCUITest flows, simulated drives, study on and off, and the screenshot tour. One job definition, five entries.
+  # 2 and 3. XCUITest flows, simulated drives, study on and off, and the screenshot tour.
   ui:
-    if: "!startsWith(inputs.suite, 'soak-')"
+    if: github.event_name == 'push' || inputs.suite == 'standard' || inputs.suite == 'se-ui'
     name: UI (${{ matrix.id }})
     strategy:
       fail-fast: false
@@ -163,18 +163,23 @@ jobs:
             tag: promax
             only: >-
               -only-testing:RydARUITests/ScreenshotTourUITests
-    runs-on: macos-26
+    runs-on: ${{ inputs.suite == 'se-ui' && 'macos-15' || 'macos-26' }}
     timeout-minutes: 90
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_${{ inputs.suite == 'se-ui' && '26.3' || '26.6' }}.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install verified iOS 17.5 runtime for the SE suite
+        if: inputs.suite == 'se-ui'
+        run: xcodebuild -downloadPlatform iOS -buildVersion 17.5
 
       - name: Pick and boot the simulator
         id: sim
         run: |
           set -euo pipefail
-          UDID=$(python3 tools/ci/pick_sim.py --device "${{ matrix.device }}" --ios 26 --boot 2> sim.txt)
+          UDID=$(python3 tools/ci/pick_sim.py --device "${{ inputs.suite == 'se-ui' && 'iPhone SE (3rd generation)' || matrix.device }}" \
+            --ios "${{ inputs.suite == 'se-ui' && '17.5' || '26' }}" --boot 2> sim.txt)
           cat sim.txt
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "desc=$(tail -1 sim.txt)" >> "$GITHUB_OUTPUT"
@@ -242,7 +247,7 @@ jobs:
 
   # 5. Unsigned Release archive: sizes, then launch time, memory and CPU on the simulator with a Release app.
   release:
-    if: "!startsWith(inputs.suite, 'soak-')"
+    if: github.event_name == 'push' || inputs.suite == 'standard'
     name: Release archive, size, launch and memory
     runs-on: macos-26
     timeout-minutes: 75
@@ -303,7 +308,7 @@ jobs:
 
   # 6. Core ML: the app's bundled model on the simulator against coremltools on the Mac, same fixed images.
   coreml:
-    if: "!startsWith(inputs.suite, 'soak-')"
+    if: github.event_name == 'push' || inputs.suite == 'standard'
     name: Core ML parity (bundled model)
     runs-on: macos-26
     timeout-minutes: 60

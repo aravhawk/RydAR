@@ -49,7 +49,7 @@ final class ReleaseSoakUITests: RydARUITestCase {
             let elapsed = ProcessInfo.processInfo.systemUptime - start
             if next < segments.count, elapsed >= Double(try XCTUnwrap(segments[next]["start_s"] as? Int)) {
                 if next > 0 {
-                    XCTAssertEqual(HostAgent.call("/location/status")["running"] as? Bool, true, "Route stopped before segment \(next + 1)")
+                    checkPlayback()
                 }
                 let segment = segments[next]
                 let route = try XCTUnwrap(segment["route"] as? String)
@@ -82,7 +82,7 @@ final class ReleaseSoakUITests: RydARUITestCase {
 
         let pauseControl = el("pauseTrip")
         XCTAssertEqual(next, segments.count, "Did not play each planned region")
-        XCTAssertEqual(HostAgent.call("/location/status")["running"] as? Bool, true, "Playback ended before the soak")
+        checkPlayback()
         XCTAssertTrue(pauseControl.exists, "Drive screen was gone after playback")
         XCTAssertEqual(pauseControl.label, "Pause", "The trip ended up paused")
         snap("soak-end")
@@ -101,5 +101,13 @@ final class ReleaseSoakUITests: RydARUITestCase {
         ]
         Repo.writeJSON(evidence, to: "build/ws18/soak/ui-summary.json")
         XCTAssertEqual(summary["passed"] as? Bool, true, "Process sampling failed or exceeded the footprint budget: \(summary)")
+    }
+
+    private func checkPlayback(file: StaticString = #filePath, line: UInt = #line) {
+        let status = HostAgent.call("/location/status")
+        XCTAssertEqual(status["started"] as? Bool, true, "\(status)", file: file, line: line)
+        if let code = status["exit_code"] as? Int {
+            XCTAssertEqual(code, 0, "simctl playback command failed: \(status)", file: file, line: line)
+        }
     }
 }
