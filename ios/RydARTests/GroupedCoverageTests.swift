@@ -54,6 +54,63 @@ final class GroupedCoverageTests: XCTestCase {
         XCTAssertEqual(warned, ["sharp", "gentle"])
     }
 
+    func testSwitchbackMemberGetsItsOwnWarningBeforeEntry() throws {
+        let first = PlatformFixtures.curve(id: "first", north: 100, length: 30, radius: 60)
+        let later = PlatformFixtures.curve(id: "later", north: 300, length: 40, radius: 60)
+        let curves = [first, later]
+        let route = stride(from: 0, through: 150, by: 15).map { ($0, 0, 0) }
+            + stride(from: 15, through: 75, by: 15).map { (150, $0, 90) }
+            + stride(from: 165, through: 210, by: 15).map { ($0, 75, 0) }
+            + stride(from: 60, through: 0, by: -15).map { (210, $0, 270) }
+            + stride(from: 225, through: 300, by: 15).map { ($0, 0, 0) }
+        var matcher = TripMatcher()
+        matcher.begin(driverMode: .adult)
+        let start = PlatformFixtures.date(hour: 14)
+        var cues: [(station: Double, fix: LocationFix, line: String, ids: [String])] = []
+        for (index, (north, east, course)) in route.enumerated() {
+            var fix = PlatformFixtures.fix(north: Double(north), speed: 14, at: start.addingTimeInterval(Double(index) * 15 / 14))
+            fix.longitude += Double(east) / Geo.metersPerDegreeLongitude(PlatformFixtures.baseLat)
+            fix.courseDegrees = Double(course)
+            let update = matcher.ingest(fix: fix, nearby: curves, now: fix.timestamp)
+            if let line = update.spokenLine {
+                let ids = update.warnedCurves.map(\.curveID)
+                let words = line.split(separator: " ")
+                let mph = try XCTUnwrap(words.firstIndex(where: { $0.hasPrefix("mph") }))
+                let speed = try XCTUnwrap(Int(words[mph - 1]))
+                for curve in curves where ids.contains(curve.id) {
+                    let advisory = advisorySpeedMPH(screeningRange(radiusFeet: curve.radiusFeet, surface: curve.surface, tread: .unsure))
+                    XCTAssertLessThanOrEqual(speed, advisory)
+                }
+                cues.append((Double(index * 15), fix, line, ids))
+            }
+        }
+        let group = try XCTUnwrap(cues.first)
+        XCTAssertEqual(group.ids, [first.id, later.id])
+        XCTAssertEqual(group.line, "Curves ahead for the next quarter mile, keep it under 10 mph.")
+        let entryStation = Double((route.count - 1) * 15)
+        let heard = try XCTUnwrap(heardMeters(group.line))
+        XCTAssertLessThan(heard, entryStation - group.station)
+        XCTAssertEqual(cues.dropFirst().map(\.ids), [[later.id]])
+        if let followUp = cues.dropFirst().first {
+            XCTAssertEqual(followUp.line, "Slow to 10 mph for the curve ahead.")
+            XCTAssertLessThan(followUp.station, entryStation)
+            let remaining = Geo.distanceToCurve(latitude: followUp.fix.latitude, longitude: followUp.fix.longitude, curve: later)
+            XCTAssertGreaterThan(followUp.station - group.station + remaining, heard)
+        }
+    }
+
+    func testGroupCoverageUsesTheDistanceNamedByTheFormatter() {
+        let imperial = SpokenCopy(language: .english, speedUnits: .imperial, distanceUnits: .imperial, locale: Locale(identifier: "en_US"))
+        let metric = SpokenCopy(language: .spanish, speedUnits: .imperial, distanceUnits: .metric, locale: Locale(identifier: "es_US"))
+        for (input, expected) in [(20.0, 30.48), (160.35, 167.64), (310, 402.336), (420, 804.672),
+                                   (900, 965.6064), (1500, 1609.344)] {
+            XCTAssertEqual(imperial.groupedWarningDetails(limitMPH: 10, endMeters: input).endMeters, expected, accuracy: 0.0001)
+        }
+        for (input, expected) in [(20.0, 100.0), (510, 550), (900, 900), (950, 1000), (1010, 1100)] {
+            XCTAssertEqual(metric.groupedWarningDetails(limitMPH: 10, endMeters: input).endMeters, expected, accuracy: 0.0001)
+        }
+    }
+
     func testTheHeardRangeIsNeverShorterThanTheReachItWasGiven() {
         let copy = SpokenCopy(language: .english, speedUnits: .imperial, distanceUnits: .imperial, locale: Locale(identifier: "en_US"))
         let metric = SpokenCopy(language: .english, speedUnits: .metric, distanceUnits: .metric, locale: Locale(identifier: "en_GB"))
