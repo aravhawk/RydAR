@@ -12,19 +12,15 @@ import signal
 import statistics
 import subprocess
 import time
-import xml.etree.ElementTree as ET
-
-from simulator_soak import generate
+from corpus_soak import ROUTES, generate
 
 MIB = 2**20
 BUDGET = 400
 SEGMENT = 600
-ROUTES = (
-    "ar-mo-bella-vista-forward", "az-oak-creek-forward", "il-chicago-forward",
-    "co-lookout-mountain-forward", "fl-miami-forward", "wa-deception-pass-forward",
-    "ny-manhattan-forward", "ok-talimena-forward", "or-pacific-coast-forward",
-    "ma-boston-forward", "nc-blue-ridge-forward", "wy-yellowstone-forward",
-)
+WARNING_TICKS = {3600, 5400}
+OVERLAP = 120
+ROOT = Path(__file__).resolve().parents[2]
+TOOLS = ROOT / "build/ws24"
 
 
 def run(*args, timeout=15):
@@ -39,10 +35,16 @@ def check(*args):
     return result["output"]
 
 
-def prepare(out):
-    subprocess.run(["python3", "tools/replay/corpus_routes.py", "--gpx-only", "--out", str(out / "corpus")], check=True)
-    for name in ROUTES:
-        generate(out / "corpus/gpx" / f"{name}.gpx", out / "routes" / f"{name}.gpx", SEGMENT + 120)
+def prepare(mode, seconds, out):
+    subprocess.run(["python3", "tools/replay/corpus_routes.py", "--gpx-only", "--out", str(TOOLS / "corpus")], check=True)
+    if mode == "budget":
+        starts = range(0, seconds, SEGMENT)
+        routes = [ROUTES[index % len(ROUTES)] for index in range(len(starts))]
+        starts = [tick + (OVERLAP if tick in WARNING_TICKS else 0) for tick in starts]
+    else:
+        starts = list(range(0, seconds - OVERLAP, SEGMENT))
+        routes = ROUTES[:len(starts)]
+    generate(TOOLS / "corpus/gpx", out, seconds, routes=routes, segment_starts=starts, padding=OVERLAP)
 
 
 def budget(helper, pid):
@@ -61,64 +63,51 @@ def budget(helper, pid):
             "mode": "fatal-kernel-task-limit" if native else "sampled-phys-footprint-sigkill"}
 
 
-def player(udid, path, log):
-    points = [(p.attrib["lat"], p.attrib["lon"]) for p in ET.parse(path).findall(".//wpt")]
-    lat, lon = points[0]
-    check("xcrun", "simctl", "location", udid, "clear")
-    check("xcrun", "simctl", "location", udid, "set", f"{lat},{lon}")
-    stream = path.with_suffix(".txt")
-    stream.write_text("".join(f"{a},{b}\n" for a, b in points))
-    with stream.open() as locations:
-        return subprocess.Popen(["xcrun", "simctl", "location", udid, "start", "--speed=10",
-                                 "--interval=1", "-"], stdin=locations, stdout=log, stderr=log)
+def signature(udid):
+    binary = check("xcrun", "simctl", "get_app_container", udid, "org.rydar.app", "app") + "/RydAR"
+    return "^" + re.escape(binary) + "([[:space:]]|$)"
 
 
-def warn(udid, out):
-    results = [run(str(out / "ws24_memory_warning"), check("xcode-select", "-p"), udid)]
+def warn(udid):
+    results = [run(str(TOOLS / "ws24_memory_warning"), check("xcode-select", "-p"), udid)]
     if results[0]["returncode"]:
         results.append(run("xcrun", "simctl", "spawn", udid, "notifyutil", "-p", "UISimulatedMemoryWarningNotification"))
     return results
 
 
-def measure(mode, seconds, udid, out, soak):
+def arm(mode, udid, out):
+    out.mkdir(parents=True, exist_ok=True)
+    pid, = check("pgrep", "-f", signature(udid)).split()
+    enforcement = budget(str(TOOLS / "ws24_footprint"), pid) if mode == "budget" else None
+    print(enforcement, flush=True)
+    (out / "budget-arm.json").write_text(json.dumps({"pid": int(pid), "enforcement": enforcement}, indent=2) + "\n")
+
+
+def measure(mode, seconds, udid, soak):
     soak.mkdir(parents=True, exist_ok=True)
     summary = {"mode": mode, "seconds": seconds, "started_local": datetime.now().isoformat(timespec="seconds"),
-               "budget_mib": BUDGET if mode == "budget" else None, "warnings": [], "segments": [], "errors": []}
-    helper = str(out / "ws24_footprint")
-    playback = profile = None
+               "budget_mib": BUDGET if mode == "budget" else None, "warnings": [], "errors": []}
+    helper = str(TOOLS / "ws24_footprint")
+    profile = None
     rows = []
     try:
-        binary = check("xcrun", "simctl", "get_app_container", udid, "org.rydar.app", "app") + "/RydAR"
-        signature = "^" + re.escape(binary) + "([[:space:]]|$)"
-        pid, = check("pgrep", "-f", signature).split()
-        summary["pid"] = int(pid)
-        if mode == "budget":
-            summary["enforcement"] = budget(helper, pid)
-            print(summary["enforcement"], flush=True)
-        with (soak / "process.csv").open("w", newline="", buffering=1) as csvfile, \
-                (soak / "playback.log").open("w") as playback_log:
+        summary.update(json.loads((soak / "budget-arm.json").read_text()))
+        pid = str(summary["pid"])
+        app_signature = signature(udid)
+        if check("pgrep", "-f", app_signature) != pid:
+            raise RuntimeError("App PID changed before measurement")
+        with (soak / "process.csv").open("w", newline="", buffering=1) as csvfile:
             writer = csv.writer(csvfile)
             writer.writerow(("elapsed_s", "pid", "physical_footprint_bytes", "lifetime_peak_bytes"))
             start = time.monotonic()
-            warning_at = {3600, 5400} if mode == "budget" else set()
-            route_seconds = seconds if mode == "budget" else seconds - 120
-            segments = {offset + (120 if offset in warning_at else 0): route
-                        for offset, route in zip(range(0, route_seconds, SEGMENT), ROUTES)}
+            warning_at = WARNING_TICKS if mode == "budget" else set()
+            if mode == "instruments":
+                profile = subprocess.Popen(["python3", "tools/ci/ws24_instruments.py", "--pid", pid,
+                                            "--seconds", str(seconds - OVERLAP), "--out", str(TOOLS / "instruments")],
+                                           env={**os.environ, "SIMULATOR_UDID": udid})
+            pending = []
             for tick in range(seconds + 1):
                 time.sleep(max(0, start + tick - time.monotonic()))
-                if tick in segments:
-                    if playback and playback.poll() is None:
-                        playback.terminate()
-                        playback.wait(timeout=10)
-                    route = segments[tick]
-                    playback = player(udid, out / "routes" / f"{route}.gpx", playback_log)
-                    summary["segments"].append({"tick_s": tick, "route": route})
-                if tick == 0 and mode == "instruments":
-                    profile = subprocess.Popen(["python3", "tools/ci/ws24_instruments.py", "--pid", pid,
-                                                "--seconds", str(route_seconds), "--out", str(out / "instruments")],
-                                               env={**os.environ, "SIMULATOR_UDID": udid})
-                if playback and playback.poll() is not None:
-                    raise RuntimeError(f"simctl location exited {playback.returncode}")
                 footprint, peak = map(int, check(helper, "sample", pid).split())
                 elapsed = round(time.monotonic() - start, 3)
                 rows.append((elapsed, int(pid), footprint, peak))
@@ -128,18 +117,15 @@ def measure(mode, seconds, udid, out, soak):
                         os.kill(int(pid), signal.SIGKILL)
                     raise RuntimeError(f"Sampled footprint crossed {BUDGET} MiB")
                 if tick in warning_at:
-                    try:
-                        results = warn(udid, out)
-                    except subprocess.SubprocessError as error:
-                        results = [{"error": str(error)}]
-                    summary["warnings"].append({"sent_elapsed_s": elapsed, "commands": results})
-            summary["same_pid_at_end"] = check("pgrep", "-f", signature) == pid
-            summary["last_playback_returncode"] = playback.poll()
+                    pending.append((elapsed, subprocess.Popen(["python3", __file__, "warn", "--udid", udid],
+                                                              stdout=subprocess.PIPE, text=True)))
+            for elapsed, job in pending:
+                output, _ = job.communicate(timeout=5)
+                summary["warnings"].append({"sent_elapsed_s": elapsed, **json.loads(output)})
+            summary["same_pid_at_end"] = check("pgrep", "-f", app_signature) == pid
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         summary["errors"].append(str(error))
     finally:
-        if playback and playback.poll() is None:
-            playback.terminate()
         if profile:
             summary["instruments_pid"] = profile.pid
         summary["ended_local"] = datetime.now().isoformat(timespec="seconds")
@@ -159,7 +145,7 @@ def measure(mode, seconds, udid, out, soak):
                 window = [r[2] / MIB for r in rows if low <= r[0] - at <= high]
                 warning[f"{name}_median_mib"] = statistics.median(window) if window else None
         summary["passed"] = (not summary["errors"] and summary.get("same_pid_at_end", False)
-                             and len(rows) == seconds + 1 and summary.get("last_playback_returncode") is None
+                             and len(rows) == seconds + 1
                              and (mode != "budget" or summary["lifetime_peak_mib"] < BUDGET))
         pending = soak / "process-summary.tmp"
         pending.write_text(json.dumps(summary, indent=2) + "\n")
@@ -168,13 +154,20 @@ def measure(mode, seconds, udid, out, soak):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["prepare", "budget", "instruments"])
-    parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--soak", type=Path)
+    parser.add_argument("action", choices=["prepare", "arm", "sample", "warn"])
+    parser.add_argument("--mode", choices=["budget", "instruments"])
+    parser.add_argument("--out", type=Path)
     parser.add_argument("--udid")
     parser.add_argument("--seconds", type=int)
     args = parser.parse_args()
-    if args.mode == "prepare":
-        prepare(args.out)
-    else:
-        measure(args.mode, args.seconds, args.udid, args.out, args.soak)
+    if args.action == "prepare":
+        prepare(args.mode, args.seconds, args.out)
+    elif args.action == "arm":
+        arm(args.mode, args.udid, args.out)
+    elif args.action == "sample":
+        measure(args.mode, args.seconds, args.udid, args.out)
+    elif args.action == "warn":
+        try:
+            print(json.dumps({"commands": warn(args.udid)}))
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            print(json.dumps({"error": str(error)}))

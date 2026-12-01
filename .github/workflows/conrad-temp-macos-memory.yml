@@ -2,7 +2,7 @@ name: Conrad temp CI (WS24 release memory)
 
 on:
   push:
-    branches: [conrad/ws24-memory, conrad/ws24-instruments]
+    branches: [conrad/ws24-capped-drive, conrad/ws24-profile-drive]
     paths:
       - .github/workflows/conrad-temp-macos-memory.yml
       - tools/ci/ws24_*
@@ -25,7 +25,8 @@ jobs:
     timeout-minutes: 180
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      RYDAR_WS24_MODE: ${{ inputs.mode || (github.ref_name == 'conrad/ws24-instruments' && 'instruments' || 'budget') }}
+      RYDAR_WS24_MODE: ${{ inputs.mode || (github.ref_name == 'conrad/ws24-profile-drive' && 'instruments' || 'budget') }}
+      RYDAR_SOAK_CORPUS: "1"
       OUT_DIR: build/ws18
       TAG: ws24
     steps:
@@ -35,14 +36,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/ws24
-          { xcodebuild -version; sw_vers; uname -m; sysctl hw.memsize; sysctl vm.swapusage; memory_pressure -Q; } > build/ws24/host.txt
+          { xcodebuild -version; sw_vers; uname -m; sysctl hw.memsize; sysctl vm.swapusage; memory_pressure -Q || true; } > build/ws24/host.txt
           UDID=$(python3 tools/ci/pick_sim.py --device "iPhone 17 Pro" --ios 26 --boot 2> build/ws24/sim.txt)
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
-          echo "RYDAR_SOAK_SECONDS=$([ "$RYDAR_WS24_MODE" = budget ] && echo 7200 || echo 1920)" >> "$GITHUB_ENV"
+          SECONDS_TO_DRIVE=$([ "$RYDAR_WS24_MODE" = budget ] && echo 7200 || echo 1920)
+          echo "RYDAR_SOAK_SECONDS=$SECONDS_TO_DRIVE" >> "$GITHUB_ENV"
           xcrun clang -Wall -Wextra -Werror tools/ci/ws24_footprint.c -o build/ws24/ws24_footprint
           xcrun clang -Wall -Wextra -Werror -framework Foundation tools/ci/ws24_memory_warning.m -o build/ws24/ws24_memory_warning
           build/ws24/ws24_footprint sample "$$"
-          python3 tools/ci/ws24_memory.py prepare --out build/ws24
+          python3 tools/ci/ws24_memory.py prepare --mode "$RYDAR_WS24_MODE" --seconds "$SECONDS_TO_DRIVE" --out "$OUT_DIR/gpx"
 
       - name: Drive the unsigned Release app
         run: |
@@ -64,7 +66,10 @@ jobs:
           import subprocess
 
           out = Path("build/ws24")
-          start = (out / "log-start.txt").read_text().strip()
+          mark = out / "log-start.txt"
+          if not mark.exists():
+              raise SystemExit("Drive did not start")
+          start = mark.read_text().strip()
           process = Path(os.environ["OUT_DIR"]) / "soak/process-summary.json"
           data = json.loads(process.read_text()) if process.exists() else {}
           bounds = ["--start", data.get("started_local", start).replace("T", " ")]
@@ -83,7 +88,7 @@ jobs:
                   except subprocess.TimeoutExpired:
                       print("\nlog show timed out after 90 seconds", file=file)
           PY
-          { sysctl vm.swapusage; memory_pressure -Q; } >> build/ws24/host.txt
+          { sysctl vm.swapusage; memory_pressure -Q || true; } >> build/ws24/host.txt
 
       - name: Wait for Instruments summary export
         if: always() && env.RYDAR_WS24_MODE == 'instruments'
@@ -103,6 +108,7 @@ jobs:
           name: ws24-${{ env.RYDAR_WS24_MODE }}
           path: |
             build/ws18/soak/
+            build/ws18/gpx/soak-plan.json
             build/ws18/screens/ws24/
             build/ws24/*.txt
             build/ws24/*.log

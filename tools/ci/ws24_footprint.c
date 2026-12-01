@@ -1,6 +1,5 @@
 #include <dlfcn.h>
 #include <errno.h>
-#include <inttypes.h>
 #include <libproc.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,7 +37,8 @@ int main(int argc, char **argv) {
             perror("proc_pid_rusage");
             return 1;
         }
-        printf("%" PRIu64 " %" PRIu64 "\n", usage.ri_phys_footprint, usage.ri_lifetime_max_phys_footprint);
+        printf("%llu %llu\n", (unsigned long long)usage.ri_phys_footprint,
+            (unsigned long long)usage.ri_lifetime_max_phys_footprint);
         return 0;
     }
     if (argc != 4 || strcmp(argv[1], "limit") != 0) return 2;

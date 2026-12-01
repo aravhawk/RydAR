@@ -119,6 +119,14 @@ class Handler(BaseHTTPRequestHandler):
     def dispatch(self, method, path, query):
         if path == "/ping":
             return {"ok": True, "udid": UDID, "uptime": round(time.time() - STATE["started"], 1)}
+        if path == "/soak/arm":
+            mode = os.environ.get("RYDAR_WS24_MODE")
+            if not mode:
+                return {"ok": True}
+            script = ROOT / "tools/ci/ws24_memory.py"
+            subprocess.run(["python3", str(script), "arm", "--mode", mode, "--udid", UDID,
+                            "--out", str(OUT / "soak")], check=True, timeout=50)
+            return {"ok": True}
         if path == "/soak/start":
             seconds = int(os.environ.get("RYDAR_SOAK_SECONDS", "0"))
             if seconds <= 0 or STATE.get("soak"):
@@ -131,9 +139,8 @@ class Handler(BaseHTTPRequestHandler):
                 args.extend(["--footprint", str(OUT / "process_footprint")])
             if mode := os.environ.get("RYDAR_WS24_MODE"):
                 args = [
-                    "python3", str(ROOT / "tools/ci/ws24_memory.py"), mode,
-                    "--seconds", str(seconds), "--udid", UDID, "--out", str(ROOT / "build/ws24"),
-                    "--soak", str(OUT / "soak"),
+                    "python3", str(ROOT / "tools/ci/ws24_memory.py"), "sample", "--mode", mode,
+                    "--seconds", str(seconds), "--udid", UDID, "--out", str(OUT / "soak"),
                 ]
             STATE["soak"] = subprocess.Popen(args)
             return {"ok": True}
@@ -172,9 +179,6 @@ class Handler(BaseHTTPRequestHandler):
                 units = plistlib.load(source).get("rydar.units")
             return {"ok": True, "units": units if units in ("imperial", "metric") else None}
         if path == "/location/start":
-            if os.environ.get("RYDAR_WS24_MODE") and query["route"] == "soak-2h":
-                routes = (ROOT / "build/ws24/routes").glob("*.gpx")
-                return {"ok": True, "points": sum(len(gpx_points(route)) for route in routes), "segmented": True}
             gpx = find_route(query["route"])
             points = gpx_points(gpx)
             speed, interval = float(query.get("speed", 10)), float(query.get("interval", 1))

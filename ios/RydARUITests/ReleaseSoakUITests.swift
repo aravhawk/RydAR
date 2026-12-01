@@ -5,12 +5,13 @@ final class ReleaseSoakUITests: RydARUITestCase {
         let seconds = Int(ProcessInfo.processInfo.environment["RYDAR_SOAK_SECONDS"] ?? "") ?? 0
         try XCTSkipUnless(seconds >= 60, "Run the manual simulator soak job")
         let corpus = ProcessInfo.processInfo.environment["RYDAR_SOAK_CORPUS"] == "1"
+        let memoryExperiment = ProcessInfo.processInfo.environment["RYDAR_WS24_MODE"] != nil
         let segments: [[String: Any]]
         let speed: Int
         if corpus {
             let plan = try XCTUnwrap(Repo.readJSON("build/ws18/gpx/soak-plan.json"))
             segments = try XCTUnwrap(plan["segments"] as? [[String: Any]])
-            XCTAssertEqual(segments.count, 9)
+            XCTAssertFalse(segments.isEmpty)
             XCTAssertEqual(plan["seconds"] as? Int, seconds)
             speed = try XCTUnwrap(plan["speed_mps"] as? Int)
         } else {
@@ -36,6 +37,10 @@ final class ReleaseSoakUITests: RydARUITestCase {
 
         startTrip(as: "adult")
         require("pauseTrip", timeout: 45)
+        if memoryExperiment {
+            let armed = HostAgent.call("/soak/arm")
+            XCTAssertEqual(armed["ok"] as? Bool, true, "\(armed)")
+        }
         snap("soak-start")
         defer { HostAgent.clearLocation() }
         let start = ProcessInfo.processInfo.systemUptime
@@ -85,6 +90,11 @@ final class ReleaseSoakUITests: RydARUITestCase {
         checkPlayback()
         XCTAssertTrue(pauseControl.exists, "Drive screen was gone after playback")
         XCTAssertEqual(pauseControl.label, "Pause", "The trip ended up paused")
+        if memoryExperiment {
+            XCTAssertEqual(app.state, .runningForeground)
+            let map = require("driveMap", timeout: 15)
+            XCTAssertTrue(app.frame.intersects(map.frame), "Map wasn't visible at the end of playback")
+        }
         snap("soak-end")
         var summary = HostAgent.call("/soak/status")
         for _ in 0..<15 where summary["running"] as? Bool == true {
