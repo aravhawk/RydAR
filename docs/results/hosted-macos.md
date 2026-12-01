@@ -2,7 +2,13 @@
 
 The unit matrix, unsigned Release archive and bundled-model parity passed. The UI harness ran on hosted simulators and produced screenshots and drive traces, but not all UI scenarios passed.
 
-## Latest integration run: onboarding controls above the Continue bar
+## Integration follow-up after repository cleanup
+
+[Run 46539792713](https://github.com/aravhawk/rydar/actions/runs/46539792713) on `10171dc` passed the study job (2/2) after the harness scrolled both study switches into the viewport. The prior [study failure](https://github.com/aravhawk/rydar/actions/runs/46530011975/job/142256183129) showed the switch's frame extending below the viewport; the screenshot cut off the row under Research. It was the known consent-tap flake, not a changed test or docs path.
+
+Flows were unchanged at 15 passed, 1 failed, 1 skipped: the first-launch screenshot showed the tire choice below the floating Continue bar when XCUI tapped it. SE tours were 7/8 (previously 8/8); the English dark largest-text run alternated between up and down swipes while trying to get the location control clear of the bar. Both point to harness navigation. The follow-up uses the actual Continue button to set the tap boundary, adjusts scroll distance to avoid overshooting, and applies the clearance check to the tire choice.
+
+## Earlier integration run: onboarding controls above the Continue bar
 
 [Run 46495689447](https://github.com/aravhawk/rydar/actions/runs/46495689447) on `94cf45f` passed both screenshot matrices (8/8 each), Haden, all six unit jobs, the unsigned Release archive, and both Core ML checks. Three UI assertions remained red:
 

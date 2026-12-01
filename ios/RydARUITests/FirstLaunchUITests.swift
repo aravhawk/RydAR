@@ -20,10 +20,13 @@ final class FirstLaunchUITests: RydARUITestCase {
         metricSegment.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let afterTap = HostAgent.call("/preferences/units")
 
-        tap("tread-Not sure")
+        let tread = el("tread-Not sure")
+        XCTAssertTrue(revealAboveOnboardingBar(tread), "The tire choice did not clear the floating Continue bar")
+        tread.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         snap("first-launch-onboarding-bottom")
         let finish = reveal("finishOnboarding")
-        XCTAssertTrue(finish.isEnabled, "Continue stays disabled after a tire answer")
+        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: finish)
+        waitForExpectations(timeout: 10)
         finish.tap()
 
         require("settings", timeout: 30)

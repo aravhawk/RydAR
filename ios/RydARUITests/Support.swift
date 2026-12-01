@@ -176,12 +176,12 @@ class RydARUITestCase: XCTestCase {
         }
     }
 
-    private func scrollPage(up: Bool, aboveOnboardingBar: Bool = false) {
+    private func scrollPage(up: Bool) {
         let collection = app.collectionViews.firstMatch
         let scroll = app.scrollViews.firstMatch
         let viewport = collection.exists ? collection : (scroll.exists ? scroll : app)
         let top = viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
-        let bottom = viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: aboveOnboardingBar ? 0.58 : 0.70))
+        let bottom = viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.70))
         if up {
             bottom.press(forDuration: 0.05, thenDragTo: top)
         } else {
@@ -206,16 +206,19 @@ class RydARUITestCase: XCTestCase {
         for attempt in 0...40 {
             if done() { return false }
             let window = app.frame
-            let barBoundary = window.maxY - 200
-            let bottom = continueButton.exists ? min(barBoundary, continueButton.frame.minY - 24) : barBoundary
+            let bottom = continueButton.exists ? continueButton.frame.minY - 24 : window.maxY - 200
             let top = window.minY + 80
             let frame = element.exists ? element.frame : .zero
-            if !frame.isEmpty, frame.minY >= top, frame.maxY < bottom, element.isHittable {
+            if !frame.isEmpty, frame.midY >= top, frame.midY < bottom, element.isHittable {
                 return true
             }
-            if attempt < 40 {
-                scrollPage(up: frame.isEmpty || frame.midY >= (top + bottom) / 2, aboveOnboardingBar: true)
-            }
+            guard attempt < 40 else { break }
+            let target = (top + bottom) / 2
+            let delta = frame.isEmpty ? 0.20 : min(0.20, max(0.06, abs(frame.midY - target) / window.height / 2))
+            let startY = 0.45 + (frame.isEmpty || frame.midY >= target ? delta / 2 : -delta / 2)
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: startY))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.90 - startY))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
         }
         return false
     }
