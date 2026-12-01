@@ -271,7 +271,10 @@ final class AlertAudioTests: XCTestCase {
             ])
         }
         XCTAssertEqual(session.categoryCalls.last?.options, [.mixWithOthers])
-        activates("next warning") { XCTAssertNoThrow(try prompt.speakWarning("Curve ahead.")) }
+        activates("next warning") {
+            do { try prompt.speakWarning("Curve ahead.") }
+            catch { XCTFail("Speech rejected the next warning: \(error)") }
+        }
         XCTAssertEqual(session.categoryCalls.last?.category, .playback)
         XCTAssertEqual(session.categoryCalls.last?.options, [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
     }
