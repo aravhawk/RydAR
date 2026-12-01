@@ -83,6 +83,28 @@ the fault screens on that row.
 | `wa-deception-pass-forward` | WA | 5.394 | 15 | 6 | 38 | Clear |
 | `wy-yellowstone-forward` | WY | 2.533 | 6 | 4 | 38 | Clear |
 
+## Seeded national stress
+
+The same 42 directional routes with 48 seeded pace variants each yielded **2,016 drives** in the
+same 35 states, 14,096.943 simulated km, 1,111,753 clean fixes, and 19,572 clean warnings.
+Again, there were **0 changed fixes** in candidate RYDU, baseline SQLite and baseline RYDU,
+each compared with candidate SQLite. The stress set includes the 42 matrix drives, so the
+two drive counts are not additive.
+
+One seeded fault per drive on both candidate stores produced 4,032/4,032 injected runs
+covering all 19 faults, with 2,023,854 faulty fixes, 0 crashes or timeouts and 60,856 KiB
+maximum observed process RSS. The four-worker run finished in 757.436 s (Linux operation
+`01M8R1RR68C89Q4EJHN5E12STN`); the longest shard subprocess took 18.327 s.
+Launch coverage recorded 1,968 confirmed transitions and 0 assertion failures.
+
+The stricter fault gate still failed: 936 higher limits in 43,702 common-curve comparisons,
+2,416 warnings flagged after a pass, 2,076 repeats, 1,862 along-route range flags,
+0 radial range flags in 12,634 checks, and 10 missed post-warmup member opportunities.
+Two Hawaii pace variants reached 13 cues within 1 km against the 12-cue limit (four flags
+counting both stores); the maximum in 60 s stayed below its limit at 10. GPS reacquired in
+858/860 outage arms; 606 subsequently warned, at a median of 38 s and a maximum of 514 s.
+Those latencies include driving to the next qualifying curve.
+
 ## Recorded GPS inputs
 
 | Source | State | Drives | Native fixes | Nominal 1 Hz fixes | km |
@@ -143,6 +165,13 @@ python3 tools/replay/corpus_routes.py --reference "$W/reference.sqlite" \
   --arkansas ios/RydAR/curves.sqlite --out "$W/routes-pinned"
 bash tools/replay/run_corpus.sh "$W/national" "$W/routes-pinned/routes.jsonl" \
   --sqlite "$W/reference.sqlite" --rydu "$W/us_exact.rydu" --seed 23 --jobs 4 --batch-size 5 --report-only
+python3 tools/replay/corpus_routes.py --reference "$W/reference.sqlite" \
+  --arkansas ios/RydAR/curves.sqlite --out "$W/routes-stress" --seed 23 --variants 48
+python3 tools/replay/corpus_replay.py --drives "$W/routes-stress/routes.jsonl" \
+  --replay "$W/national/candidate-build/release/replay" \
+  --baseline "$W/national/baseline-build/release/replay" \
+  --sqlite "$W/reference.sqlite" --rydu "$W/us_exact.rydu" --seed 23 --jobs 4 --batch-size 24 \
+  --fault-mode one --work "$W/stress-outputs" --out "$W/stress-results.json" --report-only
 bash tools/replay/run_corpus.sh "$W/recorded" "$W/public-real.jsonl" \
   --sqlite "$W/reference.sqlite" --rydu "$W/us_exact.rydu" --fault-mode none
 bash tools/ci/drive_corpus.sh "$W/smoke"
@@ -157,6 +186,8 @@ without findings. The initial clean-only smoke took 57.5 s including both clean 
 
 The 42-drive synthetic JSONL has SHA-256
 `e1240374a67862efa8dd754d1af78612750dec437c99d5c1da0e2e17931ae7ba`.
+The 2,016-drive input has SHA-256
+`3d7f1df5531fcba752513f8572d48321d35448f3bbb11825bc4c382233c34068`.
 The 183,493-byte [geometry bundle](../../tools/replay/corpus_route_geometry.json.gz) contains
 reduced, hash-pinned OSM centerlines and Census boundary geometry, not GPS recordings.
 The real roads are routed with [OSRM](https://project-osrm.org/); the conflated curve store
@@ -209,20 +240,24 @@ Other witnesses use the generated route and retain the original clean replay as 
 | `ak-rainbow-valley-forward` | `gps_jitter_3m` | `warning_after_pass`, `02020-6-21431`: t=90 s, 116.875 m past the projected exit; also present in the full clean replay | 3 |
 | `ar-haden-reverse` | `teleport_outliers` | `repeat_warning_same_pass`, `007-517-1492`; the reduced case retains the injected outlier at t=69 s | 5 |
 | `nm-sandia-crest-forward` | `dropout_30s` | `missing_warning_after_dropout`, `35001-13-286302`; GPS accepted at t=162 s and a different warning recovered at t=183 s | 141 |
+| `hi-tantalus-forward-p5` | `gps_jitter_15m` | `max_warnings_per_km`; 13 cues against a limit of 12; no single curve ID | 208 |
 
-To reproduce any row, set `ID`, `FAULT`, `KIND`, and `CURVE` from the table:
+To reproduce any row, set `ID`, `FAULT`, `KIND`, and optionally `CURVE` from the table.
+Use `DRIVES="$W/routes-stress/routes.jsonl"` for the Hawaii pace variant:
 
 ```bash
 R="$W/national/candidate-build/release/replay"
 B="$W/national/baseline-build/release/replay"
+curve_opt=()
+if [[ -n ${CURVE:-} ]]; then curve_opt=(--curve "$CURVE"); fi
 python3 tools/replay/corpus_replay.py --replay "$R" --baseline "$B" \
-  --drives "$W/routes-pinned/routes.jsonl" --only "$ID" --fault "$FAULT" --seed 23 \
+  --drives "${DRIVES:-$W/routes-pinned/routes.jsonl}" --only "$ID" --fault "$FAULT" --seed 23 \
   --sqlite "$W/reference.sqlite" --rydu "$W/us_exact.rydu" \
   --out "$W/case.json" --work "$W/cases" --report-only
 CASE="$(jq -r .work "$W/case.json")/0000/failure-fault_old-$KIND.jsonl"
 python3 tools/replay/corpus_check_case.py "$R" "$CASE" --arm old \
   --sqlite "$W/reference.sqlite" --rydu "$W/us_exact.rydu" \
-  --reduce "$KIND" --curve "$CURVE" --reduced-out "$W/reduced.jsonl"
+  --reduce "$KIND" "${curve_opt[@]}" --reduced-out "$W/reduced.jsonl"
 python3 tools/replay/corpus_check_case.py "$R" "$W/reduced.jsonl" --arm old \
   --sqlite "$W/reference.sqlite" --rydu "$W/us_exact.rydu" --expect-clear
 ```
