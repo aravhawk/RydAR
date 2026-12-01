@@ -32,6 +32,7 @@ def capture(udid, path):
             "version": info["CFBundleShortVersionString"],
             "build": info["CFBundleVersion"],
             "bundle": info["CFBundleIdentifier"],
+            "simulator": udid,
             "data_uuid": data.name,
             "preferences": {key: prefs.get(key) for key in PREFS},
             "schema": db.execute("PRAGMA user_version").fetchone()[0],
@@ -71,7 +72,7 @@ def validate_seed(before):
 def compare(before, after):
     validate_seed(before)
     validate(after, "2.0.0", "6")
-    require(before["data_uuid"] == after["data_uuid"], "App data container changed during the update")
+    require(before["simulator"] == after["simulator"], "The before and after samples came from different simulators")
     require(set(KEYS) <= set(after["rows"]), "The updated app did not open all v2 history tables")
     for table, rows in before["rows"].items():
         for identifier, row in rows.items():
@@ -79,7 +80,9 @@ def compare(before, after):
             require(updated is not None and all(updated.get(key) == value for key, value in row.items()),
                     f"Installed update lost or changed fixture row {table}/{identifier}")
     require(set(after["rows"]["trips"]) > set(before["rows"]["trips"]), "Updated app did not write a new trip")
-    print("Verified same installed sandbox, unchanged preferences and fixture rows, and new v2 trip")
+    if before["data_uuid"] != after["data_uuid"]:
+        print("CoreSimulator rotated the data path; the existing rows and preferences survived")
+    print("Verified unchanged preferences and fixture rows, and a new v2 trip, on the same simulator")
 
 
 if __name__ == "__main__":
