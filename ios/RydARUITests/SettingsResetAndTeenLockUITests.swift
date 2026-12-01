@@ -62,10 +62,16 @@ final class SettingsResetAndTeenLockUITests: RydARUITestCase {
         let delete = app.alerts["Reset all data?"]
         XCTAssertTrue(delete.waitForExistence(timeout: 15))
         delete.buttons["Reset all data"].tap()
-        reveal("finishOnboarding", timeout: 30)
+        XCTAssertEqual(tripCount(), 0)
+        snap("data-reset-immediate")
+        app.terminate()
+        launch(onboarded: false, reset: false)
+        let finish = require("finishOnboarding")
+        XCTAssertFalse(finish.isEnabled, "Reset carried an old tire answer into onboarding")
         XCTAssertFalse(el("settings").exists)
         XCTAssertEqual(tripCount(), 0)
-        snap("data-reset-returns-to-onboarding")
+        XCTAssertEqual(reveal("onboardingUpload").value as? String, "0")
+        snap("data-reset-onboarding-after-relaunch")
     }
 
     private func fill(_ identifier: String, _ code: String) {
