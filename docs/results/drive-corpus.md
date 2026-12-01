@@ -181,8 +181,14 @@ bash tools/ci/drive_corpus.sh "$W/smoke"
 still says `"pass": false`. It never bypasses an exact-comparison, coverage or resource failure.
 
 The offline Arkansas fixture smoke had 8 drives, 598 fixes, 16 warnings and zero changed fixes
-against the pinned engine. Its curated three-fault subset applied 24/24 variants (1,754 fixes)
-without findings. The initial clean-only smoke took 57.5 s including both clean Swift builds.
+against the pinned engine. The initial clean-only smoke took 57.5 s including both clean Swift
+builds. CI uses all 19 faults on those eight fixtures in report-only mode while keeping clean
+parity and launch sidecar verification strict.
+
+The separate simulator-paced export produced 42 matched GPX/JSON pairs at 10 m/s and 1 Hz,
+with 29,451 clean replay fixes, 12 default Arkansas warnings, and 301 national warnings.
+The two national stores produced identical warning sidecars. The timings are Linux replay
+references, not iOS simulator observations; see the [playback and regeneration commands](../maintainers/drive-corpus.md#simulator-handoff).
 
 The 42-drive synthetic JSONL has SHA-256
 `e1240374a67862efa8dd754d1af78612750dec437c99d5c1da0e2e17931ae7ba`.

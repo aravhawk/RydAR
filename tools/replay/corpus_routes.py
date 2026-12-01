@@ -22,6 +22,8 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
 
+from corpus_expected import sidecar
+
 
 HERE = Path(__file__).resolve().parent
 EARTH = 6_371_008.8
@@ -360,7 +362,9 @@ def main():
     parser.add_argument("--variants", type=int, default=1, help="pace variants per geometry and direction")
     parser.add_argument("--noise", type=float, default=0, help="horizontal noise sigma, m; default clean")
     parser.add_argument("--fetch", action="store_true", help="fetch missing pinned OSM geometry from OSRM")
-    parser.add_argument("--gpx-only", action="store_true", help="export centerlines without SQLite or simulated fixes")
+    parser.add_argument("--gpx-only", action="store_true", help="export centerlines and clean warning expectations offline")
+    parser.add_argument("--gpx-without-expectations", action="store_true",
+                        help="export new or custom geometry before its clean expectations have been generated")
     parser.add_argument("--only", nargs="+", help="specific route seed IDs")
     args = parser.parse_args()
     if args.variants < 1 or not 0 <= args.noise <= 30:
@@ -369,6 +373,8 @@ def main():
         parser.error("provide --reference and --arkansas, or use --gpx-only")
     if args.fetch and not args.cache:
         parser.error("--fetch requires --cache to store retrieved inputs")
+    if args.gpx_without_expectations and not args.gpx_only:
+        parser.error("--gpx-without-expectations requires --gpx-only")
     if args.cache:
         args.cache.mkdir(parents=True, exist_ok=True)
     args.out.mkdir(parents=True, exist_ok=True)
@@ -395,6 +401,12 @@ def main():
             paths.append((name, direction, states[::-1] if reverse else states, scenario, profile,
                           path, stops, source, gpx_name))
     if args.gpx_only:
+        if not args.gpx_without_expectations:
+            pinned = json.loads((HERE / "corpus_expected_warnings.json").read_text())
+            for *_, gpx_name in paths:
+                path = args.out / gpx_name
+                expected = sidecar(path, pinned)
+                path.with_suffix(".warnings.json").write_text(json.dumps(expected, indent=2) + "\n")
         print(f"Exported {len(paths)} GPX routes to {gpx}")
         return
 
