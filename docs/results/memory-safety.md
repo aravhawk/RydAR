@@ -11,7 +11,7 @@ All footprints use MiB (2²⁰ bytes). Process memory is not installed RAM. Simu
 | Hosted simulator Release control | Diverse corpus drive, map on, camera off | None enforced | Pending | Pending | [46617487367](https://github.com/aravhawk/rydar/actions/runs/46617487367) | Separate control without simulated memory warnings. |
 | Hosted simulator Release budget | Diverse corpus drive, map on, camera off; simulated memory warnings at 60 and 90 min | 400 MiB target | Pending | Pending | [46620015036](https://github.com/aravhawk/rydar/actions/runs/46620015036) | Native enforcement must pass readback and an overrun control. Otherwise a sampled host guard enforces the threshold at sample times only. |
 | Hosted simulator Release Instruments | First 30 min of the budget workload on a separate runner | None enforced | Pending | Pending | [46620016801](https://github.com/aravhawk/rydar/actions/runs/46620016801) | Instrumented footprint includes measurement overhead. Mapped image bytes aren't persistent allocation bytes. |
-| Hosted simulator Release camera | RoadSurfaceV2, 5,000 synthetic input frames at the app's input size and cadence | None enforced | Pending | Pending | Pending | Simulator inference has no iPhone ANE and doesn't pin the backend to CPU-only. It doesn't measure hardware capture, preview or iPhone GPU/ANE allocation and isn't an upper bound for iPhone activation memory. |
+| Hosted simulator Release camera | RoadSurfaceV2, 5,000 synthetic input frames at the app's input size and cadence | None enforced | Pending | Pending | [46620425933](https://github.com/aravhawk/rydar/actions/runs/46620425933) | Simulator inference has no iPhone ANE and doesn't pin the backend to CPU-only. It doesn't measure hardware capture, preview or iPhone GPU/ANE allocation and isn't an upper bound for iPhone activation memory. |
 
 ## What the map evidence shows
 
@@ -43,6 +43,7 @@ gh workflow run conrad-temp-macos-memory.yml --ref "$REF" -f mode=instruments
 gh workflow run conrad-temp-ws24-camera.yml --ref "$REF"
 gh run download 46620015036 -n ws24-budget
 gh run download 46620016801 -n ws24-instruments
+gh run download 46620425933 -n ws24-camera-memory
 gh run download 46585155546 -n soak-2h
 rg -n 'IPHONEOS_DEPLOYMENT_TARGET' ios/RydAR.xcodeproj/project.pbxproj
 ```
