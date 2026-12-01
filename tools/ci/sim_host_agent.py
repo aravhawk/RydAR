@@ -139,7 +139,7 @@ class Handler(BaseHTTPRequestHandler):
             return {"running": sampler is not None and sampler.poll() is None}
         if path == "/location/status":
             player = STATE.get("player")
-            return {"running": player is not None and player.poll() is None}
+            return {"started": player is not None, "exit_code": player.poll() if player is not None else None}
         if path == "/events/first-curve":
             with STATE["lock"]:
                 log = STATE["events"]
