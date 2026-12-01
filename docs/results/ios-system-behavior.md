@@ -101,3 +101,30 @@ At `22029ea`, `WS23CEngineSoakTests/testEightSimulatedHoursWithoutMap` passed 1/
 The 49 samples, every 10 simulated minutes, went from **29.81 MiB to 33.22 MiB** (peak), **+0.054 MiB/simulated-hour** across the run and **+0.0045 MiB/simulated-hour** after the first 30 simulated minutes. Both restricted `leaks -quiet` snapshots reported **9 blocks / 288 bytes**, with no measured increase. The [engine CSV](ws23-c-soak/engine.csv) and [exact test commands](../maintainers/release-soak-v2.md#accelerated-engine-only-diagnostic) reproduce the diagnostic.
 
 This is consistent with the drive-screen map lead; it does not establish ownership of untagged VM, simulate a real eight-hour drive, or exclude issues in audio synthesis, delegate/camera work, or national-store workloads. Separately, [Linux national replay](drive-corpus.md#seeded-national-stress) reached 60,856 KiB peak RSS across the 2,016-drive stress set; the smaller injected matrix reached 66,744 KiB. Linux RSS is corroboration, not a simulator physical-footprint comparison.
+
+### Mac simulator: full unit and UI matrix
+
+Local matrix at `22029ea`, Xcode 27.2 / iOS 27.2. iOS 27.2 was the only installed iOS version, so the Mac could not cover the deployment minimum (iOS 17.0). The Release soak above predates the Spanish accessibility-copy merge. Neither the matrix nor its local test selector patch modified any app code.
+
+| Local result | Simulator | Passed | Failed | Skipped |
+| --- | --- | ---: | ---: | ---: |
+| `se3-unit` | iPhone SE (3rd generation) | 449 | 0 | 0 |
+| `se3-ui` | iPhone SE (3rd generation) | 18 | 43 | 3 |
+| `promax-unit` | iPhone 18 Pro Max | 449 | 0 | 0 |
+| `promax-ui` | iPhone 18 Pro Max | 60 | 0 | 4 |
+
+SE UI: one XCUI accessibility startup failure, then 42 errors resolving duplicate nested SpringBoard `kTCCServiceCamera-allow-button` nodes at `ios/RydARUITests/Support.swift:79`. The Pro Max used a local test-only `.firstMatch` change on the existing Allow selector and logged zero duplicate-element failures. It was not rerun on the SE, so the matrix is not a green pass. The four Pro Max skips were installed upgrade, the manual Release soak, study consent on the normal build, and camera denial after a prior camera permission decision; separate focused runs cover those scenarios where cited.
+
+Reproduce the matrix at `22029ea`: generate corpus GPXs into `build/ws18`, prepare each dedicated simulator with `bash tools/ci/prepare_sim_assets.sh "$UDID"`, then run:
+
+```sh
+xcodebuild test -project ios/RydAR.xcodeproj -scheme RydARUITests \
+  -destination "id=$UDID" -parallel-testing-enabled NO -jobs 2 \
+  -only-testing:RydARTests -resultBundlePath build/units.xcresult \
+  ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+bash tools/ci/run_ui_tests.sh "$UDID" matrix-ui -parallel-testing-enabled NO -jobs 2 \
+  -only-testing:RydARUITests ONLY_ACTIVE_ARCH=YES
+xcrun xcresulttool get test-results summary --path build/matrix-ui.xcresult --compact
+```
+
+For the Pro Max reproduction only, change the setup interruption monitor to use `alert.buttons[label].firstMatch` for its existence check and tap. Do not pregrant camera access for the separate first-use camera-denial test.
