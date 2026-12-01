@@ -2869,6 +2869,17 @@
         }
       }
     },
+    "%lld to %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld a %2$lld %3$@"
+          }
+        }
+      }
+    },
     "Suggested range %@": {
       "extractionState": "manual",
       "localizations": {
