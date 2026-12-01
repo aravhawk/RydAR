@@ -30,9 +30,11 @@ The project code is under the [MIT license](../LICENSE). The [bundled RSCD-train
 
 - [Consolidated results and reproduction commands](CONRAD_RESULTS.md)
 - [Topic reports and former names](results/README.md)
+- [iOS drive system behavior](results/ios-system-behavior.md)
 
 ## Maintainers
 
 - [Mac and iPhone checklist](maintainers/mac-checklist.md) and [App Store checklist](maintainers/app-store-checklist.md)
+- [Run the iOS drive system simulator checks](maintainers/ios-system-simulator.md)
 - [Integration merge audit](maintainers/MERGE_AUDIT.md) and [branch and CI notes](maintainers/BRANCHES_AND_CI.md)
 - [Issue #17 engineering notes](maintainers/issue-17/README.md) and [contributing guide](../CONTRIBUTING.md)

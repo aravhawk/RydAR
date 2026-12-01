@@ -126,6 +126,19 @@ jobs:
             only: >-
               -only-testing:RydARUITests/DriveReplayUITests
               -only-testing:RydARUITests/WarningTranscriptTests
+          - id: system
+            device: "iPhone 17 Pro"
+            tag: system
+            only: >-
+              -only-testing:RydARTests/DriveSystemBehaviorTests
+              -only-testing:RydARTests/AlertAudioTests
+              -only-testing:RydARTests/PowerPolicyTests
+              -only-testing:RydARUITests/BackgroundDriveUITests
+              -only-testing:RydARUITests/DrivePermissionUITests
+              -only-testing:RydARUITests/DriveGPSFaultUITests
+              -only-testing:RydARUITests/AudioAndLifecycleUITests/testAudioUnavailableShowsABannerWithTheWarningWords
+              -only-testing:RydARUITests/AudioAndLifecycleUITests/testInterruptionAndRouteLossDoNotEndTheTrip
+            extra: -parallel-testing-enabled NO
           - id: study
             device: "iPhone 17 Pro"
             tag: study
@@ -175,7 +188,7 @@ jobs:
         run: |
           EXTRA=""
           if [ "${{ matrix.study }}" = "1" ]; then EXTRA="OTHER_SWIFT_FLAGS=-DSTUDY_ENABLED"; fi
-          bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" "ui-${{ matrix.id }}" ${{ matrix.only }} $EXTRA
+          bash tools/ci/run_ui_tests.sh "${{ steps.sim.outputs.udid }}" "ui-${{ matrix.id }}" ${{ matrix.only }} ${{ matrix.extra }} $EXTRA
 
       - name: Summarize
         if: always()

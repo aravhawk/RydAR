@@ -236,4 +236,43 @@ final class AlertAudioTests: XCTestCase {
         wait(for: [again], timeout: 30)
         prompt.releaseAfterTrip()
     }
+
+    func testPostedInterruptionsAndRouteChangesRestoreMixingBeforeTheNextAlert() {
+        let session = FakeSession()
+        let center = NotificationCenter()
+        let prompt = SpeechPrompt(audio: makeAudio(session), center: center)
+        defer { prompt.releaseAfterTrip() }
+
+        func activates(_ description: String, doing action: () -> Void) {
+            let activated = expectation(description: description)
+            activated.assertForOverFulfill = false
+            session.onActivate = { activated.fulfill() }
+            action()
+            wait(for: [activated], timeout: 5)
+        }
+
+        activates("trip begins") { prompt.holdForTrip() }
+        XCTAssertEqual(session.categoryCalls.last?.options, [.mixWithOthers])
+        for shouldResume in [false, true] {
+            center.post(name: AVAudioSession.interruptionNotification, object: nil, userInfo: [
+                AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue,
+            ])
+            activates("interruption ends, shouldResume=\(shouldResume)") {
+                center.post(name: AVAudioSession.interruptionNotification, object: nil, userInfo: [
+                    AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.ended.rawValue,
+                    AVAudioSessionInterruptionOptionKey: shouldResume ? AVAudioSession.InterruptionOptions.shouldResume.rawValue : 0,
+                ])
+            }
+            XCTAssertEqual(session.categoryCalls.last?.options, [.mixWithOthers])
+        }
+        activates("output route lost") {
+            center.post(name: AVAudioSession.routeChangeNotification, object: nil, userInfo: [
+                AVAudioSessionRouteChangeReasonKey: AVAudioSession.RouteChangeReason.noSuitableRouteForCategory.rawValue,
+            ])
+        }
+        XCTAssertEqual(session.categoryCalls.last?.options, [.mixWithOthers])
+        activates("next warning") { XCTAssertNoThrow(try prompt.speakWarning("Curve ahead.")) }
+        XCTAssertEqual(session.categoryCalls.last?.category, .playback)
+        XCTAssertEqual(session.categoryCalls.last?.options, [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
+    }
 }
