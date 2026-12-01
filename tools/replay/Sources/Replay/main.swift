@@ -411,6 +411,9 @@ case "personalize":
 case "trace":
     try runTrace(options: cli.options, routePath: cli.positional.first, scratch: scratch)
 
+case "corpus":
+    try runCorpus(options: cli.options, scratch: scratch)
+
 case "gpx":
     let stores = try openStores(cli.options)
     let speeds = (cli.options["speeds"] ?? "6,10,15,20,25").split(separator: ",").compactMap { Double($0) }
@@ -668,5 +671,5 @@ case "equal":
     try writeJSON(result, to: cli.options["out"])
 
 default:
-    print("usage: replay sample|gpx|trace|synth|bench|continuity|dump|equal (see tools/replay/README.md)")
+    print("usage: replay sample|gpx|trace|corpus|synth|bench|continuity|dump|equal (see tools/replay/README.md)")
 }
