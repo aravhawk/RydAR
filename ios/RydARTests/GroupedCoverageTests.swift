@@ -88,12 +88,26 @@ final class GroupedCoverageTests: XCTestCase {
         XCTAssertEqual(group.ids, [first.id, later.id])
         XCTAssertEqual(group.line, "Curves ahead for the next quarter mile, keep it under 10 mph.")
         let entryStation = Double((route.count - 1) * 15)
-        XCTAssertLessThan(try XCTUnwrap(heardMeters(group.line)), entryStation - group.station)
+        let heard = try XCTUnwrap(heardMeters(group.line))
+        XCTAssertLessThan(heard, entryStation - group.station)
         XCTAssertEqual(cues.dropFirst().map(\.ids), [[later.id]])
         if let followUp = cues.dropFirst().first {
             XCTAssertEqual(followUp.line, "Slow to 10 mph for the curve ahead.")
             XCTAssertLessThan(followUp.station, entryStation)
-            XCTAssertGreaterThan(followUp.station - group.station, farthest(later, from: group.fix))
+            let remaining = Geo.distanceToCurve(latitude: followUp.fix.latitude, longitude: followUp.fix.longitude, curve: later)
+            XCTAssertGreaterThan(followUp.station - group.station + remaining, heard)
+        }
+    }
+
+    func testGroupCoverageUsesTheDistanceNamedByTheFormatter() {
+        let imperial = SpokenCopy(language: .english, speedUnits: .imperial, distanceUnits: .imperial, locale: Locale(identifier: "en_US"))
+        let metric = SpokenCopy(language: .spanish, speedUnits: .imperial, distanceUnits: .metric, locale: Locale(identifier: "es_US"))
+        for (input, expected) in [(20.0, 30.48), (160.35, 167.64), (310, 402.336), (420, 804.672),
+                                   (900, 965.6064), (1500, 1609.344)] {
+            XCTAssertEqual(imperial.groupedWarningDetails(limitMPH: 10, endMeters: input).endMeters, expected, accuracy: 0.0001)
+        }
+        for (input, expected) in [(20.0, 100.0), (510, 550), (900, 900), (950, 1000), (1010, 1100)] {
+            XCTAssertEqual(metric.groupedWarningDetails(limitMPH: 10, endMeters: input).endMeters, expected, accuracy: 0.0001)
         }
     }
 

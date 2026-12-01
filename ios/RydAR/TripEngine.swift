@@ -639,7 +639,7 @@ struct TripMatcher {
             } else {
                 tracks[item.curve.id] = track
                 if let coverage = groupedCoverage[item.curve.id],
-                   odometerMeters - coverage.start > coverage.endMeters,
+                   odometerMeters - coverage.start + item.distance > coverage.endMeters,
                    item.ahead, track.minDistance > DriveRules.onCurveMeters {
                     spokenThisPass.remove(item.curve.id)
                     groupedCoverage.removeValue(forKey: item.curve.id)
@@ -711,12 +711,12 @@ struct TripMatcher {
         }
         if let chosen, streak >= DriveRules.requiredFixes, !ambiguous, gate.allowsSound {
             prompt = .speak
-            spokenLine = CurveAlerts.spokenLine(stretch: chosen.stretch, counted: engineContext.alertLevel == .grouped)
+            let warning = CurveAlerts.warning(stretch: chosen.stretch, counted: engineContext.alertLevel == .grouped)
+            spokenLine = warning.line
             warnedCurves = chosen.stretch.map { StudyWarnedCurve(curveID: $0.id, distanceMeters: $0.distanceMeters) }
-            let endMeters = CurveAlerts.groupedEndMeters(stretch: chosen.stretch)
             for approach in chosen.stretch {
                 spokenThisPass.insert(approach.id)
-                if let endMeters {
+                if let endMeters = warning.endMeters {
                     groupedCoverage[approach.id] = (odometerMeters, endMeters)
                 }
                 if var track = tracks[approach.id] {

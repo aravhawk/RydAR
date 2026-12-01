@@ -327,18 +327,18 @@ enum CurveAlerts {
         return chain
     }
 
-    static func groupedEndMeters(stretch: [CurveApproach]) -> Double? {
-        guard stretch.count >= 2 else { return nil }
-        return stretch.map { $0.reachMeters ?? $0.distanceMeters }.max()
+    static func spokenLine(stretch: [CurveApproach], counted: Bool = false) -> String {
+        warning(stretch: stretch, counted: counted).line
     }
 
-    static func spokenLine(stretch: [CurveApproach], counted: Bool = false) -> String {
+    static func warning(stretch: [CurveApproach], counted: Bool) -> (line: String, endMeters: Double?) {
         let limit = stretch.map(\.advisoryMPH).min() ?? 0
-        guard let end = groupedEndMeters(stretch: stretch) else {
-            return spokenCurveWarning(advisoryMPH: limit)
+        guard stretch.count >= 2, let end = stretch.map({ $0.reachMeters ?? $0.distanceMeters }).max() else {
+            return (spokenCurveWarning(advisoryMPH: limit), nil)
         }
-        return SpokenCopy.current.groupedWarning(
+        let warning = SpokenCopy.current.groupedWarningDetails(
             limitMPH: limit, endMeters: end, count: counted ? stretch.count : nil)
+        return (warning.line, warning.endMeters)
     }
 
     static func displayNotice(stretch: [CurveApproach], overAdvisory: Bool, counted: Bool = false) -> String {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression check for five clean, constant-pace drives with uncovered group members."""
+"""Check grouped coverage on five constant-pace drives and one faster stress variant."""
 
 import argparse
 from pathlib import Path
@@ -43,21 +43,31 @@ def main():
         path = Path(directory)
         subprocess.run(
             [sys.executable, str(Path(__file__).with_name("corpus_routes.py")), "--reference",
-             str(args.sqlite), "--arkansas", str(SQLITE_AR), "--out", str(path), "--only", *(seed for seed, _ in CASES)],
+             str(args.sqlite), "--arkansas", str(SQLITE_AR), "--out", str(path),
+             "--variants", "5", "--only", *(seed for seed, _ in CASES)],
             check=True, stdout=subprocess.DEVNULL,
         )
         routes = {row["id"]: row for row in read_rows(path / "routes.jsonl")}
         drives = [make_drive(path / "gpx" / f"{seed}-forward.gpx", False, PACE["speed_mps"]) for seed, _ in CASES]
-        for (seed, member), events in zip(CASES, observe(args, "old", path, drives), strict=True):
-            route = f"{seed}-forward"
+        faster = routes["ky-red-river-gorge-forward-p5"]
+        cases = [(f"{seed}-forward", member) for seed, member in CASES]
+        cases.append((faster["id"], dict(CASES)["ky-red-river-gorge"]))
+        for (route, member), events in zip(cases, observe(args, "old", path, drives + [faster]), strict=True):
             station = routes[route]["curve_spans"][member][0]["entry_m"]
             prior_cues = [event for event in events if member in event["curve_ids"] and event["station_m"] < station]
             covering = [
                 event for event in prior_cues if len(event["curve_ids"]) == 1
-                or event["station_m"] + heard_meters(event["line"]) >= station
+                or (route != faster["id"] and event["station_m"] + heard_meters(event["line"]) >= station)
             ]
             if covering:
-                detail = f"covered at {covering[0]['station_m']:.0f} m: {covering[0]['line']}"
+                cue = covering[0]
+                lead = station - cue["station_m"]
+                minimum_lead = max(30, 3 * cue["input_speed_mps"])
+                detail = (f"covered at {cue['station_m']:.1f} m, lead {lead:.1f} m "
+                          f"at {cue['input_speed_mps']:.2f} m/s (minimum {minimum_lead:.1f} m): {cue['line']}")
+                if lead < minimum_lead:
+                    failures += 1
+                    detail += " [insufficient lead]"
             else:
                 failures += 1
                 detail = "not covered; " + "; ".join(f"{e['station_m']:.0f} m: {e['line']}" for e in prior_cues)
