@@ -2875,7 +2875,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld a %2$lld %3$@"
+            "value": "%lld a %lld %@"
           }
         }
       }
