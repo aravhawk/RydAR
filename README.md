@@ -19,7 +19,7 @@ Trips need location, Precise Location, and a fix in Arkansas (2 km margin at the
 | Path | What it is |
 |---|---|
 | `ios/` | SwiftUI app, Live Activity, bundled `curves.sqlite`, and `RoadSurface.mlpackage` |
-| `web/` | Public map and the anonymous-pass API. The Vercel project root is this folder. |
+| `web/` | Public map and the anonymous-pass API. Netlify builds from this folder. |
 | `ml/` | Road-surface checkpoint, Core ML conversion, and the held-out scoring scripts |
 | `fixtures/` | Simulator approach for curve `007-2-3` on N Old Wire Rd |
 | `tools/` | Builders for the statewide curve database and the public map files. The shipped files are already built. |
@@ -43,7 +43,11 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 
 ## Website
 
-Pushes to `main` deploy the site. The Vercel project root is `web/`. Anonymous passes go to Neon through `DATABASE_URL`. The phone gets a challenge from `https://rydar.org/api/challenge`, registers its key once at `https://rydar.org/api/attest`, then posts one assertion-signed batch per trip to `https://rydar.org/api/pass` (shapes in `Contracts/pass.json`). Uploads need `PASS_CHALLENGE_SECRET` (32+ random characters) in Vercel; without it the challenge, attest, and pass endpoints answer 503 and nothing is stored. `APP_ATTEST_APP_ID` defaults to `XLR6H6DKHH.org.rydar.app`; `APP_ATTEST_ALLOW_DEVELOPMENT=1` also accepts development-environment keys (the app ships the production entitlement, so this is normally off). `npm run check` in `web/` type-checks the API and `npm test` runs its tests, including a real recorded attestation and assertion. `npm run build` generates the static information pages, the 75 county pages (from the shipped curve files), homepage metadata, the sitemap, and `llms.txt`; `npm run check:seo` checks metadata, structured data, FAQs, internal links, routes, and sitemap coverage. The page routes in `vercel.json` list every county slug, so a new or renamed county needs its slug added there (the check fails until it is).
+The [Netlify project](https://app.netlify.com/projects/rydar-org/overview) deploys pushes to `main`. The root `netlify.toml` sets the base to `web`, runs `npm run build`, publishes `public`, and bundles the API as a Netlify Function at `/api/*`.
+
+Set `DATABASE_URL` to the existing Neon connection string and `PASS_CHALLENGE_SECRET` to the existing challenge signing secret (at least 32 random characters) in the Netlify project's production environment variables. Make both available to Functions. The phone requests a challenge at `https://rydar.org/api/challenge`, registers its key at `/api/attest`, and posts one assertion-signed batch per trip to `/api/pass` (see `Contracts/pass.json`). Uploads require both variables. `APP_ATTEST_APP_ID` defaults to `XLR6H6DKHH.org.rydar.app`. Set `APP_ATTEST_ALLOW_DEVELOPMENT=1` only when testing development App Attest keys.
+
+In `web/`, run `npm run check` to type-check the API and `npm test` to run the test suite, including a recorded attestation and assertion. `npm run build` regenerates the information and county pages, homepage metadata, sitemap, `llms.txt`, and Netlify page routes, then runs the SEO checks. With the Netlify CLI installed, run `netlify dev` from the repository root to serve the site and API locally.
 
 Run `npm run build` in `web/` to regenerate the information and county pages, the sitemap, and `llms.txt`, then check them (`scripts/check-seo.mjs`). The same build draws a 1200 by 630 social card for every page (`public/og/`, from `scripts/og-card.mjs`) and the manifest's PNG icons (`public/icons/`, from `scripts/icons.mjs`). Cards share the look of `public/og-image.png`, which the homepage keeps. A card's headline and line come from the page's `card` in `web/content/`. Card text is Liberation Sans Bold (SIL Open Font License, in `scripts/fonts/`). Canonicals, `og:url`, and the sitemap use `https://rydar.org`, set once in `site.origin` in `web/content/pages.mjs`.
 

@@ -147,7 +147,7 @@ export const pages = [
         ['share', 'Anonymous curve data, your choice', 'After a trip: curve, direction, speed, and hour. You choose in setup and can turn it off in Settings.'],
         ['pin', 'Map location is optional', 'Your browser may offer to center the map on you. It stays in your browser.'],
       ] },
-      { type: 'policy', updated: 'November 2, 2026', sections: [
+      { type: 'policy', updated: 'December 2, 2026', sections: [
         ['What the app sends', [
           'Only if <strong>Share anonymous curve data</strong> is on. You choose during setup, and you can change it anytime in Settings.',
           'After each trip, for each curve you passed, the app sends:',
@@ -174,7 +174,7 @@ export const pages = [
         ]],
         ['Who else handles data', [
           { list: [
-            '<strong>Vercel</strong> hosts this site and the upload service. It handles network connections, including IP addresses, to deliver requests.',
+            '<strong>Netlify</strong> hosts this site and the upload service. It handles network connections, including IP addresses, to deliver requests.',
             '<strong>Neon</strong> hosts the database of anonymous passes.',
             '<strong>Apple</strong> provides App Attest and Apple Maps. During a trip, when you’re stopped, the app asks Apple to turn your position into a street and town name for the screen. Apple’s privacy policy covers those requests.',
             '<strong>OpenFreeMap</strong> serves the map tiles on this site.',

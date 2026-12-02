@@ -278,6 +278,11 @@ const shell = ({ head, current, parents = [], crumb, heading, intro, action, blo
 
 const write = (name, html) => writeFile(`${publicDir}${name}`, html.replace(/[ \t]+$/gm, ''));
 const generated = countyPages();
+const pageRoutes = [...pages, ...generated].flatMap(({ path }) => [
+  `${path}.html ${path} 301!`,
+  `${path} ${path}.html 200`,
+]);
+await write('_redirects', ['/index / 301!', '/index.html / 301!', ...pageRoutes].join('\n') + '\n');
 const indexed = [...pages, ...generated];
 
 await mkdir(`${publicDir}arkansas-curve-map`, { recursive: true });

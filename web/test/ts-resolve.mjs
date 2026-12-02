@@ -1,5 +1,5 @@
 // Lets `node --test` run the TypeScript sources directly. They import siblings as "./x.js"
-// (what Vercel's build expects); in a test run that resolves to "./x.ts".
+// (the deployment bundler resolves these imports); in a test run that resolves to "./x.ts".
 import { existsSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { fileURLToPath } from "node:url";

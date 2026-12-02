@@ -147,16 +147,14 @@ assert.deepEqual(new Set([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match)
 const robots = await readFile(`${publicDir}robots.txt`, 'utf8');
 assert(robots.includes(`Sitemap: ${site.origin}/sitemap.xml`));
 assert.doesNotMatch(robots, /^Disallow:\s*\/\s*$/m);
-const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
-assert.equal(config.framework, null, 'Use static routing rather than a framework SPA fallback');
-assert(config.routes.some((route) => route.handle === 'filesystem'));
-assert.deepEqual(config.routes.at(-1), { src: '^/.*$', dest: '/404.html', status: 404 });
-const route = config.routes.find((item) => item.dest === '/$1.html');
+const redirects = (await readFile(`${publicDir}_redirects`, 'utf8')).trim().split('\n');
+assert.deepEqual(redirects.slice(0, 2), ['/index / 301!', '/index.html / 301!']);
+assert.equal(redirects.length, 2 + 2 * (pages.length + generated.length));
 for (const page of [...pages, ...generated]) {
-  assert(new RegExp(route.src).test(page.path), `${page.path}: missing extensionless route`);
+  assert(redirects.includes(`${page.path}.html ${page.path} 301!`), `${page.path}: missing canonical redirect`);
+  assert(redirects.includes(`${page.path} ${page.path}.html 200`), `${page.path}: missing extensionless route`);
   await access(`${publicDir}${page.path.slice(1)}.html`);
 }
-assert(!new RegExp(route.src).test('/arkansas-curve-map/nowhere-county'), 'Unknown county pages must reach the 404');
 assert((await readFile(`${publicDir}llms.txt`, 'utf8')).startsWith('# RydAR'));
 // The social cards on disk are exactly the ones pages point at; none are left over from removed pages.
 assert.deepEqual(
@@ -184,6 +182,4 @@ assert((await readFile(`${publicDir}icons/icon-512.png`)).readUInt32BE(16) === 5
 const notFound = await readFile(`${publicDir}404.html`, 'utf8');
 assert.match(notFound, /<meta name="robots" content="noindex">/);
 assert.doesNotMatch(notFound, /rel="canonical"/);
-assert.equal(config.outputDirectory, 'public');
-assert(!config.rewrites, 'Do not mask missing pages or API endpoints with a homepage rewrite');
 console.log(`SEO checks passed: ${entries.length} crawlable pages (${generated.length} county pages), unique metadata, Open Graph and Twitter cards, social images, JSON-LD, FAQs, canonicals, icons, manifest, links, anchors, assets, routes, sitemap, robots.txt, and llms.txt.`);

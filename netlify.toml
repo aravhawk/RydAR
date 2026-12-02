@@ -1,0 +1,14 @@
+[build]
+  base = "web"
+  command = "npm run build"
+  publish = "public"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[build.processing.html]
+  pretty_urls = false
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

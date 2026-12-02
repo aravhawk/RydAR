@@ -1,4 +1,2 @@
-.vercel
+.netlify
 .env*
-
-dist/
