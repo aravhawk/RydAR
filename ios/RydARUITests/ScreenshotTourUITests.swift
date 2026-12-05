@@ -48,7 +48,7 @@ final class ScreenshotTourUITests: RydARUITestCase {
         tap("openMap")
         pause(3)
         snap("\(variant.name)/04-map")
-        goBack()
+        goBack(blind: true)
 
         tap("checkMount")
         pause(1)

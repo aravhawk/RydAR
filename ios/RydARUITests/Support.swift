@@ -164,16 +164,21 @@ class RydARUITestCase: XCTestCase {
         return start
     }
 
-    /// Pops the current screen. A slow runner can take well over the default query timeout to snapshot a screen that
-    /// just showed a map, so this waits for the button and falls back to the edge-swipe pop gesture.
-    func goBack(timeout: TimeInterval = 60, file: StaticString = #filePath, line: UInt = #line) {
-        let button = app.navigationBars.buttons.firstMatch
-        if button.waitForExistence(timeout: timeout), button.isHittable {
-            button.tap()
-            return
+    /// Pops the current screen. The map keeps the app's main thread busy on a slow runner (the app never reports idle
+    /// and every accessibility query of it times out), so `blind` pops with the edge-swipe gesture sent through
+    /// SpringBoard, which asks the app nothing.
+    func goBack(blind: Bool = false) {
+        if !blind {
+            let button = app.navigationBars.buttons.firstMatch
+            if button.waitForExistence(timeout: 30), button.isHittable {
+                button.tap()
+                return
+            }
         }
-        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
-        edge.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
+        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let from = screen.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5))
+        from.press(forDuration: 0.1, thenDragTo: screen.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
+        pause(2)
     }
 
     func scrollIntoView(_ element: XCUIElement, attempts: Int = 14) {
