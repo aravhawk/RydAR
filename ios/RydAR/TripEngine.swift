@@ -719,7 +719,7 @@ struct TripMatcher {
             prompt = .speak
             let cap = chosen.stretch.count >= 2 ? pendingGroupLimit(overlapping: chosen.curve, in: scored) : nil
             let warning = CurveAlerts.warning(
-                stretch: chosen.stretch, counted: engineContext.alertLevel == .grouped, maximumMPH: cap
+                stretch: chosen.stretch, counted: engineContext.alertLevel == .grouped, maximumMPH: cap, at: fix
             )
             spokenLine = warning.line
             warnedCurves = chosen.stretch.map { StudyWarnedCurve(curveID: $0.id, distanceMeters: $0.distanceMeters) }

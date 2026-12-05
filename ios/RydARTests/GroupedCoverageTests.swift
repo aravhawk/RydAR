@@ -7,6 +7,42 @@ import XCTest
 /// every bend in the group. Haden Rd in the simulator said "400 feet" for a 17 mph bend that ran from about
 /// 429 to 526 feet ahead. This file also runs on Linux in tools/replay.
 final class GroupedCoverageTests: XCTestCase {
+    func testBlueRidgeExtendsOnlyMeasuredSpeechOnTheConfirmedApproach() {
+        let stretch = [
+            CurveApproach(id: "37021-17-232286", distanceMeters: 124, advisoryMPH: 12, reachMeters: 141),
+            CurveApproach(id: "37021-17-232285", distanceMeters: 151, advisoryMPH: 8, reachMeters: 167),
+        ]
+        let fix = LocationFix(
+            latitude: 35.45851477, longitude: -82.65810655, speedMps: 8, speedAccuracyMps: 1,
+            courseDegrees: 277, horizontalAccuracyMeters: 5, timestamp: PlatformFixtures.date(hour: 14)
+        )
+        var copy = SpokenCopy(language: .english, speedUnits: .imperial, distanceUnits: .imperial,
+                              locale: Locale(identifier: "en-US"))
+        let baseline = CurveAlerts.warning(stretch: stretch, copy: copy)
+        XCTAssertEqual(baseline.line, "Curves ahead for the next 550 feet, keep it under 8 mph.")
+        let extended = CurveAlerts.warning(stretch: stretch, at: fix, copy: copy)
+        XCTAssertEqual(extended.line, baseline.line.replacingOccurrences(of: "550 feet", with: "800 feet"))
+        XCTAssertEqual(extended.endMeters, baseline.endMeters)
+        var invalid = fix
+        invalid.courseDegrees = 97
+        XCTAssertEqual(CurveAlerts.warning(stretch: stretch, at: invalid, copy: copy).line, baseline.line)
+        invalid = fix
+        invalid.longitude += 0.001
+        XCTAssertEqual(CurveAlerts.warning(stretch: stretch, at: invalid, copy: copy).line, baseline.line)
+        invalid = fix
+        invalid.horizontalAccuracyMeters = 20
+        XCTAssertEqual(CurveAlerts.warning(stretch: stretch, at: invalid, copy: copy).line, baseline.line)
+        XCTAssertEqual(CurveAlerts.warning(stretch: stretch, counted: true, at: fix, copy: copy).line,
+                       CurveAlerts.warning(stretch: stretch, counted: true, copy: copy).line)
+        copy.language = .spanish
+        let spanish = CurveAlerts.warning(stretch: stretch, at: fix, copy: copy)
+        XCTAssertEqual(spanish.line, "Curvas adelante durante 800 pies. Mantenga menos de 8 millas por hora.")
+        XCTAssertEqual(spanish.endMeters, baseline.endMeters)
+        copy.speedUnits = .metric
+        XCTAssertEqual(CurveAlerts.warning(stretch: stretch, at: fix, copy: copy).line,
+                       CurveAlerts.warning(stretch: stretch, copy: copy).line)
+    }
+
     private func heardMeters(_ line: String) -> Double? {
         if line.contains("quarter mile") { return 402.336 }
         if line.contains("half mile") { return 804.672 }

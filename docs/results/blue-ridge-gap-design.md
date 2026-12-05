@@ -248,3 +248,87 @@ assert total == 2120
 for key, counts in sorted(stats.items()):
     print(*key, counts["changed"], counts["delayed"])
 ```
+
+## Scoped implementation and acceptance checks
+
+The range rewrite is limited to the known westbound Blue Ridge approach,
+the exact two-member group and the existing imperial, uncounted 550-ft
+cue at 8 mph. The app has no general along-road route model to apply this
+rewrite elsewhere. The location and heading guard anchors the edit to the
+projected approach, and the existing group and fix validity checks still
+run first. Metric or counted cues keep their previous wording. The curve
+stretches, caps and rounded range stored in `groupedCoverage` are unchanged.
+
+To compare the implementation, set `BASE` and `HEAD_REPLAY` to release
+`replay` binaries from integration before the change and the candidate.
+Build instructions are in the [replay README](../../tools/replay/README.md).
+Use the combined clean input and national artifacts above. The audit rejects
+any changed field except the scoped spoken range, checks entry against the
+new range, and requires identical candidate fixes in both stores.
+
+```bash
+mkdir -p "$W/impl-audit"
+run() {
+  SWIFT_DETERMINISTIC_HASHING=1 "$1" corpus \
+    --input "$W/clean.jsonl" --out "$W/impl-audit/$2.jsonl" --arm "$3" \
+    --scratch "$W/impl-audit/$2" --arkansas-legacy ios/RydAR/curves.sqlite \
+    --arkansas-outline ios/RydAR/ArkansasCounties.json \
+    --old "$U/reference.sqlite" --rydu "$U/us_exact.rydu"
+}
+run "$BASE" baseline new
+run "$HEAD_REPLAY" candidate-rydu new
+run "$HEAD_REPLAY" candidate-sqlite old
+python3 tools/replay/corpus_blue_ridge_range.py "$W/clean.jsonl" \
+  "$W/impl-audit/"{baseline,candidate-rydu,candidate-sqlite}.jsonl
+python3 -m pytest -q tools/tests/test_blue_ridge_range_replay.py
+```
+
+The audit rewrote ten of the 2,120 drives and found no other changed
+per-fix fields. The projected entry was 218.76–220.07 m down the road
+from the rewritten cue, inside 800 ft and outside 550 ft. The
+[Arkansas CI gate](../../tools/ci/drive_corpus.sh) separately checks the
+unchanged launch fixtures and the blocking fault allowlist.
+
+Check the archived Haden, Old Wire and Oklahoma inputs against both
+engines. Use the shipped Arkansas store for the Arkansas captures and
+the national reference for Oklahoma; using only the national reference
+can make the Arkansas comparisons vacuous.
+
+```bash
+mkdir -p "$W/capture-audit"
+for capture in haden-rd-adult old-wire-approach-adult ok-north-shartel-avenue-adult; do
+  out="$W/capture-audit/$capture"
+  jq -c 'select(.type == "fix" and .lat != null and .lon != null)' \
+    "$V/captures/$capture.jsonl" > "$out.jsonl"
+  db=ios/RydAR/curves.sqlite
+  case "$capture" in ok-*) db="$U/reference.sqlite";; esac
+  SWIFT_DETERMINISTIC_HASHING=1 "$BASE" trace --capture "$out.jsonl" \
+    --old "$db" --scratch "$out-base" --out "$out-base.json"
+  SWIFT_DETERMINISTIC_HASHING=1 "$HEAD_REPLAY" trace --capture "$out.jsonl" \
+    --old "$db" --scratch "$out-head" --out "$out-head.json"
+  cmp "$out-base.json" "$out-head.json"
+  jq -e '.warnings | length > 0' "$out-head.json"
+done
+```
+
+The macOS duration probe uses the app's voice picker, copy formatter and
+default utterance rate; `write` renders PCM buffers without playback.
+It measures the voice-duration component, excluding the app's unchanged
+pre-delay, and does not measure iPhone onsets. It includes the earlier
+grouped speed edits as separate controls. It does not access the
+synthesizer's playback output.
+
+```bash
+S=tools/replay/measure_grouped_speech.swift
+{
+  printf 'import AVFoundation\nimport Foundation\n'
+  sed -n '/^enum SpeechVoicePicker/,$p' ios/RydAR/SpeechPrompt.swift
+} > "$W/SpeechVoicePicker.swift"
+{
+  printf 'import Foundation\n'
+  sed -n '/^func safeInt/,/^let feetPerMeter/p' ios/RydAR/Screening.swift
+} > "$W/Units.swift"
+swiftc -j 1 "$S" "$W/SpeechVoicePicker.swift" "$W/Units.swift" \
+  ios/RydAR/SpokenCopy.swift -o "$W/measure-grouped-speech"
+"$W/measure-grouped-speech" > "$W/voice-timings.tsv"
+```
