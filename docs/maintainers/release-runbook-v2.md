@@ -4,7 +4,9 @@ Ship **Arkansas only**. This is a handoff, not a release authorization. Don't si
 
 ## 1. Verify the candidate (maintainer)
 
-Freeze integration and run `tools/ci/make_release_branch.sh` from an updated integration checkout. The script leaves the current checkout alone, rebuilds from the fetched integration head, removes integration-only workflows and lease-pushes **only** `conrad/release-v2`. Run it only while the release PR is open (or before creating it); never use it to reopen a closed or merged release. Record the two SHAs it prints in the PR. Compare `git diff origin/conrad/integration origin/conrad/release-v2`: only the temporary workflow deletions should appear. If either SHA changes, repeat the gates before archiving.
+The frozen v2.0.0 app source is `aef914c`. Archive only from `conrad/release-v2` at `f689e4b5901b6ceb6d03baf736d6d418e1acdc9f` ([PR #41](https://github.com/aravhawk/RydAR/pull/41)), never from moving `conrad/integration`. After fetching, run `tools/ci/check_release_ios_tree.sh` from integration, or run `git diff --stat aef914c origin/conrad/release-v2 -- ios` and require no output.
+
+Do not merge directly into `conrad/release-v2`. The only way to replace it is an explicitly authorized rebuild with `tools/ci/make_release_branch.sh`; if main has diverged, use `--local-only`, reconcile with main and reverify before a lease-push. Do not rebuild this pinned v2.0.0 release from moving integration; post-release work goes only into `conrad/integration` for v2.0.1. Do not reopen a closed or merged release PR.
 
 | Preflight | Result and reproduction |
 | --- | --- |
@@ -38,7 +40,7 @@ bash tools/replay/run_corpus.sh "$WORK/replay" "$WORK/arkansas.jsonl" --launch-o
 
 **Road reports:** `CurveReportMail.recipient` in `ios/RydAR/CurveReport.swift` is `road-reports@rydar.org`, which the [implementation handoff](../privacy/teen-and-release.md#g2-data-freshness-and-reports) identifies as unprovisioned. In Settings → Road reports, after saving a report, **Email my reports to RydAR** hands an encoded `mailto:` to the system default mail handler, preaddressed with the subject and a draft containing app version plus the newest 20 reports' category, optional curve ID, date and optional note. The app doesn't send it or remove the report. The user must press Send; with no handler there is no in-app fallback for the tap, and an unprovisioned address will not deliver. **Share my reports…** still opens the share sheet without a fixed recipient. Inspect `RoadReportScreens.swift` and `CurveReport.swift` to reproduce; the draft limit is `CurveReportMail.maxInEmail`. `dig +short MX rydar.org` found mail exchangers; curl cannot validate a `mailto:` recipient.
 
-Prefer provisioning a monitored mailbox and verifying a benign test delivery and reply; this avoids directing private reports to public tickets and needs no code change. If mailbox provisioning is declined, the [unapplied GitHub fallback patch](road-report-github.patch) changes the button to the verified public Issues page, with a public-data warning and no automatic sharing. GitHub requires sign-in to create an issue. Have the UI owner apply, localize, and test it; update review/store copy if the email option is removed.
+Leave the in-app address unchanged. Arav provisions and monitors the mailbox, then verifies benign test delivery and a reply. Do not apply the historical GitHub fallback patch.
 
 **One coverage decision:** Leave both default flags off and keep Arkansas-only copy for 2.0.0 (recommended), or authorize the [nationwide hosting plan](nationwide-hosting-v2.md) and rerun the release gates before freezing a different build. Don't claim nationwide app coverage because the website lists curve data for the whole US.
 
@@ -50,8 +52,16 @@ Use [English and Spanish simulator screenshots](app-store-screenshots/README.md)
 
 ## 3. Sign and submit (Arav only)
 
-1. On the Mac, check out the exact frozen `conrad/release-v2` SHA. Open `ios/RydAR.xcodeproj`, choose the **RydAR** scheme and **Any iOS Device (arm64)**, and check Signing & Capabilities for the app and Live Activity extension. Use the existing registered team and bundle IDs. Confirm build number availability in App Store Connect.
-2. Choose **Product → Archive**. In Organizer, confirm the archive's version/build against the PR and select **Validate App**. Resolve issues before continuing; don't click past identity, capability, or version errors.
+1. On the Mac, use a clean checkout. Run:
+
+   ```sh
+   git fetch
+   git checkout conrad/release-v2
+   git rev-parse HEAD
+   ```
+
+   The last command must print `f689e4b5901b6ceb6d03baf736d6d418e1acdc9f`. Stop if it differs. After PR #41 merges, archiving from its exact `main` merge commit is equivalent: `git diff --stat f689e4b <commit> -- ios` must print nothing. Do not archive from `conrad/integration`.
+2. Run `touch ~/rydar-swarm-PAUSE` before archiving. Open `ios/RydAR.xcodeproj`, choose **RydAR** and **Any iOS Device (arm64)**, check signing for the app and Live Activity, and verify build 6 is available. Choose **Product → Archive**. Remove the pause file with `rm ~/rydar-swarm-PAUSE` after archiving. In Organizer, confirm the archive's version/build and select **Validate App**. Resolve any errors before continuing.
 3. In Organizer select **Distribute App → App Store Connect → Upload**. Keep the expected build number rather than letting Xcode silently change it. Wait for App Store Connect processing; optionally invite an internal TestFlight tester for a smoke test.
 4. In **App Store Connect → Apps → RydAR → iOS**, create or open the **2.0.0** version. Select the processed build in **Build** and save. If prompted about export compliance, review the answer above.
 5. Paste the prepared listing fields and review notes, attach the matching locale screenshots, confirm Privacy answers and add the required review contact. No test account is required.
@@ -67,13 +77,13 @@ Budget **15–25 minutes hands-on** for these taps, plus unmeasured archive, pro
    (cd web && npm ci && npm run build && npm run check:seo && npm test)
    node tools/check-launch-state.mjs
    uv run --with markdown-it-py python tools/ci/check_doc_links.py
-   git diff --check origin/conrad/integration HEAD
+   git diff --exit-code 2d4e030 HEAD -- ios
    gitleaks git --redact --no-banner --log-opts='origin/main..HEAD' .
    ```
 
-   On Linux, draft `67edb08` passed web build/SEO (133 crawlable pages: 51 state/DC and 75 Arkansas county pages), web tests (95/95), launch state, link check and the redacted Gitleaks history scan. This is local verification, not GitHub Actions: GitGuardian was neutral, and no Vercel preview was attached. The standalone Render preview is described below. Don't deploy manually.
-2. **Arav only:** With the exact build selected in App Store Connect, open the release PR, check its base is **main** and its head is the archived SHA, then choose **Ready for review → Merge → Confirm merge** when gates are satisfied. Estimate **2 minutes** hands-on, excluding checks. GitHub merging to main triggers Vercel production deployment; don't manually deploy. The site changes to the redesigned homepage and public information pages, state index and state/DC overviews, new Arkansas county URLs, separate interactive Arkansas map, updated privacy/app copy, social cards and sitemap. Old Arkansas map/county URLs redirect; state pages do not mean the iPhone app warns outside Arkansas. Reproduce the page delta with `git diff --name-status origin/main...origin/conrad/release-v2 -- web/public web/vercel.json` before merge.
-3. **Maintainer:** Confirm Vercel deployed the merged SHA and run `tools/ci/check_release_site.sh` against live; investigate failed content or redirects before App Review. The automatic [Render PR preview](https://rydar-pr-41.onrender.com/) serves the new pages but returned **404** instead of the Vercel-configured **308** on the old Arkansas URL; Render's adapter does not implement those redirects. Reproduce with `tools/ci/check_release_site.sh https://rydar-pr-41.onrender.com`. Vercel route declarations passed the SEO check; verify real HTTP redirects after merge. Check the deployed app, privacy, state, and map pages by opening them; the smoke script checks HTTP facts, not rendering.
+   Local checks do not imply a hosted green check. Don't deploy manually.
+2. **Arav only:** With the exact build selected in App Store Connect, open PR #41, check its base is **main** and its head is the archived SHA, then choose **Ready for review → Merge → Confirm merge** once gates pass. Estimate **2 minutes** hands-on. Merging to main triggers Netlify production. The release adds the redesigned homepage, state and D.C. directory, Arkansas county pages and map, and updated app/privacy copy. The website directory is nationwide; the app warns only in Arkansas. Review the delta with `git diff --name-status origin/main...origin/conrad/release-v2 -- web/public netlify.toml`.
+3. **Maintainer:** Verify Netlify deployed the merged SHA, then run `tools/ci/check_release_site.sh` against production before App Review. The smoke checks the Teen privacy sentence, app/state/map pages, and permanent redirects from the legacy Arkansas URLs. Run it against a Netlify preview first if one exists.
 4. **Maintainer:** After merge and successful post-deploy smoke, tag the merged **main** commit (not the old integration or draft HEAD). If an existing tag points elsewhere, stop; don't move it. Publishing a GitHub source release is separate from App Store distribution.
 
    ```sh
