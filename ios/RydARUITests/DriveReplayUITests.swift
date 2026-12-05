@@ -65,7 +65,8 @@ final class DriveReplayUITests: RydARUITestCase {
         var notices: [String] = []
         var labels = Set<String>()
         let playbackBudget = verifyEndpoint ? max(info.seconds, Double(pointCount) * interval) + 30 : info.seconds + 20
-        let deadline = Date().addingTimeInterval(playbackBudget)
+        let deadline = Date().addingTimeInterval(verifyEndpoint ? playbackBudget + 120 : playbackBudget)
+        var playerFinished: Date?
         var lastFix = 0
         var endDistance = Double.infinity
         while Date() < deadline {
@@ -86,6 +87,10 @@ final class DriveReplayUITests: RydARUITestCase {
                 if distance.isFinite { endDistance = min(endDistance, distance) }
             }
             if endDistance <= 15 { break }
+            if verifyEndpoint {
+                if playerFinished == nil, HostAgent.call("/location/status")["exit_code"] is Int { playerFinished = Date() }
+                if let finished = playerFinished, Date().timeIntervalSince(finished) > 15 { break }
+            }
             pause(0.7)
         }
         HostAgent.clearLocation()

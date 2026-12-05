@@ -164,6 +164,23 @@ class RydARUITestCase: XCTestCase {
         return start
     }
 
+    /// Pops the current screen. The map keeps the app's main thread busy on a slow runner (the app never reports idle
+    /// and every accessibility query of it times out), so `blind` pops with the edge-swipe gesture sent through
+    /// SpringBoard, which asks the app nothing.
+    func goBack(blind: Bool = false) {
+        if !blind {
+            let button = app.navigationBars.buttons.firstMatch
+            if button.waitForExistence(timeout: 30), button.isHittable {
+                button.tap()
+                return
+            }
+        }
+        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let from = screen.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5))
+        from.press(forDuration: 0.1, thenDragTo: screen.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
+        pause(2)
+    }
+
     func scrollIntoView(_ element: XCUIElement, attempts: Int = 14) {
         var tries = 0
         while (!element.exists || !element.isHittable) && tries < attempts {
