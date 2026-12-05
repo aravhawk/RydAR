@@ -34,6 +34,7 @@ The project code is under the [MIT license](../LICENSE). The [bundled RSCD-train
 - [Blue Ridge range-gap design and speech timing](results/blue-ridge-gap-design.md)
 - [Overlapping grouped advisories and Blue Ridge continuation](results/grouped-advisory-overlap.md)
 - [Fault triage and blocking Arkansas replay policy](results/fault-gate-triage.md)
+- [Fault coverage misses on the frozen v2 engine](results/fault-coverage-misses.md)
 - [Topic reports and former names](results/README.md)
 - [iOS drive system behavior](results/ios-system-behavior.md)
 - [Simulator memory safety and iPhone headroom estimate](results/memory-safety.md)
