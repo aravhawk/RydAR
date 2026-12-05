@@ -32,6 +32,7 @@ The project code is under the [MIT license](../LICENSE). The [bundled RSCD-train
 - [Consolidated results and reproduction commands](CONRAD_RESULTS.md)
 - [Drive corpus and engine stress results](results/drive-corpus.md)
 - [Blue Ridge range-gap design and speech timing](results/blue-ridge-gap-design.md)
+- [Overlapping grouped advisories and Blue Ridge continuation](results/grouped-advisory-overlap.md)
 - [Fault triage and blocking Arkansas replay policy](results/fault-gate-triage.md)
 - [Topic reports and former names](results/README.md)
 - [iOS drive system behavior](results/ios-system-behavior.md)

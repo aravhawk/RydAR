@@ -717,7 +717,10 @@ struct TripMatcher {
         }
         if let chosen, streak >= DriveRules.requiredFixes, !ambiguous, gate.allowsSound {
             prompt = .speak
-            let warning = CurveAlerts.warning(stretch: chosen.stretch, counted: engineContext.alertLevel == .grouped)
+            let cap = chosen.stretch.count >= 2 ? pendingGroupLimit(overlapping: chosen.curve, in: scored) : nil
+            let warning = CurveAlerts.warning(
+                stretch: chosen.stretch, counted: engineContext.alertLevel == .grouped, maximumMPH: cap
+            )
             spokenLine = warning.line
             warnedCurves = chosen.stretch.map { StudyWarnedCurve(curveID: $0.id, distanceMeters: $0.distanceMeters) }
             let members = warning.endMeters == nil ? [] : Set(chosen.stretch.map(\.id))
@@ -796,6 +799,16 @@ struct TripMatcher {
 
     /// Back-to-back bends on one road that a single warning can cover. A nearby bend on a
     /// different road is not part of this stretch, and unknown road names stay single-curve.
+    private func pendingGroupLimit(overlapping anchor: ScoredCurve, in scored: [ScoredCurve]) -> Int? {
+        scored.compactMap { member -> Int? in
+            guard member.ahead, Self.sameRoad(anchor.curve, member.curve),
+                  let track = tracks[member.curve.id], track.minDistance > DriveRules.onCurveMeters,
+                  let coverage = groupedCoverage[member.curve.id],
+                  odometerMeters - coverage.start + anchor.distance <= coverage.endMeters else { return nil }
+            return advisorySpeedMPH(member.range)
+        }.min()
+    }
+
     private func stretch(around anchor: ScoredCurve, in scored: [ScoredCurve]) -> [CurveApproach] {
         let approaches = scored.filter {
             $0.curve.id == anchor.curve.id || (

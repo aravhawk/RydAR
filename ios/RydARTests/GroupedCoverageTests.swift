@@ -128,6 +128,26 @@ final class GroupedCoverageTests: XCTestCase {
         XCTAssertTrue(fasterSpoke)
     }
 
+    func testNewGroupKeepsTheSlowerAdvisoryOfAnUnreachedGroup() throws {
+        let earlier = PlatformFixtures.curve(id: "earlier", north: 110, length: 30, radius: 60)
+        let pending = PlatformFixtures.curve(id: "pending", north: 240, length: 30, radius: 60)
+        let later = PlatformFixtures.curve(id: "later", north: 130, length: 30, radius: 220)
+        let last = PlatformFixtures.curve(id: "last", north: 170, length: 30, radius: 220)
+        let start = PlatformFixtures.date(hour: 14)
+        var matcher = TripMatcher()
+        matcher.begin(driverMode: .adult)
+        var cues: [(Int, TripUpdate)] = []
+        for index in 0..<5 {
+            let fix = PlatformFixtures.fix(north: Double(index) * 15, speed: 20, at: start.addingTimeInterval(Double(index)))
+            let nearby = index < 3 ? [earlier, pending] : [earlier, pending, later, last]
+            let update = matcher.ingest(fix: fix, nearby: nearby, now: fix.timestamp)
+            if update.prompt == .speak { cues.append((index, update)) }
+        }
+        XCTAssertEqual(cues.map(\.0), [2, 3])
+        XCTAssertEqual(cues.map { $0.1.warnedCurves.map(\.curveID) }, [[earlier.id, pending.id], [later.id, last.id]])
+        XCTAssertTrue(try XCTUnwrap(cues.last?.1.spokenLine).hasSuffix("keep it under 10 mph."))
+    }
+
     func testGroupCoverageUsesTheDistanceNamedByTheFormatter() {
         let imperial = SpokenCopy(language: .english, speedUnits: .imperial, distanceUnits: .imperial, locale: Locale(identifier: "en_US"))
         let metric = SpokenCopy(language: .spanish, speedUnits: .imperial, distanceUnits: .metric, locale: Locale(identifier: "es_US"))
