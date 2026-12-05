@@ -177,7 +177,7 @@ def _minimum_lead(fix):
     return max(30, 3 * fix["speed"])
 
 
-def findings(clean_input, clean_output, fault_input, fault_output):
+def findings(clean_input, clean_output, fault_input, fault_output, *, launch_gate=False):
     """Check a fault against its clean run, or pass the same pair twice to check the clean run."""
     if clean_input["id"] != fault_input["id"]:
         raise ValueError("clean and fault inputs describe different drives")
@@ -219,8 +219,11 @@ def findings(clean_input, clean_output, fault_input, fault_output):
             if speed is not None:
                 reference.setdefault((curve, visit, past), speed)
             entry_m = entry(curve, visit)
-            if entry_m is not None and fix["s_m"] < entry_m:
-                opportunities.setdefault(key, (fix["s_m"], entry_m, member["warn_above_mph"]))
+            if entry_m is not None and fix["s_m"] < entry_m and (not launch_gate or (
+                row["gps_good"] and speed is not None and speed <= member["advisory_mph"]
+                and entry_m - fix["s_m"] >= _minimum_lead(fix)
+            )):
+                opportunities.setdefault(key, (fix["s_m"], entry_m, member["warn_above_mph"], fix["t"]))
 
     violations = []
     metrics = dict(warnings=0, curve_members=0, speed_compared=0,
@@ -245,6 +248,8 @@ def findings(clean_input, clean_output, fault_input, fault_output):
     warned_passages, after_pass, extra_cues = Counter(), Counter(), Counter()
     pre_entry, covered = set(), set()
     best_cue_lead = {}
+    first_cover = {}
+    pending_groups = {}
     higher_than_clean_members = set()
     standalone_cues, short_groups = defaultdict(list), []
     utterances = []
@@ -278,6 +283,7 @@ def findings(clean_input, clean_output, fault_input, fault_output):
                 flag("speed_above_member_advisory", i, tightest["id"], advisory_mph=advisory, fault_mph=speed)
         if len(row["warned"]) > 1 and reach is None:
             flag("missing_group_range", i, line=row["spoken"])
+        group = {}
         for member in row["warned"]:
             metrics["curve_members"] += 1
             curve = member["id"]
@@ -292,10 +298,12 @@ def findings(clean_input, clean_output, fault_input, fault_output):
             if past:
                 after_pass[key] += 1
                 metrics["after_pass"] += 1
+                if launch_gate:
+                    flag("warning_after_pass", i, curve, visit=visit, source=source)
                 if after_pass[key] > clean_after_pass[key]:
                     metrics["extra_after_pass"] += 1
                     extra_cues[key] += 1
-                    if extra_cues[key] > EXTRA_CUES_PER_VISIT:
+                    if not launch_gate and extra_cues[key] > EXTRA_CUES_PER_VISIT:
                         flag("warning_after_pass", i, curve, visit=visit, station_m=station,
                              passed_m=boundaries[-1], source=source, excess=extra_cues[key], limit=EXTRA_CUES_PER_VISIT)
             else:
@@ -306,7 +314,7 @@ def findings(clean_input, clean_output, fault_input, fault_output):
                     if warned_passages[key] > max(1, clean_members[key]):
                         metrics["extra_repeats"] += 1
                         extra_cues[key] += 1
-                    if extra_cues[key] > EXTRA_CUES_PER_VISIT:
+                    if not launch_gate and extra_cues[key] > EXTRA_CUES_PER_VISIT:
                         flag("repeat_warning_same_pass", i, curve, visit=visit, source=source,
                              excess=extra_cues[key], limit=EXTRA_CUES_PER_VISIT)
                 elif repeats:
@@ -321,6 +329,12 @@ def findings(clean_input, clean_output, fault_input, fault_output):
                     higher_than_clean_members.add(curve)
 
             entry_m = entry(curve, visit)
+            if launch_gate and not past and speed is not None:
+                for slower, advisory, exit_m in sorted(pending_groups.get(key, ())):
+                    if station <= exit_m and speed > advisory:
+                        flag("speed_above_pending_group_member", i, curve, visit=visit,
+                             pending_curve=slower, advisory_mph=advisory, fault_mph=speed)
+                group[key] = (curve, member["advisory_mph"], boundaries[visit] if boundaries else None)
             if entry_m is not None:
                 lead = entry_m - station
                 if lead > 0:
@@ -330,6 +344,7 @@ def findings(clean_input, clean_output, fault_input, fault_output):
                     best_cue_lead.setdefault(key, (lead, minimum_lead))
                     if lead >= minimum_lead:
                         covered.add(key)
+                        first_cover.setdefault(key, (fix["s_m"], fix["t"]))
                         if len(row["warned"]) == 1:
                             standalone_cues[key].append(i)
             if len(row["warned"]) < 2 or reach is None:
@@ -346,6 +361,11 @@ def findings(clean_input, clean_output, fault_input, fault_output):
                 required = entry_m - station
                 if reach < required and not math.isclose(reach, required, rel_tol=0, abs_tol=1e-9):
                     short_groups.append((i, curve, visit, station, entry_m, reach, member["warn_above_mph"]))
+        if launch_gate and len(row["warned"]) > 1:
+            for key in group:
+                pending_groups.setdefault(key, set()).update(
+                    evidence for other, evidence in group.items() if other != key and evidence[2] is not None
+                )
 
     stations = [fix["s_m"] for _, fix, _ in fault_rows]
     for i, curve, visit, station, entry_m, reach, warn_above in short_groups:
@@ -369,7 +389,11 @@ def findings(clean_input, clean_output, fault_input, fault_output):
         peak = metrics[name] = _max_in_window((f[field] for _, f, _ in utterances), width)
         clean_peak = metrics["clean_" + name] = _max_in_window((f[field] for f in clean_utterances), width)
         excess = metrics["warning_excess_per_" + suffix] = peak - clean_peak
-        if clean_check and peak > limit:
+        if launch_gate:
+            limit = 8 if suffix == "minute" else RATE_PER_KM
+            if peak > limit:
+                flag(name, observed=peak, limit=limit)
+        elif clean_check and peak > limit:
             flag(name, observed=peak, limit=limit)
         elif not clean_check and excess > 1:
             flag(name, observed=peak, clean_peak=clean_peak, excess=excess, limit=1)
@@ -379,7 +403,7 @@ def findings(clean_input, clean_output, fault_input, fault_output):
     if not clean_check:
         clean_stations = [fix["s_m"] for _, fix, _ in clean_rows]
         outage_fault = meta.get("name") in {*OUTAGES, "accuracy_degradation", "stale_fixes"}
-        for (curve, visit), (start, entry_m, warn_above) in opportunities.items():
+        for (curve, visit), (start, entry_m, warn_above, _) in opportunities.items():
             if (curve, visit) in covered:
                 continue
             start_index, entry_index = bisect_left(stations, start), bisect_left(stations, entry_m)
@@ -456,8 +480,16 @@ def findings(clean_input, clean_output, fault_input, fault_output):
                                                          if start <= f["t"] < end),
                         clean_warning_opportunities=len(post_gap),
                         clean_warning_opportunities_after_warmup=len(eligible), missing_curves=bypassed)
-    return {"violations": violations, "metrics": metrics, "recovery": recovery,
-            "coverage_excuses": coverage_excuses, "higher_than_clean_members": sorted(higher_than_clean_members)}
+    report = {"violations": violations, "metrics": metrics, "recovery": recovery,
+              "coverage_excuses": coverage_excuses, "higher_than_clean_members": sorted(higher_than_clean_members)}
+    if launch_gate:
+        report["coverage_lateness"] = [
+            {"curve": curve, "visit": visit, "seconds": at - clean_t, "metres": station - start}
+            for (curve, visit), (start, _, _, clean_t) in opportunities.items()
+            if (cue := first_cover.get((curve, visit))) is not None
+            for station, at in [cue] if at > clean_t or station > start
+        ]
+    return report
 
 
 def minimize_failure(drive, still_fails, max_trials=40, protected=()):

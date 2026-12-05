@@ -132,3 +132,34 @@ python3 tools/replay/corpus_replay.py --replay "$R" --launch-only --arkansas "$R
 `world.json` is `{"rings":[[-179.9,-89,179.9,-89,179.9,89,-179.9,89,-179.9,-89]]}`. `$REC` is the WS10b
 `national/records` directory. The analysis scripts (`analyze.py`, `clean_range.py`) were scratch and are not checked
 in. Their logic is described above.
+
+## Arkansas fixture CI policy
+
+`bash tools/ci/drive_corpus.sh WORK_DIR` runs the launch-policy replay in the existing Ubuntu CI job.
+Pinned clean zero-diff, launch coverage, replay resource limits, and the launch warning contract remain independent gates.
+The rules above describe the historical stress report; the blocking launch gate uses these rules:
+
+- **Named coverage:** a GPS-accepted warning must name the curve (individually or as a group member), speak at or
+  below its own advisory, and precede its projected entry by at least `max(30 m, 3 s × reported speed)`.
+  Only clean visits that meet this same rule are compared. The existing unavailable-GPS and below-threshold crawl
+  rules still apply. Other misses block unless explicitly listed. First qualifying cue shifts from clean, in seconds
+  and metres, are informational. An unrelated cue never covers a curve, even if it spoke a lower speed.
+- **Advisory and pending groups:** a cue above any named member's own advisory blocks. A later cue that names
+  a previously grouped visit cannot exceed the advisory of another member of that group while the other visit's
+  exit is still ahead or at the current route station. Pending status uses projected exits or clean completion
+  evidence when available. Spoken range ending before a group member's entry remains independently checked.
+- **After-pass and spam:** after-pass cues block unless allowlisted by exact fix and visit. Repeat counts and
+  density excess over clean are informational. More than eight curve utterances in any half-open 60-second window
+  or twelve in any half-open kilometre blocks on either arm; a group counts as one utterance.
+
+The [allowlist](../../tools/ci/drive-corpus-fault-allowlist.json) keys each exception by drive ID, arm, fault,
+property, curve ID, visit, fix, and excess. Each entry points to the documented limitation. It grants one
+occurrence per row; a violation on a different curve or visit, or an extra occurrence, still fails. Advisory,
+pending-group speed, and spam violations are not eligible for exceptions. The current 8 m Haden jitter case
+needs no exception: its named cues for `007-517-1492` and `007-517-1495` still have sufficient lead.
+
+The exact after-pass exception is Haden forward at the 22 m/s fixture pace: under `heading_flips`,
+`007-517-1491` is warned at fix 88 after its projected exit, consistent with the switchback mechanism above.
+Sparse-fix exceptions are the individually listed misses under the 50 m distance filter or 0.5 Hz sampling.
+The outage exceptions are the listed Haden reverse 22 m/s misses after `dropout_30s` or `tunnel`;
+callback recovery need not immediately restore a useful approach history.
