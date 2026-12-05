@@ -158,3 +158,18 @@ xcrun xcresulttool get test-results summary --path build/matrix-ui.xcresult --co
 ```
 
 For the Pro Max reproduction only, change the setup interruption monitor to use `alert.buttons[label].firstMatch` for its existence check and tap. Do not pregrant camera access for the separate first-use camera-denial test.
+
+## Known pitfall: `@Environment(\.openURL)` on iOS 17
+
+Do not read `@Environment(\.openURL)` in screens that push destinations on iOS 17. On the hosted iPhone SE (3rd generation), iOS 17.5, every Settings and Map push stalled for about 60 s while the app's main thread ran at 100% CPU. Apple's own Settings on the same runner opened General in 0.6 to 4 s, so it was the app, not the runner. After the fix the same taps took 0.4 to 0.8 s (Settings) and 1.2 to 4.4 s (Map) in every UI job. iOS 26 never showed it.
+
+Cause: `HomeScreen` read `@Environment(\.openURL)` (used only by the "Turn on location in Settings" button). On iOS 17.5 that value changed on every update pass, so Home's body re-ran, rebuilt the pushed `NavigationLink` destination, and triggered the next pass: about 50 body evaluations a second, in step, with nothing else changing. Home, Onboarding and the road report screen now call `UIApplication.shared.open` at the use site.
+
+How it was found, for the next stall:
+
+1. Sample the app's host pid while the tap hangs. Simulator apps are macOS processes, so `sudo -n /usr/bin/sample <pid> 3` works on a hosted runner. Match the pid with `pgrep -f 'RydAR\.app/RydAR( |$)'` (the command line carries launch arguments after the path) and prefer it over long-lived system apps. The sample showed one long CoreAnimation layout pass inside SwiftUI and AttributeGraph, re-running screen bodies.
+2. Control: drive a stock app (`XCUIApplication(bundleIdentifier: "com.apple.Preferences")`, tap General) on the same runner. Fast means the app is at fault.
+3. Count body evaluations and print their causes: put `let _ = Self._printChanges()` at the top of each suspect `body`, and redirect the app's stdout and stderr to a host file with `freopen("/tmp/rydar-out.txt", "a", stdout)` (the simulator app shares the host file system), then read it from the probe artifact. The output named the changing property: `HomeScreen: _openURL changed.` repeated, followed by `MapScreen: @self changed.`.
+4. Bisect with launch-argument toggles for the root modifiers (tint, color scheme, alert, sheet, test overlay), UserDefaults change counts, and the location monitor's evaluation count. All were ruled out before the environment value.
+
+Fixes: repo#59 (Home) and the follow-up for Onboarding and the road report screen.
