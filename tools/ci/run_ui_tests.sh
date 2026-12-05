@@ -40,13 +40,14 @@ if [ -f tools/ci/probe-target ]; then
   mkdir -p "$OUT/observed/samples"
   (
     n=0
-    while [ $n -lt 60 ]; do
-      pid=$(pgrep -f "RydAR.app/RydAR$" | head -1)
+    while [ $n -lt 80 ]; do
+      pid=$(pgrep -f "(RydAR\.app/RydAR|Preferences\.app/Preferences)( |$)" | head -1)
       if [ -n "$pid" ]; then
         n=$((n+1))
-        ps -o pid,%cpu,rss,etime -p "$pid" >> "$OUT/observed/samples/ps.txt"
-        sample "$pid" 3 -file "$OUT/observed/samples/sample-$(date +%H%M%S).txt" > /dev/null 2>&1
+        { date +%T; ps -o pid,%cpu,rss,etime,command -p "$pid"; } >> "$OUT/observed/samples/ps.txt" 2>&1
+        sudo -n /usr/bin/sample "$pid" 3 -file "$OUT/observed/samples/sample-$(date +%H%M%S)-$pid.txt" >> "$OUT/observed/samples/sample-errors.txt" 2>&1
       else
+        echo "$(date +%T) no pid; $(pgrep -fl RydAR | head -3 | tr '\n' ';')" >> "$OUT/observed/samples/ps.txt"
         sleep 2
       fi
     done
@@ -70,6 +71,8 @@ if [ -n "$SAMPLER" ]; then
     awk '/Call graph:/{g=1} /Total number in stack/{g=0} g' "$f" | head -40
     awk '/Sort by top of stack/{s=1;next} /Binary Images/{s=0} s&&NF' "$f" | head -12
   done > "$OUT/observed/sample-digest.txt" 2>&1
+  cp "$OUT/observed/samples/ps.txt" "$OUT/observed/ps.txt" 2>/dev/null || true
+  cp "$OUT/observed/samples/sample-errors.txt" "$OUT/observed/sample-errors.txt" 2>/dev/null || true
   grep -h "BUSYPROBE" "build/$NAME.log" | sort -u > "$OUT/observed/probe-summary.txt"
 fi
 kill "$AGENT" ${PACKS:+"$PACKS"} 2>/dev/null || true

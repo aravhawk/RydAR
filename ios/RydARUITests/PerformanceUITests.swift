@@ -73,4 +73,17 @@ final class BusyProbeUITests: XCTestCase {
     func testSettingsWithoutHooks() { push("settings", arguments: plain, name: "settings-plain") }
     func testMapWithHooks() { push("openMap", arguments: hooks, name: "map-hooks") }
     func testMapWithoutHooks() { push("openMap", arguments: plain, name: "map-plain") }
+
+    func testAppleSettingsControl() {
+        let app = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        app.launch()
+        let general = app.cells["General"].firstMatch
+        XCTAssertTrue(general.waitForExistence(timeout: 60))
+        let start = Date()
+        general.tap()
+        print("BUSYPROBE apple-settings tapSeconds=\(String(format: "%.1f", Date().timeIntervalSince(start)))")
+        let shown = Date()
+        let appeared = app.navigationBars["General"].waitForExistence(timeout: 90)
+        print("BUSYPROBE apple-settings navBarAppeared=\(appeared) afterSeconds=\(String(format: "%.1f", Date().timeIntervalSince(shown)))")
+    }
 }
