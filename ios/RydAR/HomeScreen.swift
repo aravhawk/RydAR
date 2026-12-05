@@ -10,7 +10,6 @@ struct HomeScreen: View {
     @StateObject private var readiness = TripReadinessMonitor()
     @StateObject private var statePacks = StatePackController()
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.openURL) private var openURL
 
     private var tread: TreadChoice? { TreadChoice(rawValue: treadRaw) }
 
@@ -161,6 +160,6 @@ struct HomeScreen: View {
     }
 
     private func openSettings() {
-        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
     }
 }
