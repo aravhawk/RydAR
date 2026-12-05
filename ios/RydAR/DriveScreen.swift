@@ -142,7 +142,7 @@ struct DriveScreen: View {
     @ViewBuilder
     private var glanceMap: some View {
         if showsMap, !landscape, let latitude = trip.drive.latitude, let longitude = trip.drive.longitude {
-            DriveGlanceMap(latitude: latitude, longitude: longitude)
+            DriveGlanceMap(latitude: latitude, longitude: longitude, warningVisible: shownAlert != nil)
         }
     }
 
