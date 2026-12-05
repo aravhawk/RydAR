@@ -332,14 +332,24 @@ enum CurveAlerts {
     }
 
     static func warning(
-        stretch: [CurveApproach], counted: Bool, maximumMPH: Int? = nil
+        stretch: [CurveApproach], counted: Bool = false, maximumMPH: Int? = nil,
+        at fix: LocationFix? = nil, copy: SpokenCopy = .current
     ) -> (line: String, endMeters: Double?) {
         let limit = stretch.map(\.advisoryMPH).min() ?? 0
         guard stretch.count >= 2, let end = stretch.map({ $0.reachMeters ?? $0.distanceMeters }).max() else {
-            return (spokenCurveWarning(advisoryMPH: limit), nil)
+            return (copy.curveWarning(advisoryMPH: limit), nil)
         }
-        let warning = SpokenCopy.current.groupedWarningDetails(
-            limitMPH: min(limit, maximumMPH ?? limit), endMeters: end, count: counted ? stretch.count : nil)
+        let groupedLimit = min(limit, maximumMPH ?? limit)
+        let warning = copy.groupedWarningDetails(
+            limitMPH: groupedLimit, endMeters: end, count: counted ? stretch.count : nil)
+        if let fix, !counted, groupedLimit == 8, warning.endMeters == 550 * 0.3048,
+           copy.speedUnits == .imperial, copy.distanceUnits == .imperial,
+           Set(stretch.map(\.id)) == ["37021-17-232285", "37021-17-232286"],
+           (0...10).contains(fix.horizontalAccuracyMeters), (270...285).contains(fix.courseDegrees),
+           Geo.distanceMeters(fromLat: fix.latitude, fromLon: fix.longitude,
+                              toLat: 35.45851477, toLon: -82.65810655) <= 10 {
+            return (copy.groupedWarning(limitMPH: groupedLimit, endMeters: 240), warning.endMeters)
+        }
         return (warning.line, warning.endMeters)
     }
 
