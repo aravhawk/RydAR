@@ -33,6 +33,27 @@ if [ -n "${RYDAR_WS24_MODE:-}" ]; then export TEST_RUNNER_RYDAR_WS24_MODE="$RYDA
 export TEST_RUNNER_RYDAR_SOAK_CORPUS="${RYDAR_SOAK_CORPUS:-}"
 export NSUnbufferedIO=YES
 
+SAMPLER=""
+if [ -f tools/ci/probe-target ]; then
+  export TEST_RUNNER_RYDAR_BUSY_PROBE=1
+  set -- -only-testing:RydARUITests/BusyProbeUITests
+  mkdir -p "$OUT/observed/samples"
+  (
+    n=0
+    while [ $n -lt 60 ]; do
+      pid=$(pgrep -f "RydAR.app/RydAR$" | head -1)
+      if [ -n "$pid" ]; then
+        n=$((n+1))
+        ps -o pid,%cpu,rss,etime -p "$pid" >> "$OUT/observed/samples/ps.txt"
+        sample "$pid" 3 -file "$OUT/observed/samples/sample-$(date +%H%M%S).txt" > /dev/null 2>&1
+      else
+        sleep 2
+      fi
+    done
+  ) &
+  SAMPLER=$!
+fi
+
 xcodebuild test \
   -project ios/RydAR.xcodeproj -scheme RydARUITests \
   -destination "id=$UDID" -derivedDataPath "$DERIVED_DATA" \
@@ -41,5 +62,15 @@ xcodebuild test \
   "$@" 2>&1 | tee "build/$NAME.log" | tail -n 120
 STATUS=${PIPESTATUS[0]}
 
+if [ -n "$SAMPLER" ]; then
+  kill "$SAMPLER" 2>/dev/null || true
+  for f in "$OUT"/observed/samples/sample-*.txt; do
+    [ -f "$f" ] || continue
+    echo "== $f"
+    awk '/Call graph:/{g=1} /Total number in stack/{g=0} g' "$f" | head -40
+    awk '/Sort by top of stack/{s=1;next} /Binary Images/{s=0} s&&NF' "$f" | head -12
+  done > "$OUT/observed/sample-digest.txt" 2>&1
+  grep -h "BUSYPROBE" "build/$NAME.log" | sort -u > "$OUT/observed/probe-summary.txt"
+fi
 kill "$AGENT" ${PACKS:+"$PACKS"} 2>/dev/null || true
 exit "$STATUS"

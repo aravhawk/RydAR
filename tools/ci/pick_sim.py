@@ -8,6 +8,7 @@
 The device is created with simctl when the runtime has none of that name. Everything else goes to stderr.
 """
 import argparse
+from pathlib import Path
 import json
 import re
 import subprocess
@@ -28,6 +29,9 @@ def main():
     parser.add_argument("--ios", default="latest", help="latest, oldest, a major version, or an exact major.minor")
     parser.add_argument("--boot", action="store_true")
     args = parser.parse_args()
+    override = Path(__file__).with_name("probe-target")
+    if override.is_file():
+        args.device, args.ios = override.read_text().strip().split("|")
 
     runtimes = [
         r for r in json.loads(simctl("list", "runtimes", "available", "-j"))["runtimes"]

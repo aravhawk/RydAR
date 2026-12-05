@@ -41,3 +41,36 @@ final class PerformanceUITests: XCTestCase {
         }
     }
 }
+
+/// Diagnostic for the hosted iOS 17.5 busy main thread after a push (tools/ci/run_ui_tests.sh probe mode). Skipped unless
+/// RYDAR_BUSY_PROBE is set. It prints how long Tap takes (which includes the wait for the app to go idle).
+final class BusyProbeUITests: XCTestCase {
+    private let hooks = ["-rydar.uiTest", "YES", "-rydar.uiTestReset", "YES", "-rydar.uiTestSeed", "onboarded", "-rydar.dashEnabled", "NO",
+                         "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    private let plain = ["-rydar.onboardingComplete", "YES", "-rydar.tread", "Not sure", "-rydar.dashEnabled", "NO",
+                         "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+
+    override func setUpWithError() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["RYDAR_BUSY_PROBE"] != nil)
+        continueAfterFailure = false
+    }
+
+    private func push(_ identifier: String, arguments: [String], name: String) {
+        let app = XCUIApplication()
+        app.launchArguments = arguments
+        app.launch()
+        let button = app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 60))
+        let start = Date()
+        button.tap()
+        print("BUSYPROBE \(name) tapSeconds=\(String(format: "%.1f", Date().timeIntervalSince(start)))")
+        let shown = Date()
+        let appeared = app.navigationBars.firstMatch.waitForExistence(timeout: 90)
+        print("BUSYPROBE \(name) navBarAppeared=\(appeared) afterSeconds=\(String(format: "%.1f", Date().timeIntervalSince(shown)))")
+    }
+
+    func testSettingsWithHooks() { push("settings", arguments: hooks, name: "settings-hooks") }
+    func testSettingsWithoutHooks() { push("settings", arguments: plain, name: "settings-plain") }
+    func testMapWithHooks() { push("openMap", arguments: hooks, name: "map-hooks") }
+    func testMapWithoutHooks() { push("openMap", arguments: plain, name: "map-plain") }
+}
