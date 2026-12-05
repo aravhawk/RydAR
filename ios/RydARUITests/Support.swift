@@ -173,7 +173,7 @@ class RydARUITestCase: XCTestCase {
             return
         }
         let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
-        edge.press(forDuration: 0.05, thenDragToCoordinate: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
+        edge.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
     }
 
     func scrollIntoView(_ element: XCUIElement, attempts: Int = 14) {
