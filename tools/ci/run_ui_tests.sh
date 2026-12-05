@@ -41,7 +41,8 @@ if [ -f tools/ci/probe-target ]; then
   (
     n=0
     while [ $n -lt 80 ]; do
-      pid=$(pgrep -f "(RydAR\.app/RydAR|Preferences\.app/Preferences)( |$)" | head -1)
+      pid=$(pgrep -f "RydAR\.app/RydAR( |$)" | head -1)
+      [ -n "$pid" ] || pid=$(pgrep -f "Preferences\.app/Preferences( |$)" | head -1)
       if [ -n "$pid" ]; then
         n=$((n+1))
         { date +%T; ps -o pid,%cpu,rss,etime,command -p "$pid"; } >> "$OUT/observed/samples/ps.txt" 2>&1
