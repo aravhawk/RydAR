@@ -74,6 +74,17 @@ final class BusyProbeUITests: XCTestCase {
     func testMapWithHooks() { push("openMap", arguments: hooks, name: "map-hooks") }
     func testMapWithoutHooks() { push("openMap", arguments: plain, name: "map-plain") }
 
+    private func variant(_ names: [String]) {
+        push("settings", arguments: plain + names.flatMap { ["-rydar.exp." + $0, "YES"] }, name: "settings-\(names.joined(separator: "+"))")
+    }
+
+    func testVariantNoTint() { variant(["noTint"]) }
+    func testVariantNoOverlay() { variant(["noOverlay"]) }
+    func testVariantNoScheme() { variant(["noScheme"]) }
+    func testVariantNoAlert() { variant(["noAlert"]) }
+    func testVariantNoSheet() { variant(["noSheet"]) }
+    func testVariantAll() { variant(["noTint", "noOverlay", "noScheme", "noAlert", "noSheet"]) }
+
     func testAppleSettingsControl() {
         let app = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         app.launch()

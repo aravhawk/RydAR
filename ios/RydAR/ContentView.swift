@@ -38,36 +38,88 @@ struct ContentView: View {
                 }
             }
         }
-        .tint(RydarTheme.accent)
-        .uiTestOverlay()
-        .preferredColorScheme(AppearancePreference(rawValue: appearance)?.scheme)
-        .alert("Sharing is your choice", isPresented: Binding(
-            get: { onboarded && reconsentPending },
-            set: { _ in }
-        )) {
-            Button("Keep sharing off", role: .cancel) {
-                UploadConsent.answerReconsent(share: false)
-                trip.onUploadPreference?(false)
-            }
-            Button("Turn sharing on") {
-                UploadConsent.answerReconsent(share: true)
-                trip.onUploadPreference?(true)
-            }
-        } message: {
-            Text("Earlier versions of RydAR had sharing anonymous curve data turned on for you. It is now off until you choose. Trips in teen driver mode are never shared. You can change this anytime in Settings.")
-        }
-        .sheet(isPresented: $showDriverGate) {
-            DriverGateScreen { mode in
-                trip.start(mode: mode, uploadOptIn: uploadOptIn)
-                showDriverGate = false
-                if trip.drive.gpsStatus != "Trip did not start" {
-                    phase = .drive
+        .modifier(ProbeTint())
+        .modifier(ProbeOverlay())
+        .modifier(ProbeScheme(raw: appearance))
+        .modifier(ProbeAlert(onboarded: onboarded, reconsentPending: reconsentPending, trip: trip))
+        .modifier(ProbeSheet(isPresented: $showDriverGate, trip: trip, uploadOptIn: uploadOptIn, phase: $phase))
+    }
+}
+
+enum Probe {
+    static func off(_ name: String) -> Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "rydar.exp." + name)
+        #else
+        false
+        #endif
+    }
+}
+
+private struct ProbeTint: ViewModifier {
+    func body(content: Content) -> some View {
+        if Probe.off("noTint") { content } else { content.tint(RydarTheme.accent) }
+    }
+}
+
+private struct ProbeOverlay: ViewModifier {
+    func body(content: Content) -> some View {
+        if Probe.off("noOverlay") { content } else { content.uiTestOverlay() }
+    }
+}
+
+private struct ProbeScheme: ViewModifier {
+    var raw: String
+    func body(content: Content) -> some View {
+        if Probe.off("noScheme") { content } else { content.preferredColorScheme(AppearancePreference(rawValue: raw)?.scheme) }
+    }
+}
+
+private struct ProbeAlert: ViewModifier {
+    var onboarded: Bool
+    var reconsentPending: Bool
+    var trip: TripScreenBridge
+    func body(content: Content) -> some View {
+        if Probe.off("noAlert") { content } else {
+            content.alert("Sharing is your choice", isPresented: Binding(
+                get: { onboarded && reconsentPending },
+                set: { _ in }
+            )) {
+                Button("Keep sharing off", role: .cancel) {
+                    UploadConsent.answerReconsent(share: false)
+                    trip.onUploadPreference?(false)
                 }
+                Button("Turn sharing on") {
+                    UploadConsent.answerReconsent(share: true)
+                    trip.onUploadPreference?(true)
+                }
+            } message: {
+                Text("Earlier versions of RydAR had sharing anonymous curve data turned on for you. It is now off until you choose. Trips in teen driver mode are never shared. You can change this anytime in Settings.")
             }
-            .tint(RydarTheme.accent)
         }
     }
 }
 
-private enum ScreenPhase { case home, drive, debrief }
+private struct ProbeSheet: ViewModifier {
+    @Binding var isPresented: Bool
+    var trip: TripScreenBridge
+    var uploadOptIn: Bool
+    @Binding var phase: ScreenPhase
+    func body(content: Content) -> some View {
+        if Probe.off("noSheet") { content } else {
+            content.sheet(isPresented: $isPresented) {
+                DriverGateScreen { mode in
+                    trip.start(mode: mode, uploadOptIn: uploadOptIn)
+                    isPresented = false
+                    if trip.drive.gpsStatus != "Trip did not start" {
+                        phase = .drive
+                    }
+                }
+                .tint(RydarTheme.accent)
+            }
+        }
+    }
+}
+
+fileprivate enum ScreenPhase { case home, drive, debrief }
 
