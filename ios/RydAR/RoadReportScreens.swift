@@ -85,7 +85,6 @@ struct ReportCurveButton: View {
 struct RoadReportsScreen: View {
     @State private var reports = CurveReportStore.shared.all()
     @State private var showNew = false
-    @Environment(\.openURL) private var openURL
 
     private var version: String { PassUpload.appVersion }
 
@@ -128,7 +127,7 @@ struct RoadReportsScreen: View {
             if !reports.isEmpty {
                 Section {
                     Button("Email my reports to RydAR") {
-                        if let link = CurveReportMail.mailtoURL(reports, appVersion: version) { openURL(link) }
+                        if let link = CurveReportMail.mailtoURL(reports, appVersion: version) { UIApplication.shared.open(link) }
                     }
                     .accessibilityIdentifier("emailRoadReports")
                     ShareLink(item: CurveReportMail.body(reports, appVersion: version),

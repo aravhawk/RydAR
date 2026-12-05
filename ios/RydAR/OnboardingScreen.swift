@@ -30,7 +30,6 @@ struct OnboardingScreen: View {
     @State private var cameraCheck = true
     @AppStorage(UnitSystem.key) private var units = UnitSystem.imperial.rawValue
     @AppStorage(UnitSystem.distanceKey) private var distanceUnits = ""
-    @Environment(\.openURL) private var openURL
     @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 48
 
     var body: some View {
@@ -155,7 +154,7 @@ struct OnboardingScreen: View {
             .accessibilityIdentifier("allowLocation")
         } else if permissions.locationStatus == .denied || permissions.locationStatus == .restricted {
             Button {
-                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             } label: {
                 Label("Turn on location in Settings", systemImage: "location.slash")
                     .font(.body.weight(.semibold))
