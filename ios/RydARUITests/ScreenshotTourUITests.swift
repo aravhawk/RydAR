@@ -48,12 +48,12 @@ final class ScreenshotTourUITests: RydARUITestCase {
         tap("openMap")
         pause(3)
         snap("\(variant.name)/04-map")
-        app.navigationBars.buttons.firstMatch.tap()
+        goBack()
 
         tap("checkMount")
         pause(1)
         snap("\(variant.name)/05-mount-check")
-        app.navigationBars.buttons.firstMatch.tap()
+        goBack()
 
         tap("settings")
         require("appearance")
@@ -62,7 +62,7 @@ final class ScreenshotTourUITests: RydARUITestCase {
         snap("\(variant.name)/07-settings-middle")
         for _ in 0..<5 { app.swipeUp() }
         snap("\(variant.name)/08-settings-bottom")
-        app.navigationBars.buttons.firstMatch.tap()
+        goBack()
 
         tap("startTrip")
         require("driver-adult")

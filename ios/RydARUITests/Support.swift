@@ -164,6 +164,18 @@ class RydARUITestCase: XCTestCase {
         return start
     }
 
+    /// Pops the current screen. A slow runner can take well over the default query timeout to snapshot a screen that
+    /// just showed a map, so this waits for the button and falls back to the edge-swipe pop gesture.
+    func goBack(timeout: TimeInterval = 60, file: StaticString = #filePath, line: UInt = #line) {
+        let button = app.navigationBars.buttons.firstMatch
+        if button.waitForExistence(timeout: timeout), button.isHittable {
+            button.tap()
+            return
+        }
+        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
+        edge.press(forDuration: 0.05, thenDragToCoordinate: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
+    }
+
     func scrollIntoView(_ element: XCUIElement, attempts: Int = 14) {
         var tries = 0
         while (!element.exists || !element.isHittable) && tries < attempts {
