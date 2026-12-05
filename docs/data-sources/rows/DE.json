@@ -1,0 +1,82 @@
+{
+ "state": "DE",
+ "name": "Delaware",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "DelDOT Roadway Lane Shoulder Median (surface events) on DelDOT CENTER LINE, FirstMap DE_Roadways_Main",
+  "publisher": "Delaware Department of Transportation (DelDOT), Planning Road Inventory section (TSDM), served by FirstMap (Delaware Department of Technology & Information)",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=10de06eee46541cdac2b28c2ad9ee8ad",
+  "endpoint_url": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/Transportation/DE_Roadways_Main/FeatureServer/20",
+  "format": "ArcGIS Enterprise FeatureServer layer (polyline LRS events)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly and groupByFieldsForStatistics, arcgis_probe.py"
+  },
+  "license": {
+   "stated": false,
+   "text": "Disclaimer only, no license grant: \"The State of Delaware makes no warranty or representation, expressed or implied, with respect to the quality, content, accuracy, completeness, currency, or non-infringement of proprietary rights, of any of the GIS or other data ... (collectively, the “FirstMap Data”) are provided \\\"as is\\\" and users are fully and solely responsible for any consequences of use.\"",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/10de06eee46541cdac2b28c2ad9ee8ad?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 60,466 lane/shoulder/median events (31 requests). CENTER LINE (layer 1) 78,561 features; ROAD INVENTORY (layer 2) 112,571.",
+  "feature_count": 60466,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "CENTER LINE 'comes directly from TSDM' (DelDOT's Transportation System Data Management LRS) with STREET_NAME and a PAPER_STREET flag. MAINTENANCE RESPONSIBILITY (layer 7) values: Suburban Road Maintained by State 7,584, Municipal Road Maintained by Municipal Forces 4,324, State Road Maintained by State 2,401, plus other forces. ROAD INVENTORY MAINT_RSP_CODE 1: 95,896, 2: 16,191, 3: 484. DelDOT maintains most Delaware roads incl. suburban subdivision streets; HPMS 2024 codes surface on 78.5% of DE local miles."
+  },
+  "vertex_density": {
+   "median_spacing_m": 16,
+   "vertices_per_km": 39.4,
+   "sample_km": 46.4,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100 (layer 20; CENTER LINE gave 14.8 m / 40.0 per km over 46.3 km)"
+  },
+  "surface": {
+   "field": "SURFACE_TYPE",
+   "values": "Asphalt 26,947, Composite 21,151, Concrete 2,933, Surface Treated 1,193, CRCP 35, Brick 1, null 8,206. No unpaved value (Delaware public roads are essentially all paved). ROAD INVENTORY layer 2 also has SRFC_TYPE_CODE without a published domain: 1 55,606, 3 31,629, 2 3,914, 4 1,894, 5 37, 9 1, null 19,490."
+  },
+  "fields": {
+   "name": "ROADWAY_NAME (layer 20), STREET_NAME (layer 1)",
+   "class": "FNCTNL_CLASS_CODE / HPMS_FNCTNL_CLASS (layer 2), FUNCTIONAL CLASS SECTION (layer 16)",
+   "speed_limit": "SPEED_LIMIT (layer 2) and SPEED LIMIT events (layer 15)",
+   "oneway": "TRAF_DIR_CODE (layer 2), DIVIDED_STATUS (layer 20)",
+   "other": "RDWAY_ID + BEG_MP/END_MP on all layers; THRU_LANES, LANE_WIDTH, RDWAY_WIDTH, shoulders, median"
+  },
+  "updated": "Live from TSDM per layer description; no lastEditDate exposed; item modified 2023-09-29"
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry, 78.5% local surface) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain DelDOT HPMS submission carries surface_type on 3,586 of 4,570 local miles, so it is a surface-bearing all-roads fallback; OSM for private streets."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "FirstMap Transportation folder: DE_Roadways_Main (22 layers), DE_Roadways_Other (22 layers), DE_Assets (20 layers); no curve/geometrics layer. HPMS curves_a..f cover 202 DE miles (sample panel only)."
+ },
+ "recommendation": "Use DelDOT Roadway Lane Shoulder Median SURFACE_TYPE events located on the DelDOT CENTER LINE (RDWAY_ID + BEG_MP/END_MP), falling back to HPMS 2024 (78.5% local surface) and OSM for gaps and private streets.",
+ "extra_sources": [
+  {
+   "name": "DelDOT CENTER LINE",
+   "url": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/Transportation/DE_Roadways_Main/FeatureServer/1",
+   "http_status": 200,
+   "note": "78,561 TSDM centerline segments, STREET_NAME, PAPER_STREET flag."
+  },
+  {
+   "name": "DelDOT ROAD INVENTORY",
+   "url": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/Transportation/DE_Roadways_Main/FeatureServer/2",
+   "http_status": 200,
+   "note": "112,571 inventory records with SRFC_TYPE_CODE (undocumented codes), SPEED_LIMIT, LANES_QTY, MAINT_RSP_CODE."
+  },
+  {
+   "name": "FirstMap Private or Proposed Streets",
+   "url": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/Transportation/DE_Roadways_Other/FeatureServer/3",
+   "http_status": 200,
+   "note": "Listed in DE_Roadways_Other (folder 200); not probed."
+  }
+ ],
+ "notes": "Join surface to the centerline via RDWAY_ID with BEG_MP/END_MP overlap; layer 20 events are themselves polylines. Codes of SRFC_TYPE_CODE in layer 2 are not published as a domain. arcgis_probe.py reported null surface counts on this server because it returns statistic aliases in upper case (N); counts here are from a direct groupByFieldsForStatistics query."
+}

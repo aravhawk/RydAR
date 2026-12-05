@@ -1,0 +1,100 @@
+[
+  {
+    "test": "testLaunchTime",
+    "metric": "Duration (ApplicationFirstFramePresentationResponsive)",
+    "unit": "s",
+    "average": 3.751,
+    "rsd_percent": 1.712,
+    "values": [
+      3.871171,
+      3.707452,
+      3.763673,
+      3.696696,
+      3.716793
+    ]
+  },
+  {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Memory Physical (app)",
+    "unit": "kB",
+    "average": 1425.408,
+    "rsd_percent": 217.569,
+    "values": [
+      -1179.648,
+      -327.68,
+      5783.552
+    ]
+  },
+  {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Clock Monotonic Time",
+    "unit": "s",
+    "average": 7.997,
+    "rsd_percent": 0.272,
+    "values": [
+      8.001014,
+      7.968704,
+      8.02164
+    ]
+  },
+  {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Memory Peak Physical (app)",
+    "unit": "kB",
+    "average": 82146.507,
+    "rsd_percent": 7.635,
+    "values": [
+      80480.8,
+      75434.528,
+      90524.192
+    ]
+  },
+  {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "CPU Instructions Retired (app)",
+    "unit": "kI",
+    "average": 8068412.538,
+    "rsd_percent": 0.806,
+    "values": [
+      8159092.341,
+      8009668.746,
+      8036476.526
+    ]
+  },
+  {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "CPU Cycles (app)",
+    "unit": "kC",
+    "average": 4392534.364,
+    "rsd_percent": 0.913,
+    "values": [
+      4342911.789,
+      4393588.923,
+      4441102.379
+    ]
+  },
+  {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "CPU Time (app)",
+    "unit": "s",
+    "average": 1.537,
+    "rsd_percent": 0.211,
+    "values": [
+      1.535893,
+      1.533146,
+      1.540956
+    ]
+  },
+  {
+    "test": "testMemoryCpuAndClockAcrossScreens",
+    "metric": "Absolute Memory Physical (app)",
+    "unit": "kB",
+    "average": 56008.565,
+    "rsd_percent": 4.736,
+    "values": [
+      54299.168,
+      53971.488,
+      59755.04
+    ]
+  }
+]

@@ -1,0 +1,167 @@
+diff --git a/README.md b/README.md
+index 1d83128..974fe20 100644
+--- a/README.md
++++ b/README.md
+@@ -6,7 +6,7 @@ Spoken curve-speed warnings for iPhone drivers. Free, no account, no ads.
+ 
+ RydAR listens to your location during a trip you start and speaks a suggested speed before a tight curve, for example "Slow to 25 mph for the curve ahead." The suggested speed is worked out from the curve's radius and the road surface. It is a guide, not a posted limit.
+ 
+-**Launch coverage: Arkansas only.** The version on the App Store warns on Arkansas roads, and its curve data is built into the app. The nationwide map is built for version 2, which has not been released. The website at [rydar.org](https://rydar.org) has a public curve map with a page for each state.
++**Launch coverage: nationwide.** The version on the App Store warns on Arkansas roads, and its curve data is built into the app. The nationwide map is built for version 2, which has not been released. The website at [rydar.org](https://rydar.org) has a public curve map with a page for each state.
+ 
+ ## How it works
+ 
+diff --git a/ios/RydAR/Info.plist b/ios/RydAR/Info.plist
+index 9a9345e..6ed5477 100644
+--- a/ios/RydAR/Info.plist
++++ b/ios/RydAR/Info.plist
+@@ -32,7 +32,7 @@
+ 		<string>RydAR needs your precise location to match the curve you are approaching and time its warning.</string>
+ 	</dict>
+ 	<key>NSLocationWhenInUseUsageDescription</key>
+-	<string>RydAR uses your precise location to check that you are on roads it has curve data for (Arkansas today), then during a trip to know which curve is coming up and warn you before it, including while Maps or another app is open. On the map, it centers the view on you.</string>
++	<string>RydAR uses your precise location to check that you are on roads it has curve data for (Arkansas is included; other U.S. states require a download), then during a trip to know which curve is coming up and warn you before it, including while Maps or another app is open. On the map, it centers the view on you.</string>
+ 	<key>NSMotionUsageDescription</key>
+ 	<string>RydAR uses motion data during a trip to notice when you brake before a curve, so later warnings can come at the right time. It stays on this iPhone.</string>
+ 	<key>NSSupportsLiveActivities</key>
+diff --git a/ios/RydAR/InfoPlist.xcstrings b/ios/RydAR/InfoPlist.xcstrings
+index 0dec4ae..a97688d 100644
+--- a/ios/RydAR/InfoPlist.xcstrings
++++ b/ios/RydAR/InfoPlist.xcstrings
+@@ -42,13 +42,13 @@
+         "en": {
+           "stringUnit": {
+             "state": "translated",
+-            "value": "RydAR uses your precise location to check that you are on roads it has curve data for (Arkansas today), then during a trip to know which curve is coming up and warn you before it, including while Maps or another app is open. On the map, it centers the view on you."
++            "value": "RydAR uses your precise location to check that you are on roads it has curve data for (Arkansas is included; other U.S. states require a download), then during a trip to know which curve is coming up and warn you before it, including while Maps or another app is open. On the map, it centers the view on you."
+           }
+         },
+         "es": {
+           "stringUnit": {
+             "state": "translated",
+-            "value": "RydAR usa tu ubicación precisa para comprobar que estás en carreteras de las que tiene datos de curvas (hoy, Arkansas) y, durante un viaje, saber qué curva viene y avisarte antes, incluso mientras Mapas u otra app está abierta. En el mapa, centra la vista en ti."
++            "value": "RydAR usa tu ubicación precisa para comprobar que estás en carreteras de las que tiene datos de curvas (Arkansas está incluido; los demás estados de EE. UU. requieren una descarga) y, durante un viaje, saber qué curva viene y avisarte antes, incluso mientras Mapas u otra app está abierta. En el mapa, centra la vista en ti."
+           }
+         }
+       }
+diff --git a/ios/RydAR/MultiStateCoverage.swift b/ios/RydAR/MultiStateCoverage.swift
+index b94f839..667d877 100644
+--- a/ios/RydAR/MultiStateCoverage.swift
++++ b/ios/RydAR/MultiStateCoverage.swift
+@@ -11,7 +11,7 @@ enum MultiStateFlag {
+     /// when `StatePackManager.defaultManifestURL` is set, so there is somewhere to get other states;
+     /// `tools/check-launch-state.mjs` and `LaunchStateTests` fail the build when the two disagree
+     /// with the README, the location purpose string, or the site copy.
+-    static let defaultEnabled = false
++    static let defaultEnabled = true
+ 
+     static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
+         defaults.object(forKey: defaultsKey) as? Bool ?? defaultEnabled
+diff --git a/ios/RydAR/StatePacks.swift b/ios/RydAR/StatePacks.swift
+index a0c0531..7013e86 100644
+--- a/ios/RydAR/StatePacks.swift
++++ b/ios/RydAR/StatePacks.swift
+@@ -219,7 +219,7 @@ struct StatePackManager {
+ 
+     /// The shipped default. Nil until a pack host exists; set it to the manifest's https URL then
+     /// (docs/NATIONWIDE.md). A value stored under `manifestURLKey` overrides it.
+-    static let defaultManifestURL: String? = nil
++    static let defaultManifestURL: String? = "https://data.rydar.org/v2/manifest.json"
+ 
+     static func configuredManifestURL(_ defaults: UserDefaults = .standard) -> URL? {
+         (defaults.string(forKey: manifestURLKey) ?? defaultManifestURL).flatMap { URL(string: $0) }
+diff --git a/ios/RydARTests/LaunchStateTests.swift b/ios/RydARTests/LaunchStateTests.swift
+index 3bb7299..7b8379f 100644
+--- a/ios/RydARTests/LaunchStateTests.swift
++++ b/ios/RydARTests/LaunchStateTests.swift
+@@ -16,8 +16,9 @@ final class LaunchStateTests: XCTestCase {
+                        "a flag with no host offers downloads that cannot work; a host with the flag off is never used")
+     }
+ 
+-    func testShippedLaunchIsArkansasOnlyAndTheCopySaysSo() throws {
++    func testArkansasOnlyOverrideAndCopy() throws {
+         let defaults = try freshDefaults()
++        defaults.set(false, forKey: MultiStateFlag.defaultsKey)
+         XCTAssertFalse(MultiStateFlag.isEnabled(defaults))
+         XCTAssertEqual(CoverageCopy.outsideHeadline(defaults), "Outside Arkansas")
+         XCTAssertTrue(CoverageCopy.homeExplanation(defaults).contains("Arkansas"))
+@@ -27,6 +28,7 @@ final class LaunchStateTests: XCTestCase {
+     func testOfflineUSFlagIsOffAndWithoutTheBundledFileChangesNothing() throws {
+         let defaults = try freshDefaults()
+         XCTAssertFalse(OfflineUSFlag.defaultEnabled)
++        defaults.set(false, forKey: MultiStateFlag.defaultsKey)
+         XCTAssertFalse(OfflineUSFlag.isActive(defaults))
+         defaults.set(true, forKey: OfflineUSFlag.defaultsKey)
+         XCTAssertTrue(OfflineUSFlag.isEnabled(defaults))
+@@ -46,7 +48,8 @@ final class LaunchStateTests: XCTestCase {
+     func testLocationPurposeStringMatchesTheLaunchState() throws {
+         let purpose = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: "NSLocationWhenInUseUsageDescription") as? String)
+         if MultiStateFlag.defaultEnabled {
+-            XCTAssertFalse(purpose.contains("check that you are in Arkansas"))
++            XCTAssertTrue(purpose.contains("require a download"))
++            XCTAssertFalse(purpose.contains("Arkansas today"))
+         } else {
+             XCTAssertTrue(purpose.contains("Arkansas"))
+         }
+@@ -56,6 +59,7 @@ final class LaunchStateTests: XCTestCase {
+ 
+     func testRoadDataControlsAreHiddenWhenThereIsNothingToDownloadOrDelete() throws {
+         let defaults = try freshDefaults()
++        defaults.set(false, forKey: MultiStateFlag.defaultsKey)
+         XCTAssertFalse(RoadDataVisibility.showsPackManagement(defaults, installedCount: 0))
+         XCTAssertFalse(RoadDataVisibility.showsPackManagement(defaults, installedCount: 2), "flag off: packs are not used")
+ 
+diff --git a/web/content/app-store.mjs b/web/content/app-store.mjs
+index ad0f133..dfbe3f4 100644
+--- a/web/content/app-store.mjs
++++ b/web/content/app-store.mjs
+@@ -18,7 +18,7 @@ const copy = {
+     `RydAR has mapped ${fmt(national.curves)} curves across ${coverage}. Each one has a radius, a turn angle, and a suggested speed worked out from them.`,
+     today
+       ? 'The app warns on Arkansas roads today, with the Arkansas curve data built in. Curve data for the other states is built and is being added.'
+-      : 'Each state’s curve data downloads once and stays on your phone, so warnings do not wait on a cell signal.',
++      : 'Arkansas curve data comes with the app. Download other states while parked. Installed data works offline.',
+     'HOW IT WORKS\nA warning like "Slow to 25 mph for the curve ahead" plays about 12 seconds before the bend, or not at all when there is too little road left. The speed comes from the bend’s radius, banking, and road surface, using the same formula engineers use to design curves.',
+     'DRIVER MODE\nCurve information on screen, plus an optional camera check of the road surface. Frames are read on your phone and never saved or uploaded.',
+     'TEEN DRIVER MODE\nThe same spoken warnings, with two buzzes before each one. No screen to look at and no camera. A parent can set a passcode that keeps the phone in Teen driver mode. RydAR never tracks or reports where a teen drives.',
+diff --git a/web/content/app.mjs b/web/content/app.mjs
+index 4e537b6..cfd1cf6 100644
+--- a/web/content/app.mjs
++++ b/web/content/app.mjs
+@@ -3,7 +3,7 @@
+ // The iPhone app ships Arkansas curve data inside it today. Other states' curve data is built (see stats.json)
+ // and installs as state packs once the app's multi-state support ships. Flip this when it does, and the site's
+ // copy changes from "Arkansas today, other states coming" to "the whole country".
+-export const appCoverage = { nationwide: false, bundled: 'AR' };
++export const appCoverage = { nationwide: true, bundled: 'AR' };
+ 
+ // States with a detailed web map of individual curves, at /map/<slug>. Others show a count and a page only.
+ export const webMaps = new Set(['AR']);
+diff --git a/web/test/launch-state.test.mjs b/web/test/launch-state.test.mjs
+index 0fa81fd..6282bad 100644
+--- a/web/test/launch-state.test.mjs
++++ b/web/test/launch-state.test.mjs
+@@ -9,12 +9,22 @@ import { checkLaunchState, checkStudyGate } from '../../tools/check-launch-state
+ const repo = fileURLToPath(new URL('../../', import.meta.url));
+ const files = ['ios/RydAR/StudyBuild.swift', 'ios/RydAR/SettingsScreen.swift', 'ios/RydAR/StudyModel.swift', 'ios/RydAR.xcodeproj/project.pbxproj', 'ios/RydAR.xcodeproj/xcshareddata/xcschemes/RydAR.xcscheme', 'ios/RydAR/MultiStateCoverage.swift', 'ios/RydAR/RydUStore.swift', 'ios/RydAR/StatePacks.swift', 'ios/RydAR/Info.plist', 'README.md', 'web/content/app.mjs', 'web/public/iphone-app.html', 'docs/app-store-copy.md'];
+ 
++const arkansasOnly = {
++  'ios/RydAR/MultiStateCoverage.swift': (s) => s.replace('defaultEnabled = true', 'defaultEnabled = false'),
++  'ios/RydAR/StatePacks.swift': (s) => s.replace(/defaultManifestURL: String\? = "[^"]+"/, 'defaultManifestURL: String? = nil'),
++  'ios/RydAR/Info.plist': (s) => s.replace('Arkansas is included; other U.S. states require a download', 'Arkansas today'),
++  'README.md': (s) => s.replace('Launch coverage: nationwide', 'Launch coverage: Arkansas only'),
++  'web/content/app.mjs': (s) => s.replace('nationwide: true', 'nationwide: false'),
++  'web/public/iphone-app.html': () => 'Arkansas roads today',
++  'docs/app-store-copy.md': () => 'Arkansas roads today',
++};
++
+ async function sandbox(mutate = {}) {
+   const dir = await mkdtemp(join(tmpdir(), 'launch-'));
+   for (const f of files) {
+     await cp(repo + f, join(dir, f), { recursive: true });
+   }
+-  for (const [file, fn] of Object.entries(mutate)) {
++  for (const [file, fn] of [...Object.entries(arkansasOnly), ...Object.entries(mutate)]) {
+     const path = join(dir, file);
+     await writeFile(path, fn(await readFile(path, 'utf8')));
+   }

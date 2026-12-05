@@ -1,0 +1,240 @@
+{
+  "assumptions": {
+    "curves": 60,
+    "drivers": 12,
+    "mean_over": 5.0,
+    "passes_per_trip": 6,
+    "sd_curve": 3.0,
+    "sd_driver": 4.0,
+    "sd_noise": 3.0,
+    "sd_tau": 1.5,
+    "sd_trip": 1.5,
+    "tau": 3.0,
+    "trips": 24
+  },
+  "cells": [
+    {
+      "closed_form_power": 0.05191964407086813,
+      "drivers": 5,
+      "mean_interval_width_mph": 4.606306587437495,
+      "power": 0.135,
+      "tau_mph": 1.0,
+      "trips_per_driver": 10,
+      "warned_passes_expected": 249
+    },
+    {
+      "closed_form_power": 0.06831389005147648,
+      "drivers": 5,
+      "mean_interval_width_mph": 3.9078090449935847,
+      "power": 0.185,
+      "tau_mph": 1.0,
+      "trips_per_driver": 20,
+      "warned_passes_expected": 499
+    },
+    {
+      "closed_form_power": 0.26263078379942595,
+      "drivers": 10,
+      "mean_interval_width_mph": 2.754233053314587,
+      "power": 0.275,
+      "tau_mph": 1.0,
+      "trips_per_driver": 10,
+      "warned_passes_expected": 499
+    },
+    {
+      "closed_form_power": 0.32963814518322965,
+      "drivers": 10,
+      "mean_interval_width_mph": 2.422336426050619,
+      "power": 0.375,
+      "tau_mph": 1.0,
+      "trips_per_driver": 20,
+      "warned_passes_expected": 997
+    },
+    {
+      "closed_form_power": 0.5821103781038731,
+      "drivers": 20,
+      "mean_interval_width_mph": 1.8801228417282891,
+      "power": 0.55,
+      "tau_mph": 1.0,
+      "trips_per_driver": 10,
+      "warned_passes_expected": 997
+    },
+    {
+      "closed_form_power": 0.6853117948093951,
+      "drivers": 20,
+      "mean_interval_width_mph": 1.6314146984954305,
+      "power": 0.61,
+      "tau_mph": 1.0,
+      "trips_per_driver": 20,
+      "warned_passes_expected": 1994
+    },
+    {
+      "closed_form_power": 0.7800213287529028,
+      "drivers": 30,
+      "mean_interval_width_mph": 1.5222156528593325,
+      "power": 0.735,
+      "tau_mph": 1.0,
+      "trips_per_driver": 10,
+      "warned_passes_expected": 1496
+    },
+    {
+      "closed_form_power": 0.8663695002767264,
+      "drivers": 30,
+      "mean_interval_width_mph": 1.3258795444763596,
+      "power": 0.84,
+      "tau_mph": 1.0,
+      "trips_per_driver": 20,
+      "warned_passes_expected": 2992
+    },
+    {
+      "closed_form_power": 0.31682599954497725,
+      "drivers": 5,
+      "mean_interval_width_mph": 4.606267935279965,
+      "power": 0.385,
+      "tau_mph": 2.0,
+      "trips_per_driver": 10,
+      "warned_passes_expected": 249
+    },
+    {
+      "closed_form_power": 0.4205491253784891,
+      "drivers": 5,
+      "mean_interval_width_mph": 3.907574906357107,
+      "power": 0.51,
+      "tau_mph": 2.0,
+      "trips_per_driver": 20,
+      "warned_passes_expected": 499
+    },
+    {
+      "closed_form_power": 0.83931475149958,
+      "drivers": 10,
+      "mean_interval_width_mph": 2.754155661495653,
+      "power": 0.83,
+      "tau_mph": 2.0,
+      "trips_per_driver": 10,
+      "warned_passes_expected": 499
+    },
+    {
+      "closed_form_power": 0.9162577789989661,
+      "drivers": 10,
+      "mean_interval_width_mph": 2.4222788758883107,
+      "power": 0.87,
+      "tau_mph": 2.0,
+      "trips_per_driver": 20,
+      "warned_passes_expected": 997
+    },
+    {
+      "closed_form_power": 0.9939225429788541,
+      "drivers": 20,
+      "mean_interval_width_mph": 1.8800844530792042,
+      "power": 0.99,
+      "tau_mph": 2.0,
+      "trips_per_driver": 10,
+      "warned_passes_expected": 997
+    },
+    {
+      "closed_form_power": 0.9988867700724515,
+      "drivers": 20,
+      "mean_interval_width_mph": 1.631372721248828,
+      "power": 1.0,
+      "tau_mph": 2.0,
+      "trips_per_driver": 20,
+      "warned_passes_expected": 1994
+    },
+    {
+      "closed_form_power": 0.9998345088119337,
+      "drivers": 30,
+      "mean_interval_width_mph": 1.5221825987391537,
+      "power": 0.995,
+      "tau_mph": 2.0,
+      "trips_per_driver": 10,
+      "warned_passes_expected": 1496
+    },
+    {
+      "closed_form_power": 0.9999899606646174,
+      "drivers": 30,
+      "mean_interval_width_mph": 1.325831472971314,
+      "power": 1.0,
+      "tau_mph": 2.0,
+      "trips_per_driver": 20,
+      "warned_passes_expected": 2992
+    },
+    {
+      "closed_form_power": 0.7496323054278246,
+      "drivers": 5,
+      "mean_interval_width_mph": 4.606201364526022,
+      "power": 0.75,
+      "tau_mph": 3.0,
+      "trips_per_driver": 10,
+      "warned_passes_expected": 249
+    },
+    {
+      "closed_form_power": 0.8615896713671632,
+      "drivers": 5,
+      "mean_interval_width_mph": 3.9071811432563304,
+      "power": 0.775,
+      "tau_mph": 3.0,
+      "trips_per_driver": 20,
+      "warned_passes_expected": 499
+    },
+    {
+      "closed_form_power": 0.9955847410588061,
+      "drivers": 10,
+      "mean_interval_width_mph": 2.7540589770398003,
+      "power": 0.975,
+      "tau_mph": 3.0,
+      "trips_per_driver": 10,
+      "warned_passes_expected": 499
+    },
+    {
+      "closed_form_power": 0.9993166113570735,
+      "drivers": 10,
+      "mean_interval_width_mph": 2.4221607577043343,
+      "power": 0.995,
+      "tau_mph": 3.0,
+      "trips_per_driver": 20,
+      "warned_passes_expected": 997
+    },
+    {
+      "closed_form_power": 0.9999992375095863,
+      "drivers": 20,
+      "mean_interval_width_mph": 1.8800046167535487,
+      "power": 1.0,
+      "tau_mph": 3.0,
+      "trips_per_driver": 10,
+      "warned_passes_expected": 997
+    },
+    {
+      "closed_form_power": 0.9999999911891149,
+      "drivers": 20,
+      "mean_interval_width_mph": 1.6312886770715123,
+      "power": 1.0,
+      "tau_mph": 3.0,
+      "trips_per_driver": 20,
+      "warned_passes_expected": 1994
+    },
+    {
+      "closed_form_power": 0.9999999999259186,
+      "drivers": 30,
+      "mean_interval_width_mph": 1.52212921137391,
+      "power": 1.0,
+      "tau_mph": 3.0,
+      "trips_per_driver": 10,
+      "warned_passes_expected": 1496
+    },
+    {
+      "closed_form_power": 0.9999999999999408,
+      "drivers": 30,
+      "mean_interval_width_mph": 1.3257417919772825,
+      "power": 1.0,
+      "tau_mph": 3.0,
+      "trips_per_driver": 20,
+      "warned_passes_expected": 2992
+    }
+  ],
+  "command": "python3 tools/study/power_analysis.py --sims 200",
+  "intra_trip_correlation": 0.06573543937695761,
+  "passes_per_trip_warned": 4.818421052631579,
+  "residual_sd_mph": 3.9036569397937515,
+  "seconds": 215.2,
+  "sims_per_cell": 200,
+  "synthetic": true
+}

@@ -1,0 +1,88 @@
+{
+ "state": "KS",
+ "name": "Kansas",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "KDOT LRS event: Road Surface (Surface Type, all systems)",
+  "publisher": "Kansas Department of Transportation (KDOT)",
+  "landing_url": "https://kanplan.ksdot.gov/arcgis_web_adaptor/rest/services/Transportation/Road_Surface/FeatureServer",
+  "endpoint_url": "https://kanplan.ksdot.gov/arcgis_web_adaptor/rest/services/Transportation/Road_Surface/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (polyline LRS events with geometry, EPSG 6923, US feet)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly) plus groupByFieldsForStatistics on HPMSSurfaceType"
+  },
+  "license": {
+   "stated": false,
+   "text": "No license. Service copyrightText is only 'Kansas Department of Transportation'; the AGOL item (9549b9f7dd3b43e3a3c5aeefe1199648) has empty licenseInfo and the layer metadata has no use constraints.",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/9549b9f7dd3b43e3a3c5aeefe1199648?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 126,516 features, so about 64 requests.",
+  "feature_count": 126516,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Summed Shape__Length is about 749.5 million US ft (~142,000 mi), matching Kansas's ~142,000 public-road miles; 523.6 million ft (~99,000 mi) is UPG unpaved gravel, which only the county/township system can supply. The state-system-only counterpart (Transportation/Surface_Type, 'State highway surface types') has just 14,660 events."
+  },
+  "vertex_density": {
+   "median_spacing_m": 19.1,
+   "vertices_per_km": 13,
+   "sample_km": 325.6,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "HPMSSurfaceType",
+   "values": "Coded HPMS-style domain: BIT bituminous 71,332 events (~30,400 mi); UPG unpaved gravel 40,544 (~99,200 mi); ACA AC over AC 8,720; ACJ AC over JCP 3,714; JPC 1,522; JRC 412; O other 83; UPE unpaved earth 78; CRC 48; BPC 46; AC 6; UNP unpaved 6; null 5. Unpaved = UPG, UPE, UNP."
+  },
+  "fields": {
+   "name": null,
+   "class": null,
+   "speed_limit": null,
+   "oneway": null,
+   "other": "RouteID, FromMeasure, ToMeasure, HPMS base/thickness/year fields, LRSFromDate/LRSToDate; names come from Kansas_Crash_Data_System_Roads (StreetName by RouteId), speed from Transportation/Speed_Limits"
+  },
+  "updated": "max LastEditedDate 2026-11-25 (epoch 1795641627000)."
+ },
+ "fallback": {
+  "name": "Kansas NG911 Road Centerlines (DASC) + HPMS 2024 + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "HPMS is public domain but has ~0% surface on Kansas local miles; the NG911 layer adds current names/addresses and has a SURFACE field."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "kanplan.ksdot.gov Transportation folder (86 services: no curve/geometrics layer; Curb, Shoulder, Speed_Limits, Pavement_* only); ArcGIS Online 'owner:KanDOT curve' (0 hits). wfs.ksdot.org Transportation folder did not return JSON on 2026-11-29."
+ },
+ "recommendation": "Use the KDOT Road_Surface LRS events (all public roads, HPMSSurfaceType incl. ~99k mi gravel) as primary, joining street names by RouteId from Kansas_Crash_Data_System_Roads; NG911 centerlines/HPMS/OSM for gap fill.",
+ "extra_sources": [
+  {
+   "name": "KDOT Kansas Crash Data System Roads",
+   "url": "https://kanplan.ksdot.gov/arcgis_web_adaptor/rest/services/Transportation/Kansas_Crash_Data_System_Roads/FeatureServer/0",
+   "http_status": 200,
+   "note": "168,153 features; 'newest available road geometry and primary road names for every known, public road in Kansas' (RouteId, measures, StreetName); no surface."
+  },
+  {
+   "name": "Kansas NG911 Road Centerlines (DASC, AGOL a922f0fa907845a19c4e664055347c61)",
+   "url": "https://services6.arcgis.com/7XhimSpf8B7lHIMy/arcgis/rest/services/RoadCenterline_NG911_GCS/FeatureServer/0",
+   "http_status": 200,
+   "note": "392,663 features, quarterly; NG911 schema incl. SURFACE, RDCLASS, SPDLIMIT, ONEWAY, LRSKEY; licenseInfo is an as-is warranty disclaimer only; some PSAPs withhold data (gaps)."
+  },
+  {
+   "name": "KDOT Surface Type - State System",
+   "url": "https://kanplan.ksdot.gov/arcgis_web_adaptor/rest/services/Transportation/Surface_Type/FeatureServer/0",
+   "http_status": 200,
+   "note": "14,660 events, state highways only."
+  },
+  {
+   "name": "Kansas ORKA Roads (services.kansasgis.org KS_ORKA_Extras/17)",
+   "url": "https://services.kansasgis.org/arcgis/rest/services/ORKA/KS_ORKA_Extras/MapServer/17",
+   "http_status": 200,
+   "note": "NG911-schema roads with SURFACE; query returned 400 'Requested operation is not supported'."
+  }
+ ],
+ "notes": "Surface layer carries geometry, so it can be used directly; segments split at measure breaks. Shape__Length is in US survey feet (EPSG 6923). No license stated by KDOT."
+}

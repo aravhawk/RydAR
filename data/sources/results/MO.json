@@ -1,0 +1,548 @@
+{
+ "state": "MO",
+ "build": {
+  "state": "MO",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 596104,
+    "filled": 28717
+   },
+   "surface_from_hpms_tags": {
+    "unknown_before": 671783,
+    "filled": 87358
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 524266,
+    "filled": 0
+   },
+   "surface_by_class": {
+    "paved_by_class": 354
+   }
+  },
+  "primary_features": 873548,
+  "primary_duplicates_dropped": 39,
+  "primary_km": 219875.6,
+  "surface_pct_km_primary": {
+   "paved": 22.7,
+   "unpaved": 0.0,
+   "unknown": 77.29
+  },
+  "hpms_local_share": 0.695,
+  "osm_features": 417318,
+  "tiger_features": 486513,
+  "conflation": [
+   {
+    "layer": "osm",
+    "km_in": 275072.0,
+    "km_dense": 27066.6,
+    "km_kept": 256347.96999999997,
+    "km_covered": 18643.79,
+    "km_slivers_dropped": 960.7,
+    "union_covers_pct": 99.97
+   },
+   {
+    "layer": "hpms",
+    "km_in": 219875.6,
+    "km_dense": 2367.5,
+    "km_kept": 5513.88,
+    "km_covered": 213066.59,
+    "km_slivers_dropped": 1299.37,
+    "union_covers_pct": 99.41
+   },
+   {
+    "layer": "tiger",
+    "km_in": 340802.7,
+    "km_dense": 50607.3,
+    "km_kept": 61169.81,
+    "km_covered": 277963.42,
+    "km_slivers_dropped": 1710.98,
+    "union_covers_pct": 99.51
+   }
+  ],
+  "layer_order": {
+   "vertices_per_km": {
+    "osm": 21.76,
+    "hpms": 14.21
+   },
+   "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+  },
+  "surface_pct_km_final": {
+   "paved": 24.14,
+   "unpaved": 13.03,
+   "unknown": 62.82
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Mon, 30 Nov 2026 01:02:43 GMT",
+  "extract_sha256": "d38245b62f6a62dd47f6e1b0653d1011ac1abd90f9ea43f9816ca07d81d1af8b",
+  "download_s": 546.0,
+  "ways": 749808,
+  "way_km": 323031.6534530208,
+  "vertices": 8647508,
+  "vertices_per_km": 26.77,
+  "t_read_s": 548.5,
+  "curves_detected": 515601,
+  "curves_dropped_other_state_or_offshore": 1995,
+  "curves": 513606,
+  "curves_clean": 247092,
+  "records_bytes": 340746240,
+  "t_total_s": 722.9,
+  "t_detect_and_write_s": 174.4,
+  "curves_by_source": {
+   "hpms": {
+    "curves": 7710,
+    "warnable": 891
+   },
+   "osm": {
+    "curves": 305706,
+    "warnable": 135828
+   },
+   "tiger": {
+    "curves": 200190,
+    "warnable": 77554
+   }
+  },
+  "curves_warnable": 214273,
+  "peak_rss_mib": 5373.0
+ },
+ "flags": {
+  "warnable": 214273,
+  "warnable_by_source": {
+   "hpms": {
+    "curves": 7710,
+    "warnable": 891
+   },
+   "osm": {
+    "curves": 305706,
+    "warnable": 135828
+   },
+   "tiger": {
+    "curves": 200190,
+    "warnable": 77554
+   }
+  },
+  "curves": 513606,
+  "closed_loop": 25190,
+  "sparse_vertices": 229309,
+  "lt50ft": 43071,
+  "ramp_like": 3309,
+  "private_class": 66769,
+  "surface_known_share_pct": 19.39,
+  "single_source_warnable": 5426
+ },
+ "pack": null,
+ "validation": {
+  "state": "MO",
+  "union_vs_single_source": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "single",
+   "b": "union",
+   "surface_known_share_a_pct": 28.48,
+   "surface_known_share_b_pct": 19.39,
+   "app_eligible_both": {
+    "single_curves": 5426,
+    "union_curves": 214273,
+    "single_recalled_by_union_pct": 46.15,
+    "union_confirmed_by_single_pct": 1.18,
+    "radius_agreement": {
+     "pairs": 2504,
+     "median_abs_diff_ft": 7.43,
+     "median_abs_diff_pct": 7.41,
+     "within_10pct": 59.15,
+     "within_20pct": 82.99,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 555,
+     "agree_pct": 99.82
+    }
+   },
+   "seconds": 17.3
+  },
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 28.15,
+   "surface_known_share_b_pct": 19.39,
+   "app_eligible_both": {
+    "osm_curves": 150083,
+    "union_curves": 214273,
+    "osm_recalled_by_union_pct": 92.8,
+    "union_confirmed_by_osm_pct": 65.21,
+    "radius_agreement": {
+     "pairs": 139274,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 97.77,
+     "within_20pct": 98.88,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 35246,
+     "agree_pct": 99.93
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 150083,
+    "union_curves": 513606,
+    "osm_recalled_by_union_pct": 95.08,
+    "union_confirmed_by_osm_pct": 27.97,
+    "radius_agreement": {
+     "pairs": 142698,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 97.16,
+     "within_20pct": 98.49,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 36474,
+     "agree_pct": 99.93
+    }
+   },
+   "seconds": 74.8
+  },
+  "osm_curves_total": 351552
+ },
+ "single_source": {
+  "state": "MO",
+  "build": {
+   "state": "MO",
+   "primary": "hpms",
+   "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 432788,
+     "filled": 96420
+    },
+    "surface_by_class": {
+     "paved_by_class": 4278
+    },
+    "gap_geometry_decision": "auto: hpms local share 0.695 >= 0.25"
+   },
+   "primary_features": 873548,
+   "primary_duplicates_dropped": 39,
+   "primary_km": 219875.6,
+   "surface_pct_km_primary": {
+    "paved": 22.7,
+    "unpaved": 0.0,
+    "unknown": 77.29
+   },
+   "osm_km": 275068.6,
+   "hpms_local_share": 0.695,
+   "surface_pct_km_final": {
+    "paved": 34.71,
+    "unpaved": 10.6,
+    "unknown": 54.69
+   },
+   "sources": [
+    {
+     "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+     "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+     "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+     "license_class": "pd",
+     "role": "geometry"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "allowed",
+   "extract_last_modified": "Sun, 29 Nov 2026 14:25:59 GMT",
+   "extract_sha256": "c18ca16d0f26517dcf756b8a7a7eb23efbefcaaeb0b0eab1ff2cd186cf3ef0f9",
+   "download_s": 58.8,
+   "ways": 873548,
+   "way_km": 219875.58000505823,
+   "vertices": 3123445,
+   "vertices_per_km": 14.21,
+   "t_read_s": 61.0,
+   "curves_detected": 189798,
+   "curves_dropped_other_state_or_offshore": 11,
+   "curves": 189787,
+   "curves_clean": 5459,
+   "records_bytes": 125775872,
+   "t_total_s": 130.4,
+   "t_detect_and_write_s": 69.4
+  },
+  "pack": {
+   "code": "MO",
+   "format": "rydc",
+   "curves": 5426,
+   "build_stats": {
+    "records_in": 189787,
+    "records_kept": 5426,
+    "dropped_unwarnable": 184361,
+    "tiles": 3561,
+    "names": 3871,
+    "groups": 115,
+    "radius_signature_not_preservable": 0,
+    "bytes_total": 260698,
+    "bytes_header": 64,
+    "bytes_groups": 3875,
+    "bytes_names": 45266,
+    "bytes_dir": 25330,
+    "bytes_tiles": 186163,
+    "fit_err_over_tol": 0
+   },
+   "bytes": 260698,
+   "sha256": "c809606db7a76d8e514fd59fdc3266e8b4cfb9ec30988de96812243c679cde23",
+   "extract_sha256": "c18ca16d0f26517dcf756b8a7a7eb23efbefcaaeb0b0eab1ff2cd186cf3ef0f9",
+   "extract_last_modified": "Sun, 29 Nov 2026 14:25:59 GMT",
+   "records_curves": 189787,
+   "pack_seconds": 65.6
+  },
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "hpms",
+   "b": "osm",
+   "surface_known_share_a_pct": 28.48,
+   "surface_known_share_b_pct": 28.13,
+   "app_eligible_both": {
+    "hpms_curves": 5459,
+    "osm_curves": 150077,
+    "hpms_recalled_by_osm_pct": 46.58,
+    "osm_confirmed_by_hpms_pct": 1.68,
+    "radius_agreement": {
+     "pairs": 2543,
+     "median_abs_diff_ft": 10.11,
+     "median_abs_diff_pct": 9.24,
+     "within_10pct": 53.01,
+     "within_20pct": 79.83,
+     "median_ratio_b_over_a": 1.0114
+    },
+    "surface_agreement_known_both": {
+     "pairs": 613,
+     "agree_pct": 99.84
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "hpms_curves": 5459,
+    "osm_curves": 351535,
+    "hpms_recalled_by_osm_pct": 74.94,
+    "osm_confirmed_by_hpms_pct": 1.15,
+    "radius_agreement": {
+     "pairs": 4091,
+     "median_abs_diff_ft": 11.56,
+     "median_abs_diff_pct": 10.66,
+     "within_10pct": 47.91,
+     "within_20pct": 73.89,
+     "median_ratio_b_over_a": 1.0004
+    },
+    "surface_agreement_known_both": {
+     "pairs": 1162,
+     "agree_pct": 99.83
+    }
+   },
+   "seconds": 14.3,
+   "state": "MO",
+   "osm_curves_total": 351535
+  },
+  "osm_baseline": {
+   "state": "MO",
+   "source": "osm",
+   "extract": "missouri-latest.osm.pbf",
+   "extract_bytes": 201549532,
+   "extract_sha256": "7bfc0580ad38c73d605a6ce5c2536650ac5402aeb4a65270e4e5bda11a33b406",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:03:25 GMT",
+   "ways": 417346,
+   "way_km": 275068.6295031241,
+   "vertices": 5985073,
+   "vertices_per_km": 21.76,
+   "t_read_s": 52.9,
+   "curves_detected": 353553,
+   "curves_dropped_other_state_or_offshore": 2018,
+   "curves": 351535,
+   "curves_clean": 150077,
+   "records_bytes": 235741184,
+   "t_total_s": 158.2,
+   "t_detect_and_write_s": 105.3
+  },
+  "stages": {
+   "osm": {
+    "seconds": 159.5,
+    "finished": "2026-11-29T14:25:00Z"
+   },
+   "build": {
+    "seconds": 132.2,
+    "finished": "2026-11-29T14:27:12Z"
+   },
+   "validate": {
+    "seconds": 14.5,
+    "finished": "2026-11-29T14:27:27Z"
+   }
+  },
+  "curve_inventory": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "ours",
+   "b": "inventory",
+   "surface_known_share_a_pct": 28.48,
+   "surface_known_share_b_pct": 0.0,
+   "app_eligible_both": {
+    "ours_curves": 5459,
+    "inventory_curves": 328071,
+    "ours_recalled_by_inventory_pct": 85.58,
+    "inventory_confirmed_by_ours_pct": 2.58,
+    "radius_agreement": {
+     "pairs": 4672,
+     "median_abs_diff_ft": 74.61,
+     "median_abs_diff_pct": 62.48,
+     "within_10pct": 11.09,
+     "within_20pct": 20.59,
+     "median_ratio_b_over_a": 1.6245
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   },
+   "seconds": 13.0,
+   "state": "MO",
+   "inventory": "MoDOT automated horizontal curve inventory (radius assumed feet)",
+   "inventory_url": "https://mapping.modot.org/arcgis/rest/services/BusinessInt/SDZCrashToolV2/MapServer/8",
+   "inventory_curves_under_600ft": 332328,
+   "seconds_total": 129.2
+  }
+ },
+ "stages": {
+  "osm": {
+   "seconds": 159.5,
+   "finished": "2026-11-29T14:25:00Z"
+  },
+  "build": {
+   "seconds": 726.4,
+   "finished": "2026-11-30T01:05:43Z"
+  },
+  "validate": {
+   "seconds": 92.9,
+   "finished": "2026-11-30T03:02:36Z"
+  }
+ },
+ "curve_inventory": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "ours",
+  "b": "inventory",
+  "surface_known_share_a_pct": 19.39,
+  "surface_known_share_b_pct": 0.0,
+  "app_eligible_both": {
+   "ours_curves": 214273,
+   "inventory_curves": 328071,
+   "ours_recalled_by_inventory_pct": 39.16,
+   "inventory_confirmed_by_ours_pct": 40.92,
+   "radius_agreement": {
+    "pairs": 83899,
+    "median_abs_diff_ft": 104.93,
+    "median_abs_diff_pct": 64.21,
+    "within_10pct": 8.47,
+    "within_20pct": 16.88,
+    "median_ratio_b_over_a": 1.641
+   },
+   "surface_agreement_known_both": {
+    "pairs": 0,
+    "agree_pct": null
+   }
+  },
+  "seconds": 48.6,
+  "by_source": {
+   "osm": {
+    "ours_curves": 135828,
+    "inventory_curves": 328071,
+    "ours_recalled_by_inventory_pct": 46.26,
+    "inventory_confirmed_by_ours_pct": 31.12,
+    "radius_agreement": {
+     "pairs": 62830,
+     "median_abs_diff_ft": 105.08,
+     "median_abs_diff_pct": 64.4,
+     "within_10pct": 8.25,
+     "within_20pct": 16.64,
+     "median_ratio_b_over_a": 1.6433
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   },
+   "tiger": {
+    "ours_curves": 77554,
+    "inventory_curves": 328071,
+    "ours_recalled_by_inventory_pct": 26.15,
+    "inventory_confirmed_by_ours_pct": 9.36,
+    "radius_agreement": {
+     "pairs": 20277,
+     "median_abs_diff_ft": 105.13,
+     "median_abs_diff_pct": 63.58,
+     "within_10pct": 9.17,
+     "within_20pct": 17.71,
+     "median_ratio_b_over_a": 1.6346
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   },
+   "hpms": {
+    "ours_curves": 891,
+    "inventory_curves": 328071,
+    "ours_recalled_by_inventory_pct": 88.89,
+    "inventory_confirmed_by_ours_pct": 0.42,
+    "radius_agreement": {
+     "pairs": 792,
+     "median_abs_diff_ft": 87.17,
+     "median_abs_diff_pct": 63.63,
+     "within_10pct": 8.71,
+     "within_20pct": 15.03,
+     "median_ratio_b_over_a": 1.6363
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   }
+  },
+  "state": "MO",
+  "inventory": "MoDOT automated horizontal curve inventory (radius assumed feet)",
+  "inventory_url": "https://mapping.modot.org/arcgis/rest/services/BusinessInt/SDZCrashToolV2/MapServer/8",
+  "inventory_curves_under_600ft": 332328,
+  "seconds_total": 235.4
+ }
+}

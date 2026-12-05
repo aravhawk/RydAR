@@ -38,10 +38,17 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
     private let sessionQueue = DispatchQueue(label: "rydar.audio-session", qos: .userInitiated)
     private var holding = false
     private var voice: AVSpeechSynthesisVoice?
+    private let audio: AlertAudioSession
+    private let center: NotificationCenter
+    private var observers: [NSObjectProtocol] = []
+    /// The last line handed to the synthesizer, for the fallback if a call or Siri cuts it off.
+    private var lastLine: String?
     /// Incremented on release so an in-flight activation cannot speak after the trip ends.
     private var playbackGeneration = 0
 
-    override init() {
+    init(audio: AlertAudioSession = AlertAudioSession(), center: NotificationCenter = .default) {
+        self.audio = audio
+        self.center = center
         super.init()
         synthesizer.delegate = self
     }
@@ -57,7 +64,11 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
                 self.voice = best
             }
         }
+        observeAudioSession()
         activateSession(alert: false, then: {})
+        if let notice = audio.volumeNotice() {
+            AudioNotice.post(line: nil, reason: notice, center: center)
+        }
     }
 
     func prepareHaptics() {
@@ -71,6 +82,7 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
     func releaseAfterTrip() {
         playbackGeneration += 1
         holding = false
+        stopObservingAudioSession()
         haptic.stop()
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
@@ -78,31 +90,22 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
         releaseSession()
     }
 
-    func activateSession(alert: Bool = true) throws {
-        let session = AVAudioSession.sharedInstance()
-        try session.setCategory(Self.category, mode: Self.mode, options: alert ? Self.options : Self.idleOptions)
-        try session.setAllowHapticsAndSystemSoundsDuringRecording(true)
-        try session.setActive(true)
-    }
-
     func speakWarning(_ line: String) throws {
         let generation = playbackGeneration
         let spoken = line
+        lastLine = line
         let knownVoice = voice
         let delay = CurveHapticTiming.speechDelayForCurrentApp()
         sessionQueue.async { [weak self] in
             guard let self else { return }
-            let voice = knownVoice ?? Self.resolvedVoice()
-            do {
-                try self.activateSession(alert: true)
-            } catch {
-                Thread.sleep(forTimeInterval: 0.4)
-                do {
-                    try self.activateSession(alert: true)
-                } catch {
-                    return
+            guard self.audio.activate(alert: true) else {
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, generation == self.playbackGeneration else { return }
+                    self.fallBackFromAudio(line: spoken, reason: String(localized: "Audio unavailable."))
                 }
+                return
             }
+            let voice = knownVoice ?? Self.resolvedVoice()
             DispatchQueue.main.async { [weak self] in
                 guard let self, generation == self.playbackGeneration else { return }
                 self.voice = voice
@@ -116,8 +119,8 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
         }
     }
 
-    /// Warning text is English. Prefer the user's English locale, or US English
-    /// when the device uses another language.
+    /// Warning text is English or Spanish. Prefer the user's own locale in those languages,
+    /// or US English when the device uses another language.
     static func resolvedVoice(
         languageCode: String = AVSpeechSynthesisVoice.currentLanguageCode()
     ) -> AVSpeechSynthesisVoice? {
@@ -149,7 +152,7 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
         let generation = playbackGeneration
         sessionQueue.async { [weak self] in
             guard let self, generation == self.playbackGeneration else { return }
-            try? self.activateSession(alert: false)
+            self.audio.activate(alert: false)
         }
     }
 
@@ -157,33 +160,69 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
     private func activateSession(alert: Bool, then completion: @escaping () -> Void) {
         sessionQueue.async { [weak self] in
             guard let self else { return }
-            do {
-                try self.activateSession(alert: alert)
-            } catch {
-                // A call or another app can hold the session for a moment. Try once more.
-                Thread.sleep(forTimeInterval: 0.4)
-                do {
-                    try self.activateSession(alert: alert)
-                } catch {
-                    return
+            guard self.audio.activate(alert: alert) else {
+                DispatchQueue.main.async { [weak self] in
+                    self?.fallBackFromAudio(line: nil, reason: String(localized: "Audio unavailable. Warnings will vibrate and show on screen."))
                 }
+                return
             }
             DispatchQueue.main.async(execute: completion)
         }
     }
 
     private func releaseSession() {
-        sessionQueue.async {
-            try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        sessionQueue.async { [audio] in
+            audio.deactivate()
+        }
+    }
+
+    /// The alert could not be heard. The two taps already played. Add a third vibration and a banner with the words.
+    private func fallBackFromAudio(line: String?, reason: String) {
+        if line != nil { haptic.play() }
+        AudioNotice.post(line: line, reason: reason, center: center)
+    }
+
+    private func observeAudioSession() {
+        guard observers.isEmpty else { return }
+        observers = [AVAudioSession.interruptionNotification, AVAudioSession.routeChangeNotification].map { name in
+            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
+                guard let event = AudioSessionEvent(notification) else { return }
+                self?.handle(event)
+            }
+        }
+    }
+
+    private func stopObservingAudioSession() {
+        observers.forEach(center.removeObserver)
+        observers = []
+    }
+
+    func handle(_ event: AudioSessionEvent) {
+        let recovery = AudioRecovery.after(event, holding: holding, speaking: synthesizer.isSpeaking)
+        if recovery.alertLost {
+            fallBackFromAudio(line: lastLine, reason: String(localized: "Audio interrupted."))
+        }
+        guard recovery.reactivate else { return }
+        let generation = playbackGeneration
+        sessionQueue.async { [weak self] in
+            guard let self, generation == self.playbackGeneration else { return }
+            if !self.audio.activate(alert: false) {
+                DispatchQueue.main.async { [weak self] in
+                    self?.fallBackFromAudio(line: nil, reason: String(localized: "Audio unavailable. Warnings will vibrate and show on screen."))
+                }
+            }
         }
     }
 }
 
 enum SpeechVoicePicker {
+    /// The warning text is English or Spanish. A device in either language keeps its own regional voice.
+    /// Any other language hears English, since there is no translated warning to read.
     static func warningLanguage(for languageCode: String) -> String {
         let normalized = languageCode.replacingOccurrences(of: "_", with: "-")
         let family = normalized.split(separator: "-").first?.lowercased()
-        return family == "en" ? normalized : "en-US"
+        if family == "en" || family == "es" { return normalized }
+        return "en-US"
     }
 
     static func rank(_ quality: AVSpeechSynthesisVoiceQuality) -> Int {

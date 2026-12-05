@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>RydAR road labeling</title>
+<style>
+ body{margin:0;font:14px -apple-system,system-ui,sans-serif;background:#111;color:#eee;display:flex;height:100vh}
+ #main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+ #stage{position:relative;max-width:100%;max-height:80vh}
+ #stage img{max-width:100%;max-height:80vh;display:block}
+ #crop{position:absolute;left:25%;top:55%;width:50%;height:45%;border:2px dashed #4cf;box-sizing:border-box;pointer-events:none}
+ #side{width:340px;background:#1b1b1b;padding:14px;overflow:auto;box-sizing:border-box}
+ h3{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#9ab}
+ .row{display:flex;flex-wrap:wrap;gap:6px}
+ .opt{padding:5px 9px;border:1px solid #444;border-radius:6px;background:#222}
+ .opt.on{background:#2a7;border-color:#2a7;color:#fff}
+ .opt.pre{background:#a82;border-color:#a82;color:#fff}
+ kbd{background:#333;border-radius:3px;padding:0 4px;margin-right:4px;font-size:12px}
+ #bar{height:6px;background:#333;width:100%}#fill{height:100%;background:#2a7;width:0}
+ #msg{height:20px;color:#fb4}#meta{color:#889;font-size:12px;margin:4px 0}
+</style></head><body>
+<div id="main"><div id="bar"><div id="fill"></div></div>
+ <div id="stage"><img id="img" alt="frame"><div id="crop" title="The phone's lower-center crop"></div></div>
+ <div id="meta"></div><div id="msg"></div></div>
+<div id="side">
+ <div id="prog"></div>
+ <h3>Material</h3><div class="row" id="material"></div>
+ <h3>Friction appearance</h3><div class="row" id="friction"></div>
+ <h3>Unevenness</h3><div class="row" id="uneven"></div>
+ <h3>Conditions (for the per-condition report)</h3>
+ <div class="row" id="ctx"></div>
+ <h3>Keys</h3>
+ <div style="line-height:1.9">
+ <kbd>1</kbd>paved <kbd>2</kbd>unpaved <kbd>3</kbd>cant_tell<br>
+ <kbd>q</kbd>dry <kbd>w</kbd>wet <kbd>e</kbd>water <kbd>r</kbd>snow_ice <kbd>t</kbd>cant_tell<br>
+ <kbd>a</kbd>smooth <kbd>s</kbd>slight <kbd>d</kbd>severe <kbd>f</kbd>cant_tell<br>
+ Press a set key again to clear the head (it is then masked: unknown, not cant_tell).<br>
+ <kbd>l</kbd>lighting <kbd>k</kbd>weather <kbd>c</kbd>camera <kbd>o</kbd>road type (cycle)<br>
+ <kbd>Enter</kbd>save, next <kbd>Backspace</kbd>back <kbd>x</kbd>skip frame <kbd>z</kbd>clear all<br>
+ <kbd>n</kbd>next unlabeled <kbd>E</kbd>export labels.csv<br>
+ Orange buttons are copied from the previous frame. Check them, then press Enter to confirm.
+ </div></div>
+<script>
+const KEYS={'1':['material','paved'],'2':['material','unpaved'],'3':['material','cant_tell'],
+ q:['friction','dry'],w:['friction','wet'],e:['friction','water'],r:['friction','snow_ice'],t:['friction','cant_tell'],
+ a:['uneven','smooth'],s:['uneven','slight'],d:['uneven','severe'],f:['uneven','cant_tell']};
+const CYCLE={l:'lighting',k:'weather',c:'camera',o:'road'};
+let S,i=0,cur={},prefilled=false,last={};
+const $=id=>document.getElementById(id);
+async function load(){S=await (await fetch('/api/state')).json();
+ const first=S.frames.findIndex(f=>!S.labels[f.image]);i=first<0?0:first;
+ last=Object.assign({camera:S.defaults.camera},{});show();}
+function show(){const f=S.frames[i];$('img').src='/img/'+encodeURI(f.image);
+ const saved=S.labels[f.image];
+ if(saved){cur=Object.assign({},saved);prefilled=false}
+ else{cur=Object.assign({},last,{skip:false,note:''});prefilled=true}
+ $('meta').textContent=(i+1)+' / '+S.frames.length+'  '+f.image+(f.t_sec?'  t='+f.t_sec+'s':'')+(f.lat?'  '+f.lat+','+f.lon:'');
+ draw();}
+function draw(){
+ for(const h of ['material','friction','uneven']){
+  $(h).innerHTML=S.heads[h].map(c=>'<span class="opt '+(cur[h]===c?(prefilled?'pre':'on'):'')+'">'+c+'</span>').join('');}
+ $('ctx').innerHTML=Object.keys(S.context).map(k=>'<span class="opt '+(cur[k]?'on':'')+'">'+k+': '+(cur[k]||'-')+'</span>').join('');
+ const done=Object.values(S.labels).filter(x=>!x.skip).length,skipped=Object.values(S.labels).filter(x=>x.skip).length;
+ $('prog').textContent=done+' labeled, '+skipped+' skipped, '+(S.frames.length-done-skipped)+' left';
+ $('fill').style.width=(100*(done+skipped)/S.frames.length)+'%';}
+async function save(skip){
+ const f=S.frames[i];const body=Object.assign({},cur,{image:f.image,skip:!!skip});
+ const r=await fetch('/api/label',{method:'POST',body:JSON.stringify(body)});
+ const j=await r.json();if(!r.ok){$('msg').textContent=j.error;return false}
+ S.labels[f.image]=j.saved;
+ if(!skip){last=Object.assign({},j.saved);}
+ $('msg').textContent='';return true;}
+async function go(d){if(i+d<0||i+d>=S.frames.length)return;i+=d;show();}
+document.addEventListener('keydown',async e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+ if(KEYS[k]){const [h,v]=KEYS[k];cur[h]=(cur[h]===v&&!prefilled)?'':v;prefilled=false;draw();}
+ else if(CYCLE[k]){const key=CYCLE[k],opts=['',...S.context[key]];cur[key]=opts[(opts.indexOf(cur[key]||'')+1)%opts.length];draw();}
+ else if(k==='Enter'||k===' '){e.preventDefault();if(await save(false))go(1);}
+ else if(k==='x'){if(await save(true))go(1);}
+ else if(k==='z'){for(const h of ['material','friction','uneven'])cur[h]='';prefilled=false;draw();}
+ else if(k==='Backspace'||k==='ArrowLeft'){e.preventDefault();go(-1);}
+ else if(k==='ArrowRight'){go(1);}
+ else if(k==='n'){const j=S.frames.findIndex((f,x)=>x>i&&!S.labels[f.image]);if(j>=0){i=j;show();}}
+ else if(k==='E'){const r=await (await fetch('/api/export',{method:'POST',body:'{}'})).json();$('msg').textContent='Wrote '+r.wrote;}
+});
+load();
+</script></body></html>

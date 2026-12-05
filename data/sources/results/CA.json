@@ -1,0 +1,311 @@
+{
+ "state": "CA",
+ "build": {
+  "state": "CA",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 1384555,
+    "filled": 124544
+   },
+   "surface_from_hpms_tags": {
+    "unknown_before": 1770768,
+    "filled": 159773
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 1209613,
+    "filled": 0
+   },
+   "surface_by_class": {
+    "paved_by_class": 5024
+   }
+  },
+  "primary_features": 958195,
+  "primary_duplicates_dropped": 98,
+  "primary_km": 290399.6,
+  "surface_pct_km_primary": {
+   "paved": 10.62,
+   "unpaved": 0.0,
+   "unknown": 89.38
+  },
+  "hpms_local_share": 0.632,
+  "osm_features": 1493957,
+  "tiger_county_vintage_exceptions": {},
+  "tiger_features": 973564,
+  "conflation": [
+   {
+    "layer": "osm",
+    "km_in": 649401.5,
+    "km_dense": 184792.5,
+    "km_kept": 565485.9,
+    "km_covered": 82317.01,
+    "km_slivers_dropped": 4275.72,
+    "union_covers_pct": 99.75
+   },
+   {
+    "layer": "hpms",
+    "km_in": 290399.6,
+    "km_dense": 66161.8,
+    "km_kept": 37474.75,
+    "km_covered": 250535.02,
+    "km_slivers_dropped": 2603.39,
+    "union_covers_pct": 99.18
+   },
+   {
+    "layer": "tiger",
+    "km_in": 643422.8,
+    "km_dense": 207571.8,
+    "km_kept": 154354.99,
+    "km_covered": 483288.75,
+    "km_slivers_dropped": 5781.16,
+    "union_covers_pct": 99.1
+   }
+  ],
+  "layer_order": {
+   "vertices_per_km": {
+    "osm": 32.61,
+    "hpms": 30.07
+   },
+   "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+  },
+  "surface_pct_km_final": {
+   "paved": 19.94,
+   "unpaved": 35.67,
+   "unknown": 44.4
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://data.transportation.gov/resource/42um-tgh5.json",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Mon, 30 Nov 2026 06:17:59 GMT",
+  "extract_sha256": "7978ced153eef59bdd925f6e44c34aedd87e0d52434d1e2082b493d478d21c32",
+  "download_s": 1759.1,
+  "ways": 1944727,
+  "way_km": 757315.6233735454,
+  "vertices": 27097101,
+  "vertices_per_km": 35.78,
+  "t_read_s": 1765.7,
+  "curves_detected": 2019845,
+  "curves_dropped_other_state_or_offshore": 5464,
+  "curves": 2014381,
+  "curves_clean": 1158553,
+  "records_bytes": 1346199552,
+  "t_total_s": 2206.0,
+  "t_detect_and_write_s": 440.3,
+  "curves_by_source": {
+   "hpms": {
+    "curves": 125756,
+    "warnable": 97945
+   },
+   "osm": {
+    "curves": 1446473,
+    "warnable": 794623
+   },
+   "tiger": {
+    "curves": 442152,
+    "warnable": 246859
+   }
+  },
+  "curves_warnable": 1139427,
+  "peak_rss_mib": 10520.3
+ },
+ "flags": {
+  "warnable": 1139427,
+  "warnable_by_source": {
+   "hpms": {
+    "curves": 125756,
+    "warnable": 97945
+   },
+   "osm": {
+    "curves": 1446473,
+    "warnable": 794623
+   },
+   "tiger": {
+    "curves": 442152,
+    "warnable": 246859
+   }
+  },
+  "curves": 2014381,
+  "closed_loop": 38435,
+  "sparse_vertices": 742405,
+  "lt50ft": 139459,
+  "ramp_like": 13188,
+  "private_class": 38433,
+  "surface_known_share_pct": 57.95,
+  "single_source_warnable": null
+ },
+ "pack": null,
+ "validation": {
+  "state": "CA",
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 72.21,
+   "surface_known_share_b_pct": 57.95,
+   "app_eligible_both": {
+    "osm_curves": 853595,
+    "union_curves": 1139427,
+    "osm_recalled_by_union_pct": 96.37,
+    "union_confirmed_by_osm_pct": 72.29,
+    "radius_agreement": {
+     "pairs": 822632,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 97.93,
+     "within_20pct": 98.98,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 578063,
+     "agree_pct": 99.96
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 853595,
+    "union_curves": 2014381,
+    "osm_recalled_by_union_pct": 97.65,
+    "union_confirmed_by_osm_pct": 41.58,
+    "radius_agreement": {
+     "pairs": 833496,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 97.6,
+     "within_20pct": 98.76,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 584778,
+     "agree_pct": 99.95
+    }
+   },
+   "seconds": 439.0
+  },
+  "osm_curves_total": 1672126
+ },
+ "single_source": {
+  "state": "CA",
+  "build": {
+   "state": "CA",
+   "primary": "hpms",
+   "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 604611,
+     "filled": 186981
+    },
+    "surface_by_class": {
+     "paved_by_class": 22495
+    },
+    "gap_geometry_decision": "auto: hpms local share 0.632 >= 0.25"
+   },
+   "primary_features": 958195,
+   "primary_duplicates_dropped": 98,
+   "primary_km": 290399.6,
+   "surface_pct_km_primary": {
+    "paved": 10.62,
+    "unpaved": 0.0,
+    "unknown": 89.38
+   },
+   "osm_km": 649399.8,
+   "hpms_local_share": 0.632,
+   "surface_pct_km_final": {
+    "paved": 42.4,
+    "unpaved": 6.81,
+    "unknown": 50.79
+   },
+   "sources": [
+    {
+     "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+     "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+     "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+     "license_class": "pd",
+     "role": "geometry"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "allowed",
+   "extract_last_modified": "Sun, 29 Nov 2026 18:12:11 GMT",
+   "extract_sha256": "3573545c18a4eb5f4e9b203138205b1a3f9a36dc8511b6116f1e9c88c97fdfd4",
+   "download_s": 122.1,
+   "ways": 958195,
+   "way_km": 290399.61341042665,
+   "vertices": 8732825,
+   "vertices_per_km": 30.07,
+   "t_read_s": 125.1,
+   "curves_detected": 499334,
+   "curves_dropped_other_state_or_offshore": 4,
+   "curves": 499330,
+   "curves_clean": 334173,
+   "records_bytes": 333758464,
+   "t_total_s": 236.8,
+   "t_detect_and_write_s": 111.7
+  },
+  "flags": {
+   "curves": 499330,
+   "closed_loop": 6231,
+   "sparse_vertices": 147610,
+   "lt50ft": 25083,
+   "ramp_like": 6393,
+   "private_class": 0
+  },
+  "pack": null,
+  "validation": null,
+  "osm_baseline": null,
+  "stages": {
+   "build": {
+    "seconds": 239.3,
+    "finished": "2026-11-29T18:14:08Z"
+   }
+  }
+ },
+ "stages": {
+  "build": {
+   "seconds": 2212.2,
+   "finished": "2026-11-30T06:25:31Z"
+  },
+  "validate": {
+   "seconds": 440.7,
+   "finished": "2026-11-30T06:32:52Z"
+  }
+ }
+}

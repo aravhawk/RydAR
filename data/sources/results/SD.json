@@ -1,0 +1,394 @@
+{
+ "state": "SD",
+ "build": {
+  "state": "SD",
+  "primary": "sddot_local_roads",
+  "license": "SDDOT: redistribution for commercial use permitted with citation",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 53326,
+    "filled": 1220
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 52106,
+    "filled": 0
+   }
+  },
+  "primary_features": 150584,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 133939.0,
+  "surface_pct_km_primary": {
+   "paved": 26.16,
+   "unpaved": 73.83,
+   "unknown": 0.0
+  },
+  "osm_features": 92066,
+  "tiger_county_vintage_exceptions": {},
+  "tiger_features": 89085,
+  "conflation": [
+   {
+    "layer": "official",
+    "km_in": 133939.0,
+    "km_dense": 2937.6,
+    "km_kept": 133939.01,
+    "km_covered": 0.0,
+    "km_slivers_dropped": 0.0,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "osm",
+    "km_in": 154870.9,
+    "km_dense": 5681.0,
+    "km_kept": 26907.089999999997,
+    "km_covered": 127829.29,
+    "km_slivers_dropped": 129.24,
+    "union_covers_pct": 99.91
+   },
+   {
+    "layer": "tiger",
+    "km_in": 172863.8,
+    "km_dense": 18016.9,
+    "km_kept": 12670.44,
+    "km_covered": 159922.44,
+    "km_slivers_dropped": 247.3,
+    "union_covers_pct": 99.84
+   }
+  ],
+  "layer_order": null,
+  "surface_pct_km_final": {
+   "paved": 20.66,
+   "unpaved": 67.36,
+   "unknown": 11.98
+  },
+  "sources": [
+   {
+    "name": "sddot_local_roads",
+    "url": "https://sdgis.sd.gov/dot/rest/services/TIM/DOT_Local_Roads_viewer/FeatureServer/0",
+    "license": "SDDOT: redistribution for commercial use permitted with citation",
+    "license_class": "cc-by-like",
+    "attribution": "South Dakota Department of Transportation",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Mon, 30 Nov 2026 07:37:31 GMT",
+  "extract_sha256": "bafa0bf7eda90a8ccf838ea932d5baad44af2305267fd9b310639c60665673e6",
+  "download_s": 159.1,
+  "ways": 209305,
+  "way_km": 173516.54301270575,
+  "vertices": 1763466,
+  "vertices_per_km": 10.16,
+  "t_read_s": 159.5,
+  "curves_detected": 101572,
+  "curves_dropped_other_state_or_offshore": 1363,
+  "curves": 100209,
+  "curves_clean": 35569,
+  "records_bytes": 66326528,
+  "t_total_s": 187.1,
+  "t_detect_and_write_s": 27.6,
+  "curves_by_source": {
+   "official": {
+    "curves": 38579,
+    "warnable": 16455
+   },
+   "osm": {
+    "curves": 39868,
+    "warnable": 10307
+   },
+   "tiger": {
+    "curves": 21762,
+    "warnable": 5818
+   }
+  },
+  "curves_warnable": 32580,
+  "peak_rss_mib": 941.5
+ },
+ "flags": {
+  "warnable": 32580,
+  "warnable_by_source": {
+   "official": {
+    "curves": 38579,
+    "warnable": 16455
+   },
+   "osm": {
+    "curves": 39868,
+    "warnable": 10307
+   },
+   "tiger": {
+    "curves": 21762,
+    "warnable": 5818
+   }
+  },
+  "curves": 100209,
+  "closed_loop": 2767,
+  "sparse_vertices": 61205,
+  "lt50ft": 4895,
+  "ramp_like": 27,
+  "private_class": 7751,
+  "surface_known_share_pct": 67.69,
+  "single_source_warnable": null
+ },
+ "pack": null,
+ "validation": {
+  "state": "SD",
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 63.85,
+   "surface_known_share_b_pct": 67.69,
+   "app_eligible_both": {
+    "osm_curves": 25825,
+    "union_curves": 32580,
+    "osm_recalled_by_union_pct": 65.21,
+    "union_confirmed_by_osm_pct": 51.52,
+    "radius_agreement": {
+     "pairs": 16840,
+     "median_abs_diff_ft": 0.1,
+     "median_abs_diff_pct": 0.08,
+     "within_10pct": 85.44,
+     "within_20pct": 93.95,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 10324,
+     "agree_pct": 99.59
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 25825,
+    "union_curves": 100209,
+    "osm_recalled_by_union_pct": 90.31,
+    "union_confirmed_by_osm_pct": 23.36,
+    "radius_agreement": {
+     "pairs": 23322,
+     "median_abs_diff_ft": 1.96,
+     "median_abs_diff_pct": 1.36,
+     "within_10pct": 79.08,
+     "within_20pct": 91.04,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 13979,
+     "agree_pct": 99.45
+    }
+   },
+   "seconds": 11.6
+  },
+  "osm_curves_total": 74441
+ },
+ "single_source": {
+  "state": "SD",
+  "build": {
+   "state": "SD",
+   "primary": "sddot_local_roads",
+   "license": "SDDOT: redistribution for commercial use permitted with citation",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 7,
+     "filled": 0
+    },
+    "gap_geometry_hpms": {
+     "ways_added": 194,
+     "km_added": 219.5
+    }
+   },
+   "primary_features": 150584,
+   "primary_km": 133939.0,
+   "surface_pct_km_primary": {
+    "paved": 26.16,
+    "unpaved": 73.83,
+    "unknown": 0.0
+   },
+   "osm_km": 154871.0,
+   "surface_pct_km_final": {
+    "paved": 26.14,
+    "unpaved": 73.86,
+    "unknown": 0.0
+   },
+   "sources": [
+    {
+     "name": "sddot_local_roads",
+     "url": "https://sdgis.sd.gov/dot/rest/services/TIM/DOT_Local_Roads_viewer/FeatureServer/0",
+     "license": "SDDOT: redistribution for commercial use permitted with citation",
+     "license_class": "cc-by-like",
+     "attribution": "South Dakota Department of Transportation",
+     "role": "geometry"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    },
+    {
+     "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+     "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+     "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+     "license_class": "pd",
+     "role": "gap_geometry"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "allowed",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:53:46 GMT",
+   "extract_sha256": "591381748809833f4a591174778aea6fe1a315d90310d5023ada83ee49152555",
+   "download_s": 117.9,
+   "ways": 150778,
+   "way_km": 134158.51189452052,
+   "vertices": 995839,
+   "vertices_per_km": 7.42,
+   "t_read_s": 118.3,
+   "curves_detected": 38766,
+   "curves_dropped_other_state_or_offshore": 25,
+   "curves": 38741,
+   "curves_clean": 16504,
+   "records_bytes": 26767360,
+   "t_total_s": 140.3,
+   "t_detect_and_write_s": 22.0
+  },
+  "pack": {
+   "code": "SD",
+   "format": "rydc",
+   "curves": 16499,
+   "build_stats": {
+    "records_in": 38741,
+    "records_kept": 16499,
+    "dropped_unwarnable": 22242,
+    "tiles": 5303,
+    "names": 5283,
+    "groups": 66,
+    "radius_signature_not_preservable": 0,
+    "bytes_total": 674876,
+    "bytes_header": 64,
+    "bytes_groups": 2216,
+    "bytes_names": 64677,
+    "bytes_dir": 30277,
+    "bytes_tiles": 577642,
+    "fit_err_over_tol": 0
+   },
+   "bytes": 674876,
+   "sha256": "f563b20f01f00a15370d13ec24f2928b8855ea485644efc03f8fb39ae6547bd0",
+   "extract_sha256": "591381748809833f4a591174778aea6fe1a315d90310d5023ada83ee49152555",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:53:46 GMT",
+   "records_curves": 38741,
+   "pack_seconds": 376.8
+  },
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "authoritative",
+   "b": "osm",
+   "surface_known_share_a_pct": 99.98,
+   "surface_known_share_b_pct": 63.85,
+   "app_eligible_both": {
+    "authoritative_curves": 16504,
+    "osm_curves": 25825,
+    "authoritative_recalled_by_osm_pct": 39.67,
+    "osm_confirmed_by_authoritative_pct": 25.6,
+    "radius_agreement": {
+     "pairs": 6547,
+     "median_abs_diff_ft": 9.55,
+     "median_abs_diff_pct": 6.43,
+     "within_10pct": 65.19,
+     "within_20pct": 86.83,
+     "median_ratio_b_over_a": 0.9946
+    },
+    "surface_agreement_known_both": {
+     "pairs": 3387,
+     "agree_pct": 98.79
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "authoritative_curves": 16504,
+    "osm_curves": 74442,
+    "authoritative_recalled_by_osm_pct": 73.03,
+    "osm_confirmed_by_authoritative_pct": 16.65,
+    "radius_agreement": {
+     "pairs": 12053,
+     "median_abs_diff_ft": 13.27,
+     "median_abs_diff_pct": 8.44,
+     "within_10pct": 56.11,
+     "within_20pct": 80.5,
+     "median_ratio_b_over_a": 0.9762
+    },
+    "surface_agreement_known_both": {
+     "pairs": 6442,
+     "agree_pct": 98.65
+    }
+   },
+   "seconds": 7.2,
+   "state": "SD",
+   "osm_curves_total": 74442
+  },
+  "osm_baseline": {
+   "state": "SD",
+   "source": "osm",
+   "extract": "south-dakota-latest.osm.pbf",
+   "extract_bytes": 50915575,
+   "extract_sha256": "a44bac2e2b334f905c4ec8e2012b1a0755257f4ddff1d4d9bda76d4e759b1188",
+   "extract_last_modified": "Sun, 29 Nov 2026 08:55:38 GMT",
+   "ways": 92067,
+   "way_km": 154871.0172795738,
+   "vertices": 1577010,
+   "vertices_per_km": 10.18,
+   "t_read_s": 31.8,
+   "curves_detected": 75832,
+   "curves_dropped_other_state_or_offshore": 1390,
+   "curves": 74442,
+   "curves_clean": 25825,
+   "records_bytes": 49385472,
+   "t_total_s": 57.7,
+   "t_detect_and_write_s": 25.9
+  },
+  "stages": {
+   "osm": {
+    "seconds": 58.1,
+    "finished": "2026-11-29T09:35:25Z"
+   },
+   "build": {
+    "seconds": 141.7,
+    "finished": "2026-11-29T09:54:09Z"
+   },
+   "validate": {
+    "seconds": 7.3,
+    "finished": "2026-11-29T09:54:17Z"
+   }
+  }
+ },
+ "stages": {
+  "build": {
+   "seconds": 187.8,
+   "finished": "2026-11-30T07:37:59Z"
+  },
+  "validate": {
+   "seconds": 36.0,
+   "finished": "2026-11-30T07:38:35Z"
+  }
+ }
+}

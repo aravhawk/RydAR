@@ -1,0 +1,76 @@
+{
+ "state": "DC",
+ "name": "District of Columbia",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "DDOT Roadway Block (street blocks on the DDOT LRS)",
+  "publisher": "District Department of Transportation (DDOT), published by DC GIS / Open Data DC (OCTO)",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=6fcba8618ae744949630da3ea12d90eb",
+  "endpoint_url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_WebMercator/MapServer/163",
+  "format": "ArcGIS MapServer layer (query enabled), Web Mercator",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly and groupByFieldsForStatistics, arcgis_probe.py"
+  },
+  "license": {
+   "stated": true,
+   "text": "\"This work is licensed under a Creative Commons Attribution 4.0 International License.\"",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/6fcba8618ae744949630da3ea12d90eb?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 13,833 features (7 requests). Open Data DC also offers CSV/GeoJSON/shapefile downloads of the item.",
+  "feature_count": 13833,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Item: 'street blocks ... Road types include streets.' All 13,833 records are ROADTYPE 1 Street; OWNERSHIP: DDOT 12,520, National Park Service 157, Architect of the Capitol 94, Other DC Agencies 123, Other Federal 106, military 457, Private 373. Ramps, alleys and service roads are in sibling layers (Roadway SubBlock 162)."
+  },
+  "vertex_density": {
+   "median_spacing_m": 5.3,
+   "vertices_per_km": 96.5,
+   "sample_km": 41.4,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "SURFACE_TYPE",
+   "values": "Integer without a published domain; values match HPMS surface codes: 0 8,054 (uncoded), 7 (AC overlay on JPCP) 3,526, 6 (AC overlay on AC) 1,602, 4 (JRCP) 375, null 276. No unpaved code; DC public streets are paved. PCI_SCORE / PCI_CONDCATEGORY give pavement condition."
+  },
+  "fields": {
+   "name": "ROUTENAME / STREETNAME + STREETTYPE",
+   "class": "FHWAFUNCTIONALCLASS, DCFUNCTIONALCLASS",
+   "speed_limit": "SPEEDLIMITS_IB / SPEEDLIMITS_OB",
+   "oneway": "SUMMARYDIRECTION, TOTALTRAVELLANESINBOUND/OUTBOUND",
+   "other": "ROUTEID + FROMMEASURE/TOMEASURE, TOTALTRAVELLANES, lane widths, bike lanes, AADT, IRI, OWNERSHIP, VERTICAL_DEFLECTION, HPMSID"
+  },
+  "updated": "Item modified 2026-11-28"
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain DDOT submission (surface on 0.1% of local miles); OSM for alleys, private and federal-campus roads."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "DCGIS_DATA Transportation_WebMercator MapServer layer list and ArcGIS Online search of owner DCGISopendata for curve/pavement/surface: no curve layer. HPMS curves_a..f cover 196.9 DC miles (sample panel)."
+ },
+ "recommendation": "Use DDOT Roadway Block (CC BY 4.0, rich lanes/speed/ownership attributes) as primary, treating all public streets as paved and using SURFACE_TYPE only for pavement type, with OSM for alleys and private/federal roads.",
+ "extra_sources": [
+  {
+   "name": "DDOT Roadway SubBlock",
+   "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_WebMercator/MapServer/162",
+   "http_status": null,
+   "note": "Found via search; finer segmentation incl. other road types; not probed."
+  },
+  {
+   "name": "DC Roadway Functional Classification",
+   "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_WebMercator/MapServer/48",
+   "http_status": null,
+   "note": "Found via search; not probed."
+  }
+ ],
+ "notes": "Tier A is given because the network is complete and every public DC street is paved; SURFACE_TYPE itself is coded on only ~42% of blocks (0 means uncoded), so do not rely on it as a paved/unpaved flag. Block layer contains streets only; add ramps/alleys from SubBlock if needed."
+}
