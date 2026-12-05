@@ -82,6 +82,7 @@ struct SettingsScreen: View {
 
     var body: some View {
         let _ = BodyTrace.hit("settings")
+        let _ = Self._printChanges()
         Form {
             Section {
                 Picker("Appearance", selection: $appearance) {

@@ -143,6 +143,7 @@ struct MapScreen: View {
 
     var body: some View {
         let _ = BodyTrace.hit("map")
+        let _ = Self._printChanges()
         // No selection binding. MapKit frames a missing selection as the default
         // North America camera and writes that camera back over later pinches.
         Map(

@@ -16,6 +16,7 @@ struct HomeScreen: View {
 
     var body: some View {
         let _ = BodyTrace.hit("home")
+        let _ = Self._printChanges()
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 8) {

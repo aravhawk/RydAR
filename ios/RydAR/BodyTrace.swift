@@ -5,10 +5,20 @@ enum BodyTrace {
     private static let lock = NSLock()
     private static var counts: [String: Int] = [:]
     private static var last = Date()
+    private static let redirected: Bool = {
+        guard ProcessInfo.processInfo.environment["SIMULATOR_UDID"] != nil else { return false }
+        freopen("/tmp/rydar-out.txt", "a", stdout)
+        freopen("/tmp/rydar-out.txt", "a", stderr)
+        setvbuf(stdout, nil, _IOLBF, 0)
+        NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: nil) { _ in
+            BodyTrace.hit("defaultsChanged")
+        }
+        return true
+    }()
 
     @discardableResult
     static func hit(_ name: String) -> Bool {
-        guard ProcessInfo.processInfo.environment["SIMULATOR_UDID"] != nil else { return true }
+        guard ProcessInfo.processInfo.environment["SIMULATOR_UDID"] != nil, redirected else { return true }
         lock.lock()
         defer { lock.unlock() }
         counts[name, default: 0] += 1
