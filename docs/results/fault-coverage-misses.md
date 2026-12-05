@@ -83,9 +83,10 @@ Fix 478 says 550 ft at 8 mph, but the projected entry is 219.6 m away, 51.9 m be
 The PR #42 engine then says 12 mph for `232286` at fix 499 (46.6 m lead); the frozen engine does not.
 At fix 499 the frozen trace has an approaching, above-trigger, confirmed match for `232286`,
 but the group still holds the slower `232285` pending. The change avoids raising the earlier 8 mph
-advisory; it leaves a **real range shortfall** for `232286`. Do not restore the faster cue. A candidate
-follow-up could add an 8 mph continuation at fix 499 without changing existing cues, provided it can
-confirm the driving order and prove the extra cue will not suppress or delay any current warning.
+advisory; it leaves a **real range shortfall** for `232286`. Do not restore the faster cue.
+**U11 is parked.** Even if replay shows an additive 8 mph continuation at fix 499, the speech queue
+has no priority for existing warnings, so the added utterance could delay an existing audible
+warning. See `reports/RYDA-9.md` in the Captain's Drive for the reproducer.
 Reproduce with the single-case command below on both refs (`D=nc-blue-ridge-forward`, `F=clean`,
 `C=37021-17-232286`).
 
