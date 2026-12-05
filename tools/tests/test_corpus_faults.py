@@ -1,6 +1,9 @@
 import copy
 import json
 import math
+from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 
@@ -40,6 +43,43 @@ def member(curve, advisory, reach=45):
 
 def warning(speed, curve, advisory=None):
     return f"Slow to {speed} mph for the curve ahead.", [member(curve, speed if advisory is None else advisory)]
+
+
+@pytest.mark.parametrize(("seed", "expected"), [
+    ("unchanged", None),
+    ("own_advisory", "speed_above_member_advisory"),
+    ("pending", "speed_above_pending_group_member"),
+    ("deleted", "missing_curve_visit_coverage"),
+    ("late", "missing_curve_visit_coverage"),
+    ("after_pass", "warning_after_pass"),
+    ("spam", "max_warnings_per_minute"),
+])
+def test_launch_gate_blocks_seeded_violations(seed, expected, tmp_path):
+    d = drive(30)
+    d["curve_spans"] = {"fast": [{"entry_m": 150, "exit_m": 170}],
+                        "slow": [{"entry_m": 180, "exit_m": 200}]}
+    group = ("Curves ahead for the next 600 feet, keep it under 10 mph.",
+             [member("fast", 17), member("slow", 10)])
+    clean = output(d, {2: group})
+    warnings = {
+        "unchanged": {2: group},
+        "own_advisory": {2: (group[0].replace("10 mph", "11 mph"), group[1])},
+        "pending": {2: group, 4: warning(17, "fast")},
+        "deleted": {},
+        "late": {13: group},
+        "after_pass": {2: group, 21: warning(10, "slow")},
+        "spam": {2: group, **{i: warning(10, f"other-{i}") for i in range(4, 12)}},
+    }
+    check = findings(d, clean, d, output(d, warnings[seed]), launch_gate=True)
+    report = tmp_path / "results.json"
+    report.write_text(json.dumps({"mode": "launch-only", "launch_fault_gate": True, "drive_results": [
+        {"id": d["id"], "clean": {}, "faults": [{"name": "seed", "arm": "launch", **check}]},
+    ]}))
+    checker = Path(__file__).resolve().parents[1] / "ci/check_drive_corpus_faults.py"
+    gate = subprocess.run([sys.executable, checker, report], capture_output=True, text=True)
+    assert gate.returncode == int(expected is not None), gate.stdout + gate.stderr
+    if expected:
+        assert expected in gate.stdout
 
 
 @pytest.mark.parametrize("name", FAULTS)

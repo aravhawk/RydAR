@@ -35,7 +35,8 @@ with closing(connect(SQLITE_AR)) as db:
 write_rows(path, drives)
 PY
 bash tools/replay/run_corpus.sh "$work" "$work/drives.jsonl" --launch-only --jobs 2 \
-  --report-only
+  --launch-fault-gate --report-only
+python3 tools/ci/check_drive_corpus_faults.py "$work/results.json"
 python3 tools/replay/corpus_routes.py --gpx-only --out "$work/simulator"
 python3 tools/replay/corpus_expected.py --gpx-dir "$work/simulator/gpx" \
   --replay "$work/candidate-build/release/replay" \

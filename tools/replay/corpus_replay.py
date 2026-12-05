@@ -181,7 +181,7 @@ def batch(args, drives, directory):
         }
         result["clean"] = {}
         for arm, clean_run in fault_refs.items():
-            check = findings(drive, clean_run, drive, clean_run)
+            check = findings(drive, clean_run, drive, clean_run, launch_gate=args.launch_fault_gate)
             result["clean"][arm] = check
             for kind in {issue["kind"] for issue in check["violations"]}:
                 case = directory / f"failure-clean_{arm}-{kind}.jsonl"
@@ -201,7 +201,7 @@ def batch(args, drives, directory):
             outputs[label] = (path, elapsed)
             for (clean_drive, refs, result, name), variant, run in zip(pending, variants, read_rows(path), strict=True):
                 metrics.setdefault(label, []).append((run["ms"], run["peak_rss_kib"]))
-                check = findings(clean_drive, refs[fault_arm], variant, run)
+                check = findings(clean_drive, refs[fault_arm], variant, run, launch_gate=args.launch_fault_gate)
                 result["faults"].append({"name": name, "arm": fault_arm, "fixes": len(variant["fixes"]),
                                          "injected": bool(variant["fault"]["changed_fixes"] or
                                                           variant["fault"]["removed_fixes"]), **check})
@@ -260,6 +260,7 @@ def summarize(args, results, runs, elapsed, work):
     ready = [r["gps_ready_delay_s"] for r in recoveries if r["gps_ready_delay_s"] is not None]
     return {
         "mode": "launch-only" if args.launch_only else "national",
+        "launch_fault_gate": args.launch_fault_gate,
         "drives": len(results), "states": sorted({s for row in results for s in row["states"]}),
         "km": round(sum(row["km"] for row in results), 3), "fixes": sum(row["fixes"] for row in results),
         "warnings": sum(row["warnings"] for row in results),
@@ -308,7 +309,11 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--report-only", action="store_true",
                         help="report property findings without making them the exit status; never bypasses zero-diff")
+    parser.add_argument("--launch-fault-gate", action="store_true",
+                        help="apply the Arkansas fixture CI fault policy")
     args = parser.parse_args()
+    if args.launch_fault_gate and not args.launch_only:
+        parser.error("--launch-fault-gate requires --launch-only")
     if not args.launch_only and not (args.sqlite and args.rydu and args.baseline):
         parser.error("national mode requires --sqlite, --rydu and --baseline")
     if min(args.jobs, args.batch_size, args.timeout, args.max_rss_mib) < 1:
