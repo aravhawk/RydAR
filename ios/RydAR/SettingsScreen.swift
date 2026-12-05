@@ -81,6 +81,7 @@ struct SettingsScreen: View {
     }
 
     var body: some View {
+        let _ = BodyTrace.hit("settings")
         Form {
             Section {
                 Picker("Appearance", selection: $appearance) {

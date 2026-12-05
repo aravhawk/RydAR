@@ -15,6 +15,7 @@ struct HomeScreen: View {
     private var tread: TreadChoice? { TreadChoice(rawValue: treadRaw) }
 
     var body: some View {
+        let _ = BodyTrace.hit("home")
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 8) {

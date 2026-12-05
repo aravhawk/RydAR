@@ -104,6 +104,7 @@ final class TripReadinessMonitor: NSObject, ObservableObject, CLLocationManagerD
     }
 
     private func evaluate() {
+        BodyTrace.hit("evaluate")
         if let fix, !Self.usable(fix) { self.fix = nil }
         coordinate = fix.map { Coordinate(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude) }
         readiness = TripReadiness.evaluate(
@@ -122,6 +123,7 @@ final class TripReadinessMonitor: NSObject, ObservableObject, CLLocationManagerD
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        BodyTrace.hit("authChange")
         Task { @MainActor in self.refresh() }
     }
 

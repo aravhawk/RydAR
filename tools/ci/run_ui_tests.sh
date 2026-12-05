@@ -38,6 +38,7 @@ if [ -f tools/ci/probe-target ]; then
   export TEST_RUNNER_RYDAR_BUSY_PROBE=1
   set -- -only-testing:RydARUITests/BusyProbeUITests
   mkdir -p "$OUT/observed/samples"
+  rm -f /tmp/rydar-trace.txt
   (
     n=0
     while [ $n -lt 80 ]; do
@@ -72,6 +73,7 @@ if [ -n "$SAMPLER" ]; then
     awk '/Call graph:/{g=1} /Total number in stack/{g=0} g' "$f" | head -40
     awk '/Sort by top of stack/{s=1;next} /Binary Images/{s=0} s&&NF' "$f" | head -12
   done > "$OUT/observed/sample-digest.txt" 2>&1
+  cp /tmp/rydar-trace.txt "$OUT/observed/trace.txt" 2>/dev/null || true
   cp "$OUT/observed/samples/ps.txt" "$OUT/observed/ps.txt" 2>/dev/null || true
   cp "$OUT/observed/samples/sample-errors.txt" "$OUT/observed/sample-errors.txt" 2>/dev/null || true
   grep -h "BUSYPROBE" "build/$NAME.log" | sort -u > "$OUT/observed/probe-summary.txt"

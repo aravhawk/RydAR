@@ -142,6 +142,7 @@ struct MapScreen: View {
     private var tread: TreadChoice { TreadChoice(rawValue: treadRaw) ?? .unsure }
 
     var body: some View {
+        let _ = BodyTrace.hit("map")
         // No selection binding. MapKit frames a missing selection as the default
         // North America camera and writes that camera back over later pinches.
         Map(
