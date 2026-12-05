@@ -4,6 +4,14 @@ WS19 ran everything else on a real Mac (Xcode 27.2, iOS 27.2 simulators, Apple s
 
 [WS18 hosted CI results](../results/hosted-macos.md) list the simulator/runtime matrix, unsigned size, and UI scenarios still unverified. To run just the unit suite on a Mac, open `ios/RydAR.xcodeproj`, select scheme `RydAR` and an iPhone simulator, and press Cmd-U.
 
+## Mute simulator audio
+
+Before any simulator job on the shared Mac, start
+[simmute](../../tools/mac/simmute/README.md) as the first step and leave it
+running through the job. Do not start simulators until the Mac owner has
+granted System Audio Recording to the launcher and selective muting is
+verified on that Mac. Keep the app's speech and warnings enabled.
+
 ## Real phone drive (hardware and sensors)
 
 - **GPS on a real road:** noise, drift, tunnels, signal loss. Install on the phone (Xcode, select the iPhone, Run), drive N Old Wire Rd or Haden Rd, Benton County (`fixtures/README.md`), have a passenger watch the screen. Expect the lines in `fixtures/old-wire-approach.expect.json` and README's Haden list, then check the Review screen.
