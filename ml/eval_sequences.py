@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Score the shipped checkpoint on the 12 RSCD sequences it never trained on.
 
-The sequences are the test-set folder in the CC BY 4.0 Mendeley zip
+The sequences are the test-set folder in the Mendeley zip (research-only per the authors)
 (DOI 10.17632/w86hvkrzc5), described in Data in Brief 10.1016/j.dib.2022.108483.
 Each sequence is 30 frames of 1920x1080. Eight 240x360 patches are labeled
 per frame. This is not the random validation split, and it is not an

@@ -1,0 +1,72 @@
+{
+ "state": "UT",
+ "name": "Utah",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "Utah Statewide Roads (SGID Transportation.Roads)",
+  "publisher": "Utah Geospatial Resource Center (UGRC), with local governments, the Utah 911 Committee and UDOT",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=478fbef62481427f95a3510a4707b24a",
+  "endpoint_url": "https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahRoads/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (hosted, polyline)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly, groupByFieldsForStatistics)"
+  },
+  "license": {
+   "stated": true,
+   "text": "\"...These data are provided as a public service for informational purposes only... This work is licensed under a Creative Commons Attribution 4.0 International License.\" (plus an as-is/no-warranty and hold-harmless disclaimer)",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/478fbef62481427f95a3510a4707b24a?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination (about 210 requests). UGRC also publishes SGID downloads (gis.utah.gov).",
+  "feature_count": 414592,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Publisher: 'multi-purpose statewide roads dataset ... utilizes a data model based on Next-Generation 911 standards and the FHWA ARNOLD reporting requirements', 'base geometry for deriving ... UDOT's highway linear referencing system', sourced from county agencies. CARTOCODE counts: 11 'Other Local, Neighborhood, Rural Roads' 358,323, 10 'Other Federal Aid Eligible Local Roads' 19,622, 8/9 'Major Local Roads, Paved/Not Paved' 10,886/6,679, plus state/US/interstate codes. Also includes driveways (14: 831), 4WD (16: 56) and proposed (15: 51) features that should be filtered."
+  },
+  "vertex_density": {
+   "median_spacing_m": 28.2,
+   "vertices_per_km": 26.8,
+   "sample_km": 106.1,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "DOT_SRFTYP",
+   "values": "Coded domain P PAVED, P-ASP, P-CON, I IMPROVED, D DIRT, N NATIVE, U UNKNOWN. Counts: P 190,184, D 64,562, I 31,617, U 3,961, plus about 1,100 free-text/number values ('Asphalt', '115', 'Paved', ...); about 122k of 414,592 segments empty/null. On CARTOCODE 11 local roads: P 143,194, D 62,537, I 26,300, U 3,949 (about 66% of local segments coded). CARTOCODE 8/9 also encodes paved/not paved for major locals."
+  },
+  "fields": {
+   "name": "FULLNAME",
+   "class": "CARTOCODE (cartographic class); DOT_FCLASS (functional class); DOT_CLASS",
+   "speed_limit": "SPEED_LMT",
+   "oneway": "ONEWAY",
+   "other": "DOT_RTNAME/DOT_F_MILE/DOT_T_MILE (UDOT LRS), DOT_OWN_L/DOT_OWN_R, DOT_AADT, DOT_THRULANES, VERT_LEVEL, ACCESSCODE, STATUS, COUNTY_L/R"
+  },
+  "updated": "Item description 'Last Update: 11/13/2026'; monthly for Davis, Salt Lake, Utah, Washington and Weber counties, others annually; service lastEditDate 1795053671796 (2026-11-18)."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "HPMS geometry is derived from the same UGRC roads; OSM surface tags fill the ~34% of local segments with no DOT_SRFTYP."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "UDOT Roads & Highways REST (https://roads.udot.utah.gov/server/rest/services: Public, LrsEnabled, Hosted folders; Public has Highway_Feature_Inventory, Functional_Class, NHS, ROW layers but no curves), ArcGIS Online searches 'UDOT curves', 'curve radius utah' (only a consultant 'Enhanced curve safety benefits' project layer), UDOT Open Data portal (data-uplan.opendata.arcgis.com). A UDOT LiDAR curve dataset is referenced in FHWA research (ntlsearch.bts.gov id 65510) but not published as a layer."
+ },
+ "recommendation": "Use UGRC Utah Roads (CC BY 4.0) as primary with DOT_SRFTYP (plus CARTOCODE 8/9) for surface, filtering CARTOCODE 13-15; OSM gap-fills surface where DOT_SRFTYP is empty.",
+ "extra_sources": [
+  {
+   "name": "UDOT Routes ALRS (state routes only)",
+   "url": "https://roads.udot.utah.gov/server/rest/services/Public/UDOT_Routes/FeatureServer",
+   "http_status": 200,
+   "note": "State highway LRS; no local roads."
+  },
+  {
+   "name": "UDOT Surface Type History (map service)",
+   "url": "https://maps.udot.utah.gov/arcgis/rest/services/Complex/PAVE_SurfaceTypeHistory/MapServer",
+   "http_status": 404,
+   "note": "Listed on ArcGIS Online (item 6eb45d82e07c456bbfd3a57496f3334b) but the server returned 404 on 2026-11-29; state routes only."
+  }
+ ],
+ "notes": "DOT_SRFTYP has messy free-text values outside the coded domain (normalise 'Asphalt', 'Paved', numeric codes to paved). Exclude STATUS planned/proposed features and CARTOCODE 13 (non-road), 14 (driveway), 15 (proposed). Licence is CC BY 4.0, so attribute UGRC."
+}

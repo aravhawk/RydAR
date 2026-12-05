@@ -1,0 +1,139 @@
+# Source: OpenStreetMap contributors (ODbL 1.0), Overpass API. Volunteer-mapped advisory-speed nodes, not field-verified.
+lat,lon,advisory_mph,photo_filename,heading,notes
+35.2507924,-93.0490065,15,osm_node_11087797885,,"traffic_sign=US:W1-3R,US:W13-1P; osm_direction=95"
+33.5363133,-92.8589106,40,osm_node_11108740794,,"traffic_sign=US:W1-2L,US:W13-1P; osm_direction=300"
+33.5366133,-92.8618253,40,osm_node_11108740797,,"traffic_sign=US:W1-2R,US:W13-1P; osm_direction=275"
+33.5358537,-92.8575459,40,osm_node_11108740801,,"traffic_sign=US:W1-2L,US:W13-1P; osm_direction=120"
+33.5357460,-92.8550737,40,osm_node_11108750806,,"traffic_sign=US:W1-2R,US:W13-1P; osm_direction=80"
+33.6035369,-92.8215517,10,osm_node_11276286640,,"traffic_sign=US:W1-5,US:W13-1P; osm_direction=200"
+33.6090285,-92.8184901,10,osm_node_11276286649,,"traffic_sign=US:W1-5,US:W13-1P; osm_direction=45"
+33.6090909,-92.8185664,10,osm_node_11276286651,,"traffic_sign=US:W1-5,US:W13-1P; osm_direction=45"
+36.1318277,-94.1374549,10,osm_node_11403419577,,traffic_sign=maxspeed:advisory
+35.2407748,-92.9351174,15,osm_node_11685173403,,"traffic_sign=US:W1-3L,US:W13-1P; osm_direction=0"
+35.2372728,-92.9340154,40,osm_node_11685173469,,"traffic_sign=US:W1-4L,US:W13-1P; osm_direction=10"
+35.2372335,-92.9339124,15,osm_node_11685173484,,"traffic_sign=US:W1-3L,US:W13-1P; osm_direction=190"
+33.3586210,-93.4918990,20,osm_node_117399296,,traffic_sign=
+33.3839094,-93.9094431,10,osm_node_117848070,,traffic_sign=
+33.3591781,-93.4931991,20,osm_node_12264896039,,"traffic_sign=US:W1-5R,US:W13-1P; osm_direction=295"
+33.3835987,-93.9122614,10,osm_node_12395114680,,"traffic_sign=US:W1-1R,US:W13-1P; osm_direction=260"
+33.3822668,-93.9093889,10,osm_node_12395114681,,"traffic_sign=US:W1-1L,US:W13-1P; osm_direction=180"
+33.3822310,-93.9095560,45,osm_node_12395114689,,"traffic_sign=US:W1-4L,US:W13-1P; osm_direction=0"
+36.1941479,-90.3730693,35,osm_node_12613202804,,"traffic_sign=US:W1-4L,US:W13-1P; osm_direction=45"
+36.1906415,-90.3835576,15,osm_node_12613218138,,"traffic_sign=US:W1-1L,US:W13-1P; osm_direction=90"
+36.1889475,-90.3848159,15,osm_node_12613218139,,"traffic_sign=US:W1-1R,US:W13-1P; osm_direction=180"
+36.4074606,-90.5790268,35,osm_node_12874297777,,"traffic_sign=US:W1-2L,US:W13-1P; osm_direction=305"
+35.0244489,-90.6855144,10,osm_node_12950652843,,"traffic_sign=US:W1-1L,US:W13-1P; osm_direction=330"
+35.0241149,-90.6835837,10,osm_node_12950652853,,"traffic_sign=US:W1-1R,US:W13-1P; osm_direction=60"
+35.0238059,-90.6841607,30,osm_node_12950652856,,"traffic_sign=US:W1-1R,US:W13-1P; osm_direction=245"
+35.0241073,-90.6812061,40,osm_node_12950652864,,"traffic_sign=US:W1-5R,US:W13-1P; osm_direction=295"
+35.0239437,-90.6804465,30,osm_node_12950652865,,"traffic_sign=US:W1-1L,US:W13-1P; osm_direction=120"
+34.3630511,-91.7945268,45,osm_node_13281940338,,"traffic_sign=US:W1-4R,US:W13-1P; osm_direction=225"
+33.5995731,-92.8198358,35,osm_node_13324832658,,"traffic_sign=US:W1-4R,US:W13-1P; osm_direction=135"
+33.6041353,-92.8214656,35,osm_node_13324832660,,"traffic_sign=US:W1-4R,US:W13-1P; osm_direction=20"
+35.3175944,-90.7730156,15,osm_node_13370810721,,"traffic_sign=US:W1-1L,US:W13-1P; osm_direction=180"
+35.3173054,-90.7689155,30,osm_node_13373106418,,"traffic_sign=US:W1-1L,US:W13-1P; osm_direction=265"
+35.3199945,-90.7645500,30,osm_node_13373106425,,"traffic_sign=US:W1-5R,US:W13-1P; osm_direction=190"
+36.4515311,-90.1470553,35,osm_node_13574787407,,"traffic_sign=US:W1-2R,US:W13-1P; osm_direction=180"
+36.4545642,-90.1437602,35,osm_node_13574787412,,"traffic_sign=US:W1-2L,US:W13-1P; osm_direction=90"
+35.2650463,-90.5560678,10,osm_node_13680573073,,"traffic_sign=US:W1-3L,US:W13-1P; osm_direction=0"
+35.2625726,-90.5552077,10,osm_node_13680573080,,"traffic_sign=US:W1-3L,US:W13-1P; osm_direction=185"
+35.2454987,-90.7136089,15,osm_node_14104331219,,"traffic_sign=hazard,US:W13-1P; osm_direction=165"
+36.0505015,-94.1925344,10,osm_node_5859532146,,traffic_sign=maxspeed:advisory
+36.0307841,-94.1866412,45,osm_node_5859532157,,traffic_sign=maxspeed
+36.0345268,-94.1832167,30,osm_node_5859532158,,traffic_sign=maxspeed
+36.0872880,-94.1948039,20,osm_node_5862482557,,traffic_sign=maxspeed
+36.0813898,-94.1993247,40,osm_node_5862485588,,traffic_sign=maxspeed
+36.0753309,-94.2017910,40,osm_node_5862485589,,traffic_sign=maxspeed
+36.1160899,-94.1481683,35,osm_node_5867000996,,traffic_sign=maxspeed
+36.1121946,-94.1604555,15,osm_node_5867000997,,traffic_sign=maxspeed
+36.1133966,-94.1580804,15,osm_node_5867000998,,traffic_sign=maxspeed
+36.1032059,-94.1818334,40,osm_node_5867001065,,traffic_sign=maxspeed:advisory
+36.0930133,-94.1908905,20,osm_node_5867001080,,traffic_sign=maxspeed
+36.1220802,-94.1445567,20,osm_node_5870011317,,traffic_sign=maxspeed
+36.1759284,-93.9352317,15,osm_node_6185194401,,traffic_sign=maxspeed
+35.9263736,-94.2003207,45,osm_node_6219897981,,traffic_sign=maxspeed
+36.1775199,-94.1847396,40,osm_node_6221790952,,traffic_sign=maxspeed:advisory; osm_direction=45
+36.1718092,-94.1865257,40,osm_node_6221790953,,traffic_sign=maxspeed:advisory
+36.1547805,-94.1862168,30,osm_node_6221790955,,traffic_sign=maxspeed:advisory
+36.1531018,-94.1867634,30,osm_node_6221790956,,traffic_sign=maxspeed:advisory
+36.1416716,-94.1837104,40,osm_node_6221790957,,traffic_sign=maxspeed:advisory
+36.1353925,-94.1818791,40,osm_node_6221790958,,traffic_sign=maxspeed:advisory
+36.1960162,-94.1810936,40,osm_node_6223186228,,traffic_sign=maxspeed:advisory
+36.1903442,-94.1786241,40,osm_node_6223186229,,traffic_sign=maxspeed:advisory
+36.2286167,-94.1783222,35,osm_node_6236960364,,traffic_sign=maxspeed:advisory
+36.2232520,-94.1793597,40,osm_node_6236960365,,traffic_sign=maxspeed:advisory
+36.2867277,-94.1594544,40,osm_node_6238283441,,traffic_sign=maxspeed:advisory
+36.2805624,-94.1541436,40,osm_node_6238283442,,traffic_sign=maxspeed:advisory
+36.2579662,-94.1507490,40,osm_node_6238283449,,traffic_sign=maxspeed:advisory
+36.2510725,-94.1501061,40,osm_node_6238283460,,traffic_sign=maxspeed:advisory
+36.3033089,-94.1826450,40,osm_node_6238621893,,traffic_sign=maxspeed:advisory
+36.2979139,-94.1728449,45,osm_node_6238621894,,traffic_sign=maxspeed:advisory
+36.3375611,-94.1831780,40,osm_node_6239116905,,traffic_sign=maxspeed:advisory
+36.3323197,-94.1837675,40,osm_node_6239116906,,traffic_sign=maxspeed:advisory
+36.3178243,-94.1853285,25,osm_node_6239116907,,traffic_sign=maxspeed:advisory
+36.3115693,-94.1848970,40,osm_node_6239116908,,traffic_sign=maxspeed:advisory
+36.3795839,-94.1721925,40,osm_node_6243388976,,traffic_sign=maxspeed:advisory
+36.3812382,-94.1760666,25,osm_node_6243388977,,traffic_sign=maxspeed:advisory
+36.3835813,-94.1785682,40,osm_node_6243388979,,traffic_sign=maxspeed:advisory
+36.3821031,-94.1756852,25,osm_node_6243389286,,traffic_sign=maxspeed:advisory
+36.3541824,-94.1783665,40,osm_node_6243389347,,traffic_sign=maxspeed:advisory
+36.4747755,-94.2480123,20,osm_node_6245986309,,traffic_sign=maxspeed:advisory; osm_direction=15
+36.4738075,-94.2464947,45,osm_node_6245986310,,traffic_sign=maxspeed:advisory
+36.1729124,-94.5288392,15,osm_node_6256067111,,traffic_sign=maxspeed:advisory
+36.1716422,-94.5272586,25,osm_node_6256067112,,traffic_sign=maxspeed:advisory
+36.2394599,-94.1659373,40,osm_node_6256650784,,traffic_sign=maxspeed:advisory
+36.2273853,-94.2254179,45,osm_node_6256650786,,traffic_sign=maxspeed:advisory
+36.2423328,-94.1538700,50,osm_node_6256650791,,traffic_sign=maxspeed:advisory
+36.2347588,-94.1667044,45,osm_node_6256650792,,traffic_sign=maxspeed:advisory
+36.3523524,-94.1251616,35,osm_node_6262969119,,traffic_sign=maxspeed:advisory
+36.2618150,-94.4834852,40,osm_node_6287514369,,traffic_sign=maxspeed:advisory
+36.2565139,-94.4851097,40,osm_node_6287514371,,traffic_sign=maxspeed:advisory
+36.4059905,-94.4524161,40,osm_node_6290487048,,traffic_sign=maxspeed:advisory
+36.4010273,-94.4500733,40,osm_node_6290487053,,traffic_sign=maxspeed:advisory
+36.4000440,-94.4501732,40,osm_node_6290487059,,traffic_sign=maxspeed:advisory
+36.3962283,-94.4454398,40,osm_node_6290487060,,traffic_sign=maxspeed:advisory
+36.3960982,-94.4455265,50,osm_node_6290487061,,traffic_sign=maxspeed:advisory
+36.3913764,-94.4415775,50,osm_node_6290487067,,traffic_sign=maxspeed:advisory
+36.3651581,-94.4420291,50,osm_node_6290487071,,traffic_sign=maxspeed:advisory
+36.3556884,-94.4419999,50,osm_node_6290487072,,traffic_sign=maxspeed:advisory
+36.4943875,-94.4757070,50,osm_node_6296934698,,traffic_sign=maxspeed:advisory
+36.4916241,-94.4653966,50,osm_node_6296934701,,traffic_sign=maxspeed:advisory
+36.4882073,-94.4620585,35,osm_node_6296934706,,traffic_sign=maxspeed:advisory
+36.4829109,-94.4583276,35,osm_node_6296934715,,traffic_sign=maxspeed:advisory
+36.4701386,-94.4466010,45,osm_node_6296934742,,traffic_sign=maxspeed:advisory
+36.4633142,-94.4468491,45,osm_node_6296934765,,traffic_sign=maxspeed:advisory
+36.4573458,-94.4471857,50,osm_node_6296935126,,traffic_sign=maxspeed:advisory
+36.4524378,-94.4457024,50,osm_node_6296935127,,traffic_sign=maxspeed:advisory
+36.4513806,-94.4451848,45,osm_node_6296935131,,traffic_sign=maxspeed:advisory
+36.4467721,-94.4465795,35,osm_node_6296935135,,traffic_sign=maxspeed:advisory
+36.4462694,-94.4474030,45,osm_node_6296935136,,traffic_sign=maxspeed:advisory
+36.4383312,-94.4519761,35,osm_node_6296935157,,traffic_sign=maxspeed:advisory
+36.4307244,-94.4552954,45,osm_node_6296935158,,traffic_sign=maxspeed:advisory
+36.4387271,-94.4515456,45,osm_node_6296935159,,traffic_sign=maxspeed:advisory
+36.4176920,-94.0685772,50,osm_node_6302684955,,traffic_sign=maxspeed:advisory
+36.4103720,-94.0703728,50,osm_node_6302684956,,traffic_sign=maxspeed:advisory
+36.4888581,-93.9361706,20,osm_node_6313598625,,traffic_sign=maxspeed:advisory
+36.4876542,-93.9267941,20,osm_node_6313598635,,traffic_sign=maxspeed:advisory
+36.4751329,-93.9499322,50,osm_node_6313598655,,traffic_sign=maxspeed:advisory
+36.4689097,-93.9525574,50,osm_node_6313598657,,traffic_sign=maxspeed:advisory
+36.4610775,-93.9558504,45,osm_node_6313598658,,traffic_sign=maxspeed:advisory
+36.4551323,-93.9598613,45,osm_node_6313598660,,traffic_sign=maxspeed:advisory
+36.4460387,-93.9811229,45,osm_node_6313598675,,traffic_sign=maxspeed:advisory
+36.4449986,-93.9919457,45,osm_node_6313598676,,traffic_sign=maxspeed:advisory
+36.4854499,-93.8745390,35,osm_node_6315360669,,traffic_sign=maxspeed:advisory
+36.4854863,-93.8743845,20,osm_node_6315360670,,traffic_sign=maxspeed:advisory
+36.4824506,-93.8703119,40,osm_node_6315360671,,traffic_sign=maxspeed:advisory
+36.4825452,-93.8699672,35,osm_node_6315360672,,traffic_sign=maxspeed:advisory
+36.4901126,-93.8833355,20,osm_node_6315360897,,traffic_sign=maxspeed:advisory
+36.4902196,-93.8832726,40,osm_node_6315360898,,traffic_sign=maxspeed:advisory
+36.4934355,-93.8877397,40,osm_node_6315360901,,traffic_sign=maxspeed:advisory
+36.4943039,-93.8888283,40,osm_node_6315360902,,traffic_sign=maxspeed:advisory
+36.4949812,-93.8937186,40,osm_node_6315360906,,traffic_sign=maxspeed:advisory
+36.4950242,-93.8939539,40,osm_node_6315360907,,traffic_sign=maxspeed:advisory
+36.4878568,-93.9006101,40,osm_node_6315360908,,traffic_sign=maxspeed:advisory
+36.4881807,-93.9006149,35,osm_node_6315360909,,traffic_sign=maxspeed:advisory
+36.4841715,-93.8996974,25,osm_node_6315360960,,traffic_sign=maxspeed:advisory
+36.4841968,-93.8995720,35,osm_node_6315360961,,traffic_sign=maxspeed:advisory
+36.4814707,-93.9080489,25,osm_node_6315360963,,traffic_sign=maxspeed:advisory
+36.4817072,-93.9144835,35,osm_node_6315360964,,traffic_sign=maxspeed:advisory
+36.4846024,-93.9213376,35,osm_node_6315360965,,traffic_sign=maxspeed:advisory

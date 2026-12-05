@@ -1,0 +1,75 @@
+{
+ "state": "TN",
+ "name": "Tennessee",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "TDOT Road Segment (TRIMS county log network, all public roads)",
+  "publisher": "Tennessee Department of Transportation (TDOT), Roadway Information Management System (TRIMS)",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=37229399437446b9acd653f353f7decc",
+  "endpoint_url": "https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Segment/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (hosted, polyline)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly, groupByFieldsForStatistics)"
+  },
+  "license": {
+   "stated": true,
+   "text": "Classified for Public use, Open Data. \"All data presented here is for informational purposes only... Neither the Tennessee Department of Transportation, the State of Tennessee, nor any agency thereof, nor any of their employees, make any warranty, express or implied, nor assume any legal liability or responsibility for the accuracy, completeness, or usefulness of the data...\"",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/37229399437446b9acd653f353f7decc?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination (about 94 requests); hosted layer also exposes ArcGIS Hub downloads.",
+  "feature_count": 186659,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "GOVT_CTRL counts: Municipal Highway Agency 89,837, County Highway Agency 85,565, State Highway Agency 9,382, plus federal/park agencies. FUNC_CLASS: Urban Local 96,545, Rural Local 69,327, ... Publisher: 'describes the administration and ownership of the segment of road ... updated weekly'."
+  },
+  "vertex_density": {
+   "median_spacing_m": 11.3,
+   "vertices_per_km": 89.9,
+   "sample_km": 358.6,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": null,
+  "fields": {
+   "name": "RTE_NME",
+   "class": "FUNC_CLASS; ADM_SYS; GOVT_CTRL (owner)",
+   "speed_limit": "SPD_LMT in Road_Geometrics (join on ID_NUMBER + log miles)",
+   "oneway": "DRCT_ONE_WAY in Road_Geometrics",
+   "other": "NBR_TENN_CNTY/NBR_RTE/SPCL_CSE/CNTY_SEQ + RS_BEG_LOG_MLE/RS_END_LOG_MLE (TRIMS county log LRS), ID_NUMBER, NBR_US_RTE, SR_DESIGNATION, STATE_AID"
+  },
+  "updated": "Weekly per publisher; service lastEditDate 1795446842619 (2026-11-22)."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "HPMS local surface is ~0% in Tennessee, so OSM is the surface source; HPMS is the public-domain geometry fallback."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "All 80 services in TDOT_GIS hosted org (services2.arcgis.com/nf3p7v7Zy4fTOh6M): 'Road_Geometrics' holds lanes, speed limit, terrain, one-way and access control (209,042 features), not curves; no curve/superelevation layer found."
+ },
+ "recommendation": "Use TDOT Road Segment for geometry, ownership and class, event-join Road_Geometrics (speed, lanes, one-way) on ID_NUMBER + log miles, and take surface from OSM since TDOT publishes no surface type.",
+ "extra_sources": [
+  {
+   "name": "TDOT Road Geometrics (events on the same LRS)",
+   "url": "https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Geometrics/FeatureServer/0",
+   "http_status": 200,
+   "note": "209,042 segments: DRCT_ONE_WAY, TY_TERRAIN, SPD_LMT, NBR_LANES, THRU_LANES, ACCESS_CTRL."
+  },
+  {
+   "name": "TDOT Road Description (cross-section features)",
+   "url": "https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Description/FeatureServer/0",
+   "http_status": 200,
+   "note": "1,085,938 features; TYP_FEAT values Drainage, Shoulder, Pavement (246,387), Median, turn/bike/parking lanes with FEAT_WIDTH; no pavement material/surface type field."
+  },
+  {
+   "name": "TDOT County Log Network (state routes & interstates)",
+   "url": "https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/TDOT_Roadway_Network/FeatureServer/0",
+   "http_status": null,
+   "note": "State routes only; not probed."
+  }
+ ],
+ "notes": "Tier B: all public roads with LRS events but no surface attribute. Vertex density is high (~90/km). The 'Pavement' rows in Road Description only say a paved cross-section element exists; absence is not proof of an unpaved road, so do not derive surface from it without validation."
+}

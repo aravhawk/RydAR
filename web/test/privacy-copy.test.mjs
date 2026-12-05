@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+
+const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
+const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ');
+
+test('the privacy page says what deletion does and does not do', async () => {
+  const page = text(await read('../public/data-and-privacy.html'));
+  for (const phrase of ['What Reset all data removes', 'signing key', 'road reports', 'can’t remove', 'deleted one by one', '180 days without use', 'never uploaded', 'Report a wrong or missing curve']) {
+    assert.ok(page.includes(phrase), `privacy page is missing "${phrase}"`);
+  }
+});
+
+test('the privacy page states sharing starts off and teen trips never share', async () => {
+  const page = text(await read('../public/data-and-privacy.html'));
+  assert.match(page, /It starts off/);
+  assert.match(page, /Trips in Teen driver mode are never sent/);
+  assert.doesNotMatch(page, /Teen trips follow the same sharing switch/);
+});
+
+test('the app page is honest about construction and parents', async () => {
+  const page = text(await read('../public/iphone-app.html'));
+  assert.match(page, /construction, closures, detours/);
+  assert.match(page, /does not track or report where a teen drives/);
+});
+
+test('no copy source still says teen trips share on the same switch or that sharing is pre-set', async () => {
+  for (const f of ['../../README.md', '../../SECURITY.md', '../../docs/app-store-copy.md', '../content/pages.mjs', '../content/app-store.mjs']) {
+    const body = await read(f);
+    assert.doesNotMatch(body, /Teen trips follow the same sharing switch|follows the same switch as any other trip/i, f);
+  }
+});

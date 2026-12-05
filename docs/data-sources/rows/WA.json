@@ -1,0 +1,79 @@
+{
+ "state": "WA",
+ "name": "Washington",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "WSDOT Local Agency Public Road Lines (plus WSDOT State Route Lines 1:24K for state highways)",
+  "publisher": "Washington State Department of Transportation (WSDOT) Transportation Data, GIS & Modeling Office",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=d11b7423108b49d19fd141ebccd4d803",
+  "endpoint_url": "https://data.wsdot.wa.gov/arcgis/rest/services/Shared/LocalAgencyPublicRoadData/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (polyline)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly, groupByFieldsForStatistics)"
+  },
+  "license": {
+   "stated": true,
+   "text": "For Planning use only. The Washington State Department of Transportation (WSDOT) shall not be liable for any activity involving the use of the data... To the fullest extent permitted by law, the Data User shall hold harmless, defend at its own expense, and indemnify WSDOT... arising from all acts or omissions of the Data User... in its use of the WSDOT data. (Use terms/indemnity only; no redistribution grant or prohibition.)",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/d11b7423108b49d19fd141ebccd4d803?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination (about 83 requests). Also on the WSDOT Geospatial Open Data Portal / geo.wa.gov with file exports.",
+  "feature_count": 164987,
+  "coverage": {
+   "all_public_roads": null,
+   "evidence": "Publisher: 'Local Agency Public Roads such as county roads and city streets. Additionally there are some private roads... Local Access roads are still under development.' Jurisdiction counts: City 89,873, County 55,599, Private 15,970, plus military/tribal/port/USFS. FederalFunctionalClassDesc: Urban Local Access 95,013, Rural Local Access 27,336 (rural locals look thin for ~39k miles of county road). State routes are a separate layer (WSDOTPublicRoads MapServer 1-4)."
+  },
+  "vertex_density": {
+   "median_spacing_m": 25.4,
+   "vertices_per_km": 18.2,
+   "sample_km": 190.9,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": null,
+  "fields": {
+   "name": "RoadName",
+   "class": "FederalFunctionalClassDesc / FederalFunctionalClassCode",
+   "speed_limit": null,
+   "oneway": null,
+   "other": "Jurisdiction, RoadNumber, RouteIdentifier, CBMP/CEMP, Begin_Point/End_Point, CityName, CountyFIPSLongPlaceCode, LRSDate"
+  },
+  "updated": "Item modified 1780073955000 (2026-05-29); per-feature LRSDate."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain all-public-roads geometry; HPMS local surface is ~0% in Washington, so OSM surface tags are needed."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": "WSDOT Roadway Data Reports (horizontal alignment, by request)",
+  "url": "https://www.wsdot.wa.gov/mapsdata/roadway/roadway_reports.htm",
+  "fields": "Publisher: 'The horizontal data includes curve direction, length, radius, central angle and super elevation.'",
+  "coverage": "State routes only; tabular report by request, not a GIS layer (page HTTP 200). FHWA HSIS also distributes a WA horizontal-curve file to researchers.",
+  "where_looked": "WSDOT REST Shared folder (RoadwayCharacteristicData has 14 layers, none curves), ArcGIS Online owner:OnlineMapSupport_WSDOT curve, web search."
+ },
+ "recommendation": "Use WSDOT Local Agency Public Road Lines + State Route Lines for geometry and class, state-route surface from RoadwayCharacteristicData/11 (join on RouteIdentifier + milepost), and OSM for county/city surface; HPMS where local coverage is thin.",
+ "extra_sources": [
+  {
+   "name": "WSDOT Surface Type (state routes)",
+   "url": "https://data.wsdot.wa.gov/arcgis/rest/services/Shared/RoadwayCharacteristicData/FeatureServer/11",
+   "http_status": 200,
+   "note": "11,544 features, LnSurfTypeDescription: Asphalt 6,752, Portland Concrete Cement 2,955, Bituminous 1,819, Other 16, Gravel 2; state routes only, LRS RouteIdentifier + BeginAccumulatedRouteMile/End."
+  },
+  {
+   "name": "WSDOT County Road (CRAB) routes",
+   "url": "https://data.wsdot.wa.gov/arcgis/rest/services/Shared/CRABRoutes/FeatureServer/0",
+   "http_status": 200,
+   "note": "58,243 county road LRS routes (RoadNumber, RouteIdentifier) with no attributes. The CRAB County Road Log (https://crab.wa.gov/county-road-log) collects surface type, width and ADT per road number/milepost by statute (WAC 136-60) but no public download was found; if obtained it joins to these routes on RoadNumber + milepost."
+  },
+  {
+   "name": "WSDOT Pavement Management Surface Type",
+   "url": "https://data.wsdot.wa.gov/arcgis/rest/services/Shared/PavementManagementData/FeatureServer/2",
+   "http_status": null,
+   "note": "Listed in the service, not probed; state routes."
+  }
+ ],
+ "notes": "Tier B: county and city roads present but no surface, and the publisher says local access roads are still under development. Best path to tier A is a CRAB road-log export (surface type is a gas-tax control field for every county road)."
+}

@@ -1,0 +1,168 @@
+{
+ "state": "CO",
+ "build": {
+  "state": "CO",
+  "primary": "cdot_roads",
+  "license": "CC BY-SA 4.0 (CDOT open data item)",
+  "fallbacks": {},
+  "primary_features": 306152,
+  "primary_km": 150822.1,
+  "surface_pct_km_primary": {
+   "paved": 41.82,
+   "unpaved": 58.18,
+   "unknown": 0.0
+  },
+  "surface_pct_km_final": {
+   "paved": 41.82,
+   "unpaved": 58.18,
+   "unknown": 0.0
+  },
+  "sources": [
+   {
+    "name": "cdot_local",
+    "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/14",
+    "license": "CC BY-SA 4.0",
+    "license_class": "cc-by-sa",
+    "role": "geometry"
+   },
+   {
+    "name": "cdot_major",
+    "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/17",
+    "license": "CC BY-SA 4.0",
+    "license_class": "cc-by-sa",
+    "role": "geometry"
+   },
+   {
+    "name": "cdot_highways",
+    "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/7",
+    "license": "CC BY-SA 4.0",
+    "license_class": "cc-by-sa",
+    "role": "geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:59:48 GMT",
+  "extract_sha256": "90c2a546eaeb706ae4cbe1f1597cc6fd63d4e9b3fe9319c1365ba18c96b7b65d",
+  "download_s": 80.3,
+  "ways": 306152,
+  "way_km": 150822.10422081916,
+  "vertices": 4049189,
+  "vertices_per_km": 26.85,
+  "t_read_s": 81.3,
+  "curves_detected": 197372,
+  "curves_dropped_other_state_or_offshore": 22,
+  "curves": 197350,
+  "curves_clean": 114522,
+  "records_bytes": 143347712,
+  "t_total_s": 134.9,
+  "t_detect_and_write_s": 53.6
+ },
+ "pack": {
+  "code": "CO",
+  "format": "rydc",
+  "curves": 114522,
+  "build_stats": {
+   "records_in": 197350,
+   "records_kept": 114522,
+   "dropped_unwarnable": 82828,
+   "tiles": 14384,
+   "names": 24950,
+   "groups": 64,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 4124283,
+   "bytes_header": 64,
+   "bytes_groups": 2171,
+   "bytes_names": 284044,
+   "bytes_dir": 91754,
+   "bytes_tiles": 3746250,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 4124283,
+  "sha256": "8aa17c0b838bc628f8a80d137e992081dab18e96bfedb1cc62ca3f65a309c7c8",
+  "extract_sha256": "90c2a546eaeb706ae4cbe1f1597cc6fd63d4e9b3fe9319c1365ba18c96b7b65d",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:59:48 GMT",
+  "records_curves": 197350,
+  "pack_seconds": 1781.1
+ },
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "authoritative",
+  "b": "osm",
+  "surface_known_share_a_pct": 100.0,
+  "surface_known_share_b_pct": 81.78,
+  "app_eligible_both": {
+   "authoritative_curves": 114522,
+   "osm_curves": 169790,
+   "authoritative_recalled_by_osm_pct": 39.07,
+   "osm_confirmed_by_authoritative_pct": 26.57,
+   "radius_agreement": {
+    "pairs": 44742,
+    "median_abs_diff_ft": 10.52,
+    "median_abs_diff_pct": 6.73,
+    "within_10pct": 63.29,
+    "within_20pct": 85.9,
+    "median_ratio_b_over_a": 0.9905
+   },
+   "surface_agreement_known_both": {
+    "pairs": 29553,
+    "agree_pct": 98.47
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "authoritative_curves": 114522,
+   "osm_curves": 478051,
+   "authoritative_recalled_by_osm_pct": 73.92,
+   "osm_confirmed_by_authoritative_pct": 18.13,
+   "radius_agreement": {
+    "pairs": 84653,
+    "median_abs_diff_ft": 14.75,
+    "median_abs_diff_pct": 9.58,
+    "within_10pct": 51.41,
+    "within_20pct": 76.03,
+    "median_ratio_b_over_a": 0.9732
+   },
+   "surface_agreement_known_both": {
+    "pairs": 60192,
+    "agree_pct": 98.47
+   }
+  },
+  "seconds": 47.0,
+  "state": "CO",
+  "osm_curves_total": 478051
+ },
+ "osm_baseline": {
+  "state": "CO",
+  "source": "osm",
+  "extract": "colorado-latest.osm.pbf",
+  "extract_bytes": 389686919,
+  "extract_sha256": "36ec90afabe670d327565c60adf73681cb9fa403cd18567d6329e83c1e150648",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:04:23 GMT",
+  "ways": 378062,
+  "way_km": 264465.4526996002,
+  "vertices": 6070218,
+  "vertices_per_km": 22.95,
+  "t_read_s": 138.5,
+  "curves_detected": 483130,
+  "curves_dropped_other_state_or_offshore": 5079,
+  "curves": 478051,
+  "curves_clean": 169790,
+  "records_bytes": 320540672,
+  "t_total_s": 249.3,
+  "t_detect_and_write_s": 110.8
+ },
+ "stages": {
+  "osm": {
+   "seconds": 250.3,
+   "finished": "2026-11-29T09:58:27Z"
+  },
+  "build": {
+   "seconds": 135.7,
+   "finished": "2026-11-29T10:00:43Z"
+  },
+  "validate": {
+   "seconds": 47.3,
+   "finished": "2026-11-29T10:01:30Z"
+  }
+ }
+}

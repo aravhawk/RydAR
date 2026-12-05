@@ -1,0 +1,5 @@
+pairs of different curves named for the same warning slot: 32
+distance between the two curves' marker points (m): min 45 median 124 max 294
+same road name: 29 of 32
+curve numbers differ by at most 3: 28 of 32
+radius differs by under 5 ft: 2 of 32

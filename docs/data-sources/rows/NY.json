@@ -1,0 +1,73 @@
+{
+ "state": "NY",
+ "name": "New York",
+ "tier": "B",
+ "status": "partially_verified",
+ "primary": {
+  "name": "NYSDOT Roadway Inventory System (RIS), Roadway Inventory layer",
+  "publisher": "New York State Department of Transportation (NYSDOT), Highway Data Services; republished by NYS Department of State",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=f2f739e6b4d9450181c994af060c85cb",
+  "endpoint_url": "https://gis.dot.ny.gov/hostingny/rest/services/Roadways/RoadwayData/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (query enabled)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json returned 200 with the full schema; every /query (returnCountOnly, statistics, OBJECTID<100) returned HTTP-200 JSON error 503 'Wait timeout for the request exceeded' or timed out, repeatedly between 08:40 and 09:15 UTC. Same on Roadways/RDM_Roadway_Current and the gisportalny.dot.ny.gov alias."
+  },
+  "license": {
+   "stated": true,
+   "text": "\"This dataset and related graphics are being provided to the public free of charge and for informational purposes only. ... Use of these data, where metadata reveals the source of the data, requires proper citation to the data source as provided. The New York Department of State ... gives no warranty ...\" (NYS DOS item for the RIS geodatabase; free public use with citation, no formal licence).",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/f2f739e6b4d9450181c994af060c85cb?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 (pagination supported per layer JSON); feature count unknown because count queries failed. The NYS DOS item cites https://gis.ny.gov/gisdata/fileserver/?DSID=1302&file=RoadwayInventorySystem.zip, which returned 404 on 2026-11-29.",
+  "feature_count": null,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Publisher (NYS DOS item): 'The layer covers all public owned roads. The state highway system currently includes more comprehensive attribution.' Fields include Owning_Jurisdiction, Owning_Muni_Type and LHI (Local Highway Inventory) data; NYSDOT publishes per-county Local Highway Inventory listings of municipal and county roads from the RIS (https://www.dot.ny.gov/highway-data-services/lhi-local-roads). Not confirmed by counts because queries failed."
+  },
+  "vertex_density": null,
+  "surface": {
+   "field": "Pavement_Type",
+   "values": "Not measured: statistics queries failed (503). The newer RDM_Roadway_Current layer has Pavement_Type_Code/Pavement_Type_Desc, Pavement_Layer_*, Pavement_Flag. Coverage on local roads unknown; the publisher note that the state system has 'more comprehensive attribution' suggests it may be sparse on locals."
+  },
+  "fields": {
+   "name": "Roadway_Name",
+   "class": "Functional_Class, Roadway_Type",
+   "speed_limit": "Posted_Speed_Limit_MPH",
+   "oneway": "One_Way",
+   "other": "Route_ID/From_Measure/To_Measure (LRS), Owning_Jurisdiction, Maintenance_Jurisdiction, Travel_Lanes_*, lane and shoulder widths, Median_Type, AADT_*, County_Name, Located_Muni_Name"
+  },
+  "updated": "Item modified 1776700139000 epoch ms (2026-04-20); accessInformation '2021 NYS DOT'; the publisher says roadway data reflects conditions one year before publication."
+ },
+ "fallback": {
+  "name": "NYS Streets (NYS ITS GIS) + HPMS 2024 + OSM",
+  "endpoint_url": "https://services6.arcgis.com/EbVsqZ18sv1kVJ3k/arcgis/rest/services/NYS_Streets/FeatureServer/0",
+  "reason": "Verified statewide all-streets layer (1,097,726 features, public and private) with names, FCC, speed, one-way and jurisdiction but no surface; HPMS (https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data, public domain, ~0% local surface for NY) and OSM for surface."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "gis.dot.ny.gov/hostingny Roadways folder (RDM_Roadway_Current, RoadwayData, Roadway, SMS_Roadway_Inventory, StreetSegment_Network: no curve layer), ArcGIS Online search; HPMS curves_a..f only on sample sections."
+ },
+ "recommendation": "Use NYSDOT RIS (all public roads with Pavement_Type, LRS keys) once the service answers queries, else NYS Streets for geometry with OSM surface; HPMS/ARNOLD as the public-domain fallback.",
+ "extra_sources": [
+  {
+   "name": "NYS Streets (NYS ITS GIS Program Office)",
+   "url": "https://services6.arcgis.com/EbVsqZ18sv1kVJ3k/arcgis/rest/services/NYS_Streets/FeatureServer/0",
+   "http_status": 200,
+   "note": "1,097,726 features; arcgis_probe.py median spacing 28.3 m, 25.6 vertices/km over 122.5 km; no surface field; licence text in accessInformation: 'The User accepts the Data provided \"as is\" ...'."
+  },
+  {
+   "name": "NYSDOT RDM Roadway Current",
+   "url": "https://gis.dot.ny.gov/hostingny/rest/services/Roadways/RDM_Roadway_Current/FeatureServer/0",
+   "http_status": 200,
+   "note": "Layer JSON 200 with Pavement_Type_Code/Desc and Pavement_Flag; queries 503 on 2026-11-29."
+  },
+  {
+   "name": "NYS Roadway Inventory System geodatabase (gis.ny.gov fileserver)",
+   "url": "https://gis.ny.gov/gisdata/fileserver/?DSID=1302&file=RoadwayInventorySystem.zip",
+   "http_status": 404,
+   "note": "Link from the NYS DOS item; 404 on 2026-11-29."
+  }
+ ],
+ "notes": "Tier B is provisional: NY could be tier A if Pavement_Type is populated on local roads. Re-run arcgis_probe.py and a Pavement_Type x Owning_Jurisdiction groupBy on the RIS layer when gis.dot.ny.gov responds."
+}

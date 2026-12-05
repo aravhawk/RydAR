@@ -35,9 +35,18 @@ enum AnonymousPass {
         )
     }
 
-    /// County code is an Arkansas FIPS: odd numbers from 001 through 149.
+    /// Two forms, matching the server (web/curveindex.ts): an Arkansas GIS id "007-2-3" (county code an
+    /// odd Arkansas FIPS from 001 through 149), or a state-pack id "AL-16-1204-3" (state code, UTM zone
+    /// 1 through 60, chain, index). Digits are ASCII only.
     static func isCurveID(_ id: String) -> Bool {
         let parts = id.split(separator: "-", omittingEmptySubsequences: false)
+        if parts.count == 4 {
+            guard parts[0].count == 2, parts[0].allSatisfy({ $0.isASCII && $0.isUppercase && $0.isLetter }),
+                  parts[1].count <= 2, parts[1].allSatisfy(isDigit), let zone = Int(parts[1]), (1...60).contains(zone),
+                  (1...9).contains(parts[2].count), parts[2].allSatisfy(isDigit),
+                  (1...6).contains(parts[3].count), parts[3].allSatisfy(isDigit) else { return false }
+            return parts[1].first != "0"
+        }
         guard parts.count == 3, parts[0].count == 3, parts[0].allSatisfy(isDigit),
               let county = Int(parts[0]), county >= 1, county <= 149, county % 2 == 1 else { return false }
         return parts[1].count >= 1 && parts[1].count <= 7 && parts[1].allSatisfy(isDigit)

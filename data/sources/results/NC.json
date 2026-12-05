@@ -1,0 +1,364 @@
+{
+ "state": "NC",
+ "build": {
+  "state": "NC",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_ncdot_road_characteristics": {
+    "unknown_before": 444880,
+    "filled": 271978,
+    "donor_features": 1316790,
+    "donor_license": "Liability disclaimer only, no license grant"
+   },
+   "surface_from_hpms_tags": {
+    "unknown_before": 313641,
+    "filled": 17389
+   },
+   "surface_from_osm_tags": {
+    "unknown_before": 172884,
+    "filled": 14408
+   },
+   "surface_by_class": {
+    "paved_by_class": 3106
+   }
+  },
+  "primary_features": 471691,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 193019.1,
+  "surface_pct_km_primary": {
+   "paved": 24.76,
+   "unpaved": 0.04,
+   "unknown": 75.2
+  },
+  "hpms_local_share": 0.701,
+  "osm_features": 549150,
+  "conflation": [
+   {
+    "layer": "hpms",
+    "km_in": 193019.1,
+    "km_dense": 80569.8,
+    "km_kept": 181084.05,
+    "km_covered": 12075.37,
+    "km_slivers_dropped": 796.67,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "osm",
+    "km_in": 264403.9,
+    "km_dense": 65526.3,
+    "km_kept": 85623.77,
+    "km_covered": 177472.74,
+    "km_slivers_dropped": 1419.28,
+    "union_covers_pct": 99.51
+   }
+  ],
+  "layer_order": {
+   "vertices_per_km": {
+    "osm": 32.67,
+    "hpms": 53.43
+   },
+   "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+  },
+  "surface_pct_km_final": {
+   "paved": 66.73,
+   "unpaved": 18.8,
+   "unknown": 14.46
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "ncdot_road_characteristics",
+    "url": "https://gis11.services.ncdot.gov/arcgis/rest/services/NCDOT_RoadCharacteristicsQtr/MapServer/0",
+    "license": "Liability disclaimer only, no license grant",
+    "license_class": "unstated",
+    "role": "surface"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "unclear",
+  "extract_last_modified": "Mon, 30 Nov 2026 01:52:02 GMT",
+  "extract_sha256": "29c5f2ef69290ee2d15d3eebf886986621ac269cd48decadf090965e74b97c23",
+  "download_s": 2029.3,
+  "ways": 682926,
+  "way_km": 266707.81769556325,
+  "vertices": 13493597,
+  "vertices_per_km": 50.59,
+  "t_read_s": 2031.8,
+  "curves_detected": 543960,
+  "curves_dropped_other_state_or_offshore": 5811,
+  "curves": 538149,
+  "curves_clean": 371832,
+  "records_bytes": 367407104,
+  "t_total_s": 2179.1,
+  "t_detect_and_write_s": 147.3,
+  "curves_by_source": {
+   "hpms": {
+    "curves": 272175,
+    "app_eligible": 222521
+   },
+   "osm": {
+    "curves": 265974,
+    "app_eligible": 149311
+   }
+  }
+ },
+ "flags": {
+  "curves": 538149,
+  "closed_loop": 11098,
+  "sparse_vertices": 135971,
+  "lt50ft": 28599,
+  "ramp_like": 3516,
+  "private_class": 9
+ },
+ "pack": null,
+ "validation": {
+  "state": "NC",
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 40.33,
+   "surface_known_share_b_pct": 78.06,
+   "app_eligible_both": {
+    "osm_curves": 293845,
+    "union_curves": 371832,
+    "osm_recalled_by_union_pct": 88.79,
+    "union_confirmed_by_osm_pct": 70.11,
+    "radius_agreement": {
+     "pairs": 260905,
+     "median_abs_diff_ft": 0.23,
+     "median_abs_diff_pct": 0.17,
+     "within_10pct": 83.53,
+     "within_20pct": 92.98,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 107078,
+     "agree_pct": 98.03
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 293845,
+    "union_curves": 538149,
+    "osm_recalled_by_union_pct": 93.52,
+    "union_confirmed_by_osm_pct": 51.16,
+    "radius_agreement": {
+     "pairs": 274799,
+     "median_abs_diff_ft": 0.42,
+     "median_abs_diff_pct": 0.3,
+     "within_10pct": 81.52,
+     "within_20pct": 91.76,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 112614,
+     "agree_pct": 97.86
+    }
+   },
+   "seconds": 124.4
+  },
+  "osm_curves_total": 506732
+ },
+ "single_source": {
+  "state": "NC",
+  "build": {
+   "state": "NC",
+   "primary": "hpms",
+   "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+   "fallbacks": {
+    "surface_from_ncdot_road_characteristics": {
+     "unknown_before": 276842,
+     "filled": 199808,
+     "donor_features": 1316790,
+     "donor_license": "Liability disclaimer only, no license grant"
+    },
+    "surface_from_osm_tags": {
+     "unknown_before": 77034,
+     "filled": 14480
+    },
+    "surface_by_class": {
+     "paved_by_class": 3292
+    },
+    "gap_geometry_decision": "auto: hpms local share 0.701 >= 0.25"
+   },
+   "primary_features": 471691,
+   "primary_duplicates_dropped": 0,
+   "primary_km": 193019.1,
+   "surface_pct_km_primary": {
+    "paved": 24.76,
+    "unpaved": 0.04,
+    "unknown": 75.2
+   },
+   "osm_km": 264398.0,
+   "hpms_local_share": 0.701,
+   "surface_pct_km_final": {
+    "paved": 85.34,
+    "unpaved": 5.02,
+    "unknown": 9.64
+   },
+   "sources": [
+    {
+     "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+     "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+     "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+     "license_class": "pd",
+     "role": "geometry"
+    },
+    {
+     "name": "ncdot_road_characteristics",
+     "url": "https://gis11.services.ncdot.gov/arcgis/rest/services/NCDOT_RoadCharacteristicsQtr/MapServer/0",
+     "license": "Liability disclaimer only, no license grant",
+     "license_class": "unstated",
+     "role": "surface"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "unclear",
+   "extract_last_modified": "Sun, 29 Nov 2026 16:09:14 GMT",
+   "extract_sha256": "05ec83d34b29c0f52daa0c849dca555e09edf9c4c7edf9c2e9681e4fa2a4851b",
+   "download_s": 501.3,
+   "ways": 471691,
+   "way_km": 193019.05404966467,
+   "vertices": 10312493,
+   "vertices_per_km": 53.43,
+   "t_read_s": 503.3,
+   "curves_detected": 293263,
+   "curves_dropped_other_state_or_offshore": 78,
+   "curves": 293185,
+   "curves_clean": 230800,
+   "records_bytes": 200990720,
+   "t_total_s": 578.2,
+   "t_detect_and_write_s": 74.9
+  },
+  "flags": {
+   "curves": 293185,
+   "closed_loop": 4665,
+   "sparse_vertices": 50296,
+   "lt50ft": 8050,
+   "ramp_like": 2805,
+   "private_class": 9
+  },
+  "pack": null,
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "hpms",
+   "b": "osm",
+   "surface_known_share_a_pct": 81.37,
+   "surface_known_share_b_pct": 40.33,
+   "app_eligible_both": {
+    "hpms_curves": 230800,
+    "osm_curves": 293845,
+    "hpms_recalled_by_osm_pct": 52.21,
+    "osm_confirmed_by_hpms_pct": 41.09,
+    "radius_agreement": {
+     "pairs": 120494,
+     "median_abs_diff_ft": 11.52,
+     "median_abs_diff_pct": 6.76,
+     "within_10pct": 62.72,
+     "within_20pct": 84.62,
+     "median_ratio_b_over_a": 0.9941
+    },
+    "surface_agreement_known_both": {
+     "pairs": 45143,
+     "agree_pct": 95.67
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "hpms_curves": 230800,
+    "osm_curves": 506732,
+    "hpms_recalled_by_osm_pct": 75.54,
+    "osm_confirmed_by_hpms_pct": 34.79,
+    "radius_agreement": {
+     "pairs": 174350,
+     "median_abs_diff_ft": 14.46,
+     "median_abs_diff_pct": 8.24,
+     "within_10pct": 56.39,
+     "within_20pct": 80.03,
+     "median_ratio_b_over_a": 0.9854
+    },
+    "surface_agreement_known_both": {
+     "pairs": 60995,
+     "agree_pct": 95.88
+    }
+   },
+   "seconds": 79.6,
+   "state": "NC",
+   "osm_curves_total": 506732
+  },
+  "osm_baseline": {
+   "state": "NC",
+   "source": "osm",
+   "extract": "north-carolina-latest.osm.pbf",
+   "extract_bytes": 431663932,
+   "extract_sha256": "481c836e6cfae95a4ea8c6b2abcc9fe5587915b85750934fb4530ccd6dcf73c6",
+   "extract_last_modified": "Sun, 29 Nov 2026 08:59:52 GMT",
+   "ways": 549128,
+   "way_km": 264398.00742119324,
+   "vertices": 8638721,
+   "vertices_per_km": 32.67,
+   "t_read_s": 149.4,
+   "curves_detected": 512601,
+   "curves_dropped_other_state_or_offshore": 5869,
+   "curves": 506732,
+   "curves_clean": 293845,
+   "records_bytes": 345772032,
+   "t_total_s": 284.4,
+   "t_detect_and_write_s": 135.0
+  },
+  "stages": {
+   "osm": {
+    "seconds": 285.3,
+    "finished": "2026-11-29T16:00:52Z"
+   },
+   "build": {
+    "seconds": 579.7,
+    "finished": "2026-11-29T16:10:32Z"
+   },
+   "validate": {
+    "seconds": 80.0,
+    "finished": "2026-11-29T16:11:52Z"
+   }
+  }
+ },
+ "stages": {
+  "build": {
+   "seconds": 2180.9,
+   "finished": "2026-11-30T01:54:33Z"
+  },
+  "validate": {
+   "seconds": 124.9,
+   "finished": "2026-11-30T01:56:39Z"
+  }
+ }
+}

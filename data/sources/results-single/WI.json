@@ -1,0 +1,177 @@
+{
+ "state": "WI",
+ "build": {
+  "state": "WI",
+  "primary": "wisdot_wislr",
+  "license": "No license grant (WisDOT disclaimer)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 69852,
+    "filled": 41936
+   }
+  },
+  "primary_features": 527682,
+  "primary_duplicates_dropped": 484121,
+  "primary_km": 196157.1,
+  "surface_pct_km_primary": {
+   "paved": 71.2,
+   "unpaved": 14.37,
+   "unknown": 14.43
+  },
+  "osm_km": 223748.9,
+  "surface_pct_km_final": {
+   "paved": 79.29,
+   "unpaved": 14.5,
+   "unknown": 6.2
+  },
+  "sources": [
+   {
+    "name": "wisdot_wislr",
+    "url": "https://services5.arcgis.com/0pgGLzT0Nh7FVjon/arcgis/rest/services/WI_Local_Roads_Flood_Damage_Assessment_Snapshot/FeatureServer/1",
+    "license": "No license grant (WisDOT disclaimer)",
+    "license_class": "unstated",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "unclear",
+  "extract_last_modified": "Sun, 29 Nov 2026 14:43:54 GMT",
+  "extract_sha256": "682adee200a0310b4527c4ad74301ed0864b40aa288a5b50502e931f8f54aa88",
+  "download_s": 364.8,
+  "ways": 527682,
+  "way_km": 196157.1395549054,
+  "vertices": 4783486,
+  "vertices_per_km": 24.39,
+  "t_read_s": 366.2,
+  "curves_detected": 147003,
+  "curves_dropped_other_state_or_offshore": 8,
+  "curves": 146995,
+  "curves_clean": 72046,
+  "records_bytes": 98353152,
+  "t_total_s": 428.2,
+  "t_detect_and_write_s": 62.0
+ },
+ "flags": {
+  "curves": 146995,
+  "closed_loop": 3845,
+  "sparse_vertices": 72200,
+  "lt50ft": 3884,
+  "ramp_like": 0,
+  "private_class": 0
+ },
+ "pack": {
+  "code": "WI",
+  "format": "rydc",
+  "curves": 72046,
+  "build_stats": {
+   "records_in": 146995,
+   "records_kept": 72046,
+   "dropped_unwarnable": 74949,
+   "tiles": 14970,
+   "names": 26700,
+   "groups": 72,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 2824985,
+   "bytes_header": 64,
+   "bytes_groups": 2443,
+   "bytes_names": 356129,
+   "bytes_dir": 94597,
+   "bytes_tiles": 2371752,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 2824985,
+  "sha256": "6c6ca95335a48bb69ff43338658daa4a05b70d66276237eb558c66b4b08346b9",
+  "extract_sha256": "682adee200a0310b4527c4ad74301ed0864b40aa288a5b50502e931f8f54aa88",
+  "extract_last_modified": "Sun, 29 Nov 2026 14:43:54 GMT",
+  "records_curves": 146995,
+  "pack_seconds": 1346.2
+ },
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "authoritative",
+  "b": "osm",
+  "surface_known_share_a_pct": 94.37,
+  "surface_known_share_b_pct": 49.16,
+  "app_eligible_both": {
+   "authoritative_curves": 72046,
+   "osm_curves": 91198,
+   "authoritative_recalled_by_osm_pct": 51.59,
+   "osm_confirmed_by_authoritative_pct": 41.02,
+   "radius_agreement": {
+    "pairs": 37166,
+    "median_abs_diff_ft": 9.8,
+    "median_abs_diff_pct": 5.55,
+    "within_10pct": 64.34,
+    "within_20pct": 84.0,
+    "median_ratio_b_over_a": 0.9959
+   },
+   "surface_agreement_known_both": {
+    "pairs": 12865,
+    "agree_pct": 98.32
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "authoritative_curves": 72046,
+   "osm_curves": 236274,
+   "authoritative_recalled_by_osm_pct": 79.24,
+   "osm_confirmed_by_authoritative_pct": 24.52,
+   "radius_agreement": {
+    "pairs": 57088,
+    "median_abs_diff_ft": 12.63,
+    "median_abs_diff_pct": 7.41,
+    "within_10pct": 57.77,
+    "within_20pct": 78.89,
+    "median_ratio_b_over_a": 0.9916
+   },
+   "surface_agreement_known_both": {
+    "pairs": 18836,
+    "agree_pct": 98.15
+   }
+  },
+  "seconds": 30.8,
+  "state": "WI",
+  "osm_curves_total": 236274
+ },
+ "osm_baseline": {
+  "state": "WI",
+  "source": "osm",
+  "extract": "wisconsin-latest.osm.pbf",
+  "extract_bytes": 296335841,
+  "extract_sha256": "2321eae344ac6f2f2b9804a724b57bf48529298fb22bf17534811549f3b59a48",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:03:58 GMT",
+  "ways": 338645,
+  "way_km": 223748.89065082395,
+  "vertices": 4420805,
+  "vertices_per_km": 19.76,
+  "t_read_s": 12.9,
+  "curves_detected": 237409,
+  "curves_dropped_other_state_or_offshore": 1135,
+  "curves": 236274,
+  "curves_clean": 91198,
+  "records_bytes": 158277632,
+  "t_total_s": 87.0,
+  "t_detect_and_write_s": 74.1
+ },
+ "stages": {
+  "osm": {
+   "seconds": 87.9,
+   "finished": "2026-11-29T15:21:09Z"
+  },
+  "build": {
+   "seconds": 429.6,
+   "finished": "2026-11-29T14:44:58Z"
+  },
+  "validate": {
+   "seconds": 31.0,
+   "finished": "2026-11-29T15:21:40Z"
+  }
+ }
+}

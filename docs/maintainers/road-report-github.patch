@@ -1,0 +1,31 @@
+diff --git a/ios/RydAR/RoadReportScreens.swift b/ios/RydAR/RoadReportScreens.swift
+index 03e58c8..c1df3b4 100644
+--- a/ios/RydAR/RoadReportScreens.swift
++++ b/ios/RydAR/RoadReportScreens.swift
+@@ -122,15 +122,12 @@ struct RoadReportsScreen: View {
+             } header: {
+                 Text("Saved on this iPhone").textCase(nil)
+             } footer: {
+-                Text("RydAR never sends these by itself. Email or share them only if you want to.")
++                Text("RydAR never sends these by itself. Share them only if you want to.")
+             }
+ 
+             if !reports.isEmpty {
+                 Section {
+-                    Button("Email my reports to RydAR") {
+-                        if let link = CurveReportMail.mailtoURL(reports, appVersion: version) { openURL(link) }
+-                    }
+-                    .accessibilityIdentifier("emailRoadReports")
++                    Link("Open RydAR issues", destination: URL(string: "https://github.com/aravhawk/RydAR/issues")!)
+                     ShareLink(item: CurveReportMail.body(reports, appVersion: version),
+                               subject: Text(CurveReportMail.subject)) {
+                         Text("Share my reports…")
+@@ -142,7 +139,7 @@ struct RoadReportsScreen: View {
+                     }
+                     .accessibilityIdentifier("deleteRoadReports")
+                 } footer: {
+-                    Text("Email opens your mail app addressed to \(CurveReportMail.recipient). If you have no mail app, use Share.")
++                    Text("GitHub issues are public and require an account. Do not post private details. Use Share to send a report to someone you trust.")
+                 }
+             }
+         }

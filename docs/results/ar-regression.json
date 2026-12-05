@@ -1,0 +1,493 @@
+{
+ "totals": {
+  "shipped": {
+   "rows": 168357,
+   "warnable": 153309
+  },
+  "legacy_builder_on_live_layer": {
+   "rows": 288602,
+   "warnable": 153331
+  },
+  "source_adapter_on_live_layer": {
+   "rows": 288684,
+   "warnable": 153176
+  }
+ },
+ "by_class": {
+  "shipped": {
+   "(none)": {
+    "rows": 32376,
+    "warnable": 27700
+   },
+   "CO": {
+    "rows": 604,
+    "warnable": 604
+   },
+   "Collector": {
+    "rows": 12,
+    "warnable": 12
+   },
+   "County": {
+    "rows": 83815,
+    "warnable": 81059
+   },
+   "FE": {
+    "rows": 55,
+    "warnable": 55
+   },
+   "Federal": {
+    "rows": 6853,
+    "warnable": 6732
+   },
+   "Frontage Road": {
+    "rows": 3,
+    "warnable": 3
+   },
+   "Highway": {
+    "rows": 4,
+    "warnable": 4
+   },
+   "Levee Road": {
+    "rows": 207,
+    "warnable": 207
+   },
+   "Levee road": {
+    "rows": 11,
+    "warnable": 11
+   },
+   "Local": {
+    "rows": 3461,
+    "warnable": 3461
+   },
+   "MAIL": {
+    "rows": 10,
+    "warnable": 10
+   },
+   "MU": {
+    "rows": 873,
+    "warnable": 873
+   },
+   "Minor Arterial": {
+    "rows": 9,
+    "warnable": 9
+   },
+   "Municipal": {
+    "rows": 28386,
+    "warnable": 23588
+   },
+   "Private": {
+    "rows": 2248,
+    "warnable": 0
+   },
+   "Public": {
+    "rows": 916,
+    "warnable": 916
+   },
+   "Ramp": {
+    "rows": 19,
+    "warnable": 0
+   },
+   "ST": {
+    "rows": 92,
+    "warnable": 92
+   },
+   "Secondary": {
+    "rows": 125,
+    "warnable": 125
+   },
+   "Service": {
+    "rows": 12,
+    "warnable": 12
+   },
+   "State": {
+    "rows": 8266,
+    "warnable": 7836
+   }
+  },
+  "legacy_builder_on_live_layer": {
+   "(none)": {
+    "rows": 36556,
+    "warnable": 27700
+   },
+   "CO": {
+    "rows": 1035,
+    "warnable": 604
+   },
+   "Collector": {
+    "rows": 13,
+    "warnable": 12
+   },
+   "County": {
+    "rows": 111795,
+    "warnable": 81058
+   },
+   "FE": {
+    "rows": 77,
+    "warnable": 55
+   },
+   "Federal": {
+    "rows": 10591,
+    "warnable": 6732
+   },
+   "Frontage Road": {
+    "rows": 3,
+    "warnable": 3
+   },
+   "Highway": {
+    "rows": 4,
+    "warnable": 4
+   },
+   "Levee Road": {
+    "rows": 286,
+    "warnable": 207
+   },
+   "Levee road": {
+    "rows": 50,
+    "warnable": 11
+   },
+   "Local": {
+    "rows": 5820,
+    "warnable": 3461
+   },
+   "MAIL": {
+    "rows": 12,
+    "warnable": 10
+   },
+   "MU": {
+    "rows": 961,
+    "warnable": 873
+   },
+   "Minor Arterial": {
+    "rows": 10,
+    "warnable": 9
+   },
+   "Municipal": {
+    "rows": 33852,
+    "warnable": 23590
+   },
+   "PR": {
+    "rows": 24,
+    "warnable": 21
+   },
+   "Private": {
+    "rows": 75881,
+    "warnable": 0
+   },
+   "Public": {
+    "rows": 1364,
+    "warnable": 916
+   },
+   "Ramp": {
+    "rows": 21,
+    "warnable": 0
+   },
+   "ST": {
+    "rows": 143,
+    "warnable": 92
+   },
+   "Secondary": {
+    "rows": 166,
+    "warnable": 125
+   },
+   "Service": {
+    "rows": 12,
+    "warnable": 12
+   },
+   "State": {
+    "rows": 9926,
+    "warnable": 7836
+   }
+  },
+  "source_adapter_on_live_layer": {
+   "CO": {
+    "rows": 1033,
+    "warnable": 609
+   },
+   "Collector": {
+    "rows": 13,
+    "warnable": 12
+   },
+   "County": {
+    "rows": 111942,
+    "warnable": 81008
+   },
+   "FE": {
+    "rows": 77,
+    "warnable": 56
+   },
+   "Federal": {
+    "rows": 10596,
+    "warnable": 6731
+   },
+   "Frontage Road": {
+    "rows": 3,
+    "warnable": 3
+   },
+   "Highway": {
+    "rows": 4,
+    "warnable": 4
+   },
+   "Levee Road": {
+    "rows": 285,
+    "warnable": 203
+   },
+   "Levee road": {
+    "rows": 51,
+    "warnable": 11
+   },
+   "Local": {
+    "rows": 5823,
+    "warnable": 3465
+   },
+   "MAIL": {
+    "rows": 12,
+    "warnable": 10
+   },
+   "MU": {
+    "rows": 962,
+    "warnable": 874
+   },
+   "Minor Arterial": {
+    "rows": 9,
+    "warnable": 8
+   },
+   "Municipal": {
+    "rows": 33835,
+    "warnable": 23482
+   },
+   "PR": {
+    "rows": 24,
+    "warnable": 21
+   },
+   "Private": {
+    "rows": 75814,
+    "warnable": 0
+   },
+   "Public": {
+    "rows": 1367,
+    "warnable": 915
+   },
+   "Ramp": {
+    "rows": 20,
+    "warnable": 0
+   },
+   "Road": {
+    "rows": 36570,
+    "warnable": 27713
+   },
+   "ST": {
+    "rows": 145,
+    "warnable": 92
+   },
+   "Secondary": {
+    "rows": 166,
+    "warnable": 125
+   },
+   "Service": {
+    "rows": 12,
+    "warnable": 12
+   },
+   "State": {
+    "rows": 9921,
+    "warnable": 7822
+   }
+  }
+ },
+ "non_warnable_rows_by_reason": {
+  "shipped": {
+   "quality_flag": 13534,
+   "sparse_vertices": 12425,
+   "closed_loop": 1186,
+   "private_class": 2248,
+   "ramp_flag": 193,
+   "lt50ft": 1143
+  },
+  "legacy_builder_on_live_layer": {
+   "quality_flag": 83251,
+   "sparse_vertices": 71776,
+   "closed_loop": 5587,
+   "private_class": 75881,
+   "ramp_flag": 4747,
+   "lt50ft": 7250
+  },
+  "source_adapter_on_live_layer": {
+   "quality_flag": 83461,
+   "sparse_vertices": 71854,
+   "closed_loop": 5776,
+   "private_class": 75814,
+   "ramp_flag": 4740,
+   "lt50ft": 7212
+  }
+ },
+ "match": {
+  "shipped_curves_found_in_live_pct": 100.0,
+  "shipped_warnable_found_in_live_pct": 100.0,
+  "live_curves_found_in_shipped_pct": 58.44,
+  "live_warnable_found_in_shipped_pct": 99.99,
+  "warnable_radius_agreement_shipped_vs_live": {
+   "pairs": 153309,
+   "median_abs_diff_ft": 0.0,
+   "median_abs_diff_pct": 0.0,
+   "within_10pct": 99.88,
+   "within_20pct": 99.95,
+   "median_ratio_b_over_a": 1.0
+  },
+  "live_rows_not_in_shipped": {
+   "rows": 119941,
+   "private_class": 73465,
+   "sparse_vertices": 59231,
+   "warnable": 22,
+   "by_class": {
+    "Private": {
+     "rows": 73465,
+     "warnable": 0
+    },
+    "County": {
+     "rows": 27915,
+     "warnable": 0
+    },
+    "Municipal": {
+     "rows": 5440,
+     "warnable": 1
+    },
+    "(none)": {
+     "rows": 4168,
+     "warnable": 0
+    },
+    "Federal": {
+     "rows": 3722,
+     "warnable": 0
+    },
+    "Local": {
+     "rows": 2359,
+     "warnable": 0
+    },
+    "State": {
+     "rows": 1645,
+     "warnable": 0
+    },
+    "Public": {
+     "rows": 448,
+     "warnable": 0
+    },
+    "CO": {
+     "rows": 430,
+     "warnable": 0
+    },
+    "MU": {
+     "rows": 87,
+     "warnable": 0
+    },
+    "Levee Road": {
+     "rows": 79,
+     "warnable": 0
+    },
+    "ST": {
+     "rows": 51,
+     "warnable": 0
+    }
+   }
+  }
+ },
+ "duplicate_check": {
+  "shipped_rows_overlapping_another_shipped_row": 1310,
+  "shipped_rows": 168357,
+  "live_rows_not_in_shipped_overlapping_another_live_row": 772,
+  "live_rows_not_in_shipped": 119941,
+  "live_warnable_overlapping_another_live_row": 1374,
+  "live_warnable": 153331
+ },
+ "identity": {
+  "same_id": 147581,
+  "same_id_and_coordinates": 147581,
+  "shipped_without_same_id": 20776
+ },
+ "nonwarnable_by_county": {
+  "main": {
+   "Benton": 6790,
+   "Newton": 5435,
+   "Baxter": 5162,
+   "Howard": 5035,
+   "Saline": 4717,
+   "Johnson": 4148,
+   "Union": 4070,
+   "Sevier": 4037,
+   "Carroll": 3868,
+   "Perry": 3839,
+   "Clark": 3669,
+   "Pike": 3628,
+   "Franklin": 3558,
+   "Searcy": 3477,
+   "Madison": 3370,
+   "Washington": 3301,
+   "Marion": 3199,
+   "Montgomery": 2886,
+   "Pope": 2835,
+   "Hot Spring": 2426,
+   "Yell": 2385,
+   "Drew": 2163,
+   "Cleveland": 2068,
+   "Pulaski": 2045,
+   "Randolph": 1999,
+   "Fulton": 1952,
+   "Polk": 1871,
+   "Lawrence": 1808,
+   "Logan": 1766,
+   "Dallas": 1604,
+   "Cleburne": 1480,
+   "Izard": 1476,
+   "Garland": 1431,
+   "Boone": 1376,
+   "Ouachita": 1335,
+   "Bradley": 1294,
+   "Miller": 1238,
+   "Ashley": 1221,
+   "Faulkner": 1143,
+   "Sharp": 1105,
+   "Craighead": 1059,
+   "Nevada": 1007,
+   "Jackson": 986,
+   "Calhoun": 973,
+   "Van Buren": 949,
+   "White": 933,
+   "Little River": 889,
+   "Jefferson": 876,
+   "Greene": 873,
+   "Crittenden": 864,
+   "Lonoke": 837,
+   "Monroe": 812,
+   "Grant": 756,
+   "Poinsett": 752,
+   "Arkansas": 750,
+   "Clay": 750,
+   "Mississippi": 737,
+   "Lincoln": 678,
+   "Scott": 671,
+   "Hempstead": 661,
+   "Sebastian": 655,
+   "Desha": 605,
+   "St. Francis": 584,
+   "Independence": 526,
+   "Lafayette": 516,
+   "Cross": 498,
+   "Conway": 441,
+   "Stone": 426,
+   "Prairie": 391,
+   "Chicot": 372,
+   "Crawford": 365,
+   "Lee": 305,
+   "Columbia": 269,
+   "Phillips": 210,
+   "Woodruff": 85
+  },
+  "shipped": {
+   "Benton": 6792,
+   "Washington": 3292,
+   "Pope": 2835,
+   "Izard": 1476,
+   "Crawford": 365,
+   "Columbia": 269,
+   "Miller": 19
+  }
+ }
+}

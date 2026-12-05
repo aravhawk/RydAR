@@ -1,0 +1,5 @@
+unit_tests_done 0s
+data_ready 1s
+r1_rscd_noaug_done 228s
+r2_rscd_strongaug_done 415s
+r3_rscd_rtk_strongaug_done 631s

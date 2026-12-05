@@ -8,6 +8,7 @@ struct HomeScreen: View {
     @AppStorage("rydar.dashEnabled") private var dashEnabled = true
     @AppStorage(TreadStore.choiceKey) private var treadRaw = ""
     @StateObject private var readiness = TripReadinessMonitor()
+    @StateObject private var statePacks = StatePackController()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
 
@@ -19,15 +20,18 @@ struct HomeScreen: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Parked.")
                         .font(.largeTitle.bold())
-                    Text(dashEnabled ? "Camera check is on." : "Camera check is off.")
+                    Text(LocalizedStringKey(dashEnabled ? "Camera check is on." : "Camera check is off."))
                         .font(.title3)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("cameraStatus")
-                    Text(dashEnabled
+                    Text(LocalizedStringKey(dashEnabled
                          ? "Mount the phone with the camera facing the road, or turn it off."
-                         : "Turn it on only with the phone mounted and the camera facing the road.")
+                         : "Turn it on only with the phone mounted and the camera facing the road."))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                    NavigationLink("Check the mount") { MountGuideScreen() }
+                        .font(.subheadline.weight(.semibold))
+                        .accessibilityIdentifier("checkMount")
                     if !trip.timingNote.isEmpty {
                         Text(trip.timingNote)
                             .font(.subheadline)
@@ -40,6 +44,9 @@ struct HomeScreen: View {
                             .foregroundStyle(readiness.readiness == .outsideArkansas ? Color.primary : Color.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("tripReadiness")
+                    }
+                    if MultiStateFlag.isEnabled(), !OfflineUSFlag.isActive(), readiness.readiness == .outsideArkansas {
+                        StatePackPrompt(controller: statePacks, coordinate: readiness.coordinate)
                     }
                     if tread?.replaceBeforeDriving == true {
                         Text("Replace your tires before driving.")
@@ -73,7 +80,12 @@ struct HomeScreen: View {
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .task(id: readiness.readiness == .outsideArkansas) {
+            guard MultiStateFlag.isEnabled(), !OfflineUSFlag.isActive(), readiness.readiness == .outsideArkansas else { return }
+            await statePacks.refresh()
+        }
         .onAppear { readiness.refresh() }
+        .onChange(of: statePacks.installed) { _, _ in readiness.refresh() }
         .onDisappear { readiness.stop() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { readiness.refresh() } else { readiness.stop() }
@@ -102,7 +114,7 @@ struct HomeScreen: View {
         switch readiness.readiness {
         case .ready:
             Button(action: onStart) {
-                Label(tread?.replaceBeforeDriving == true ? "Start anyway" : "Start trip", systemImage: "arrow.right")
+                Label(LocalizedStringKey(tread?.replaceBeforeDriving == true ? "Start anyway" : "Start trip"), systemImage: "arrow.right")
                     .frame(maxWidth: .infinity)
             }
             .rydarProminentAction()
@@ -116,7 +128,7 @@ struct HomeScreen: View {
             .accessibilityIdentifier("allowTripLocation")
         case .locationOff, .needsPrecise:
             Button(action: openSettings) {
-                Label(readiness.readiness == .needsPrecise ? "Turn on Precise Location" : "Turn on location in Settings",
+                Label(LocalizedStringKey(readiness.readiness == .needsPrecise ? "Turn on Precise Location" : "Turn on location in Settings"),
                       systemImage: "location.slash")
                     .frame(maxWidth: .infinity)
             }
@@ -141,7 +153,7 @@ struct HomeScreen: View {
             }
             .rydarProminentAction()
             .disabled(true)
-            .accessibilityHint("RydAR covers Arkansas roads. More states are coming soon.")
+            .accessibilityHint(CoverageCopy.homeExplanation())
             .accessibilityIdentifier("startTrip")
         }
     }

@@ -1,0 +1,164 @@
+{
+ "state": "DC",
+ "build": {
+  "state": "DC",
+  "primary": "ddot_roadway_block",
+  "license": "CC BY 4.0",
+  "fallbacks": {
+   "surface_by_class": {
+    "paved_by_class": 2
+   },
+   "assumed_surface": {
+    "value": "paved",
+    "ways": 8328
+   }
+  },
+  "primary_features": 13833,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 1898.3,
+  "surface_pct_km_primary": {
+   "paved": 41.09,
+   "unpaved": 0.0,
+   "unknown": 58.91
+  },
+  "surface_pct_km_final": {
+   "paved": 100.0,
+   "unpaved": 0.0,
+   "unknown": 0.0
+  },
+  "sources": [
+   {
+    "name": "ddot_roadway_block",
+    "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_WebMercator/MapServer/163",
+    "license": "CC BY 4.0",
+    "license_class": "cc-by",
+    "attribution": "District Department of Transportation (DDOT), Open Data DC",
+    "role": "geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 11:27:48 GMT",
+  "extract_sha256": "0e13bfe3e2fb761d741236061b926dc18affd8544c0545f973bff766db2591b1",
+  "download_s": 5.5,
+  "ways": 13833,
+  "way_km": 1898.3106708601435,
+  "vertices": 200419,
+  "vertices_per_km": 105.58,
+  "t_read_s": 5.5,
+  "curves_detected": 1568,
+  "curves_dropped_other_state_or_offshore": 3,
+  "curves": 1565,
+  "curves_clean": 1438,
+  "records_bytes": 1167360,
+  "t_total_s": 6.7,
+  "t_detect_and_write_s": 1.2
+ },
+ "pack": {
+  "code": "DC",
+  "format": "rydc",
+  "curves": 1438,
+  "build_stats": {
+   "records_in": 1565,
+   "records_kept": 1438,
+   "dropped_unwarnable": 127,
+   "tiles": 57,
+   "names": 693,
+   "groups": 1,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 55462,
+   "bytes_header": 64,
+   "bytes_groups": 47,
+   "bytes_names": 9940,
+   "bytes_dir": 396,
+   "bytes_tiles": 45015,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 55462,
+  "sha256": "d877f41f02c768aedb75585fd19c53c5ae0b40969f4feca0122825e83ce84c4f",
+  "extract_sha256": "0e13bfe3e2fb761d741236061b926dc18affd8544c0545f973bff766db2591b1",
+  "extract_last_modified": "Sun, 29 Nov 2026 11:27:48 GMT",
+  "records_curves": 1565,
+  "pack_seconds": 22.2
+ },
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "authoritative",
+  "b": "osm",
+  "surface_known_share_a_pct": 100.0,
+  "surface_known_share_b_pct": 84.12,
+  "app_eligible_both": {
+   "authoritative_curves": 1438,
+   "osm_curves": 1360,
+   "authoritative_recalled_by_osm_pct": 72.67,
+   "osm_confirmed_by_authoritative_pct": 78.24,
+   "radius_agreement": {
+    "pairs": 1045,
+    "median_abs_diff_ft": 3.7,
+    "median_abs_diff_pct": 1.72,
+    "within_10pct": 82.87,
+    "within_20pct": 93.21,
+    "median_ratio_b_over_a": 1.0002
+   },
+   "surface_agreement_known_both": {
+    "pairs": 897,
+    "agree_pct": 100.0
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "authoritative_curves": 1438,
+   "osm_curves": 2003,
+   "authoritative_recalled_by_osm_pct": 79.14,
+   "osm_confirmed_by_authoritative_pct": 58.91,
+   "radius_agreement": {
+    "pairs": 1138,
+    "median_abs_diff_ft": 4.32,
+    "median_abs_diff_pct": 1.96,
+    "within_10pct": 79.0,
+    "within_20pct": 90.51,
+    "median_ratio_b_over_a": 0.9995
+   },
+   "surface_agreement_known_both": {
+    "pairs": 964,
+    "agree_pct": 100.0
+   }
+  },
+  "seconds": 0.5,
+  "state": "DC",
+  "osm_curves_total": 2003
+ },
+ "osm_baseline": {
+  "state": "DC",
+  "source": "osm",
+  "extract": "district-of-columbia-latest.osm.pbf",
+  "extract_bytes": 21070958,
+  "extract_sha256": "251d0fff31d4ff7c83d9cac4e3c5913365408421c25ef87d4d83622aa25f70b6",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:00:01 GMT",
+  "ways": 15604,
+  "way_km": 2175.7821969260253,
+  "vertices": 129928,
+  "vertices_per_km": 59.72,
+  "t_read_s": 11.1,
+  "curves_detected": 2112,
+  "curves_dropped_other_state_or_offshore": 109,
+  "curves": 2003,
+  "curves_clean": 1360,
+  "records_bytes": 1474560,
+  "t_total_s": 12.5,
+  "t_detect_and_write_s": 1.4
+ },
+ "stages": {
+  "osm": {
+   "seconds": 12.9,
+   "finished": "2026-11-29T11:27:43Z"
+  },
+  "build": {
+   "seconds": 7.1,
+   "finished": "2026-11-29T11:27:50Z"
+  },
+  "validate": {
+   "seconds": 0.5,
+   "finished": "2026-11-29T11:27:50Z"
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "state": "AK",
+ "name": "Alaska",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "AKDOT&PF Road Surface (LRS event layer with geometry) on Roads AKDOT centerlines",
+  "publisher": "Alaska Department of Transportation & Public Facilities (DOT&PF), Transportation Data Services",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=85eda5cf21ef4014b03d1819dd388869",
+  "endpoint_url": "https://services.arcgis.com/r4A0V7UzH9fcLVvv/arcgis/rest/services/Road_Surface/FeatureServer/0",
+  "format": "ArcGIS Online hosted FeatureServer layer (polyline events located on the LRS)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly and groupByFieldsForStatistics, arcgis_probe.py"
+  },
+  "license": {
+   "stated": true,
+   "text": "The State of Alaska, Department of Transportation & Public Facilities (DOT&PF) permits users to access, download, copy, analyze, modify, and redistribute the data associated with this item (the Data) for lawful purposes, including commercial use, subject to these terms. ... Published maps, reports, applications, and redistributed datasets that use the Data must credit the State of Alaska, Department of Transportation & Public Facilities. ... The Data are provided “as is” and “as available.”",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/85eda5cf21ef4014b03d1819dd388869?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 26,236 surface events (14 requests). Base centerline Roads AKDOT (26,650 features) also 2000/page. ArcGIS Online items may also offer Hub export.",
+  "feature_count": 26236,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Roads AKDOT item description: 'a linear centerline representation of all routes within the State of Alaska ... meant to represent all public roads within the state' (some non-public roads included; filter with the Facility Type event layer). Roads AKDOT sums to 14,807 miles over 26,650 features (Route_Type X roadway 13,518 mi); HPMS 2024 AK all_miles 14,260. Road Surface events cover 14,231 miles (96% of the centerline miles)."
+  },
+  "vertex_density": {
+   "median_spacing_m": 8,
+   "vertices_per_km": 103.1,
+   "sample_km": 462,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100 (Road_Surface; Roads_AKDOT gave 8.0 m / 104.4 per km over 702.8 km)"
+  },
+  "surface": {
+   "field": "Road_Surface",
+   "values": "Coded: 1 Paved (10,306 events, 6,230.9 mi), 2 Unpaved (15,854 events, 7,991.0 mi), 3 Other (76, 8.7 mi), 0 Unknown (none). Pavement_Type carries the HPMS surface code (1 Unpaved, 2 Bituminous, 3-11 concrete/overlay types); Pavement_Desc free text."
+  },
+  "fields": {
+   "name": "Route_Name",
+   "class": null,
+   "speed_limit": null,
+   "oneway": null,
+   "other": "Route_ID, From_MPT/To_MPT (LRS measures), Collection_Source, Collection_Year, Seg_Length_Miles; base layer Roads_AKDOT has Route_Type, CDS_Num, Route_Number"
+  },
+  "updated": "Road_Surface lastEditDate 2026-04-01; Roads_AKDOT lastEditDate 2026-09-03"
+ },
+ "fallback": {
+  "name": "Roads AKDOT centerline + HPMS 2024 + OSM",
+  "endpoint_url": "https://services.arcgis.com/r4A0V7UzH9fcLVvv/arcgis/rest/services/Roads_AKDOT/FeatureServer/0",
+  "reason": "Full DOT&PF centerline (no surface) for the ~4% of miles without a surface event; HPMS 2024 codes surface on only 0.2 of 8,103 AK local miles, so OSM is the surface fallback."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "AKDOTPF_Route_Data FeatureServer (31 layers: functional class, NHS, AHS, bridges, mileposts, surface, management) and an ArcGIS Online search of owner AKDOT_GIS for 'curve': no curve/geometrics layer. HPMS curves_a..f cover 2,076 AK miles (sample panel only)."
+ },
+ "recommendation": "Use the DOT&PF Road Surface event layer (paved/unpaved on 96% of centerline miles) with Roads AKDOT as the geometry base, OSM only for private roads and the uncovered remainder.",
+ "extra_sources": [
+  {
+   "name": "Roads AKDOT",
+   "url": "https://services.arcgis.com/r4A0V7UzH9fcLVvv/arcgis/rest/services/Roads_AKDOT/FeatureServer/0",
+   "http_status": 200,
+   "note": "26,650 LRS centerlines, 14,807 mi, lastEditDate 2026-09-03; join surface by Route_ID + From_MPT/To_MPT or use Road_Surface geometry directly."
+  },
+  {
+   "name": "AKDOTPF_Route_Data",
+   "url": "https://services.arcgis.com/r4A0V7UzH9fcLVvv/arcgis/rest/services/AKDOTPF_Route_Data/FeatureServer",
+   "http_status": 200,
+   "note": "Base-map bundle incl. Road Centerlines (20), Road_Surface (22), Functional Classification (13), Management_Resp (11)."
+  },
+  {
+   "name": "Mat-Su Borough E911 Roads",
+   "url": "https://maps.matsugov.us/map/rest/services/OpenData/PublicSafety_E911Roads/FeatureServer",
+   "http_status": null,
+   "note": "Borough-level only; not checked."
+  }
+ ],
+ "notes": "Road_Surface events are already located polylines, so no LRS overlay is required; to attach surface to Roads_AKDOT segments overlay on Route_ID with From_MPT/To_MPT. The centerline includes some non-public / non-drivable routes; DOT&PF points to the Facility Type event layer to filter them (not located in this pass). Marine Highway routes (Route_Type M) are not in the counts above."
+}
