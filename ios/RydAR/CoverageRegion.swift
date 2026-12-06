@@ -12,6 +12,7 @@ struct CoverageRegion {
 
     /// One closed ring per piece, as (longitude, latitude) points.
     let rings: [[MapPoint]]
+    private let ringBounds: [RingBounds]
     private let minLatitude: Double
     private let maxLatitude: Double
     private let minLongitude: Double
@@ -19,11 +20,35 @@ struct CoverageRegion {
 
     init(rings: [[MapPoint]]) {
         self.rings = rings.filter { $0.count >= 3 }
-        let points = self.rings.flatMap { $0 }
-        minLatitude = points.map(\.latitude).min() ?? 0
-        maxLatitude = points.map(\.latitude).max() ?? 0
-        minLongitude = points.map(\.longitude).min() ?? 0
-        maxLongitude = points.map(\.longitude).max() ?? 0
+        ringBounds = self.rings.map(RingBounds.init)
+        minLatitude = ringBounds.map(\.minLatitude).min() ?? 0
+        maxLatitude = ringBounds.map(\.maxLatitude).max() ?? 0
+        minLongitude = ringBounds.map(\.minLongitude).min() ?? 0
+        maxLongitude = ringBounds.map(\.maxLongitude).max() ?? 0
+    }
+
+    private struct RingBounds {
+        var minLatitude: Double
+        var maxLatitude: Double
+        var minLongitude: Double
+        var maxLongitude: Double
+
+        init(_ ring: [MapPoint]) {
+            minLatitude = ring[0].latitude
+            maxLatitude = minLatitude
+            minLongitude = ring[0].longitude
+            maxLongitude = minLongitude
+            for point in ring.dropFirst() {
+                minLatitude = min(minLatitude, point.latitude)
+                maxLatitude = max(maxLatitude, point.latitude)
+                minLongitude = min(minLongitude, point.longitude)
+                maxLongitude = max(maxLongitude, point.longitude)
+            }
+        }
+
+        func contains(latitude: Double, longitude: Double) -> Bool {
+            latitude >= minLatitude && latitude <= maxLatitude && longitude >= minLongitude && longitude <= maxLongitude
+        }
     }
 
     /// Reads `{"rings": [[lon, lat, lon, lat, ...], ...]}`. Nil when no ring survives.
@@ -58,7 +83,9 @@ struct CoverageRegion {
               longitude >= minLongitude - padLongitude, longitude <= maxLongitude + padLongitude else {
             return false
         }
-        if rings.contains(where: { Self.ring($0, contains: latitude, longitude) }) { return true }
+        for (ring, bounds) in zip(rings, ringBounds) where bounds.contains(latitude: latitude, longitude: longitude) {
+            if Self.ring(ring, contains: latitude, longitude) { return true }
+        }
         guard marginMeters > 0 else { return false }
         return nearestEdgeMeters(latitude: latitude, longitude: longitude) <= marginMeters
     }
