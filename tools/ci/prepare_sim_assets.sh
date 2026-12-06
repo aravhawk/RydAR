@@ -7,7 +7,8 @@ UDID="${1:?simulator udid}"
 OUT="${OUT_DIR:-build/ws18}"
 mkdir -p "$OUT/tls" "$OUT/gpx-regenerated"
 
-python3 tools/ci/make_test_assets.py --rydu ios/RydAR/us.rydu --statepack-dir "$OUT/statepack"
+bash tools/ci/fetch_us_rydu.sh
+python3 tools/ci/make_test_assets.py --statepack-dir "$OUT/statepack"
 
 python3 tools/ci/make_gpx.py --out "$OUT/gpx-regenerated" > /dev/null
 diff -r fixtures/synthetic "$OUT/gpx-regenerated" && echo "committed synthetic GPX files match make_gpx.py"

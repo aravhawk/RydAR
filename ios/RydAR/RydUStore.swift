@@ -4,7 +4,7 @@ import Foundation
 /// tools/rydu/README.md and docs/OFFLINE_US.md), with no state downloads. The shipped default is the one constant below.
 enum OfflineUSFlag {
     static let defaultsKey = "rydar.offlineUS"
-    static let defaultEnabled = false
+    static let defaultEnabled = true
 
     static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: defaultsKey) as? Bool ?? defaultEnabled

@@ -33,9 +33,6 @@ func runCorpus(options: [String: String], scratch: String) throws {
     let source = URL(fileURLWithPath: try require("input"))
     let destination = try require("out")
     let defaults = UserDefaults.standard
-    guard !MultiStateFlag.defaultEnabled, !OfflineUSFlag.defaultEnabled else {
-        throw CorpusError.inconsistentLaunchFlags
-    }
     defaults.setVolatileDomain([
         UnitSystem.key: UnitSystem.imperial.rawValue,
         UnitSystem.distanceKey: UnitSystem.imperial.rawValue,
@@ -47,6 +44,9 @@ func runCorpus(options: [String: String], scratch: String) throws {
         SharpTurnFlag.defaultsKey: SharpTurnFlag.defaultEnabled,
         CrossingGuard.defaultsKey: CrossingGuard.defaultEnabled
     ], forName: UserDefaults.argumentDomain)
+    guard !MultiStateFlag.isEnabled(defaults), !OfflineUSFlag.isEnabled(defaults) else {
+        throw CorpusError.inconsistentLaunchFlags
+    }
 
     let store: any CurveStore
     let coverage: CoverageRegion?

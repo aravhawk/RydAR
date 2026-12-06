@@ -1,6 +1,6 @@
 # RydAR
 
-> RydAR (rydar.org) is a free map of 6,810,279 curves on roads across the United States, in every state and DC, and an iPhone app that speaks a suggested speed before tight curves ("Slow to 25 mph for the curve ahead."). The suggested speed comes from V = √(15 · R · (e + f)) and is separate from posted speed limits. The app warns on Arkansas roads today, and curve data for the other states is being added.
+> RydAR (rydar.org) is a free map of 6,810,279 curves on roads across the United States, in every state and DC, and an iPhone app that speaks a suggested speed before tight curves ("Slow to 25 mph for the curve ahead."). The suggested speed comes from V = √(15 · R · (e + f)) and is separate from posted speed limits. The app works across the United States.
 
 - Map: works in any browser, no account. Pick a state for its curve count; the Arkansas map shows every curve with its radius, turn angle, and suggested speed.
 - iPhone app: free on the App Store (https://apps.apple.com/us/app/rydar-safe-driving/id6827042655). The curve data is stored on the phone. Driver mode and Teen driver mode.

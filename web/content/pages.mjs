@@ -38,7 +38,7 @@ export const home = {
     ] },
     { type: 'faq', items: [
       ['Where does RydAR work?', appCoverage.nationwide
-        ? 'The app warns on roads across the United States. Each state’s curve data downloads once and works without a cell signal.'
+        ? 'The app warns on covered roads across all 50 states and DC. Curve data is bundled and works without a cell signal.'
         : 'The iPhone app warns on Arkansas roads today, with its curve data built in. Curve data for the other states is built and is being added to the app.'],
       ['Is a suggested speed a speed limit?', 'No. It is a computed range for the bend, separate from any posted sign. <a href="/how-it-works">How it works</a>.'],
       ['Is the map free?', 'Yes. It works in any browser, with no account.'],
@@ -75,7 +75,7 @@ export const pages = [
     blocks: [
       { type: 'tiles', items: [
         ['speaker', 'Spoken warnings', '“Slow to 25 mph for the curve ahead.”'],
-        ['database', 'Curves on the phone', appCoverage.nationwide ? 'Each state’s curve data downloads once and lives on the phone.' : 'The Arkansas curve database lives inside the app. Other states install as state packs.'],
+        ['database', 'Curves on the phone', appCoverage.nationwide ? 'Curve data for all 50 states and DC comes with the app.' : 'The Arkansas curve database lives inside the app. Other states install as state packs.'],
         ['wheel', 'Driver mode', 'Curve info on screen, plus an optional camera road check.'],
         ['person', 'Teen driver mode', 'Spoken warnings and two buzzes. No screen, no camera.'],
       ] },

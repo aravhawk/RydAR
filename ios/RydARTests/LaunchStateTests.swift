@@ -16,40 +16,32 @@ final class LaunchStateTests: XCTestCase {
                        "a flag with no host offers downloads that cannot work; a host with the flag off is never used")
     }
 
-    func testShippedLaunchIsArkansasOnlyAndTheCopySaysSo() throws {
+    func testShippingBundleCoversArkansasAndTheNationWithoutPacks() throws {
         let defaults = try freshDefaults()
+        XCTAssertTrue(OfflineUSFlag.defaultEnabled)
+        XCTAssertTrue(OfflineUSFlag.isActive(defaults), "Shipping builds must bundle the licensed US resource")
         XCTAssertFalse(MultiStateFlag.isEnabled(defaults))
-        XCTAssertEqual(CoverageCopy.outsideHeadline(defaults), "Outside Arkansas")
-        XCTAssertTrue(CoverageCopy.homeExplanation(defaults).contains("Arkansas"))
-        XCTAssertTrue(CoverageCopy.homeExplanation(defaults).contains("No warnings will play"))
-    }
-
-    func testOfflineUSFlagIsOffAndWithoutTheBundledFileChangesNothing() throws {
-        let defaults = try freshDefaults()
-        XCTAssertFalse(OfflineUSFlag.defaultEnabled)
-        XCTAssertFalse(OfflineUSFlag.isActive(defaults))
-        defaults.set(true, forKey: OfflineUSFlag.defaultsKey)
-        XCTAssertTrue(OfflineUSFlag.isEnabled(defaults))
-        XCTAssertEqual(OfflineUSFlag.isActive(defaults), RydUStore.bundledCoverage != nil)
-        if RydUStore.bundledCoverage == nil {
-            XCTAssertEqual(CoverageCopy.outsideHeadline(defaults), "Outside Arkansas")
-            XCTAssertFalse(try BundledCurveStore.open(defaults: defaults, packs: nil) is RydUStore, "no file in the bundle: the old store opens")
-        }
-        defaults.set(true, forKey: MultiStateFlag.defaultsKey)
-        if RydUStore.bundledCoverage == nil {
-            XCTAssertTrue(RoadDataVisibility.showsPackManagement(defaults, installedCount: 1), "no offline file: packs behave as before")
-        } else {
-            XCTAssertFalse(RoadDataVisibility.showsPackManagement(defaults, installedCount: 1), "the offline file holds every state: no pack controls")
-        }
+        XCTAssertNil(StatePackManager.configuredManifestURL(defaults))
+        let national = try RydUStore.openBundled()
+        XCTAssertEqual(national.curveCount, 10_339_070)
+        let region = try XCTUnwrap(AppCoverage.current(defaults: defaults, packs: nil))
+        XCTAssertTrue(region.covers(latitude: 34.7465, longitude: -92.2896))
+        XCTAssertTrue(region.covers(latitude: 38.88926, longitude: -76.93846))
+        XCTAssertTrue(region.covers(latitude: 61.2181, longitude: -149.9003))
+        XCTAssertTrue(region.covers(latitude: 21.3069, longitude: -157.8583))
+        XCTAssertFalse(region.covers(latitude: 48.8566, longitude: 2.3522))
+        let combined = try XCTUnwrap(BundledCurveStore.open(defaults: defaults, packs: nil) as? OfflineNationalCurveStore)
+        let legacy = try SQLiteCurveStore.openBundled()
+        let arkansasIDs = legacy.curves(nearLatitude: 36.272, longitude: -94.116, radiusMeters: 450).map(\.id)
+        XCTAssertFalse(arkansasIDs.isEmpty)
+        XCTAssertEqual(combined.curves(nearLatitude: 36.272, longitude: -94.116, radiusMeters: 450).map(\.id), arkansasIDs)
+        XCTAssertEqual(CoverageCopy.outsideHeadline(defaults), "Outside coverage")
+        XCTAssertFalse(RoadDataVisibility.showsPackManagement(defaults, installedCount: 1))
     }
 
     func testLocationPurposeStringMatchesTheLaunchState() throws {
         let purpose = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: "NSLocationWhenInUseUsageDescription") as? String)
-        if MultiStateFlag.defaultEnabled {
-            XCTAssertFalse(purpose.contains("check that you are in Arkansas"))
-        } else {
-            XCTAssertTrue(purpose.contains("Arkansas"))
-        }
+        XCTAssertTrue(purpose.contains("United States"))
         XCTAssertTrue(purpose.contains("precise location"))
         XCTAssertTrue(purpose.contains("during a trip"))
     }
@@ -59,6 +51,7 @@ final class LaunchStateTests: XCTestCase {
         XCTAssertFalse(RoadDataVisibility.showsPackManagement(defaults, installedCount: 0))
         XCTAssertFalse(RoadDataVisibility.showsPackManagement(defaults, installedCount: 2), "flag off: packs are not used")
 
+        defaults.set(false, forKey: OfflineUSFlag.defaultsKey)
         defaults.set(true, forKey: MultiStateFlag.defaultsKey)
         XCTAssertEqual(StatePackManager.configuredManifestURL(defaults) != nil, StatePackManager.defaultManifestURL != nil)
         if StatePackManager.defaultManifestURL == nil {
