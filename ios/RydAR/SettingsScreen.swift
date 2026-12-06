@@ -231,7 +231,7 @@ struct SettingsScreen: View {
                 if MultiStateFlag.isEnabled() || OfflineUSFlag.isActive() {
                     Link("© OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
                 }
-                NavigationLink("Camera model credits") { DashCreditsScreen() }
+                NavigationLink("Credits") { DashCreditsScreen() }
                     .accessibilityIdentifier("openDashCredits")
                 Link("rydar.org", destination: RydarLinks.website)
             } header: {

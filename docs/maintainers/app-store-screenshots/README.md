@@ -4,7 +4,7 @@
 
 Use English images for English (U.S.) and Spanish images for the selected Spanish localizations. Use Home first and Settings next. These are unsigned simulator captures; they do not establish physical haptics, audible playback, or on-road performance.
 
-Captures use the existing screenshot tour on a Mac with Xcode 27.2 and iOS 27.2, with light appearance and default text size. The source revision is `617d7cf`; the app and widget view sources match the initial release draft. The tour mounts simulator-only test fixtures; the Arkansas-only flags remain off for national data.
+Captures use the existing screenshot tour on a Mac with Xcode 27.2 and iOS 27.2, with light appearance and default text size. The source revision is `617d7cf`; the app and widget view sources match the initial release draft. The tour mounts simulator-only test fixtures; these captures predate the nationwide copy; see the regeneration note below.
 
 | Locale | Large Dynamic Island (iPhone 18 Pro Max in the 17 Pro Max size class) | Medium Dynamic Island (iPhone 18 Pro) |
 | --- | --- | --- |
@@ -22,3 +22,7 @@ TAG=promax bash tools/ci/run_ui_tests.sh "$UDID" ui-ws25-promax \
 ```
 
 Use `TAG=pro` and a distinct run name for the medium class. Export Home and Settings from `build/ws18/screens/$TAG/{en-light,es-light}/` as JPEG using `sips -s format jpeg -s formatOptions 88 INPUT.png --out OUTPUT.jpg`. Confirm each file's dimensions with `sips -g pixelWidth -g pixelHeight OUTPUT.jpg` and view both locales before uploading.
+
+## Regeneration needed for the nationwide build (not done)
+
+These captures were taken with the Arkansas-only flags and predate the nationwide copy. Regenerate all eight (English and Spanish Home and Settings, medium and large) from the build 7 revision, with the offline US setting on, before submitting. Home shows the coverage state and the road data line changes, and Settings now has the US data sources and the renamed Credits screen. Settings top may be unchanged visually; confirm after capture. The captured fixtures must also use a US location that is covered. Nothing was regenerated in the copy change.
