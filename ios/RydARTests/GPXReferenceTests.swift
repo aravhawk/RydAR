@@ -160,6 +160,8 @@ final class GPXReferenceTests: XCTestCase {
                     "Slow to 19 mph for the curve ahead.",
                 ])
                 data = try Data(contentsOf: StudyEndToEndTests.repoURL("fixtures/synthetic/\(route.name).simulator-reference.json"))
+            } else if route.name == "ri-sand-pond-road", route.source == "rydu-national" {
+                data = try Data(contentsOf: StudyEndToEndTests.repoURL("fixtures/system/\(route.name).simulator-reference.json"))
             } else {
                 data = try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys])
             }
@@ -176,6 +178,16 @@ final class GPXReferenceTests: XCTestCase {
                 XCTAssertEqual(warnings.compactMap { $0["line"] as? String }, [
                     "Slow to 10 mph for the curve ahead.", "Slow to 17 mph for the curve ahead.",
                     "Slow to 13 mph for the curve ahead.", "Slow to 12 mph for the curve ahead.",
+                ])
+            } else if route.name == "ri-sand-pond-road" {
+                XCTAssertEqual(path1.count, 45)
+                XCTAssertEqual(warnings.compactMap { $0["fix"] as? Int }, [11, 31, 38])
+                XCTAssertEqual(warnings.compactMap { $0["curve"] as? String },
+                               ["44003-19-6337", "44003-19-6338", "44003-19-6339"])
+                XCTAssertEqual(warnings.compactMap { $0["line"] as? String }, [
+                    "Curves ahead for the next 850 feet, keep it under 11 mph.",
+                    "Curves ahead for the next half mile, keep it under 11 mph.",
+                    "Slow to 17 mph for the curve ahead.",
                 ])
             } else {
                 XCTAssertGreaterThanOrEqual(warnings.count, 1, "\(route.name) should draw at least one warning from the engine")

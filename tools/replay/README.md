@@ -66,3 +66,16 @@ jq -se '
   .[0][2].line == "Curves ahead for the next 550 feet, keep it under 17 mph."
 ' "$OUT/morrow.jsonl"
 ```
+
+Sand Pond's 45-fix reference is also pinned in `GPXReferenceTests`: two 11 mph groups and one 17 mph cue. The full-engine Mac replay uses slightly different fix timing, so compare the two stores and the advisory speeds, not the iOS matcher's exact cue text:
+
+```bash
+"$REPLAY" gpx --old "$SQLITE" --rydu "$RYDU" --speeds 12 \
+  --warnings "$OUT/sand-pond.jsonl" --out "$OUT/sand-pond-summary.json" \
+  fixtures/system/ri-sand-pond-road.gpx
+jq -se '
+  group_by(.store) | map(map({fix, line, curves})) |
+  length == 2 and .[0] == .[1] and
+  ([.[0][].line | capture("(?<mph>[0-9]+) mph").mph] == ["11", "11", "17"])
+' "$OUT/sand-pond.jsonl"
+```
