@@ -12,7 +12,7 @@ final class InstalledUpgradeUITests: RydARUITestCase {
         tap("settings")
         XCTAssertEqual(reveal("metricUnits").value as? String, "1")
         XCTAssertEqual(reveal("settingsUpload").value as? String, "0")
-        app.navigationBars.buttons.firstMatch.tap()
+        goBack()
         startTrip(as: "adult")
         require("pauseTrip", timeout: 45)
 
