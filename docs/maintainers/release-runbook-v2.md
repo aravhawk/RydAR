@@ -4,7 +4,7 @@ Ship **Arkansas only**. This is a handoff, not a release authorization. Don't si
 
 ## 1. Verify the candidate (maintainer)
 
-The frozen v2.0.0 app source is `aef914c`. Archive only from `conrad/release-v2` at `f689e4b5901b6ceb6d03baf736d6d418e1acdc9f` ([PR #41](https://github.com/aravhawk/RydAR/pull/41)), never from moving `conrad/integration`. After fetching, run `tools/ci/check_release_ios_tree.sh` from integration, or run `git diff --stat aef914c origin/conrad/release-v2 -- ios` and require no output.
+The frozen v2.0.0 app source is `d7a0daa`. Archive only from `conrad/release-v2` at `878bf71da172849fc97623bb4786360783657ad9` ([PR #41](https://github.com/aravhawk/RydAR/pull/41)), never from moving `conrad/integration`. After fetching, run `tools/ci/check_release_ios_tree.sh` from integration, or run `git diff --stat d7a0daa origin/conrad/release-v2 -- ios` and require no output.
 
 Do not merge directly into `conrad/release-v2`. The only way to replace it is an explicitly authorized rebuild with `tools/ci/make_release_branch.sh`; if main has diverged, use `--local-only`, reconcile with main and reverify before a lease-push. Do not rebuild this pinned v2.0.0 release from moving integration; post-release work goes only into `conrad/integration` for v2.0.1. Do not reopen a closed or merged release PR.
 
@@ -60,7 +60,7 @@ Use [English and Spanish simulator screenshots](app-store-screenshots/README.md)
    git rev-parse HEAD
    ```
 
-   The last command must print `f689e4b5901b6ceb6d03baf736d6d418e1acdc9f`. Stop if it differs. After PR #41 merges, archiving from its exact `main` merge commit is equivalent: `git diff --stat f689e4b <commit> -- ios` must print nothing. Do not archive from `conrad/integration`.
+   The last command must print `878bf71da172849fc97623bb4786360783657ad9`. Stop if it differs. After PR #41 merges, archiving from its exact `main` merge commit is equivalent: `git diff --stat 878bf71 <commit> -- ios` must print nothing. Do not archive from `conrad/integration`.
 2. Run `touch ~/rydar-swarm-PAUSE` before archiving. Open `ios/RydAR.xcodeproj`, choose **RydAR** and **Any iOS Device (arm64)**, check signing for the app and Live Activity, and verify build 6 is available. Choose **Product → Archive**. Remove the pause file with `rm ~/rydar-swarm-PAUSE` after archiving. In Organizer, confirm the archive's version/build and select **Validate App**. Resolve any errors before continuing.
 3. In Organizer select **Distribute App → App Store Connect → Upload**. Keep the expected build number rather than letting Xcode silently change it. Wait for App Store Connect processing; optionally invite an internal TestFlight tester for a smoke test.
 4. In **App Store Connect → Apps → RydAR → iOS**, create or open the **2.0.0** version. Select the processed build in **Build** and save. If prompted about export compliance, review the answer above.
