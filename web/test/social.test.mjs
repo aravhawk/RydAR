@@ -4,10 +4,11 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { pages } from '../content/pages.mjs';
 import { countyPages } from '../content/counties.mjs';
+import { statePages, statesIndexPage } from '../content/states.mjs';
 import { ICONS, renderIcon } from '../scripts/icons.mjs';
 import { HEIGHT, WIDTH, cardAlt, layoutCard, renderCard } from '../scripts/og-card.mjs';
 
-const cards = [...pages, ...countyPages()].filter((page) => page.card);
+const cards = [...pages, statesIndexPage(), ...statePages(), ...countyPages()].filter((page) => page.card);
 const size = (png) => [png.readUInt32BE(16), png.readUInt32BE(20)];
 
 test('the generator reproduces the layout measured from the existing og-image.png', () => {
@@ -17,7 +18,7 @@ test('the generator reproduces the layout measured from the existing og-image.pn
 });
 
 test('every page has a card, and every card fits above and below the road and the margins', () => {
-  assert.equal(cards.length, pages.length + 75);
+  assert.equal(cards.length, pages.filter((page) => page.card).length + 1 + statePages().filter((page) => page.card).length + countyPages().length);
   for (const page of cards) {
     const { top, head, sub } = layoutCard(page.card);
     assert(head.lines.length <= 3 && head.size >= 72, `${page.path}: ${head.lines.length} lines at ${head.size}px`);

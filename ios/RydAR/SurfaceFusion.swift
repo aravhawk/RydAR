@@ -3,6 +3,9 @@ import Foundation
 enum DriverMode: String {
     case adult
     case under18
+    /// Chosen explicitly for one trip by someone who is not driving. No sound, no haptic, no camera, nothing
+    /// logged or uploaded. Never stored as a preference and never the default.
+    case passenger
 
     /// Trips saved before passenger mode was removed. The driver is chosen per trip and never stored.
     static func fromStored(_ raw: String) -> DriverMode? {
@@ -39,6 +42,8 @@ func allowsInDriveSound(_ mode: DriverMode) -> Bool {
         return true
     case .under18:
         return true
+    case .passenger:
+        return false
     }
 }
 

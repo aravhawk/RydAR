@@ -1,15 +1,20 @@
 {
   "name": "rydar-web",
   "private": true,
+  "license": "MIT",
+  "contributors": ["Arav Jain", "Heram Nagabhairu", "Aarush Divakarla"],
   "type": "module",
   "scripts": {
     "dev": "netlify dev",
     "check": "tsc --noEmit",
     "build": "node scripts/build-pages.mjs && node scripts/check-seo.mjs",
+    "measure:security": "node --import ./test/ts-resolve.mjs security/measure.ts",
+    "check:curve-index": "node security/make-curve-index.mjs --check",
     "check:seo": "node scripts/check-seo.mjs",
     "test": "node --import ./test/ts-resolve.mjs --test test/*.test.ts test/*.test.mjs"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
     "@resvg/resvg-js": "2.6.2",
     "@types/node": "26.6.6",
     "typescript": "5.9.3"

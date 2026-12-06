@@ -1,0 +1,72 @@
+{
+ "state": "PA",
+ "name": "Pennsylvania",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "Pennsylvania Local Roads (Municipal Liquid Fuels inventory), paired with PennDOT RMSSEG State Roads",
+  "publisher": "Pennsylvania Department of Transportation (PennDOT), Geographic Information Division (PennShare open data)",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=51d7bdaccf344502ae549acf9ce6f08b",
+  "endpoint_url": "https://gis.penndot.pa.gov/gis/rest/services/opendata/pennsylvanialocalroads/MapServer/0",
+  "format": "ArcGIS MapServer layer (query enabled, polyline)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly) plus groupBy/sum outStatistics queries"
+  },
+  "license": {
+   "stated": false,
+   "text": "No licence grant. Item licenseInfo: 'The data provided in this site are provided for informational and planning purposes only. Any errors or omissions should be reported to the PennDOT Geographic Information Division (ra-penndotmaps@pa.gov).' (same text on RMSSEG item d9a2a5df74cf4726980e5e276d51fe8d)",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/51d7bdaccf344502ae549acf9ce6f08b?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination (about 312 requests for local roads, 57 for RMSSEG). Both are also downloadable from PennShare (https://data-pennshare.opendata.arcgis.com/).",
+  "feature_count": 622118,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Local roads layer: 'contains only roads eligible for the Municipal Liquid Fuels Program funds' (i.e. municipally owned public roads); 622,118 segments summing to 103,302 SEGMENT_LENGTH_MILES. ROAD_OWNER codes: 03 232,791, 04 189,178, BOR 18,477, TWP 11,741, CTY 7,506, CO 817, ... State roads come from RMSSEG (113,835 segments, all ~40k miles of state highway). Together they cover state + municipal public roads; private and non-liquid-fuels local roads are missing."
+  },
+  "vertex_density": {
+   "median_spacing_m": 20.7,
+   "vertices_per_km": 33.4,
+   "sample_km": 88.1,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100 (RMSSEG: 39.2 m, 19.3/km over 213.7 km)"
+  },
+  "surface": {
+   "field": "UNIMPROVED_MILES / GRAVEL_MILES / SEAL_COATED_MILES / BITUMINOUS_MILES / BRICK_MILES / CONCRETE_MILES (local); SURF_TYPE (RMSSEG)",
+   "values": "Local roads carry surface as miles per type within each segment: 548,634 of 622,118 segments have a non-zero total; statewide sums bituminous 67,556 mi, gravel 31,319, seal coated 2,554, unimproved 2,532, concrete 660, brick 267 (51,903 segments with gravel or unimproved miles). SURFACE_TYPE_CD is sparse (9,610 coded: 60 7,609, 40 1,855, ...). RMSSEG SURF_TYPE numeric codes: 61 39,630, 52 38,398, 62 27,673, 71 3,665, 98 2,032, 72 780, 51 427, 99 418, 40 334, 80 166, 74/75/20/30/76 <100 (decode via the PennDOT RMS data dictionary)."
+  },
+  "fields": {
+   "name": "LR_NAME (local); STREET_NAME (RMSSEG)",
+   "class": "FUNCTIONAL_CLASS (local); FAC_TYPE / URBAN_RURAL (RMSSEG)",
+   "speed_limit": "SPEED_LIMIT (local)",
+   "oneway": "TRAFFIC_PATTERN (local); DIR_IND (RMSSEG)",
+   "other": "ROAD_OWNER, MUNICIPAL_NAME, CART_WAY_WIDTH, NO_OF_LANES, EST_AVERAGE_DAILY_TRAFFIC, LR_ID/SEGMENT_NUMBER; RMSSEG: ST_RT_NO/SEG_NO, LANE_CNT, TOTAL_WIDTH, CUR_AADT, ROUGH_INDX, OVERALL_PVMNT_IDX"
+  },
+  "updated": "RMS layers refreshed weekly per publisher; local roads item modified 1743692718000 (2025-04-03); per-feature GIS_UPDATE_DT."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain all-roads geometry; HPMS local surface is ~0% in Pennsylvania, so OSM covers private and non-liquid-fuels roads."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "All 38 services in PennDOT opendata REST folder (gis.penndot.pa.gov/gis/rest/services/opendata), incl. roadwaysegments, roadwayshoulder, roadwayadmin, roadwaytraffic; ArcGIS Online search 'PennDOT RMS segment'. No curve/geometrics layer published."
+ },
+ "recommendation": "Use PennDOT RMSSEG (state roads, SURF_TYPE) plus Pennsylvania Local Roads (surface as miles per type; classify a segment unpaved when gravel+unimproved miles dominate) as primary; OSM fills private and non-liquid-fuels roads.",
+ "extra_sources": [
+  {
+   "name": "PennDOT RMSSEG (State Roads)",
+   "url": "https://gis.penndot.pa.gov/gis/rest/services/opendata/roadwaysegments/MapServer/0",
+   "http_status": 200,
+   "note": "113,835 state road segments with SURF_TYPE, LANE_CNT, CUR_AADT, roughness; weekly refresh."
+  },
+  {
+   "name": "PennDOT RMSADMIN (administrative classifications)",
+   "url": "https://gis.penndot.pa.gov/gis/rest/services/opendata/roadwayadmin/MapServer/0",
+   "http_status": null,
+   "note": "Listed, not probed."
+  }
+ ],
+ "notes": "Surface on local roads is stored as per-type mileage within a segment, not a single code, so a segment can be partly gravel; derive a dominant-surface class. Group-by statistics on these MapServers return the count alias in upper case ('N'), which made arcgis_probe.py print null counts; counts above come from a case-insensitive rerun."
+}

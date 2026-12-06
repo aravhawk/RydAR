@@ -1,0 +1,88 @@
+{
+ "state": "NM",
+ "name": "New Mexico",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "NMDOT HPMS 2026 (Roadway Inventory Program attributes on the all-roads ARNOLD LRS)",
+  "publisher": "New Mexico Department of Transportation, Planning Division, Data Management Bureau (Roadway Inventory Program)",
+  "landing_url": "https://planningdivisiongis-nmdot.hub.arcgis.com",
+  "endpoint_url": "https://services.arcgis.com/hOpd7wfnKm16p9D9/arcgis/rest/services/HPMS2026/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (hosted, query enabled)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly, groupByFieldsForStatistics (arcgis_probe.py)"
+  },
+  "license": {
+   "stated": true,
+   "text": "\"This data is created for use by the New Mexico Department of Transportation (NMDOT). Any other use or recompilation of the information, while not prohibited, is the sole responsibility of the user. NMDOT expressly disclaims all liability regarding fitness of the use of the information for other than NMDOT business. ...\" (disclaimer; reuse 'not prohibited', no explicit licence).",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/76cadb6e5b80495f9892da9bf14d817c?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 2,898,383 dynamically segmented features, about 1,450 requests. The Planning Division hub offers exports. Geometry-only network: ARNOLD_2026 (75,322 routes, ~38 requests).",
+  "feature_count": 2898383,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "FSystem counts: 7 (local) 409,020 segments, 6 (minor collector) 275,033, 5 (major collector) 625,568, 4 512,651, 3 753,120, 1 299,413. The companion ARNOLD_2026 network has RouteGroup LOC 70,399 of 75,322 routes, described by NMDOT as 'Routes that are not state owned or maintained and are not on the federal aid system. This prefix accounts for the majority of the routes in the Roadway Inventory System database.'"
+  },
+  "vertex_density": {
+   "median_spacing_m": 14.3,
+   "vertices_per_km": 44.6,
+   "sample_km": 32.2,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "SurfaceType",
+   "values": "HPMS codes (domain 1 Unpaved ... 11 Other): 2 Bituminous 1,446,259 segments, null 1,377,403, 1 Unpaved 21,468, 11 Other 20,699, 3 JPCP 16,697, 5 CRCP 15,857. On FSystem 7 locals: null 385,484 of 409,020 (94%), Bituminous 19,212, Unpaved 3,691. Mileage could not be summed (the 'Length' field is a bridge-length attribute)."
+  },
+  "fields": {
+   "name": "RoadLabel (Alias1_name..Alias3_name)",
+   "class": "FSystem",
+   "speed_limit": null,
+   "oneway": "FacilityType (HPMS: 1 one-way)",
+   "other": "route_id/from_measure/to_measure, ThroughLaneCount, LaneWidth, AADT, IRI, Curve (HPMS class A-F), Grade, TerrainType, ShoulderType, FIPSCountyCode"
+  },
+  "updated": "lastEditDate 1788959967565 epoch ms (2026-09-09); Year values mostly 2022/2023."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy of the same NMDOT ARNOLD network; HPMS local surface is ~0% for NM (national.hpms.by_state_2024), so OSM is the surface source for most locals."
+ },
+ "curve_inventory": {
+  "available": true,
+  "name": "NMDOT HPMS 2026 'Curve' attribute (HPMS curve classes A-F)",
+  "url": "https://services.arcgis.com/hOpd7wfnKm16p9D9/arcgis/rest/services/HPMS2026/FeatureServer/0",
+  "fields": "Curve (A under 3.5 deg ... F 28 deg or more) per dynamically segmented section, with route_id/from_measure/to_measure",
+  "coverage": "Coded on 1,482,313 of 2,898,383 segments (A 1,317,291, B 56,622, C 40,643, D 30,923, E 18,824, F 18,010); on FSystem 7 locals 25,068 of 409,020. Class bins only, not radius.",
+  "where_looked": "NMDOT Planning Division GIS Hub item list (hub search API), nmdot ArcGIS Online items; gis.dot.nm.gov and gis.doit.nm.gov REST servers did not respond (curl status 000) on 2026-11-29."
+ },
+ "recommendation": "Use NMDOT HPMS 2026 / ARNOLD 2026 (all public roads incl. LOC routes) with SurfaceType where coded (~6% of local segments), OSM surface for the rest; NM911 centerlines are not usable (label-only public layer).",
+ "extra_sources": [
+  {
+   "name": "NMDOT ARNOLD 2026 (geometry-only LRS)",
+   "url": "https://services.arcgis.com/hOpd7wfnKm16p9D9/arcgis/rest/services/ARNOLD_2026/FeatureServer/0",
+   "http_status": 200,
+   "note": "75,322 routes, LOC 70,399; median vertex spacing 18.3 m (22.3 v/km over 136.1 km)."
+  },
+  {
+   "name": "NM911 Road Centerlines (NMDOT copy)",
+   "url": "https://services.arcgis.com/hOpd7wfnKm16p9D9/arcgis/rest/services/NM911_Road_Centerlines/FeatureServer/0",
+   "http_status": 200,
+   "note": "213,214 features but only ROAD_LABEL exposed; EDAC consolidates from 80+ providers monthly."
+  },
+  {
+   "name": "NM911 Road Centerline (DFA, Axiom-hosted)",
+   "url": "https://nm.gis.axiomnh.com/server/rest/services/Hosted/NM911_Road_Centerline/FeatureServer",
+   "http_status": 200,
+   "note": "Service root responds; layer not probed; NENA model, no surface expected."
+  },
+  {
+   "name": "NMDOT ePermit Route_Measures LRS",
+   "url": "https://gis.dot.nm.gov/epermit/rest/services/Network_Layers/Route_Measures/MapServer",
+   "http_status": null,
+   "note": "Found by web search; connection failed (curl 000) on 2026-11-29."
+  }
+ ],
+ "notes": "HPMS2026 is split at every attribute change (2.9M segments), so dissolve by route_id/measure before use. Unpaved roads in NM are mostly unattributed locals; expect OSM to be the practical surface source."
+}

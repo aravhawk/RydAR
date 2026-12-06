@@ -1,0 +1,39 @@
+{
+  "fixes" : 70,
+  "labels" : [
+
+  ],
+  "mode" : "under18",
+  "notices" : [
+
+  ],
+  "route" : "old-wire-approach",
+  "seconds" : 49.985992074724464,
+  "speed_mps" : 10,
+  "warnings" : [
+    {
+      "curve" : "007-2-3",
+      "distanceM" : 160,
+      "fix" : 20,
+      "lat" : 36.273510000000002,
+      "line" : "Slow to 11 mph for the curve ahead.",
+      "lon" : -94.116889999999998,
+      "mph" : 22.399999999999999,
+      "promptMph" : 21.300000000000001,
+      "t" : 28.048999999999999,
+      "type" : "curve"
+    },
+    {
+      "curve" : "007-2-3",
+      "distanceM" : 0,
+      "fix" : 51,
+      "lat" : 36.275379999999998,
+      "line" : "Slow to 12 mph for the curve ahead.",
+      "lon" : -94.117109999999997,
+      "mph" : 22.399999999999999,
+      "promptMph" : 21.300000000000001,
+      "t" : 59.302,
+      "type" : "curve"
+    }
+  ]
+}

@@ -1,0 +1,418 @@
+{
+ "state": "LA",
+ "build": {
+  "state": "LA",
+  "primary": "ladotd_surface_type",
+  "license": "No license (LaDOTD: use limitations none)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 152452,
+    "filled": 3583
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 148869,
+    "filled": 0
+   }
+  },
+  "primary_features": 309678,
+  "primary_duplicates_dropped": 9699,
+  "primary_km": 185372.5,
+  "surface_pct_km_primary": {
+   "paved": 82.29,
+   "unpaved": 16.57,
+   "unknown": 1.14
+  },
+  "osm_features": 238274,
+  "tiger_features": 243389,
+  "conflation": [
+   {
+    "layer": "official",
+    "km_in": 185372.5,
+    "km_dense": 80732.7,
+    "km_kept": 185372.47,
+    "km_covered": 0.0,
+    "km_slivers_dropped": 0.0,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "osm",
+    "km_in": 157067.7,
+    "km_dense": 8265.3,
+    "km_kept": 46923.6,
+    "km_covered": 109449.8,
+    "km_slivers_dropped": 650.02,
+    "union_covers_pct": 99.56
+   },
+   {
+    "layer": "tiger",
+    "km_in": 184070.0,
+    "km_dense": 14967.0,
+    "km_kept": 22258.33,
+    "km_covered": 160990.36,
+    "km_slivers_dropped": 740.14,
+    "union_covers_pct": 99.55
+   }
+  ],
+  "layer_order": null,
+  "surface_pct_km_final": {
+   "paved": 60.72,
+   "unpaved": 18.07,
+   "unknown": 21.21
+  },
+  "sources": [
+   {
+    "name": "ladotd_surface_type",
+    "url": "https://gis.dotd.la.gov/road/rest/services/Roads_and_Highways_OpenData/FeatureServer/41",
+    "license": "No license (LaDOTD: use limitations none)",
+    "license_class": "unstated",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "unclear",
+  "extract_last_modified": "Mon, 30 Nov 2026 00:21:03 GMT",
+  "extract_sha256": "52d7921d3c5b5413074a51c7165121e7245484038bd78fedb75fc5fbd7c74ed8",
+  "download_s": 949.8,
+  "ways": 464500,
+  "way_km": 254554.4013181998,
+  "vertices": 9677843,
+  "vertices_per_km": 38.02,
+  "t_read_s": 951.5,
+  "curves_detected": 273687,
+  "curves_dropped_other_state_or_offshore": 1150,
+  "curves": 272537,
+  "curves_clean": 182613,
+  "records_bytes": 175755264,
+  "t_total_s": 1039.1,
+  "t_detect_and_write_s": 87.6,
+  "curves_by_source": {
+   "official": {
+    "curves": 162923,
+    "warnable": 148394
+   },
+   "osm": {
+    "curves": 66062,
+    "warnable": 16981
+   },
+   "tiger": {
+    "curves": 43552,
+    "warnable": 14766
+   }
+  },
+  "curves_warnable": 180141
+ },
+ "flags": {
+  "warnable": 180141,
+  "warnable_by_source": {
+   "official": {
+    "curves": 162923,
+    "warnable": 148394
+   },
+   "osm": {
+    "curves": 66062,
+    "warnable": 16981
+   },
+   "tiger": {
+    "curves": 43552,
+    "warnable": 14766
+   }
+  },
+  "curves": 272537,
+  "closed_loop": 11907,
+  "sparse_vertices": 75980,
+  "lt50ft": 13694,
+  "ramp_like": 98,
+  "private_class": 7795,
+  "surface_known_share_pct": 66.55,
+  "single_source_warnable": 148392
+ },
+ "pack": null,
+ "validation": {
+  "state": "LA",
+  "union_vs_single_source": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "single",
+   "b": "union",
+   "surface_known_share_a_pct": 97.94,
+   "surface_known_share_b_pct": 66.55,
+   "app_eligible_both": {
+    "single_curves": 148392,
+    "union_curves": 180141,
+    "single_recalled_by_union_pct": 100.0,
+    "union_confirmed_by_single_pct": 82.38,
+    "radius_agreement": {
+     "pairs": 148390,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 99.72,
+     "within_20pct": 99.83,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 145394,
+     "agree_pct": 99.78
+    }
+   },
+   "seconds": 66.6
+  },
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 26.3,
+   "surface_known_share_b_pct": 66.55,
+   "app_eligible_both": {
+    "osm_curves": 51941,
+    "union_curves": 180141,
+    "osm_recalled_by_union_pct": 88.26,
+    "union_confirmed_by_osm_pct": 35.55,
+    "radius_agreement": {
+     "pairs": 45845,
+     "median_abs_diff_ft": 3.17,
+     "median_abs_diff_pct": 2.58,
+     "within_10pct": 76.0,
+     "within_20pct": 90.65,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 12310,
+     "agree_pct": 97.85
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 51941,
+    "union_curves": 272537,
+    "osm_recalled_by_union_pct": 92.15,
+    "union_confirmed_by_osm_pct": 24.75,
+    "radius_agreement": {
+     "pairs": 47864,
+     "median_abs_diff_ft": 3.41,
+     "median_abs_diff_pct": 2.77,
+     "within_10pct": 75.37,
+     "within_20pct": 90.27,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 12905,
+     "agree_pct": 97.88
+    }
+   },
+   "seconds": 37.0
+  },
+  "osm_curves_total": 150105
+ },
+ "single_source": {
+  "state": "LA",
+  "build": {
+   "state": "LA",
+   "primary": "ladotd_surface_type",
+   "license": "No license (LaDOTD: use limitations none)",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 5586,
+     "filled": 1295
+    }
+   },
+   "primary_features": 309678,
+   "primary_duplicates_dropped": 9699,
+   "primary_km": 185372.5,
+   "surface_pct_km_primary": {
+    "paved": 82.29,
+    "unpaved": 16.57,
+    "unknown": 1.14
+   },
+   "osm_km": 157067.7,
+   "surface_pct_km_final": {
+    "paved": 82.52,
+    "unpaved": 16.62,
+    "unknown": 0.86
+   },
+   "sources": [
+    {
+     "name": "ladotd_surface_type",
+     "url": "https://gis.dotd.la.gov/road/rest/services/Roads_and_Highways_OpenData/FeatureServer/41",
+     "license": "No license (LaDOTD: use limitations none)",
+     "license_class": "unstated",
+     "role": "geometry"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "unclear",
+   "extract_last_modified": "Sun, 29 Nov 2026 14:34:54 GMT",
+   "extract_sha256": "e098961a85233076909226774f5a79f1bd6e037d62008661d18a854ac3a081e4",
+   "download_s": 164.6,
+   "ways": 309678,
+   "way_km": 185372.47003806883,
+   "vertices": 8184835,
+   "vertices_per_km": 44.15,
+   "t_read_s": 165.9,
+   "curves_detected": 162967,
+   "curves_dropped_other_state_or_offshore": 47,
+   "curves": 162920,
+   "curves_clean": 148392,
+   "records_bytes": 106283008,
+   "t_total_s": 216.0,
+   "t_detect_and_write_s": 50.1
+  },
+  "flags": {
+   "curves": 162920,
+   "closed_loop": 7156,
+   "sparse_vertices": 5530,
+   "lt50ft": 4343,
+   "ramp_like": 0,
+   "private_class": 0
+  },
+  "pack": {
+   "code": "LA",
+   "format": "rydc",
+   "curves": 148392,
+   "build_stats": {
+    "records_in": 162920,
+    "records_kept": 148392,
+    "dropped_unwarnable": 14528,
+    "tiles": 15437,
+    "names": 1,
+    "groups": 64,
+    "radius_signature_not_preservable": 0,
+    "bytes_total": 4371960,
+    "bytes_header": 64,
+    "bytes_groups": 2315,
+    "bytes_names": 1,
+    "bytes_dir": 94656,
+    "bytes_tiles": 4274924,
+    "fit_err_over_tol": 0
+   },
+   "bytes": 4371960,
+   "sha256": "7f7eab6646f92f733c36de625d4a422f73a42367f23f0e4301d1d0b245022272",
+   "extract_sha256": "e098961a85233076909226774f5a79f1bd6e037d62008661d18a854ac3a081e4",
+   "extract_last_modified": "Sun, 29 Nov 2026 14:34:54 GMT",
+   "records_curves": 162920,
+   "pack_seconds": 1101.4
+  },
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "authoritative",
+   "b": "osm",
+   "surface_known_share_a_pct": 97.94,
+   "surface_known_share_b_pct": 26.3,
+   "app_eligible_both": {
+    "authoritative_curves": 148392,
+    "osm_curves": 51941,
+    "authoritative_recalled_by_osm_pct": 31.66,
+    "osm_confirmed_by_authoritative_pct": 55.48,
+    "radius_agreement": {
+     "pairs": 46981,
+     "median_abs_diff_ft": 10.68,
+     "median_abs_diff_pct": 7.02,
+     "within_10pct": 62.64,
+     "within_20pct": 85.04,
+     "median_ratio_b_over_a": 1.0127
+    },
+    "surface_agreement_known_both": {
+     "pairs": 10238,
+     "agree_pct": 96.32
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "authoritative_curves": 148392,
+    "osm_curves": 150105,
+    "authoritative_recalled_by_osm_pct": 63.46,
+    "osm_confirmed_by_authoritative_pct": 40.03,
+    "radius_agreement": {
+     "pairs": 94163,
+     "median_abs_diff_ft": 14.63,
+     "median_abs_diff_pct": 9.33,
+     "within_10pct": 52.46,
+     "within_20pct": 76.79,
+     "median_ratio_b_over_a": 0.9926
+    },
+    "surface_agreement_known_both": {
+     "pairs": 18757,
+     "agree_pct": 96.01
+    }
+   },
+   "seconds": 39.3,
+   "state": "LA",
+   "osm_curves_total": 150105
+  },
+  "osm_baseline": {
+   "state": "LA",
+   "source": "osm",
+   "extract": "louisiana-latest.osm.pbf",
+   "extract_bytes": 148064802,
+   "extract_sha256": "37d7b23f68d9301f46bd3da4d3407b0d736f293567910c8fa61e9cd6c5ff1fb8",
+   "extract_last_modified": "Sun, 29 Nov 2026 08:58:28 GMT",
+   "ways": 238274,
+   "way_km": 157067.74707090756,
+   "vertices": 2870671,
+   "vertices_per_km": 18.28,
+   "t_read_s": 53.3,
+   "curves_detected": 151232,
+   "curves_dropped_other_state_or_offshore": 1127,
+   "curves": 150105,
+   "curves_clean": 51941,
+   "records_bytes": 98979840,
+   "t_total_s": 98.3,
+   "t_detect_and_write_s": 45.0
+  },
+  "stages": {
+   "osm": {
+    "seconds": 98.8,
+    "finished": "2026-11-29T11:19:34Z"
+   },
+   "build": {
+    "seconds": 217.5,
+    "finished": "2026-11-29T14:35:46Z"
+   },
+   "validate": {
+    "seconds": 39.4,
+    "finished": "2026-11-29T14:36:26Z"
+   }
+  }
+ },
+ "stages": {
+  "osm": {
+   "seconds": 98.8,
+   "finished": "2026-11-29T11:19:34Z"
+  },
+  "build": {
+   "seconds": 1040.4,
+   "finished": "2026-11-30T00:22:33Z"
+  },
+  "validate": {
+   "seconds": 104.0,
+   "finished": "2026-11-30T02:58:32Z"
+  }
+ }
+}

@@ -1,0 +1,306 @@
+import XCTest
+import Foundation
+@testable import RydAR
+
+/// The whole-US file (RYDU). The mini fixture is 40 real curves of DC and RI with the export lines they were built from,
+/// so every decoded field is checked against text that did not come from the encoder. The Delaware fixture is a real state
+/// (13,334 curves) used to measure lookup latency and memory; the numbers are printed as "RYDU-MEASURE" lines in the test log.
+/// The same file is compiled and run on Linux by tools/replay (swift test).
+final class RydUStoreTests: XCTestCase {
+    private struct Line {
+        var id: String
+        var county: String
+        var name: String
+        var paved: Bool
+        var radiusCode: Int
+        var radiusExact: Double?
+        var exactRadius: Double
+        var deflection: Int
+        var x: [Int]
+        var y: [Int]
+    }
+
+    private func expectedLines() -> [Line] {
+        RydUFixtures.miniExpected.split(separator: "\n").map { raw in
+            let f = raw.components(separatedBy: "\t")
+            let numbers = f[11].split(separator: " ").compactMap { Int($0) }
+            return Line(
+                id: "\(f[0])-\(f[1])-\(f[2])", county: f[4], name: f[5], paved: f[6] == "1", radiusCode: Int(f[7])!,
+                radiusExact: Int(f[7])! == 0 ? Double(f[10]) : nil, exactRadius: Double(f[10])!, deflection: Int(f[8])!,
+                x: stride(from: 0, to: numbers.count, by: 2).map { numbers[$0] },
+                y: stride(from: 1, to: numbers.count, by: 2).map { numbers[$0] }
+            )
+        }
+    }
+
+    private func store(_ data: Data) throws -> RydUStore {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("rydu-\(UUID().uuidString).rydu")
+        try data.write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        return try RydUStore(fileURL: url)
+    }
+
+    private func expectedCurve(_ line: Line) -> Curve {
+        let lats = line.y.map { Double($0) / 1e5 }
+        let lons = line.x.map { Double($0) / 1e5 }
+        return Curve(
+            id: line.id, county: line.county, roadName: line.name, surface: line.paved ? .paved : .unpaved,
+            radiusFeet: line.radiusExact ?? Double(line.radiusCode) * 0.01, deflectionDegrees: Double(line.deflection),
+            qualityFlags: "", roadClass: "", closedLoop: false, latitude: lats[0], longitude: lons[0],
+            minLatitude: lats.min()!, maxLatitude: lats.max()!, minLongitude: lons.min()!, maxLongitude: lons.max()!,
+            coordinates: zip(lons, lats).map { MapPoint(longitude: $0, latitude: $1) }
+        )
+    }
+
+    func testFlagIsOffByDefaultSoShippingBehaviorIsUnchanged() {
+        let defaults = UserDefaults(suiteName: "rydu-flag-\(UUID().uuidString)")!
+        XCTAssertFalse(OfflineUSFlag.defaultEnabled)
+        XCTAssertFalse(OfflineUSFlag.isEnabled(defaults))
+        defaults.set(true, forKey: OfflineUSFlag.defaultsKey)
+        XCTAssertTrue(OfflineUSFlag.isEnabled(defaults))
+    }
+
+    func testOfflineNationalLookupNeverMixesCandidatesIntoAnArkansasApproach() throws {
+        struct NearbyStore: CurveStore {
+            let curve: Curve?
+            func curves(nearLatitude latitude: Double, longitude: Double, radiusMeters: Double) -> [Curve] {
+                curve.map { [$0] } ?? []
+            }
+        }
+        var legacy = expectedCurve(expectedLines()[0])
+        var offline = legacy
+        legacy.id = "007-1-0"
+        offline.id = "neighbor"
+        let region = try XCTUnwrap(CoverageRegion.from(flatRings: [[-94, 34, -93, 34, -93, 35, -94, 35]]))
+        let national = NearbyStore(curve: offline)
+        let stores = OfflineNationalCurveStore(arkansas: NearbyStore(curve: legacy), national: national, arkansasRegion: region)
+        XCTAssertEqual(stores.curves(nearLatitude: 34.5, longitude: -93.5, radiusMeters: 700), [legacy])
+        XCTAssertEqual(stores.curves(nearLatitude: 34.5, longitude: -92.999, radiusMeters: 700), [legacy])
+        XCTAssertEqual(stores.curves(nearLatitude: 34.5, longitude: -92, radiusMeters: 700), [offline])
+
+        let empty = OfflineNationalCurveStore(arkansas: NearbyStore(curve: nil), national: national, arkansasRegion: region)
+        XCTAssertTrue(empty.curves(nearLatitude: 34.5, longitude: -93.5, radiusMeters: 700).isEmpty)
+        XCTAssertEqual(empty.curves(nearLatitude: 34.5, longitude: -92.999, radiusMeters: 700), [offline])
+    }
+
+    func testNearLookupUsesBoundingBoxOrderRatherThanBlockOrder() throws {
+        let reader = try store(RydUFixtures.miniExactRadius)
+        let candidates = reader.curves(nearLatitude: 38.9, longitude: -77.04, radiusMeters: 200_000)
+        XCTAssertGreaterThan(candidates.count, 1)
+        for (a, b) in zip(candidates, candidates.dropFirst()) {
+            let left = (a.minLatitude, a.maxLatitude, a.minLongitude, a.maxLongitude)
+            let right = (b.minLatitude, b.maxLatitude, b.minLongitude, b.maxLongitude)
+            if left == right {
+                XCTAssertEqual(a.id.compare(b.id, options: [.numeric, .literal]), .orderedAscending)
+            } else {
+                XCTAssertTrue(left < right)
+            }
+        }
+    }
+
+    func testEveryCurveDecodesToItsExportLineExactly() throws {
+        let reader = try store(RydUFixtures.mini)
+        let lines = expectedLines()
+        XCTAssertEqual(reader.curveCount, 40)
+        XCTAssertEqual(lines.count, 40)
+        for line in lines {
+            let curve = try XCTUnwrap(reader.curve(id: line.id), line.id)
+            let expected = expectedCurve(line)
+            XCTAssertEqual(curve.coordinates.count, expected.coordinates.count, line.id)
+            for (a, b) in zip(curve.coordinates, expected.coordinates) {
+                XCTAssertEqual(a.latitude.bitPattern, b.latitude.bitPattern, line.id)
+                XCTAssertEqual(a.longitude.bitPattern, b.longitude.bitPattern, line.id)
+            }
+            XCTAssertEqual(curve.county, expected.county)
+            XCTAssertEqual(curve.roadName, expected.roadName)
+            XCTAssertEqual(curve.surface, expected.surface)
+            XCTAssertEqual(curve.radiusFeet, expected.radiusFeet)
+            XCTAssertEqual(curve.deflectionDegrees, expected.deflectionDegrees)
+            XCTAssertEqual(curve.minLatitude, expected.minLatitude)
+            XCTAssertEqual(curve.maxLongitude, expected.maxLongitude)
+            XCTAssertTrue(canWarn(on: curve))
+            XCTAssertGreaterThanOrEqual(curve.radiusFeet, 50)
+            let onLine = Geo.distanceToCurve(latitude: curve.latitude, longitude: curve.longitude, curve: curve)
+            XCTAssertLessThan(onLine, 0.5, "the marker lies on the stored line: \(line.id)")
+        }
+        XCTAssertNil(reader.curve(id: "11001-18-99999999"))
+        XCTAssertNil(reader.curve(id: "not an id"))
+    }
+
+    func testExactRadiusFileReturnsEveryRadiusBitForBit() throws {
+        let reader = try store(RydUFixtures.miniExactRadius)
+        let plain = try store(RydUFixtures.mini)
+        for line in expectedLines() {
+            let curve = try XCTUnwrap(reader.curve(id: line.id), line.id)
+            XCTAssertEqual(curve.radiusFeet.bitPattern, line.exactRadius.bitPattern, line.id)
+            let coded = try XCTUnwrap(plain.curve(id: line.id), line.id)
+            XCTAssertEqual(curve.coordinates.count, coded.coordinates.count)
+            XCTAssertEqual(curve.roadName, coded.roadName)
+            XCTAssertEqual(curve.deflectionDegrees, coded.deflectionDegrees)
+            XCTAssertLessThan(abs(curve.radiusFeet - coded.radiusFeet), 0.0100001)
+        }
+    }
+
+    func testCurveByIDReturnsTheSameCurveBeforeAndAfterTheBlockWasSeen() throws {
+        let reader = try store(RydUFixtures.mini)
+        let lines = expectedLines()
+        let cold = try lines.map { try XCTUnwrap(reader.curve(id: $0.id), $0.id) }
+        let fresh = try store(RydUFixtures.mini)
+        for line in lines {
+            _ = fresh.curves(nearLatitude: Double(line.y[0]) / 1e5, longitude: Double(line.x[0]) / 1e5, radiusMeters: 400)
+        }
+        for (line, before) in zip(lines, cold) {
+            let after = try XCTUnwrap(fresh.curve(id: line.id), line.id)
+            XCTAssertEqual(after.id, before.id)
+            XCTAssertEqual(after.radiusFeet, before.radiusFeet)
+            XCTAssertEqual(after.coordinates.count, before.coordinates.count)
+            XCTAssertEqual(after.roadName, before.roadName)
+        }
+        XCTAssertNil(fresh.curve(id: "11001-18-99999999"))
+    }
+
+    func testSpokenAdvisoriesFromTheStoredRadiusEqualThoseFromTheSourceRadius() throws {
+        let reader = try store(RydUFixtures.mini)
+        for line in expectedLines() {
+            let curve = try XCTUnwrap(reader.curve(id: line.id))
+            for tread in [TreadChoice.unsure, .low, .bars] {
+                for surface in [RoadSurface.paved, .unpaved] {
+                    XCTAssertEqual(
+                        advisorySpeedMPH(screeningRange(radiusFeet: curve.radiusFeet, surface: surface, tread: tread)),
+                        advisorySpeedMPH(screeningRange(radiusFeet: (line.radiusExact ?? Double(line.radiusCode) * 0.01), surface: surface, tread: tread))
+                    )
+                }
+            }
+            XCTAssertEqual(radiusBand(feet: curve.radiusFeet), radiusBand(feet: line.radiusExact ?? Double(line.radiusCode) * 0.01))
+        }
+    }
+
+    func testViewportReturnsExactlyTheCurvesWhoseBoxMeetsIt() throws {
+        let reader = try store(RydUFixtures.mini)
+        let curves = expectedLines().map(expectedCurve)
+        let box = (minLat: 38.80, maxLat: 39.00, minLon: -77.2, maxLon: -76.9)
+        let found = reader.curves(minLatitude: box.minLat, maxLatitude: box.maxLat, minLongitude: box.minLon, maxLongitude: box.maxLon, limit: 1000, includeCoordinates: true)
+        let expected = curves.filter {
+            $0.minLatitude <= box.maxLat && $0.maxLatitude >= box.minLat && $0.minLongitude <= box.maxLon && $0.maxLongitude >= box.minLon
+        }
+        XCTAssertFalse(expected.isEmpty)
+        XCTAssertEqual(Set(found.map(\.id)), Set(expected.map(\.id)))
+        XCTAssertEqual(found.count, expected.count)
+        XCTAssertEqual(found.map(\.id), found.sorted { ($0.minLatitude, $0.id) < ($1.minLatitude, $1.id) }.map(\.id))
+        XCTAssertEqual(reader.curves(minLatitude: box.minLat, maxLatitude: box.maxLat, minLongitude: box.minLon, maxLongitude: box.maxLon, limit: 2, includeCoordinates: false).count, 2)
+        XCTAssertTrue(reader.curves(minLatitude: 10, maxLatitude: 11, minLongitude: 10, maxLongitude: 11, limit: 10, includeCoordinates: true).isEmpty)
+        XCTAssertEqual(reader.curves(minLatitude: 30, maxLatitude: 45, minLongitude: -80, maxLongitude: -70, limit: 1000, includeCoordinates: false).count, 40)
+    }
+
+    func testNearQueryEqualsABruteForceScanOfTheSourceLines() throws {
+        let reader = try store(RydUFixtures.mini)
+        let curves = expectedLines().map(expectedCurve)
+        for probe in curves.prefix(25) {
+            for radius in [60.0, 250.0, 550.0] {
+                let lat = probe.coordinates[probe.coordinates.count / 2].latitude + 0.0006
+                let lon = probe.coordinates[probe.coordinates.count / 2].longitude - 0.0004
+                let found = reader.curves(nearLatitude: lat, longitude: lon, radiusMeters: radius)
+                let expected = curves.filter { Geo.distanceToCurve(latitude: lat, longitude: lon, curve: $0) <= radius }
+                XCTAssertEqual(Set(found.map(\.id)), Set(expected.map(\.id)), "\(probe.id) \(radius)")
+            }
+        }
+        XCTAssertTrue(reader.curves(nearLatitude: .nan, longitude: 0, radiusMeters: 100).isEmpty)
+        XCTAssertTrue(reader.curves(nearLatitude: 38.9, longitude: -77, radiusMeters: 0).isEmpty)
+    }
+
+    func testCountiesCoverageAndSearch() throws {
+        let reader = try store(RydUFixtures.mini)
+        let counties = reader.counties()
+        XCTAssertEqual(counties.map(\.count).reduce(0, +), 40)
+        XCTAssertEqual(Set(counties.map(\.name)), Set(expectedLines().map(\.county)))
+        let region = try XCTUnwrap(reader.coverage())
+        XCTAssertTrue(region.covers(latitude: 38.9, longitude: -77.03))
+        XCTAssertFalse(region.covers(latitude: 35.47, longitude: -97.52))
+        let named = try XCTUnwrap(expectedLines().first { !$0.name.isEmpty })
+        let word = try XCTUnwrap(named.name.split(separator: " ").max { $0.count < $1.count }).lowercased()
+        let hits = reader.searchRoads(word, limit: 50)
+        XCTAssertFalse(hits.isEmpty)
+        XCTAssertTrue(hits.allSatisfy { $0.roadName.lowercased().contains(word) })
+        XCTAssertTrue(reader.searchRoads("zzzzqqqq", limit: 5).isEmpty)
+        XCTAssertTrue(reader.searchRoads("a", limit: 5).isEmpty)
+    }
+
+    func testRejectsFilesThatAreNotRydUOrAreCut() throws {
+        let good = RydUFixtures.mini
+        XCTAssertThrowsError(try store(Data()))
+        XCTAssertThrowsError(try store(Data(count: 300)))
+        var wrongMagic = good
+        wrongMagic[0] = 0x58
+        XCTAssertThrowsError(try store(wrongMagic))
+        var future = good
+        future[4] = 2
+        XCTAssertThrowsError(try store(future))
+        XCTAssertThrowsError(try store(good.prefix(good.count / 2)))
+        XCTAssertThrowsError(try store(Data("RYDC".utf8) + Data(count: 200)))
+    }
+
+    func testDelawareMeasurements() throws {
+        let data = RydUFixtures.delaware
+        let before = residentKilobytes()
+        let openStart = Date()
+        let reader = try store(data)
+        let openMs = Date().timeIntervalSince(openStart) * 1000
+        let afterOpen = residentKilobytes()
+        XCTAssertEqual(reader.curveCount, 13_334)
+
+        let box = reader.counties()
+        XCTAssertFalse(box.isEmpty)
+        let probes = reader.curves(minLatitude: 38.4, maxLatitude: 39.9, minLongitude: -76.0, maxLongitude: -75.0, limit: 400, includeCoordinates: false).map { ($0.latitude, $0.longitude) }
+        XCTAssertGreaterThan(probes.count, 100)
+
+        func timeQueries(_ points: [(Double, Double)]) -> [Double] {
+            points.map { point in
+                let start = Date()
+                _ = reader.curves(nearLatitude: point.0, longitude: point.1, radiusMeters: 550)
+                return Date().timeIntervalSince(start) * 1000
+            }
+        }
+        func percentile(_ values: [Double], _ p: Double) -> Double {
+            let sorted = values.sorted()
+            return sorted[min(sorted.count - 1, Int(Double(sorted.count - 1) * p))]
+        }
+        let cold = timeQueries(probes)
+        let warm = timeQueries(probes)
+        let start = Date()
+        let everything = reader.curves(minLatitude: 38.0, maxLatitude: 40.0, minLongitude: -76.0, maxLongitude: -75.0, limit: 100_000, includeCoordinates: true)
+        let decodeAllMs = Date().timeIntervalSince(start) * 1000
+        let afterQueries = residentKilobytes()
+        XCTAssertEqual(everything.count, 13_334)
+        XCTAssertTrue(everything.allSatisfy { canWarn(on: $0) })
+        let byID = Date()
+        for curve in everything.prefix(50) { XCTAssertNotNil(reader.curve(id: curve.id)) }
+        let byIDMs = Date().timeIntervalSince(byID) * 1000 / 50
+
+        print("RYDU-MEASURE file_bytes=\(data.count) curves=13334 bytes_per_curve=\(String(format: "%.2f", Double(data.count) / 13_334))")
+        print("RYDU-MEASURE open_ms=\(String(format: "%.2f", openMs))")
+        print("RYDU-MEASURE near550_cold_ms p50=\(String(format: "%.3f", percentile(cold, 0.5))) p95=\(String(format: "%.3f", percentile(cold, 0.95))) max=\(String(format: "%.3f", cold.max() ?? 0))")
+        print("RYDU-MEASURE near550_warm_ms p50=\(String(format: "%.3f", percentile(warm, 0.5))) p95=\(String(format: "%.3f", percentile(warm, 0.95))) max=\(String(format: "%.3f", warm.max() ?? 0))")
+        print("RYDU-MEASURE decode_all_13334_curves_ms=\(String(format: "%.1f", decodeAllMs)) curve_by_id_ms=\(String(format: "%.2f", byIDMs))")
+        print("RYDU-MEASURE rss_kb before=\(before) after_open=\(afterOpen) after_queries=\(afterQueries)")
+        XCTAssertLessThan(percentile(warm, 0.95), 50)
+    }
+
+    private func residentKilobytes() -> Int {
+        #if canImport(Darwin)
+        var info = mach_task_basic_info()
+        var count = mach_msg_type_number_t(MemoryLayout<mach_task_basic_info>.size / MemoryLayout<natural_t>.size)
+        let status = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(MACH_TASK_BASIC_INFO), $0, &count)
+            }
+        }
+        return status == KERN_SUCCESS ? Int(info.resident_size / 1024) : 0
+        #else
+        guard let status = try? String(contentsOfFile: "/proc/self/status", encoding: .utf8) else { return 0 }
+        for line in status.split(separator: "\n") where line.hasPrefix("VmRSS:") {
+            return Int(line.split(separator: " ").dropFirst().first ?? "0") ?? 0
+        }
+        return 0
+        #endif
+    }
+}

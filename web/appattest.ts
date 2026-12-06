@@ -53,7 +53,17 @@ export interface VerifiedAttestation {
   publicKeyPem: string;
 }
 
+/** Anything that goes wrong inside, including a parser error from node:crypto, is an AttestationError. */
 export function verifyAttestation(input: AttestationInput): VerifiedAttestation {
+  try {
+    return checkAttestation(input);
+  } catch (error) {
+    if (error instanceof AttestationError) throw error;
+    throw new AttestationError("attestation could not be parsed");
+  }
+}
+
+function checkAttestation(input: AttestationInput): VerifiedAttestation {
   const now = input.now ?? new Date();
   const object = decodeCbor(input.attestation);
   if (!isMap(object)) throw new AttestationError("attestation is not a map");
@@ -95,6 +105,7 @@ export function verifyAttestation(input: AttestationInput): VerifiedAttestation 
   if (!authData.subarray(0, 32).equals(sha256(Buffer.from(input.appId)))) {
     throw new AttestationError("app id mismatch");
   }
+  if ((authData[32] & 0x40) === 0) throw new AttestationError("no attested credential data");
   if (authData.readUInt32BE(33) !== 0) throw new AttestationError("counter is not zero");
   const aaguid = authData.subarray(37, 53);
   let environment: VerifiedAttestation["environment"];
@@ -131,6 +142,15 @@ export interface AssertionInput {
 
 /** Returns the assertion's counter. The caller must store it so the same assertion cannot be replayed. */
 export function verifyAssertion(input: AssertionInput): { counter: number } {
+  try {
+    return checkAssertion(input);
+  } catch (error) {
+    if (error instanceof AttestationError) throw error;
+    throw new AttestationError("assertion could not be parsed");
+  }
+}
+
+function checkAssertion(input: AssertionInput): { counter: number } {
   const object = decodeCbor(input.assertion);
   if (!isMap(object)) throw new AttestationError("assertion is not a map");
   const signature = object.get("signature");

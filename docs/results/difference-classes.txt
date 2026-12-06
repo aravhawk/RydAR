@@ -1,0 +1,33 @@
+/home/user/.capy/work/ws1/synth_tol1.0.json drives 4000 not identical 153 all listed
+    40  same curves, only the spoken distance or limit differs (rounding boundary)
+    27  same warnings, one fix earlier or later
+    27  compact run omits one warning (second bend of a group)
+    20  same lines, a different curve of the same group is named
+    19  compact run speaks one extra warning (second bend of a group)
+    14  different curve warned
+     5  same curves, different line type (single vs grouped warning)
+     1  same curves, different number of warnings
+/home/user/.capy/work/ws1/synth_tol0.5.json drives 4000 not identical 102 all listed
+    28  same curves, only the spoken distance or limit differs (rounding boundary)
+    26  same warnings, one fix earlier or later
+    16  compact run speaks one extra warning (second bend of a group)
+    12  same lines, a different curve of the same group is named
+    12  compact run omits one warning (second bend of a group)
+     6  different curve warned
+     2  same curves, different number of warnings
+/home/user/.capy/work/ws1/synth_tol0.25.json drives 4000 not identical 56 all listed
+    22  same warnings, one fix earlier or later
+    12  same curves, only the spoken distance or limit differs (rounding boundary)
+     9  same lines, a different curve of the same group is named
+     6  compact run speaks one extra warning (second bend of a group)
+     4  compact run omits one warning (second bend of a group)
+     2  same curves, different line type (single vs grouped warning)
+     1  different curve warned
+/home/user/.capy/work/ws1/synth_jitter3_tol1.0.json drives 4000 not identical 163 all listed
+    40  same curves, only the spoken distance or limit differs (rounding boundary)
+    39  same warnings, one fix earlier or later
+    28  same lines, a different curve of the same group is named
+    24  compact run speaks one extra warning (second bend of a group)
+    16  compact run omits one warning (second bend of a group)
+    13  different curve warned
+     3  same curves, different line type (single vs grouped warning)

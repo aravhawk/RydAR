@@ -18,6 +18,13 @@
 			remoteGlobalIDString = CA0000000000000000000001;
 			remoteInfo = RydAR;
 		};
+		D57458541E3DC9A4E09F0FE0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CA0000000000000000000003 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CA0000000000000000000001;
+			remoteInfo = RydAR;
+		};
 		LA0000000000000000000003 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = CA0000000000000000000003 /* Project object */;
@@ -42,6 +49,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		754D685DA78942DF0292D927 /* RydARUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RydARUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CA0000000000000000000004 /* RydAR.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RydAR.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CA0000000000000000000005 /* RydARTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RydARTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		LA0000000000000000000002 /* RydARLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RydARLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -52,6 +60,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
+				MODEL_NOTICE.md,
 			);
 			target = CA0000000000000000000001 /* RydAR */;
 		};
@@ -65,6 +74,13 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		03CACDE00DEEB9EB2E13749A /* RydARUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = RydARUITests;
+			sourceTree = "<group>";
+		};
 		CA0000000000000000000006 /* RydAR */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -75,6 +91,8 @@
 		};
 		CA0000000000000000000007 /* RydARTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = RydARTests;
 			sourceTree = "<group>";
 		};
@@ -88,12 +106,21 @@
 		};
 		LA000000000000000000000B /* Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		ADD4961B5DDB65F4A1BBEB61 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		CA000000000000000000000C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -125,6 +152,7 @@
 				LA000000000000000000000B /* Shared */,
 				LA000000000000000000000A /* RydARLiveActivity */,
 				CA0000000000000000000007 /* RydARTests */,
+				03CACDE00DEEB9EB2E13749A /* RydARUITests */,
 				CA0000000000000000000009 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -135,6 +163,7 @@
 				CA0000000000000000000004 /* RydAR.app */,
 				LA0000000000000000000002 /* RydARLiveActivity.appex */,
 				CA0000000000000000000005 /* RydARTests.xctest */,
+				754D685DA78942DF0292D927 /* RydARUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -142,6 +171,27 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		3222220792D0AC83CC8A418E /* RydARUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A51748E3143121340F878AAB /* Build configuration list for PBXNativeTarget "RydARUITests" */;
+			buildPhases = (
+				2F734297BC6332EE34C1019B /* Sources */,
+				ADD4961B5DDB65F4A1BBEB61 /* Frameworks */,
+				185AC8EF5B82B5F9E764288F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				070C475B5D0BC29286449036 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				03CACDE00DEEB9EB2E13749A /* RydARUITests */,
+			);
+			name = RydARUITests;
+			productName = RydARUITests;
+			productReference = 754D685DA78942DF0292D927 /* RydARUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		CA0000000000000000000001 /* RydAR */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = CA0000000000000000000011 /* Build configuration list for PBXNativeTarget "RydAR" */;
@@ -161,8 +211,6 @@
 				LA000000000000000000000B /* Shared */,
 			);
 			name = RydAR;
-			packageProductDependencies = (
-			);
 			productName = RydAR;
 			productReference = CA0000000000000000000004 /* RydAR.app */;
 			productType = "com.apple.product-type.application";
@@ -184,8 +232,6 @@
 				CA0000000000000000000007 /* RydARTests */,
 			);
 			name = RydARTests;
-			packageProductDependencies = (
-			);
 			productName = RydARTests;
 			productReference = CA0000000000000000000005 /* RydARTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -207,8 +253,6 @@
 				LA000000000000000000000B /* Shared */,
 			);
 			name = RydARLiveActivity;
-			packageProductDependencies = (
-			);
 			productName = RydARLiveActivity;
 			productReference = LA0000000000000000000002 /* RydARLiveActivity.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -223,6 +267,10 @@
 				LastSwiftUpdateCheck = 2710;
 				LastUpgradeCheck = 2710;
 				TargetAttributes = {
+					3222220792D0AC83CC8A418E = {
+						CreatedOnToolsVersion = 27.1;
+						TestTargetID = CA0000000000000000000001;
+					};
 					CA0000000000000000000001 = {
 						CreatedOnToolsVersion = 27.1;
 					};
@@ -240,6 +288,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				es,
 				Base,
 			);
 			mainGroup = CA0000000000000000000008;
@@ -252,11 +301,19 @@
 				CA0000000000000000000001 /* RydAR */,
 				LA0000000000000000000001 /* RydARLiveActivity */,
 				CA0000000000000000000002 /* RydARTests */,
+				3222220792D0AC83CC8A418E /* RydARUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		185AC8EF5B82B5F9E764288F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		CA000000000000000000000F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -281,6 +338,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		2F734297BC6332EE34C1019B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		CA000000000000000000000E /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -305,6 +369,12 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		070C475B5D0BC29286449036 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = RydAR;
+			target = CA0000000000000000000001 /* RydAR */;
+			targetProxy = D57458541E3DC9A4E09F0FE0 /* PBXContainerItemProxy */;
+		};
 		CA0000000000000000000014 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = CA0000000000000000000001 /* RydAR */;
@@ -318,6 +388,45 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		1B576F3ABC9517C543AFBF29 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = XLR6H6DKHH;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.rydar.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = RydAR;
+			};
+			name = Debug;
+		};
+		69652C2D1F1F00EF423D9605 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = XLR6H6DKHH;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.rydar.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = RydAR;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		CA0000000000000000000016 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -325,7 +434,7 @@
 				CODE_SIGN_ENTITLEMENTS = RydAR/RydAR.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COREML_CODEGEN_LANGUAGE = None;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = XLR6H6DKHH;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = RydAR/Info.plist;
@@ -333,7 +442,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.rydar.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -349,7 +458,7 @@
 				CODE_SIGN_ENTITLEMENTS = RydAR/RydAR.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COREML_CODEGEN_LANGUAGE = None;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = XLR6H6DKHH;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = RydAR/Info.plist;
@@ -357,7 +466,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.rydar.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -373,7 +482,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -381,7 +490,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_DYNAMIC_NO_PIC = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 2.0.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
@@ -396,14 +505,14 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 2.0.0;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
@@ -416,11 +525,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = XLR6H6DKHH;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.rydar.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -434,11 +543,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = XLR6H6DKHH;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.rydar.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -451,7 +560,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = XLR6H6DKHH;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = RydARLiveActivity/Info.plist;
@@ -463,7 +572,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.rydar.app.liveactivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -477,7 +586,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = XLR6H6DKHH;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = RydARLiveActivity/Info.plist;
@@ -489,7 +598,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.rydar.app.liveactivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -502,6 +611,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		A51748E3143121340F878AAB /* Build configuration list for PBXNativeTarget "RydARUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				69652C2D1F1F00EF423D9605 /* Release */,
+				1B576F3ABC9517C543AFBF29 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		CA0000000000000000000011 /* Build configuration list for PBXNativeTarget "RydAR" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

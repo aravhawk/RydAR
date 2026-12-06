@@ -1,0 +1,82 @@
+{
+ "state": "LA",
+ "name": "Louisiana",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "LaDOTD Roads & Highways Open Data: Surface Type LRS events (layer 41), joined to Louisiana Roadways (layer 49)",
+  "publisher": "Louisiana Department of Transportation and Development (LaDOTD)",
+  "landing_url": "https://open-ladotd.opendata.arcgis.com/pages/9dc551e063174146bd041a3549baada1",
+  "endpoint_url": "https://gis.dotd.la.gov/road/rest/services/Roads_and_Highways_OpenData/FeatureServer/41",
+  "format": "ArcGIS FeatureServer/MapServer layer (polyline LRS events with geometry, NAD83 UTM 15N)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py on MapServer/41, GET FeatureServer/41?f=json, groupByFieldsForStatistics on SurfaceType and Paved, and RouteID spot checks"
+  },
+  "license": {
+   "stated": false,
+   "text": "No license. The LaDOTD Data Dictionary pages for SurfaceType and LouisianaRoadways list 'Use limitations None' and 'Limitations of use None'; service copyrightText is empty. The AGOL item for this service (4705aa8badf14284928d2d5a493e20f5, owner eGIS_ADMIN) carries a City of New Orleans disclaimer, which is not LaDOTD's own text.",
+   "source_url": "https://gis.dotd.la.gov/metadata/Transportation/SurfaceType.html"
+  },
+  "bulk_download": "maxRecordCount 30000 with pagination; 319,377 surface events, so about 11 requests. Hub page offers weekly Shapefile/CSV/GeoJSON/FGDB/KML downloads of Louisiana Roadways.",
+  "feature_count": 319377,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "All 319,377 surface events sit on parish-coded RouteIDs (RouteID LIKE '999%' = 0), and 15 of 15 local routes sampled from Louisiana Roadways with Ownership = 2 (county/parish highway agency) at evenly spaced offsets had surface events. Louisiana Roadways (583,765 segments) Ownership counts: 2 parish 391,915; 1 state 134,303; 80 other 8,732; 4 municipal 4,354; 26 private 3,054; null 39,443; federal/other codes the rest."
+  },
+  "vertex_density": {
+   "median_spacing_m": 11.7,
+   "vertices_per_km": 44.1,
+   "sample_km": 169.8,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "SurfaceType (plus Paved Y/N)",
+   "values": "Domain (Data Dictionary): 2 asphalt/bituminous 181,811; 3 JCP 65,147; 40 gravel 39,227; 7 composite AC over PCC 25,982; 35 brick 1,263; 1 unpaved 197; 5 CRCP 147; 11 other 104; null 5,499. Paved: Y 279,576, N 39,770, null 31. Unpaved = 1, 40."
+  },
+  "fields": {
+   "name": null,
+   "class": null,
+   "speed_limit": null,
+   "oneway": null,
+   "other": "RouteID, FromMeasure, ToMeasure, DataSource, DataYear; names, Ownership, PublicPrivate, OneWay, FromSpeedLimit/ToSpeedLimit, FeatureClassCode come from Louisiana Roadways (layer 49) by RouteID + measure"
+  },
+  "updated": "max last_edited_date 2026-11-24 (epoch 1795553324000); hub Louisiana Roadways 'Last Updated: 11/26/2026'; described as edited daily."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public domain, but HPMS has surface_type on only 4.1% of Louisiana local miles, so it is geometry-only; OSM for private roads."
+ },
+ "curve_inventory": {
+  "available": null,
+  "name": "LaDOTD R&H 'Curves' event layer (layer 28, under 'Other Event Data')",
+  "url": "https://gis.dotd.la.gov/road/rest/services/Roads_and_Highways_OpenData/MapServer/28",
+  "fields": null,
+  "coverage": null,
+  "where_looked": "Roads_and_Highways_OpenData MapServer layer list shows 'Curves' (28), but MapServer/28 returns JSON error 500 'json' and FeatureServer/28 returns 'Invalid Layer or Table ID: 28' (2026-11-29). ArcGIS Online 'Louisiana DOTD curves' found nothing relevant. HPMS curves_a..f only on sample sections."
+ },
+ "recommendation": "Use the LaDOTD R&H Surface Type events (all parish and state routes, coded SurfaceType/Paved) joined by RouteID+measure to Louisiana Roadways for names/ownership/speed; HPMS/OSM only for gap fill.",
+ "extra_sources": [
+  {
+   "name": "LaDOTD Louisiana Roadways (R&H layer 49)",
+   "url": "https://gis.dotd.la.gov/road/rest/services/Roads_and_Highways_OpenData/FeatureServer/49",
+   "http_status": 200,
+   "note": "583,765 segments, NG911-style names, Ownership, PublicPrivate, OneWay, speed limits; no surface."
+  },
+  {
+   "name": "LaDOTD HPMS Surface Type (R&H layer 9)",
+   "url": "https://gis.dotd.la.gov/road/rest/services/Roads_and_Highways_OpenData/MapServer/9",
+   "http_status": 200,
+   "note": "Same 319,377 count as layer 41; HPMS-reporting copy."
+  },
+  {
+   "name": "maps.dotd.la.gov mirror",
+   "url": "https://maps.dotd.la.gov/road/rest/services/Roads_and_Highways_OpenData/MapServer",
+   "http_status": 200,
+   "note": "Alternate host for the same service."
+  }
+ ],
+ "notes": "gis.dotd.la.gov is behind Cloudflare: a query with 'AND SurfaceType IS NOT NULL' in the where clause got a Cloudflare block page, so keep where clauses simple and throttle. Surface events carry geometry and can be used directly; join to layer 49 for attributes. Curve layer is listed but broken; recheck later."
+}

@@ -1,0 +1,48 @@
+{
+  "images": 21,
+  "references": [
+    "pytorch_module_fp32"
+  ],
+  "per_compute_unit": {
+    "all": {
+      "pytorch_module_fp32": {
+        "max_abs_prob_diff": {
+          "material": 0.001253,
+          "friction": 0.000853,
+          "uneven": 0.001843
+        },
+        "argmax_flips": []
+      }
+    },
+    "cpuAndGPU": {
+      "pytorch_module_fp32": {
+        "max_abs_prob_diff": {
+          "material": 0.001253,
+          "friction": 0.000935,
+          "uneven": 0.00146
+        },
+        "argmax_flips": []
+      }
+    },
+    "cpuAndNeuralEngine": {
+      "pytorch_module_fp32": {
+        "max_abs_prob_diff": {
+          "material": 0.001253,
+          "friction": 0.000853,
+          "uneven": 0.001843
+        },
+        "argmax_flips": []
+      }
+    },
+    "cpuOnly": {
+      "pytorch_module_fp32": {
+        "max_abs_prob_diff": {
+          "material": 0.002594,
+          "friction": 0.004009,
+          "uneven": 0.004878
+        },
+        "argmax_flips": []
+      }
+    }
+  }
+}

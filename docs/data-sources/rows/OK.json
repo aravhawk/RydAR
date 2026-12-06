@@ -1,0 +1,78 @@
+{
+ "state": "OK",
+ "name": "Oklahoma",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "ODOT Local Roadways + Roadways (Oklahoma DOT all-roads inventory, two layers)",
+  "publisher": "Oklahoma Department of Transportation, Inventory Management Branch and GIS Management Branch",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=dba98d38b72e48d9968446793c87e401",
+  "endpoint_url": "https://services6.arcgis.com/RBtoEUQ2lmN0K3GY/arcgis/rest/services/Local_Roadways/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layers (hosted, query enabled)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly, groupByFieldsForStatistics (arcgis_probe.py) on both layers"
+  },
+  "license": {
+   "stated": true,
+   "text": "\"All data contained herein is for authorized reference purposes only. NOT FOR OFFICIAL USE. All official use permissions must be obtained by an Open Records Request, submitted to the Oklahoma Department of Transportation General Counsel's Office, 405-521-2630\" (restrictive wording; reuse in a product may need an Open Records Request).",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/dba98d38b72e48d9968446793c87e401?f=json"
+  },
+  "bulk_download": "Both layers: maxRecordCount 2000 with resultOffset pagination. Local Roads 269,348 features (~135 requests); Roadways (functionally classified) 84,369 features (~43 requests) at https://services6.arcgis.com/RBtoEUQ2lmN0K3GY/arcgis/rest/services/Roadways/FeatureServer/0.",
+  "feature_count": 353717,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Publisher: Local Roads is 'all of the Local Roads, not functionally classified roads, in the State of Oklahoma as recognized by ODOT' and Roadways is 'all of the Functionally Classified Roads'. MLENGTH miles: Local Roads 83,357.2 (JURISDICTION 6 Local County 63,153.5, 7 Local Municipal 19,075.8); Roadways 38,325.1 (1 State Highway Comm 14,397.9, 6 County 18,177.9, 7 Municipal 4,450.2). Combined 121,682 mi vs Oklahoma's ~113,000 public-road miles."
+  },
+  "vertex_density": {
+   "median_spacing_m": 22.2,
+   "vertices_per_km": 14.3,
+   "sample_km": 150.3,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100 on Local Roads (Roadways layer: 30.2 m, 12.3 v/km over 281.5 km)"
+  },
+  "surface": {
+   "field": "SURFACETYPE",
+   "values": "Coded domain (A Unimproved Earth, B Graded and Drained, C Gravel, D Single Bituminous, E Double Bituminous, H/I/S/T/V/W asphalt concrete types, J Brick, K Combination, L PC Concrete, P Popcorn Seal, ...). Local Roads by miles: C Gravel 40,773.9, I Asph. Conc. S4 25,717.7, B Graded and Drained 9,891.3, L PC Concrete 3,289.4, D Single Bituminous 2,441.9, A Unimproved Earth 1,173.2, null 2.6. Roadways: I 13,848.8, D 11,989.7, C 6,322.2, L 3,446.2, H 1,026.8, P 942.4, B 526.5."
+  },
+  "fields": {
+   "name": "STREETNAME",
+   "class": "FUNCTIONALCLASS, SUFFIX, ODOTROUTECLASS",
+   "speed_limit": "SPEEDLIMIT",
+   "oneway": "FACILITYTYPE / LANEID",
+   "other": "ROUTE_ID/FROM_MEASURE/TO_MEASURE (LRS), CONTROLSECTION, JURISDICTION, NOOFLANES, SURFACEWIDTH, SURFACETHICKNESS, BASETYPE, shoulder types/widths, AADT, MLENGTH, INVENTORYDATE"
+  },
+  "updated": "Local Roads lastEditDate 1795445452511 epoch ms (2026-11-23); Roadways 1795467299774 (2026-11-23)."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy of the same ODOT network, needed if ODOT's 'authorized reference purposes only' terms rule out redistribution; HPMS local surface is ~0% for OK, so OSM would supply surface."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "OKDOT_GIS ArcGIS Online items and services6.arcgis.com/RBtoEUQ2lmN0K3GY service list (no curve/geometric layer; NetworkEvents_2024 has the same inventory attributes, no curve fields); HPMS curves_a..f only on sample sections."
+ },
+ "recommendation": "Use ODOT Local Roadways + Roadways (together all public roads, SURFACETYPE on essentially every mile) as primary, subject to ODOT's 'authorized reference purposes only' terms; HPMS/ARNOLD + OSM surface as the clean-licence fallback.",
+ "extra_sources": [
+  {
+   "name": "ODOT Roadways (functionally classified roads)",
+   "url": "https://services6.arcgis.com/RBtoEUQ2lmN0K3GY/arcgis/rest/services/Roadways/FeatureServer/0",
+   "http_status": 200,
+   "note": "84,369 features, second half of the primary."
+  },
+  {
+   "name": "ODOT NetworkEvents 2024",
+   "url": "https://services6.arcgis.com/RBtoEUQ2lmN0K3GY/arcgis/rest/services/NetworkEvents_2024/FeatureServer/3",
+   "http_status": 200,
+   "note": "Annual snapshot with the same inventory attributes plus Sum_Length_Miles/Sum_Lane_Miles."
+  },
+  {
+   "name": "ODOT All_Road_Network_No_Geom",
+   "url": "https://services6.arcgis.com/RBtoEUQ2lmN0K3GY/arcgis/rest/services/All_Road_Network_No_Geom/FeatureServer",
+   "http_status": null,
+   "note": "Listed in the service directory; attribute-only table, not probed."
+  }
+ ],
+ "notes": "The primary is two layers that must be merged (Local Roads + Roadways). Licence wording ('NOT FOR OFFICIAL USE', official use via Open Records Request) is the most restrictive in this batch; check before redistributing."
+}

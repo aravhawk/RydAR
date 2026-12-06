@@ -1,0 +1,88 @@
+{
+ "state": "CT",
+ "name": "Connecticut",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "CTDOT Roadway Classification and Characteristic Data: Lanes (lane-level surface events on the all-public-roads LRS)",
+  "publisher": "Connecticut Department of Transportation (CTDOT), Bureau of Policy & Planning, Roadway Inventory Unit",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=65d7254355bb4466871cd7c5ea8a6a5d",
+  "endpoint_url": "https://services1.arcgis.com/FCaUeJ5SOVtImake/arcgis/rest/services/CTDOT_Roadway_Classification_and_Characteristic_Data/FeatureServer/21",
+  "format": "ArcGIS Online hosted FeatureServer layer (polyline LRS events, one per lane XSP)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly and groupByFieldsForStatistics, arcgis_probe.py"
+  },
+  "license": {
+   "stated": false,
+   "text": "Disclaimer only, no license grant: \"The data presented here is for informational purposes only. The data is not to be used in legal documents or proceedings. ... Neither the State of Connecticut, nor the Connecticut Department of Transportation ... makes any warranty ... Reliance on the data is at the user’s own risk.\"",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/65d7254355bb4466871cd7c5ea8a6a5d?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 181,289 lane events (91 requests). Geometry base Local Roads (MapServer/7, 49,933) is also 2000/page.",
+  "feature_count": 181289,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Roadway Basemap item: 'The basemap represents the most recent and active Public Road Network as maintained by the Bureau of Policy & Planning's Roadway Inventory Unit and is updated on an annual basis.' Roadway Ownership events (layer 13): Town or Township Highway Agency 49,937 events, State Highway Agency 3,610, State Park/Forest 421, Other State 284. Lanes events on 7-digit town-road ROUTE_IDs (e.g. '0950355'): 152,315 of 181,289; all events YEAR 2025."
+  },
+  "vertex_density": {
+   "median_spacing_m": 15.5,
+   "vertices_per_km": 46.9,
+   "sample_km": 120.8,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100 (Lanes; Local Roads MapServer/7 gave 14.4 m / 47.4 per km over 174.7 km)"
+  },
+  "surface": {
+   "field": "LN_SURFACE_TYPE_DESC (code LANE_SURFACE_TYPE)",
+   "values": "Per lane: Asphalt Pavement 176,203 events, Unpaved-Unknown 3,804, Jointed Concrete Pavement 537, Unpaved - Dirt 352, Unpaved - Gravel 289, Other 104. On town roads: Asphalt 156,222, Unpaved-Unknown 3,625, Unpaved - Dirt 216, Unpaved - Gravel 109, Concrete 252, Other 100."
+  },
+  "fields": {
+   "name": "STREET_NAME (Local Roads MapServer/7)",
+   "class": "Functional Class events (layer 3)",
+   "speed_limit": null,
+   "oneway": "ROUTE_DIRECTION (layer 7); Facility Type events (layer 2)",
+   "other": "ROUTE_ID + BEGIN_POINT/END_POINT on every event layer; XSP (lane position), LANE_LANE_WIDTH, LN_TYPE_DESC, median type/width, TOWN_NAME"
+  },
+  "updated": "Lanes lastEditDate 2026-11-28 (YEAR 2025 snapshot); Roadway Basemap updated annually"
+ },
+ "fallback": {
+  "name": "CTDOT Roadway Basemap Local Roads + State Routes + HPMS 2024/OSM",
+  "endpoint_url": "https://gisportal.dot.ct.gov/server/rest/services/OpenData/CTDOT_Roadway_Basemap/MapServer/7",
+  "reason": "Same LRS geometry without surface; HPMS 2024 codes surface on 0.1 of 14,690 CT local miles, so OSM fills surface only where a lane event is missing."
+ },
+ "curve_inventory": {
+  "available": true,
+  "name": "HPMS Curves & Grades",
+  "url": "https://services1.arcgis.com/FCaUeJ5SOVtImake/arcgis/rest/services/CTDOT_Roadway_Classification_and_Characteristic_Data/FeatureServer/28",
+  "fields": "ROUTE_ID, BEGIN_POINT, END_POINT, HC_G_CURVE_A..F_TYPE_LEN, HC_G_GRADE_A..F_TYPE_LEN",
+  "coverage": "1,377 HPMS sample sections only (curve-class lengths per section, not a per-curve radius inventory).",
+  "where_looked": "CTDOT Roadway Classification and Characteristic Data FeatureServer (35 layers), CTDOT_OpenData ArcGIS Online items, gisportal.dot.ct.gov OpenData folder (Planning/Engineering folders require a token)."
+ },
+ "recommendation": "Use CTDOT Lanes events (lane-level surface on town and state roads, collapse XSP to one value per ROUTE_ID/measure range) with Roadway Basemap Local Roads/State Routes geometry, OSM only for private roads.",
+ "extra_sources": [
+  {
+   "name": "CTDOT Roadway Basemap Local Roads",
+   "url": "https://gisportal.dot.ct.gov/server/rest/services/OpenData/CTDOT_Roadway_Basemap/MapServer/7",
+   "http_status": 200,
+   "note": "49,933 town roads with STREET_NAME, ROUTE_ID, BEGIN/END_POINT; layers 5 State Routes, 6 Ramps, 3 Unimproved Roads (2,224, surface on lanes)."
+  },
+  {
+   "name": "CTDOT HPMS Pavement Characteristics",
+   "url": "https://services1.arcgis.com/FCaUeJ5SOVtImake/arcgis/rest/services/CTDOT_Roadway_Classification_and_Characteristic_Data/FeatureServer/29",
+   "http_status": 200,
+   "note": "25,037 events with PAVE_SURF_TYPE on the state/HPMS system only."
+  },
+  {
+   "name": "CTDOT Roadway Ownership",
+   "url": "https://services1.arcgis.com/FCaUeJ5SOVtImake/arcgis/rest/services/CTDOT_Roadway_Classification_and_Characteristic_Data/FeatureServer/13",
+   "http_status": 200,
+   "note": "54,252 ownership events (town 49,937)."
+  },
+  {
+   "name": "CTDOT State_Routes_and_Local_Roads (Datamart)",
+   "url": "https://gisportal.dot.ct.gov/server/rest/services/Datamart/State_Routes_and_Local_Roads/FeatureServer",
+   "http_status": 200,
+   "note": "Returns JSON error 499 'Token Required'."
+  }
+ ],
+ "notes": "Surface lives on a lane-level event layer: several events (one per XSP lane) cover the same road stretch; take the first travel lane or majority value per ROUTE_ID + BEGIN_POINT/END_POINT, or use the event polylines directly. Shape__Length is Web Mercator. No explicit license, only a disclaimer."
+}
