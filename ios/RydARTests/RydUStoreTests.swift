@@ -60,11 +60,11 @@ final class RydUStoreTests: XCTestCase {
         XCTAssertFalse(OfflineUSFlag.isEnabled(defaults))
     }
 
-    func testOfflineNationalLookupNeverMixesCandidatesIntoAnArkansasApproach() throws {
+    func testOfflineNationalLookupUsesLegacyFirstUnionJustOutsideTheArkansasOutline() throws {
         struct NearbyStore: CurveStore {
-            let curve: Curve?
+            let candidates: [Curve]
             func curves(nearLatitude latitude: Double, longitude: Double, radiusMeters: Double) -> [Curve] {
-                curve.map { [$0] } ?? []
+                candidates
             }
         }
         var legacy = expectedCurve(expectedLines()[0])
@@ -72,13 +72,20 @@ final class RydUStoreTests: XCTestCase {
         legacy.id = "007-1-0"
         offline.id = "neighbor"
         let region = try XCTUnwrap(CoverageRegion.from(flatRings: [[-94, 34, -93, 34, -93, 35, -94, 35]]))
-        let national = NearbyStore(curve: offline)
-        let stores = OfflineNationalCurveStore(arkansas: NearbyStore(curve: legacy), national: national, arkansasRegion: region)
+        var duplicate = offline
+        duplicate.id = legacy.id
+        duplicate.radiusFeet += 1
+        let national = NearbyStore(candidates: [offline])
+        let stores = OfflineNationalCurveStore(arkansas: NearbyStore(candidates: [legacy]), national: national, arkansasRegion: region)
         XCTAssertEqual(stores.curves(nearLatitude: 34.5, longitude: -93.5, radiusMeters: 700), [legacy])
-        XCTAssertEqual(stores.curves(nearLatitude: 34.5, longitude: -92.999, radiusMeters: 700), [legacy])
+        XCTAssertEqual(stores.curves(nearLatitude: 34.5, longitude: -92.999, radiusMeters: 700), [legacy, offline])
         XCTAssertEqual(stores.curves(nearLatitude: 34.5, longitude: -92, radiusMeters: 700), [offline])
 
-        let empty = OfflineNationalCurveStore(arkansas: NearbyStore(curve: nil), national: national, arkansasRegion: region)
+        let overlap = OfflineNationalCurveStore(arkansas: NearbyStore(candidates: [legacy]),
+                                              national: NearbyStore(candidates: [offline, duplicate]), arkansasRegion: region)
+        XCTAssertEqual(overlap.curves(nearLatitude: 34.5, longitude: -92.999, radiusMeters: 700), [legacy, offline])
+
+        let empty = OfflineNationalCurveStore(arkansas: NearbyStore(candidates: []), national: national, arkansasRegion: region)
         XCTAssertTrue(empty.curves(nearLatitude: 34.5, longitude: -93.5, radiusMeters: 700).isEmpty)
         XCTAssertEqual(empty.curves(nearLatitude: 34.5, longitude: -92.999, radiusMeters: 700), [offline])
     }
