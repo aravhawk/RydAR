@@ -7,7 +7,7 @@ struct SettingsScreen: View {
     @AppStorage(UnitSystem.key) private var units = UnitSystem.imperial.rawValue
     @AppStorage(UnitSystem.distanceKey) private var distanceUnits = ""
     @AppStorage(WarningStyle.key) private var warningStyle = WarningStyle.standard.rawValue
-    @AppStorage(DriveContrast.key) private var driveHighContrast = false
+    @AppStorage(DriveContrast.key) private var driveHighContrast = DriveContrast.defaultEnabled
     @AppStorage("rydar.dashEnabled") private var dashEnabled = true
     @AppStorage("rydar.onboardingComplete") private var onboarded = false
     @AppStorage(TreadStore.choiceKey) private var treadRaw = ""
@@ -42,7 +42,7 @@ struct SettingsScreen: View {
         units = regionUnits.speed.rawValue
         distanceUnits = regionUnits.distance?.rawValue ?? ""
         warningStyle = WarningStyle.standard.rawValue
-        driveHighContrast = false
+        driveHighContrast = DriveContrast.defaultEnabled
         if clearTread {
             TreadStore.clear()
             treadRaw = ""
