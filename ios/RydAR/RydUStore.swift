@@ -552,7 +552,9 @@ struct OfflineNationalCurveStore: CurveStore {
         }
         if arkansasRegion.covers(latitude: latitude, longitude: longitude, marginMeters: radiusMeters) {
             let legacy = arkansas.curves(nearLatitude: latitude, longitude: longitude, radiusMeters: radiusMeters)
-            if legacy.contains(where: canWarn(on:)) { return legacy }
+            var seen = Set(legacy.map(\.id))
+            let supplemental = national.curves(nearLatitude: latitude, longitude: longitude, radiusMeters: radiusMeters)
+            return legacy + supplemental.filter { seen.insert($0.id).inserted }
         }
         return national.curves(nearLatitude: latitude, longitude: longitude, radiusMeters: radiusMeters)
     }

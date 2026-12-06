@@ -39,6 +39,66 @@ final class LaunchStateTests: XCTestCase {
         XCTAssertFalse(RoadDataVisibility.showsPackManagement(defaults, installedCount: 1))
     }
 
+    func testNationwideStoreKeepsLegacyHairpinCandidatesAtTheArkansasOutline() throws {
+        let defaults = try freshDefaults()
+        let combined = try XCTUnwrap(BundledCurveStore.open(defaults: defaults, packs: nil) as? OfflineNationalCurveStore)
+        let legacy = try SQLiteCurveStore.openBundled()
+        let cases = [
+            ("115-133006-202868", 35.72497289248516, -92.95123931861353),
+            ("007-7334-7950", 36.20281525208909, -94.56878160720507),
+            ("007-7334-7949", 36.20276151208104, -94.56877267309793),
+        ]
+        for (id, latitude, longitude) in cases {
+            let source = legacy.curves(nearLatitude: latitude, longitude: longitude, radiusMeters: 550)
+            XCTAssertTrue(source.contains { $0.id == id && SharpTurnCaution.qualifies($0) }, id)
+            let candidates = combined.curves(nearLatitude: latitude, longitude: longitude, radiusMeters: 550)
+            XCTAssertEqual(candidates.filter { $0.id == id }.count, 1, id)
+        }
+    }
+
+    func testBellaVistaBorderApproachAddsTheMissouriCurveCue() throws {
+        let defaults = try freshDefaults()
+        let store = try BundledCurveStore.open(defaults: defaults, packs: nil)
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let log = try PassLog(databaseURL: directory.appendingPathComponent("bella-vista.sqlite"))
+        let engine = TripEngine(store: store, passLog: log, speech: PlatformSpy())
+        engine.personalizationOverride = false
+
+        let approach: [(latitude: Double, longitude: Double, speed: Double, course: Double)] = [
+            (36.49799275, -94.27578531, 16.1759, 347.620),
+            (36.49814055, -94.27582566, 17.4759, 347.620),
+            (36.49829977, -94.27586914, 18.7759, 347.620),
+            (36.49847040, -94.27591573, 20.0759, 347.620),
+            (36.49865282, -94.27596333, 21.3759, 348.412),
+            (36.49884687, -94.27601283, 22.6759, 348.412),
+            (36.49905237, -94.27606525, 23.9759, 348.412),
+            (36.49926932, -94.27612059, 25.2759, 348.480),
+            (36.49949779, -94.27617844, 26.5759, 348.495),
+            (36.49973769, -94.27623939, 27.8759, 348.436),
+            (36.49998750, -94.27630298, 28.1370, 348.436),
+            (36.50022751, -94.27636090, 26.2370, 349.355),
+        ]
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        try engine.beginTrip(driverMode: .adult, at: start, startSensors: false)
+        defer { engine.endTrip() }
+        var speechFixes: [Int] = []
+        for (index, point) in approach.enumerated() {
+            let moment = start.addingTimeInterval(Double(index + 200))
+            let update = engine.handle(fix: LocationFix(
+                latitude: point.latitude, longitude: point.longitude, speedMps: point.speed, speedAccuracyMps: 0.6,
+                courseDegrees: point.course, horizontalAccuracyMeters: 5, timestamp: moment
+            ), braking: false, now: moment)
+            if update.prompt == .speak && update.warnedCurves.contains(where: { $0.curveID == "29119-15-368271" }) {
+                speechFixes.append(index + 200)
+            }
+        }
+        let spokenAt = try XCTUnwrap(speechFixes.first)
+        XCTAssertLessThanOrEqual(spokenAt, 210)
+        XCTAssertEqual(speechFixes.count, 1)
+    }
+
     func testLocationPurposeStringMatchesTheLaunchState() throws {
         let purpose = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: "NSLocationWhenInUseUsageDescription") as? String)
         XCTAssertTrue(purpose.contains("United States"))
