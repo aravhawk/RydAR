@@ -2363,17 +2363,6 @@
         }
       }
     },
-    "RydAR doesn't have curve data for this area yet. No warnings will play here.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RydAR aún no tiene datos de curvas para esta zona. Aquí no sonarán advertencias."
-          }
-        }
-      }
-    },
     "RydAR forgets how early you tend to brake. Your trips stay, and warnings go back to the standard timing.": {
       "extractionState": "manual",
       "localizations": {
@@ -4756,17 +4745,6 @@
         }
       }
     },
-    "Camera model credits": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créditos del modelo de cámara"
-          }
-        }
-      }
-    },
     "The camera model learned what roads look like from these datasets. It only changes a warning to an earlier or more cautious one.": {
       "extractionState": "manual",
       "localizations": {
@@ -4774,6 +4752,116 @@
           "stringUnit": {
             "state": "translated",
             "value": "El modelo de cámara aprendió cómo se ven las carreteras con estos conjuntos de datos. Solo cambia un aviso a uno más temprano o más prudente."
+          }
+        }
+      }
+    },
+    "RydAR doesn't have curve data for this area. No warnings will play here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR no tiene datos de curvas de esta zona. Aquí no sonarán advertencias."
+          }
+        }
+      }
+    },
+    "Credits": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créditos"
+          }
+        }
+      }
+    },
+    "Curve data comes from public sources. Advisory speeds are estimates.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los datos de curvas vienen de fuentes públicas. Las velocidades recomendadas son estimaciones."
+          }
+        }
+      }
+    },
+    "OpenStreetMap contributors": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colaboradores de OpenStreetMap"
+          }
+        }
+      }
+    },
+    "Road geometry © OpenStreetMap contributors, available under the Open Database License (ODbL). openstreetmap.org/copyright": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geometría de carreteras © colaboradores de OpenStreetMap, disponible bajo la Open Database License (ODbL). openstreetmap.org/copyright"
+          }
+        }
+      }
+    },
+    "US Census Bureau TIGER/Line": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "US Census Bureau TIGER/Line"
+          }
+        }
+      }
+    },
+    "Road and boundary data from the US Census Bureau. Public domain; credit given as a courtesy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos de carreteras y límites de la Oficina del Censo de EE. UU. Dominio público; se acredita por cortesía."
+          }
+        }
+      }
+    },
+    "FHWA Highway Performance Monitoring System (HPMS)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistema de Monitoreo del Desempeño de Carreteras (HPMS) de la FHWA"
+          }
+        }
+      }
+    },
+    "Road data from the Federal Highway Administration. Public domain; credit given as a courtesy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos de carreteras de la Administración Federal de Carreteras. Dominio público; se acredita por cortesía."
+          }
+        }
+      }
+    },
+    "Camera model": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo de cámara"
           }
         }
       }

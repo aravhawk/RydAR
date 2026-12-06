@@ -32,7 +32,7 @@
 		<string>RydAR needs your precise location to match the curve you are approaching and time its warning.</string>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>RydAR uses your precise location to check that you are on roads it has curve data for (Arkansas today), then during a trip to know which curve is coming up and warn you before it, including while Maps or another app is open. On the map, it centers the view on you.</string>
+	<string>RydAR uses your precise location to check that you are on roads it has curve data for (the whole United States), then during a trip to know which curve is coming up and warn you before it, including while Maps or another app is open. On the map, it centers the view on you.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>RydAR uses motion data during a trip to notice when you brake before a curve, so later warnings can come at the right time. It stays on this iPhone.</string>
 	<key>NSSupportsLiveActivities</key>

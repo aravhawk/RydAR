@@ -228,7 +228,7 @@ await writeFile(new URL('../../docs/app-store-copy.md', import.meta.url), appSto
 // A plain-text summary for AI search and answer engines (llmstxt.org).
 await writeFile(`${publicDir}llms.txt`, `# RydAR
 
-> RydAR (rydar.org) is a free map of ${fmt(national.curves)} curves on roads across the United States, in ${coverage}, and an iPhone app that speaks a suggested speed before tight curves ("Slow to 25 mph for the curve ahead."). The suggested speed comes from V = √(15 · R · (e + f)) and is separate from posted speed limits. ${appCoverage.nationwide ? 'The app works across the United States.' : 'The app warns on Arkansas roads today, and curve data for the other states is being added.'}
+> RydAR (rydar.org) is a free map of ${fmt(national.curves)} curves on roads across the United States, in ${coverage}, and an iPhone app that speaks a suggested speed before tight curves ("Slow to 25 mph for the curve ahead."). The suggested speed comes from V = √(15 · R · (e + f)) and is separate from posted speed limits. ${appCoverage.nationwide ? 'The app works across the United States (50 states and DC) offline, with the curve data built in.' : 'The app warns on Arkansas roads today, and curve data for the other states is being added.'}
 
 - Map: works in any browser, no account. Pick a state for its curve count; the Arkansas map shows every curve with its radius, turn angle, and suggested speed.
 - iPhone app: free on the App Store (${site.appStore}). The curve data is stored on the phone. Driver mode and Teen driver mode.

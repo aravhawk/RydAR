@@ -38,7 +38,7 @@ export const home = {
     ] },
     { type: 'faq', items: [
       ['Where does RydAR work?', appCoverage.nationwide
-        ? 'The app warns on roads across the United States. Each state’s curve data downloads once and works without a cell signal.'
+        ? 'The iPhone app warns across the United States: all 50 states and DC, with the curve data built into the app. There is nothing to download, no account, and warnings need no cell signal. They play where RydAR has curve data for the road.'
         : 'The iPhone app warns on Arkansas roads today, with its curve data built in. Curve data for the other states is built and is being added to the app.'],
       ['Is a suggested speed a speed limit?', 'No. It is a computed range for the bend, separate from any posted sign. <a href="/how-it-works">How it works</a>.'],
       ['Is the map free?', 'Yes. It works in any browser, with no account.'],
@@ -62,7 +62,7 @@ export const pages = [
   {
     path: '/iphone-app',
     title: 'RydAR for iPhone: Curve Warning App for Drivers',
-    description: 'RydAR is a free iPhone app that speaks a suggested speed before tight curves. Curve data stays on the phone, plus a Teen driver mode. Built in Arkansas.',
+    description: 'RydAR is a free iPhone app that speaks a suggested speed before tight curves. Works across the US with the curve data on the phone, plus a Teen driver mode.',
     heading: 'A heads-up for the next bend.',
     label: 'RydAR for iPhone',
     nav: 'iPhone app',
@@ -75,14 +75,14 @@ export const pages = [
     blocks: [
       { type: 'tiles', items: [
         ['speaker', 'Spoken warnings', '“Slow to 25 mph for the curve ahead.”'],
-        ['database', 'Curves on the phone', appCoverage.nationwide ? 'Each state’s curve data downloads once and lives on the phone.' : 'The Arkansas curve database lives inside the app. Other states install as state packs.'],
+        ['database', 'Curves on the phone', appCoverage.nationwide ? 'The curve data for the whole US lives inside the app. Nothing to download.' : 'The Arkansas curve database lives inside the app. Other states install as state packs.'],
         ['wheel', 'Driver mode', 'Curve info on screen, plus an optional camera road check.'],
         ['person', 'Teen driver mode', 'Spoken warnings and two buzzes. No screen, no camera.'],
       ] },
       { type: 'faq', items: [
         ['Is RydAR free?', 'Yes. RydAR is a free download on the App Store, with no account and no ads.'],
         ['Does it need a cell signal?', 'No. The curve data lives on the phone, so warnings don’t wait on the network.'],
-        ['Where does it warn?', appCoverage.nationwide ? 'On roads across the United States. A trip in a state whose data isn’t installed says so instead of guessing.' : 'On Arkansas roads today, with the data built in. Curve data for the other states is built and is being added; a trip outside Arkansas keeps running and says it has no curve data there.'],
+        ['Where does it warn?', appCoverage.nationwide ? 'Across the United States, all 50 states and DC, offline, with no account. Warnings play where RydAR has curve data for the road; where it has none, the app says so instead of guessing. The curve data comes from public sources, and suggested speeds are estimates.' : 'On Arkansas roads today, with the data built in. Curve data for the other states is built and is being added; a trip outside Arkansas keeps running and says it has no curve data there.'],
         ['Is the suggested speed a speed limit?', 'No. It is a computed range for the bend, separate from any posted sign. <a href="/how-it-works">How it works</a>.'],
         ['Is it good for teen drivers?', 'Teen driver mode speaks the same curve warnings and buzzes twice before each one, with no screen to look at and no camera. Teen trips are never shared, and a parent can set a passcode on the phone that keeps it in Teen driver mode. RydAR does not track or report where a teen drives.'],
         ['What about construction, closures, or a wrong curve?', 'RydAR’s roads are a saved snapshot. It does not know about construction, closures, detours, or new or re-aligned roads, so a curve can differ from what the app says. Drive for what you see. If a warning is wrong or a curve is missing, use Report a wrong or missing curve in Settings. The report stays on your phone until you choose to email or share it.'],
@@ -103,7 +103,7 @@ export const pages = [
     action: ['Open the map', '/'],
     blocks: [
       { type: 'steps', items: [
-        ['Road data', `Bends are measured from public road lines: the Arkansas GIS Office <a href="https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18">road lines</a> for Arkansas and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> for other states.`],
+        ['Road data', `Bends are measured from public road lines: the Arkansas GIS Office <a href="https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18">road lines</a> for Arkansas and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> for other states. The iPhone app bundles curve data for the whole US from public sources, including OpenStreetMap, US Census TIGER/Line, and FHWA HPMS.`],
         ['Suggested speed', 'Radius, banking, and friction give a range.'],
         ['Timing', 'The app speaks up about 12 seconds ahead. It stays quiet if the bend is behind you or too close.'],
       ] },
@@ -145,7 +145,7 @@ export const pages = [
   {
     path: '/data-and-privacy',
     title: 'RydAR Privacy Policy | Camera, Location & Anonymous Sharing',
-    description: 'RydAR’s privacy policy: what the iPhone app and Arkansas curve map collect, how anonymous curve passes are signed and kept, and how to turn sharing off.',
+    description: 'RydAR’s privacy policy: what the iPhone app and curve map collect, how anonymous curve passes are signed and kept, and how to turn sharing off.',
     heading: 'What your drive shares.',
     label: 'Data and privacy',
     nav: 'Privacy',
@@ -162,7 +162,7 @@ export const pages = [
           'Only if <strong>Share anonymous curve data</strong> is on. It starts off. You choose during setup, and you can change it anytime in Settings. Trips in Teen driver mode are never sent, whatever this switch says.',
           'After each trip, for each curve you passed, the app sends:',
           { list: [
-            'the curve’s ID in the Arkansas road data',
+            'the curve’s ID in the road data',
             'your direction of travel (N, NE, E, and so on)',
             'your speed approaching the curve',
             'the hour of day (0 to 23)',

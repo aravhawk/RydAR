@@ -33,6 +33,7 @@ struct RGB: Equatable {
 /// both count, and so does the drive screen's own switch in Settings.
 struct DriveContrast: Equatable {
     static let key = "rydar.driveHighContrast"
+    static let defaultEnabled = true
 
     var userHighContrast: Bool
     var systemIncreasedContrast: Bool

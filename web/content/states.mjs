@@ -32,7 +32,7 @@ function dataSource(state) {
 }
 
 function appLine(state) {
-  if (appCoverage.nationwide) return `The RydAR app warns on ${state.name} roads using this data.`;
+  if (appCoverage.nationwide) return `The RydAR iPhone app has curve data for ${state.name} built in and works offline. Warnings play where the app has curve data for the road.`;
   if (state.in_app_pack && gis(state)) return `The RydAR iPhone app has this data built in and speaks a suggested speed before these curves.`;
   return `The RydAR iPhone app warns on Arkansas roads today. ${state.name}'s curve data is built and is being added to the app.`.replace("'", '’');
 }
