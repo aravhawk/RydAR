@@ -63,15 +63,30 @@ export async function checkStudyGate(rootDir = root) {
     if (/STUDY_ENABLED/.test(rd(f))) errors.push(`${f} enables STUDY_ENABLED: a normal build would ship study mode`);
   }
   if (!/if StudyBuild\.isAvailable \{\s+StudySettingsSection\(\)/.test(rd('ios/RydAR/SettingsScreen.swift'))) errors.push('Settings must show StudySettingsSection only under StudyBuild.isAvailable');
-  if (!/var isActive: Bool \{ available && /.test(rd('ios/RydAR/StudyModel.swift'))) errors.push('StudySettings.isActive must require available');
+  if (!/var isActive: Bool \{ available && enabled && hasConsented \}/.test(rd('ios/RydAR/StudyModel.swift'))) errors.push('StudySettings.isActive must require availability, opt-in and consent');
   return errors;
 }
 
+export async function checkReleaseDefaults(rootDir = root) {
+  const expected = [
+    ['CompactCurveStore', /static var isEnabled: Bool \{\s*UserDefaults\.standard\.bool\(forKey: defaultsKey\)\s*\}/, 'must require an explicit opt-in'],
+    ['CrossingGuard', /static let defaultEnabled = false\b/, 'must keep CrossingGuard off'],
+    ['Personalization', /static let defaultEnabled = false\b/, 'must keep PersonalizationFlag off'],
+    ['OnboardingScreen', /@State private var shareCurves = false\b/, 'must not preselect sharing'],
+    ...['ContentView', 'SettingsScreen'].map((name) => [
+      name, /@AppStorage\(UploadConsent\.optInKey\) private var uploadOptIn = false\b/, 'must keep sharing off without consent',
+    ]),
+  ];
+  return expected.flatMap(([file, pattern, requirement]) =>
+    pattern.test(readFileSync(`${rootDir}ios/RydAR/${file}.swift`, 'utf8'))
+      ? [] : [`${file}.swift ${requirement}`]);
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const errors = [...(await checkLaunchState()), ...(await checkStudyGate())];
+  const errors = [...(await checkLaunchState()), ...(await checkStudyGate()), ...(await checkReleaseDefaults())];
   if (errors.length) {
     console.error('Launch state is inconsistent:\n- ' + errors.join('\n- '));
     process.exit(1);
   }
-  console.log('Launch state and study gate consistent.');
+  console.log('Launch state, study gate and release defaults consistent.');
 }
