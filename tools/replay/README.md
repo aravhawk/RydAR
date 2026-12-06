@@ -52,3 +52,17 @@ Camera fusion (`CameraEvidence`), braking onset and the on-device network are fe
 directions) through the real TripEngine twice, with personalization off and on, then replays the personalized arm's own fixes with and without the learned profile to check
 every safety invariant fix by fix. `tools/replay/run_ws12.sh` runs it with the Linux XCTests and writes docs/results/personalization.{md,json}.
 The package also compiles the Study and multi-state sources now, so it builds on the integration branch again (CryptoKit is the shim from tools/osm/swiftcheck).
+## Morrow Drive fixed-input check
+
+The hosted drive compares against `fixtures/synthetic/dc-morrow-drive-northwest.simulator-reference.json`. `GPXReferenceTests` separately pins the original 53 resampled fixes, cue times, exact lines and matched IDs before writing the hosted reference. To check the two national stores on the original GPX from macOS without a simulator, use the built `replay` binary and the pinned national SQLite and RYDU files:
+
+```bash
+"$REPLAY" gpx --old "$SQLITE" --rydu "$RYDU" --speeds 12 \
+  --warnings "$OUT/morrow.jsonl" --out "$OUT/morrow-summary.json" \
+  fixtures/synthetic/dc-morrow-drive-northwest.gpx
+jq -se '
+  group_by(.store) | map(map({fix, line, curves})) |
+  length == 2 and .[0] == .[1] and (.[0] | length == 4) and
+  .[0][2].line == "Curves ahead for the next 550 feet, keep it under 17 mph."
+' "$OUT/morrow.jsonl"
+```

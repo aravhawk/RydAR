@@ -1,0 +1,13 @@
+{
+  "route": "dc-morrow-drive-northwest",
+  "source": "rydu-national-hosted-playback",
+  "run": 47674152368,
+  "job": 146160801683,
+  "speed_mps": 12,
+  "warnings": [
+    {"fix": 22, "t": 47.223, "line": "Slow to 14 mph for the curve ahead.", "curve": "11001-18-412", "distanceM": 137.7, "lat": 38.95895, "lon": -77.04056, "mph": 26.8},
+    {"fix": 26, "t": 51.263, "line": "Curves ahead for the next 500 feet, keep it under 14 mph.", "curve": "11001-18-411", "distanceM": 49.1, "lat": 38.95902, "lon": -77.04011, "mph": 26.8},
+    {"fix": 51, "t": 76.653, "line": "Curves ahead for the next 600 feet, keep it under 17 mph.", "curve": "11001-18-412", "distanceM": 0, "lat": 38.95971, "lon": -77.03869, "mph": 26.8},
+    {"fix": 60, "t": 85.610, "line": "Slow to 19 mph for the curve ahead.", "curve": "11001-18-412", "distanceM": 0.5, "lat": 38.95992, "lon": -77.03913, "mph": 26.8}
+  ]
+}

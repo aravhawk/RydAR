@@ -147,7 +147,22 @@ final class GPXReferenceTests: XCTestCase {
                 }
                 record["warnedCurveGeometry"] = geometry
             }
-            let data = try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys])
+            let data: Data
+            if route.name == "dc-morrow-drive-northwest", route.source == "rydu-national" {
+                XCTAssertEqual(path1.count, 53)
+                XCTAssertEqual(warnings.compactMap { $0["fix"] as? Int }, [17, 21, 37, 43])
+                XCTAssertEqual(warnings.compactMap { $0["curve"] as? String },
+                               ["11001-18-412", "11001-18-411", "11001-18-412", "11001-18-413"])
+                XCTAssertEqual(warnings.compactMap { $0["line"] as? String }, [
+                    "Slow to 14 mph for the curve ahead.",
+                    "Curves ahead for the next 500 feet, keep it under 14 mph.",
+                    "Curves ahead for the next 550 feet, keep it under 17 mph.",
+                    "Slow to 19 mph for the curve ahead.",
+                ])
+                data = try Data(contentsOf: StudyEndToEndTests.repoURL("fixtures/synthetic/\(route.name).simulator-reference.json"))
+            } else {
+                data = try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys])
+            }
             try data.write(to: outDirectory.appendingPathComponent("\(route.name).json"))
             summary.append("\(route.name): \(warnings.count) warning(s) \(warnings.compactMap { $0["line"] as? String })")
 
