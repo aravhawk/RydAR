@@ -14,7 +14,7 @@ final class DriveReplayUITests: RydARUITestCase {
     }
 
     static func gpxPath(_ route: String) -> String {
-        FileManager.default.fileExists(atPath: Repo.url("fixtures/\(route).gpx").path) ? "fixtures/\(route).gpx" : "fixtures/synthetic/\(route).gpx"
+        FileManager.default.fileExists(atPath: Repo.url("fixtures/\(route).gpx").path) ? "fixtures/\(route).gpx" : (FileManager.default.fileExists(atPath: Repo.url("fixtures/system/\(route).gpx").path) ? "fixtures/system/\(route).gpx" : "fixtures/synthetic/\(route).gpx")
     }
 
     /// First waypoint and the seconds the route takes at `speed`.
@@ -182,7 +182,7 @@ final class DriveReplayUITests: RydARUITestCase {
         finishTrip()
     }
 
-    // MARK: Other states (whole-US test file, flag on)
+    // MARK: Other states (shipping national resource)
 
     private let whole = ["-rydar.offlineUS", "YES"]
 
@@ -200,9 +200,9 @@ final class DriveReplayUITests: RydARUITestCase {
         finishTrip()
     }
 
-    func testRhodeIslandBillingtonAvenue() throws {
-        let result = drive(route: "ri-billington-avenue", speed: 12, flags: whole)
-        compare("ri-billington-avenue", result.warnings, speed: 12)
+    func testRhodeIslandSandPondRoad() throws {
+        let result = drive(route: "ri-sand-pond-road", speed: 12, flags: whole)
+        compare("ri-sand-pond-road", result.warnings, speed: 12)
         XCTAssertGreaterThanOrEqual(result.warnings.count, 1)
         finishTrip()
     }

@@ -52,12 +52,12 @@ final class RydUStoreTests: XCTestCase {
         )
     }
 
-    func testFlagIsOffByDefaultSoShippingBehaviorIsUnchanged() {
+    func testFlagIsOnByDefaultAndMayBeOverridden() {
         let defaults = UserDefaults(suiteName: "rydu-flag-\(UUID().uuidString)")!
-        XCTAssertFalse(OfflineUSFlag.defaultEnabled)
-        XCTAssertFalse(OfflineUSFlag.isEnabled(defaults))
-        defaults.set(true, forKey: OfflineUSFlag.defaultsKey)
+        XCTAssertTrue(OfflineUSFlag.defaultEnabled)
         XCTAssertTrue(OfflineUSFlag.isEnabled(defaults))
+        defaults.set(false, forKey: OfflineUSFlag.defaultsKey)
+        XCTAssertFalse(OfflineUSFlag.isEnabled(defaults))
     }
 
     func testOfflineNationalLookupNeverMixesCandidatesIntoAnArkansasApproach() throws {

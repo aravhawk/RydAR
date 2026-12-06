@@ -20,12 +20,15 @@ final class GPXReferenceTests: XCTestCase {
             Route(name: "haden-rd", file: "fixtures/haden-rd.gpx", speed: 15, source: "arkansas"),
         ]
         let index = StudyEndToEndTests.repoURL("fixtures/synthetic/index.json")
+        out.append(Route(name: "ri-sand-pond-road", file: "fixtures/system/ri-sand-pond-road.gpx", speed: 12, source: "rydu-national"))
         if let data = try? Data(contentsOf: index),
            let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
             for item in list {
                 guard let name = item["name"] as? String, let speed = item["speed_mps"] as? Double,
                       let source = item["source"] as? String else { continue }
-                out.append(Route(name: name, file: "fixtures/synthetic/\(name).gpx", speed: speed, source: source))
+                guard name != "ri-billington-avenue" else { continue }
+                out.append(Route(name: name, file: "fixtures/synthetic/\(name).gpx", speed: speed,
+                                 source: source == "rydu-mini" ? "rydu-national" : source))
             }
         }
         return out
@@ -35,11 +38,8 @@ final class GPXReferenceTests: XCTestCase {
         switch source {
         case "arkansas":
             return try XCTUnwrap(SQLiteCurveStore(databaseURL: try StudyEndToEndTests.curvesURL()))
-        case "rydu-mini":
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("ws18-mini-\(UUID().uuidString).rydu")
-            try RydUFixtures.mini.write(to: url)
-            cleanup.append(url)
-            return try RydUStore(fileURL: url)
+        case "rydu-national":
+            return try RydUStore.openBundled()
         case "state-pack-OK":
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("ws18-ok-\(UUID().uuidString).rydc")
             try StatePackFixture.oklahoma.write(to: url)

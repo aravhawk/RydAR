@@ -1,6 +1,6 @@
-# Nationwide hosting decision
+# Nationwide hosting decision (superseded)
 
-**Recommendation: ship Arkansas only, then stage an opt-in nationwide candidate using R2 Standard and on-demand state packs.** Don't change the release branch or publish road data without the Captain's approval. Keep `OfflineUSFlag.defaultEnabled = false`; a hosted RYDU is an artifact for maintainers, not an in-app download. The current app only uses RYDU if it is bundled as `ios/RydAR/us.rydu`; flipping both flags would make a present RYDU take precedence and hide pack controls.
+**Superseded December 6, 2026:** RydAR 2.0.0 build 7 bundles the licensed exact US RYDU and needs no network for coverage. All 50 states and DC are covered, with Arkansas served by the existing store. State packs and the manifest URL remain off. Maintainers fetch and verify the resource with `bash tools/ci/fetch_us_rydu.sh`; the app never fetches this release asset. The hosting alternatives below are historical, not release instructions.
 
 | Candidate | Cost and operational consequence |
 | --- | --- |

@@ -9,10 +9,10 @@ bundled store. No state-pack downloads are needed in this mode. Measured conflat
 | | |
 |---|---|
 | UserDefaults key | `rydar.offlineUS` |
-| Shipped default | `OfflineUSFlag.defaultEnabled` in `ios/RydAR/RydUStore.swift` (one constant, `false` on this branch) |
+| Shipped default | `OfflineUSFlag.defaultEnabled` in `ios/RydAR/RydUStore.swift` (`true` in v2.0.0 build 7) |
 | Override | any stored value wins: launch argument `-rydar.offlineUS YES`, a debug setting, a test |
 
-Off is the app as it was: nothing in this branch changes behavior until the flag is on and `us.rydu` is in the bundle.
+Turning the flag off explicitly retains the Arkansas-only path for legacy tests.
 
 ## How the app picks the file
 
@@ -27,9 +27,7 @@ If the flag is on but the file is missing or unreadable, the app falls through t
 The coverage gate (`AppCoverage.current`) and the copy (`CoverageCopy`: "Outside coverage", "All coverage") use the outlines stored
 in `us.rydu` plus the bundled Arkansas outline, and use the US-wide wording while the flag is on and the file is present.
 
-The file is bundled as a resource named `us.rydu` (`RydUStore.bundleURL`). It is git-ignored: build it with
-`tools/rydu/build_us.py` (about 3 minutes) and add it to the app target before an archive. The reader memory-maps the
-file, so the size costs disk, not memory.
+The file is bundled as a git-ignored resource named `us.rydu`. The Release build and CI fetch the pinned artifact before Xcode plans resource copying. The coverage check and store both use `Data(contentsOf:options: .alwaysMapped)`; the reader parses the header and metadata and decodes blocks as needed. The file adds 197,717,693 bytes to the installed bundle, not an extra on-launch disk copy or a 198 MB heap allocation. Pages and decoded blocks still use memory; cold launch and device memory are not inferred from file size.
 
 ## Decisions, with the measurement behind each
 
@@ -69,30 +67,18 @@ file, so the size costs disk, not memory.
 The licensed file is 197,717,693 bytes (10,339,070 curves, 19.12 B/curve), 30.55× smaller than its lossless SQLite
 reference and 7.74% above the earlier modeled floor. It is git-ignored and never travels with a checkout.
 
-**1. Get the file.** Either build it or copy the one built for this PR.
-
-- Build from 50 selected, license-gated WS10 SQLite files and their stats. Name them `<ST>.sqlite` and
-  `<ST>.stats.json`, substituting the licensed variant wherever necessary. Omit Arkansas from both input records
-  and the coverage manifest's `packs` list. For this run the incremental pack/verify took 93 s:
-  ```
-  cd tools/replay && swift build -c release --product rydu-build && cd ../..
-  python3 tools/rydu/build_us.py --records <licensed-records-dir> --coverage <coverage-without-AR.json> --work /tmp/rydu-work \
-      --out ios/RydAR/us.rydu --exact-radius --builder tools/replay/.build/release/rydu-build
-  ```
-  The measured build ended with "verify: 0 of 10339070 curves differ". Use `--exact-radius`; lossy radius made a
-  warning differ in earlier testing and is not a release fallback.
-- Or copy the licensed artifact from the build machine (`~/.capy/work/ws10b/national/us_exact.rydu`). Its SHA-256 is
-  `d928ca8ed16a751e18a4a6f7cdfe90dc16f2cc056193f9dc2e87ed0dab2af617`.
+**1. Fetch and verify the licensed file before building (v2.0.0 build 7).** Run `bash tools/ci/fetch_us_rydu.sh` from the repository root. It checks the size and pinned SHA-256, downloads from the [data-only prerelease](https://github.com/aravhawk/RydAR/releases/tag/data-us-exact-v1) only if necessary, and installs `ios/RydAR/us.rydu`. Use the [exact-radius build recipe](../tools/rydu/README.md) for a future licensed refresh; do not substitute the evaluation artifact or lossy radius encoding.
 
 **2. Place it.** Save it as `ios/RydAR/us.rydu`, next to `curves.sqlite`. The `RydAR` folder is a file-system synchronized group
 in the Xcode project (`PBXFileSystemSynchronizedRootGroup`, only `Info.plist` is excluded), the same mechanism that already ships
 `curves.sqlite` and `curves.rydc`. So there is no project edit: the file is copied into the app bundle's Resources on the next
 build. To check, open `ios/RydAR.xcodeproj`, select the RydAR target, Build Phases, Copy Bundle Resources (the synchronized
-folder's files are listed under the group), or run `unzip -l RydAR.ipa | grep us.rydu` after archiving. I could not run Xcode
-here, so this is the documented behavior of synchronized groups and not something I observed; CI builds without the file.
+folder's files are listed under the group), or run `unzip -l RydAR.ipa | grep us.rydu` after archiving. Hosted CI must fetch before its build and verify the resource in the unsigned archive.
 If Xcode does not list it, drag the file onto the RydAR target and tick "RydAR" under Target Membership; nothing else changes.
 
-**3. Switch it on.** The flag is one constant, `OfflineUSFlag.defaultEnabled` in `ios/RydAR/RydUStore.swift`: set it to `true`.
+The archive size report requires the exact bundled resource and sets a **260 MB** IPA-like zip budget. Apple's **200 MB** cellular-download comparison is separate; the unsigned zip is not a measured App Store-thinned download. Archive and cold-start numbers for build 7 must come from the hosted runs.
+
+**3. Shipping configuration.** `OfflineUSFlag.defaultEnabled` is `true`; `MultiStateFlag.defaultEnabled` stays `false` and `defaultManifestURL` stays `nil`.
 With it on and the file in the bundle (`OfflineUSFlag.isActive`):
 - `BundledCurveStore.open` preserves the Arkansas store alongside RYDU (state packs are not added);
 - `AppCoverage.current` combines the file and Arkansas outlines; the copy switches to the US-wide wording (`CoverageCopy`);

@@ -8,6 +8,7 @@ compressed Payload zip is the proxy: the App Store delivers a compressed, thinne
 large for an app with no per-device assets. Categories are by file name and folder.
 """
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -16,6 +17,9 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+BUNDLE_BUDGET_MB = 260
+RYDU_BYTES = 197_717_693
+RYDU_SHA256 = "d928ca8ed16a751e18a4a6f7cdfe90dc16f2cc056193f9dc2e87ed0dab2af617"
 OTA_MB = 200  # Apple: App Store prompts before a cellular download over 200 MB (developer.apple.com, maximum build file sizes)
 
 
@@ -50,6 +54,13 @@ def main():
     args = parser.parse_args()
     app = args.app
 
+    rydu = app / "us.rydu"
+    if not rydu.is_file() or rydu.stat().st_size != RYDU_BYTES:
+        parser.error("archive is missing the licensed national resource; run tools/ci/fetch_us_rydu.sh before building")
+    with rydu.open("rb") as file:
+        if hashlib.file_digest(file, "sha256").hexdigest() != RYDU_SHA256:
+            parser.error("archive national resource does not match the pinned SHA-256")
+
     files = [(p, p.stat().st_size) for p in app.rglob("*") if p.is_file() and not p.is_symlink()]
     total = sum(size for _, size in files)
     by_category = {}
@@ -82,6 +93,7 @@ def main():
         "uncompressed_mb": mb(total),
         "ipa_like_zip_bytes": compressed,
         "ipa_like_zip_mb": mb(compressed),
+        "ipa_like_zip_budget_mb": BUNDLE_BUDGET_MB,
         "over_the_air_limit_mb": OTA_MB,
         "headroom_to_limit_mb": round(OTA_MB - mb(compressed), 2),
         "by_category": [{"category": k, "bytes": v, "mb": mb(v), "compressed_mb": mb(compressed_by_category[k])} for k, v in sorted(by_category.items(), key=lambda kv: -kv[1])],
@@ -92,6 +104,9 @@ def main():
     print(json.dumps({k: report[k] for k in ("uncompressed_mb", "ipa_like_zip_mb", "headroom_to_limit_mb")}, indent=2))
     for row in report["by_category"]:
         print(f"{row['mb']:8.2f} MB  ({row['compressed_mb']:7.2f} MB zipped)  {row['category']}")
+
+    if compressed > BUNDLE_BUDGET_MB * 1_000_000:
+        raise SystemExit(f"IPA-like zip exceeds the {BUNDLE_BUDGET_MB} MB release budget")
 
 
 if __name__ == "__main__":
