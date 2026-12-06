@@ -74,6 +74,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p build
+          bash tools/ci/fetch_us_rydu.sh
           xcodebuild test \
             -project ios/RydAR.xcodeproj \
             -scheme RydAR \
