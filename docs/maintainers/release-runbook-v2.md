@@ -76,6 +76,7 @@ Budget **15–25 minutes hands-on** for these taps, plus unmeasured archive, pro
    ```sh
    (cd web && npm ci && npm run build && npm run check:seo && npm test)
    node tools/check-launch-state.mjs
+   python3 tools/ci/check_release_privacy.py
    uv run --with markdown-it-py python tools/ci/check_doc_links.py
    git diff --exit-code 2d4e030 HEAD -- ios
    gitleaks git --redact --no-banner --log-opts='origin/main..HEAD' .
