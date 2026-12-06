@@ -1,0 +1,424 @@
+{
+ "state": "AK",
+ "build": {
+  "state": "AK",
+  "primary": "akdot_road_surface",
+  "license": "DOT&PF permits access, download, copy, modify and redistribute for lawful purposes",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 28609,
+    "filled": 851
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 27758,
+    "filled": 0
+   }
+  },
+  "primary_features": 26236,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 23273.9,
+  "surface_pct_km_primary": {
+   "paved": 43.76,
+   "unpaved": 56.18,
+   "unknown": 0.06
+  },
+  "osm_features": 53386,
+  "tiger_features": 37878,
+  "conflation": [
+   {
+    "layer": "official",
+    "km_in": 22900.7,
+    "km_dense": 15208.9,
+    "km_kept": 22900.68,
+    "km_covered": 0.0,
+    "km_slivers_dropped": 0.0,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "osm",
+    "km_in": 46257.9,
+    "km_dense": 4415.1,
+    "km_kept": 25057.719999999998,
+    "km_covered": 21007.49,
+    "km_slivers_dropped": 178.95,
+    "union_covers_pct": 99.58
+   },
+   {
+    "layer": "tiger",
+    "km_in": 36259.8,
+    "km_dense": 4326.8,
+    "km_kept": 7504.219999999999,
+    "km_covered": 28523.09,
+    "km_slivers_dropped": 196.33,
+    "union_covers_pct": 99.36
+   }
+  ],
+  "layer_order": null,
+  "surface_pct_km_final": {
+   "paved": 18.82,
+   "unpaved": 61.18,
+   "unknown": 20.0
+  },
+  "sources": [
+   {
+    "name": "akdot_road_surface",
+    "url": "https://services.arcgis.com/r4A0V7UzH9fcLVvv/arcgis/rest/services/Road_Surface/FeatureServer/0",
+    "license": "DOT&PF permits access, download, copy, modify and redistribute for lawful purposes",
+    "license_class": "open-attribution",
+    "attribution": "Alaska DOT&PF",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 23:04:19 GMT",
+  "extract_sha256": "4672fb264a620f1afad6fb1f06fec13a1e3c3317bd421eabad0d2a0c872e8346",
+  "download_s": 662.8,
+  "ways": 60209,
+  "way_km": 56529.306549841356,
+  "vertices": 2460307,
+  "vertices_per_km": 43.52,
+  "t_read_s": 663.1,
+  "curves_detected": 80773,
+  "curves_dropped_other_state_or_offshore": 95,
+  "curves": 80678,
+  "curves_clean": 38229,
+  "records_bytes": 54398976,
+  "t_total_s": 693.3,
+  "t_detect_and_write_s": 30.2,
+  "curves_by_source": {
+   "official": {
+    "curves": 30262,
+    "warnable": 23167
+   },
+   "osm": {
+    "curves": 41677,
+    "warnable": 11717
+   },
+   "tiger": {
+    "curves": 8739,
+    "warnable": 3034
+   }
+  },
+  "curves_warnable": 37918
+ },
+ "flags": {
+  "warnable": 37918,
+  "warnable_by_source": {
+   "official": {
+    "curves": 30262,
+    "warnable": 23167
+   },
+   "osm": {
+    "curves": 41677,
+    "warnable": 11717
+   },
+   "tiger": {
+    "curves": 8739,
+    "warnable": 3034
+   }
+  },
+  "curves": 80678,
+  "closed_loop": 760,
+  "sparse_vertices": 40817,
+  "lt50ft": 2879,
+  "ramp_like": 35,
+  "private_class": 1466,
+  "surface_known_share_pct": 81.6,
+  "single_source_warnable": 36239
+ },
+ "pack": null,
+ "validation": {
+  "state": "AK",
+  "union_vs_single_source": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "single",
+   "b": "union",
+   "surface_known_share_a_pct": 88.18,
+   "surface_known_share_b_pct": 81.6,
+   "app_eligible_both": {
+    "single_curves": 36239,
+    "union_curves": 37918,
+    "single_recalled_by_union_pct": 96.96,
+    "union_confirmed_by_single_pct": 91.02,
+    "radius_agreement": {
+     "pairs": 35138,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 98.62,
+     "within_20pct": 99.17,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 33206,
+     "agree_pct": 99.95
+    }
+   },
+   "seconds": 10.0
+  },
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 71.55,
+   "surface_known_share_b_pct": 81.6,
+   "app_eligible_both": {
+    "osm_curves": 19651,
+    "union_curves": 37918,
+    "osm_recalled_by_union_pct": 85.59,
+    "union_confirmed_by_osm_pct": 44.26,
+    "radius_agreement": {
+     "pairs": 16819,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 82.47,
+     "within_20pct": 90.83,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 12554,
+     "agree_pct": 99.02
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 19651,
+    "union_curves": 80678,
+    "osm_recalled_by_union_pct": 92.18,
+    "union_confirmed_by_osm_pct": 22.5,
+    "radius_agreement": {
+     "pairs": 18114,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 79.62,
+     "within_20pct": 89.06,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 13205,
+     "agree_pct": 98.89
+    }
+   },
+   "seconds": 10.2
+  },
+  "osm_curves_total": 65535
+ },
+ "single_source": {
+  "state": "AK",
+  "build": {
+   "state": "AK",
+   "primary": "akdot_road_surface",
+   "license": "DOT&PF permits access, download, copy, modify and redistribute for lawful purposes",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 76,
+     "filled": 3
+    },
+    "gap_geometry_osm": {
+     "ways_added": 23471,
+     "km_added": 28453.8
+    }
+   },
+   "primary_features": 26236,
+   "primary_duplicates_dropped": 0,
+   "primary_km": 23273.9,
+   "surface_pct_km_primary": {
+    "paved": 43.76,
+    "unpaved": 56.18,
+    "unknown": 0.06
+   },
+   "osm_km": 47071.4,
+   "surface_pct_km_final": {
+    "paved": 20.96,
+    "unpaved": 69.12,
+    "unknown": 9.91
+   },
+   "sources": [
+    {
+     "name": "akdot_road_surface",
+     "url": "https://services.arcgis.com/r4A0V7UzH9fcLVvv/arcgis/rest/services/Road_Surface/FeatureServer/0",
+     "license": "DOT&PF permits access, download, copy, modify and redistribute for lawful purposes",
+     "license_class": "open-attribution",
+     "attribution": "Alaska DOT&PF",
+     "role": "geometry"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "gap_geometry"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "allowed",
+   "extract_last_modified": "Sun, 29 Nov 2026 11:06:58 GMT",
+   "extract_sha256": "7f7341dad5dfe97ad2e9ced366bdf57cdd1eef51c46cee563417bf0f66231209",
+   "download_s": 51.9,
+   "ways": 49707,
+   "way_km": 51727.71736688548,
+   "vertices": 2382337,
+   "vertices_per_km": 46.06,
+   "t_read_s": 52.2,
+   "curves_detected": 77702,
+   "curves_dropped_other_state_or_offshore": 103,
+   "curves": 77599,
+   "curves_clean": 36239,
+   "records_bytes": 52854784,
+   "t_total_s": 78.6,
+   "t_detect_and_write_s": 26.4
+  },
+  "pack": {
+   "code": "AK",
+   "format": "rydc",
+   "curves": 36239,
+   "build_stats": {
+    "records_in": 77599,
+    "records_kept": 36239,
+    "dropped_unwarnable": 41360,
+    "tiles": 7047,
+    "names": 8364,
+    "groups": 30,
+    "radius_signature_not_preservable": 0,
+    "bytes_total": 1276263,
+    "bytes_header": 64,
+    "bytes_groups": 1153,
+    "bytes_names": 138451,
+    "bytes_dir": 41042,
+    "bytes_tiles": 1095553,
+    "fit_err_over_tol": 0
+   },
+   "bytes": 1276263,
+   "sha256": "28323d9a88fc487219497d822e3cd6cfa29adf22074d37a10a69af2832980194",
+   "extract_sha256": "7f7341dad5dfe97ad2e9ced366bdf57cdd1eef51c46cee563417bf0f66231209",
+   "extract_last_modified": "Sun, 29 Nov 2026 11:06:58 GMT",
+   "records_curves": 77599,
+   "pack_seconds": 454.1
+  },
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "authoritative",
+   "b": "osm",
+   "surface_known_share_a_pct": 88.18,
+   "surface_known_share_b_pct": 71.55,
+   "app_eligible_both": {
+    "authoritative_curves": 36239,
+    "osm_curves": 19651,
+    "authoritative_recalled_by_osm_pct": 50.78,
+    "osm_confirmed_by_authoritative_pct": 90.68,
+    "radius_agreement": {
+     "pairs": 18401,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 84.97,
+     "within_20pct": 92.91,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 13568,
+     "agree_pct": 99.13
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "authoritative_curves": 36239,
+    "osm_curves": 65535,
+    "authoritative_recalled_by_osm_pct": 73.63,
+    "osm_confirmed_by_authoritative_pct": 40.67,
+    "radius_agreement": {
+     "pairs": 26683,
+     "median_abs_diff_ft": 0.99,
+     "median_abs_diff_pct": 0.68,
+     "within_10pct": 67.78,
+     "within_20pct": 81.0,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 17777,
+     "agree_pct": 98.35
+    }
+   },
+   "seconds": 11.5,
+   "state": "AK",
+   "osm_curves_total": 65535
+  },
+  "osm_baseline": {
+   "state": "AK",
+   "source": "osm",
+   "extract": "alaska-latest.osm.pbf",
+   "extract_bytes": 144391388,
+   "extract_sha256": "adf37cb997055859b78d363c88ff035b053c445bb0e9dbd6f1470fbc553c625d",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:00:05 GMT",
+   "ways": 53386,
+   "way_km": 47071.400582902046,
+   "vertices": 880394,
+   "vertices_per_km": 18.7,
+   "t_read_s": 69.1,
+   "curves_detected": 65638,
+   "curves_dropped_other_state_or_offshore": 103,
+   "curves": 65535,
+   "curves_clean": 19651,
+   "records_bytes": 44036096,
+   "t_total_s": 85.8,
+   "t_detect_and_write_s": 16.7
+  },
+  "stages": {
+   "osm": {
+    "seconds": 86.3,
+    "finished": "2026-11-29T11:06:06Z"
+   },
+   "build": {
+    "seconds": 79.1,
+    "finished": "2026-11-29T11:07:25Z"
+   },
+   "validate": {
+    "seconds": 11.5,
+    "finished": "2026-11-29T11:07:37Z"
+   }
+  }
+ },
+ "stages": {
+  "osm": {
+   "seconds": 86.3,
+   "finished": "2026-11-29T11:06:06Z"
+  },
+  "build": {
+   "seconds": 694.0,
+   "finished": "2026-11-29T23:04:50Z"
+  },
+  "validate": {
+   "seconds": 20.3,
+   "finished": "2026-11-30T02:44:34Z"
+  }
+ }
+}

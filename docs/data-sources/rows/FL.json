@@ -1,0 +1,88 @@
+{
+ "state": "FL",
+ "name": "Florida",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "FDOT Unified LRS (ULRS) Merged 2025 — statewide all-roads network (FDOT ARNOLD)",
+  "publisher": "Florida Department of Transportation (FDOT), Transportation Data and Analytics Office (TDA), with county/city source agencies",
+  "landing_url": "https://fdot-tda-unified-lrs-fdot.hub.arcgis.com",
+  "endpoint_url": "https://services1.arcgis.com/O1JpcwDW8sjYuddV/arcgis/rest/services/Unified_LRS/FeatureServer/0",
+  "format": "ArcGIS Online hosted FeatureServer layer",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly and groupByFieldsForStatistics, arcgis_probe.py"
+  },
+  "license": {
+   "stated": false,
+   "text": "Disclaimer only, no license grant: \"NO WARRANTIES: This site and its content is made available by the Florida Department of Transportation on an \\\"as is\\\", \\\"as available\\\" basis without warranties of any kind ... DISCLAIMER OF LIABILITY: The user of this application and data assumes all responsibility and risk for the use of both.\" Credits: \"Transportation Data and Analytics Office (TDA); U.S. Census Bureau; Open Street Map. All sources, including local governments, can be viewed via the “SourceAgency” attribute.\" (OSM-derived segments carry ODbL obligations.)",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/682e7a335d4447f2b9dd427d90f42880?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 617,779 features (309 requests). FDOT's GIS page (https://www.fdot.gov/statistics/gis/default.shtm) offers zipped shapefiles of the State Highway System basemap and RCI events, not of the ULRS.",
+  "feature_count": 617779,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Built as FDOT's ARNOLD: FDOT RCI centerlines (State Highway System) merged with local-agency, TIGER and OSM roads. SOURCEAGENCY counts: US CENSUS BUREAU 234,965, OSM 80,583, MIAMI-DADE COUNTY 64,622, LEE COUNTY 34,950, PALM BEACH COUNTY 23,230, FDOT 20,581, plus ~30 other counties. OWNERSHIP (HPMS codes) 2 county 279,367, 4 city 230,727, 1 state ~20,581 (null-length FDOT rows). ~104,000 LENGTH miles vs HPMS 2024 FL all_miles 141,913."
+  },
+  "vertex_density": {
+   "median_spacing_m": 40.2,
+   "vertices_per_km": 8.9,
+   "sample_km": 343.7,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "GENSURFACE (PAVED/UNPAVED); SURFACETYPE (HPMS codes)",
+   "values": "GENSURFACE: PAVED 89,692 features (~9,980 mi), UNPAVED 14,581 (~5,950 mi), null 513,506 (83% of features, ~88,500 mi). SURFACETYPE: 2 bituminous 29,727, 1 unpaved 8,959, 5 459, 11 276, 6 70, 3 5; rest null."
+  },
+  "fields": {
+   "name": "FULLNAME",
+   "class": "FSYSTEM, FACILITYTYPE",
+   "speed_limit": null,
+   "oneway": "FACILITYTYPE (HPMS 1 = one-way), DUALCARRIAGEWAY",
+   "other": "ROUTEID, OWNERSHIP, OWNER, SOURCEAGENCY, THROUGHLANES, COUNTY, LOCALID, ULRS_YEAR"
+  },
+  "updated": "lastEditDate 2026-10-05 (ULRS 2025)"
+ },
+ "fallback": {
+  "name": "OSM + HPMS 2024 (ARNOLD geometry)",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "ULRS geometry is coarse (8.9 vertices/km, largely TIGER/OSM) and surface is coded on only 17% of features; HPMS 2024 has surface on 1.5% of FL local miles; OSM gives better geometry and more surface tags."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "All 40 FDOT TDA ArcGIS Online services (owner mark.welsh_fdot9), FDOT GIS shapefile page (https://www.fdot.gov/statistics/gis/default.shtm, HTTP 200, ~60 RCI downloads incl. surface_width, no horizontal alignment), ArcGIS Online search 'FDOT horizontal curve' (only a consultant 'FDOT D7 Horizontal Curve Screening 2026 Candidates' web layer). HPMS curves_a..f cover 2,551 FL miles (sample panel only)."
+ },
+ "recommendation": "Keep OSM as primary geometry in Florida and take ULRS GENSURFACE (PAVED/UNPAVED on ~16,000 county-sourced miles) and OWNERSHIP as authoritative attributes by spatial matching, with HPMS only for the state system.",
+ "extra_sources": [
+  {
+   "name": "FDOT ULRS Events 2024",
+   "url": "https://services1.arcgis.com/O1JpcwDW8sjYuddV/arcgis/rest/services/Unified_LRS_Events/FeatureServer/0",
+   "http_status": 200,
+   "note": "1,031,341 events (FSYSTEM, OWNERSHIP, FACILITYTYPE, MTFCC); no surface."
+  },
+  {
+   "name": "FDOT Surfnum_TDA (RCI surface, State Highway System)",
+   "url": "https://services1.arcgis.com/O1JpcwDW8sjYuddV/arcgis/rest/services/Surfnum_TDA/FeatureServer/0",
+   "http_status": 200,
+   "note": "57,149 surface events on the SHS only (no OBJECTID statistics support)."
+  },
+  {
+   "name": "FDOT Basemap Routes (LRS_Routes_with_Measures_TDA)",
+   "url": "https://services1.arcgis.com/O1JpcwDW8sjYuddV/arcgis/rest/services/LRS_Routes_with_Measures_TDA/FeatureServer/0",
+   "http_status": 200,
+   "note": "18,442 RCI routes, state system + off-system roads only."
+  },
+  {
+   "name": "FDOT Off_System_TDA",
+   "url": "https://services1.arcgis.com/O1JpcwDW8sjYuddV/arcgis/rest/services/Off_System_TDA/FeatureServer/0",
+   "http_status": 200,
+   "note": "10,563 off-system federal-aid segments."
+  }
+ ],
+ "notes": "Tier B: statewide authoritative all-roads network exists but surface is coded only where a county supplied it. ULRS mixes TIGER and OSM geometry (SOURCEAGENCY), so OSM-sourced rows bring ODbL share-alike; filter by SOURCEAGENCY if that matters. LENGTH is null on FDOT-sourced rows."
+}

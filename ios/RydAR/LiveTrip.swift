@@ -2,7 +2,7 @@ import Foundation
 
 /// Builds the parked debrief from this trip's saved rows. Timing stays in lookAheadMeters.
 enum LiveTripDebrief {
-    static func make(tripID: String, log: PassLog, curves: SQLiteCurveStore) throws -> TripScreenDebrief {
+    static func make(tripID: String, log: PassLog, curves: any CurveStore) throws -> TripScreenDebrief {
         let stored = try log.passes(forTrip: tripID)
         var contexts: [String: TimingContextSummary] = [:]
         let passes = stored.map { row -> TripCurvePass in
@@ -90,7 +90,7 @@ enum DriveDisplayHold {
 final class LiveTripSession {
     let engine: TripEngine
     let bridge: TripScreenBridge
-    let curves: SQLiteCurveStore
+    let curves: any CurveStore
     let camera: DashRunning
     let uploader: PassSending
     private let startSensors: Bool
@@ -105,15 +105,21 @@ final class LiveTripSession {
     private var announcedSignalLoss = false
     private var gpsWatchdog: Timer?
     private let places: RiderPlaceLookup
+    private let power: PowerMonitor
+    private var powerPlan = PowerPlan.full
+    private var hudThrottle = HUDThrottle()
+    private var audioObserver: NSObjectProtocol?
+    private var bannerClear: Timer?
 
     init(
         engine: TripEngine,
         bridge: TripScreenBridge,
-        curves: SQLiteCurveStore,
+        curves: any CurveStore,
         startSensors: Bool = true,
         camera: DashRunning? = nil,
         uploader: PassSending = PassUpload(),
-        places: RiderPlaceLookup = RiderPlaceLookup()
+        places: RiderPlaceLookup = RiderPlaceLookup(),
+        power: PowerMonitor = PowerMonitor()
     ) {
         self.engine = engine
         self.bridge = bridge
@@ -122,7 +128,51 @@ final class LiveTripSession {
         self.camera = camera ?? DashCamera()
         self.uploader = uploader
         self.places = places
+        self.power = power
         connect()
+        connectPower()
+    }
+
+    /// Camera and redraw limits while the phone is hot or in Low Power Mode, and the parked-trip power saver.
+    /// None of this reaches the warning engine.
+    private func connectPower() {
+        powerPlan = power.plan
+        power.onChange = { [weak self] plan, _ in self?.applyPower(plan) }
+        power.start()
+        engine.onIdleChange = { [weak self] state in self?.applyIdle(state) }
+        audioObserver = NotificationCenter.default.addObserver(
+            forName: .rydarAudioUnavailable, object: nil, queue: .main
+        ) { [weak self] notification in
+            let line = notification.userInfo?[AudioNotice.lineKey] as? String
+            let reason = notification.userInfo?[AudioNotice.reasonKey] as? String ?? "Audio unavailable."
+            self?.showAlertBanner(AudioNotice.banner(line: line, reason: reason))
+        }
+    }
+
+    func applyPower(_ plan: PowerPlan) {
+        powerPlan = plan
+        hop { self.bridge.powerNotice = plan.notice }
+        guard engine.snapshot.tripID != nil else { return }
+        syncCamera(mode: engine.snapshot.driverMode, paused: engine.snapshot.paused)
+    }
+
+    func applyIdle(_ state: IdleTripMonitor.State) {
+        hop { self.bridge.askEndTrip = state == .askEnd }
+        guard engine.snapshot.tripID != nil, !engine.snapshot.paused else { return }
+        syncCamera(mode: engine.snapshot.driverMode, paused: false)
+    }
+
+    func showAlertBanner(_ text: String) {
+        hop { self.bridge.alertBanner = text }
+        bannerClear?.invalidate()
+        bannerClear = Timer.scheduledTimer(withTimeInterval: 12, repeats: false) { [weak self] _ in
+            self?.hop { self?.bridge.alertBanner = nil }
+        }
+    }
+
+    deinit {
+        if let audioObserver { NotificationCenter.default.removeObserver(audioObserver) }
+        bannerClear?.invalidate()
     }
 
     private func connect() {
@@ -132,8 +182,13 @@ final class LiveTripSession {
         }
         let onStart: (DriverMode, Bool) -> Void = { [weak self] mode, upload in
             guard let self else { return }
-            self.engine.uploadOptIn = upload
-            self.engine.dashEnabled = mode == .under18 ? false : DashPreference.isOn
+            self.engine.uploadOptIn = UploadConsent.mayUpload(mode: mode, optIn: upload) && mode != .passenger
+            self.engine.dashEnabled = mode == .adult ? DashPreference.isOn : false
+            self.hudThrottle.reset()
+            self.power.refresh()
+            self.powerPlan = self.power.plan
+            let powerNotice = self.powerPlan.notice
+            self.hop { self.bridge.powerNotice = powerNotice }
             self.reading = DashReading(camera: nil, vision: .quiet, state: self.engine.dashEnabled ? .unconfirmed : .off, acceptedAt: nil)
             self.lastUpdate = nil
             self.lastCurve = nil
@@ -169,7 +224,7 @@ final class LiveTripSession {
             self?.finish()
         }
         let onUpload: (Bool) -> Void = { [weak self] upload in
-            self?.engine.uploadOptIn = upload
+            self?.engine.uploadOptIn = UploadConsent.mayUpload(mode: self?.engine.snapshot.driverMode, optIn: upload)
             if !upload {
                 self?.pendingUploads = []
                 self?.uploader.discardPending()
@@ -184,14 +239,30 @@ final class LiveTripSession {
             try self.engine.deletePassHistory()
             self.publishTiming()
         }
+        #if DEBUG
+        var injectedAudioFixture = false
+        #endif
         engine.onHandled = { [weak self] update, curve in
             guard let self else { return }
+            UITestHook.handled(update, curve: curve)
+            #if DEBUG
+            if UITestSupport.isOn, !injectedAudioFixture, update.prompt == .speak, update.spokenLine != nil,
+               let scenario = UserDefaults.standard.string(forKey: "rydar.uiTestAudioFixture") {
+                injectedAudioFixture = true
+                let events = scenario == "routeLoss" ? ["interruptBegan", "interruptEnded", "routeLost"] : ["audioUnavailable"]
+                for (index, event) in events.enumerated() {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4 + Double(index)) {
+                        UITestSupport.inject(event)
+                    }
+                }
+            }
+            #endif
             self.announcedSignalLoss = false
             self.lastHandledAt = Date()
             if DriveDisplayHold.canShow(update.gpsStatus) {
                 self.lastGoodDisplayAt = Date()
             }
-            if update.gate.allowsUpload {
+            if update.gate.allowsUpload, UploadConsent.mayUpload(mode: self.engine.snapshot.driverMode, optIn: true) {
                 let version = PassUpload.appVersion
                 for pass in update.completed {
                     if let body = AnonymousPass.body(from: pass, appVersion: version) {
@@ -201,6 +272,7 @@ final class LiveTripSession {
             }
             self.publishDrive(update, curve: curve)
         }
+        engine.onNotice = { [weak self] _ in self?.publishNotice() }
         engine.onLocationAuthorization = { [weak self] in
             guard let self, self.engine.snapshot.tripID != nil, !self.engine.snapshot.paused else { return }
             let banner = self.engine.waitingStatus()
@@ -216,10 +288,11 @@ final class LiveTripSession {
             bridge.onFinish = onFinish
             bridge.onUploadPreference = onUpload
             bridge.onDeleteAllData = onDelete
+            bridge.onResetPersonalization = { [weak self] in try self?.engine.resetPersonalization() }
         }
         publishTiming()
         // Batches from earlier trips that could not be sent yet. Only while sharing is still on.
-        if UserDefaults.standard.bool(forKey: "rydar.uploadOptIn") {
+        if UserDefaults.standard.bool(forKey: UploadConsent.optInKey) {
             uploader.retryPending()
         } else {
             uploader.discardPending()
@@ -233,11 +306,11 @@ final class LiveTripSession {
             dashEnabled: engine.dashEnabled,
             uploadOptIn: engine.uploadOptIn
         ).allowsCamera
-        if paused {
+        if paused || engine.idleState != .active {
             camera.pause()
             return
         }
-        if allows {
+        if allows && powerPlan.cameraAllowed {
             camera.start()
         } else {
             camera.stop()
@@ -261,7 +334,7 @@ final class LiveTripSession {
     private func flushUploads() {
         let batch = pendingUploads.shuffled()
         pendingUploads = []
-        guard engine.uploadOptIn, !batch.isEmpty else { return }
+        guard engine.uploadOptIn, UploadConsent.mayUpload(mode: engine.snapshot.driverMode, optIn: true), !batch.isEmpty else { return }
         uploader.submit(batch)
     }
 
@@ -272,6 +345,7 @@ final class LiveTripSession {
         showingFix = false
         announcedSignalLoss = false
         gpsWatchdog = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            self?.engine.tickNotices()
             self?.checkGPSSilence()
         }
     }
@@ -366,7 +440,7 @@ final class LiveTripSession {
     /// Past the state line by more than the outline's margin. Unknown position is not "outside".
     private static func isOutsideArkansas(_ update: TripUpdate) -> Bool {
         guard update.gpsGood, let latitude = update.latitude, let longitude = update.longitude,
-              let coverage = ArkansasCoverage.bundled else { return false }
+              let coverage = AppCoverage.current() else { return false }
         return !coverage.covers(latitude: latitude, longitude: longitude,
                                 marginMeters: ArkansasCoverage.outsideMarginMeters)
     }
@@ -449,8 +523,19 @@ final class LiveTripSession {
             tripTitle: tripTitle,
             advisoryNotice: advisoryNotice,
             advisoryWarning: advisoryWarning,
-            cameraRunning: engine.dashEnabled && reading.state == .running && !paused
+            cameraRunning: engine.dashEnabled && reading.state == .running && !paused,
+            warningAvailability: engine.warningAvailability,
+            noticeLine: engine.noticeLine()
         )
+    }
+
+    private func publishNotice() {
+        let line = engine.noticeLine()
+        let availability = engine.warningAvailability
+        hop {
+            self.bridge.drive.noticeLine = line
+            self.bridge.drive.warningAvailability = availability
+        }
     }
 
     private var cameraStatus: String {
@@ -482,6 +567,10 @@ final class LiveTripSession {
 
     private func assignDrive(_ snapshot: DriveScreenSnapshot) {
         showingFix = snapshot.latitude != nil
+        let key = "\(snapshot.nextCurve?.id ?? "")|\(snapshot.advisoryNotice ?? "")|\(snapshot.gpsStatus)|\(snapshot.isPaused)|\(snapshot.cameraRunning)"
+        guard hudThrottle.shouldPublish(
+            now: Date(), minInterval: powerPlan.hudMinIntervalSeconds, key: key, urgent: snapshot.advisoryWarning == true
+        ) else { return }
         let showsDetails = engine.snapshot.driverMode == .adult
         hop {
             self.bridge.drive = snapshot

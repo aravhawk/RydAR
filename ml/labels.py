@@ -57,3 +57,29 @@ def cant_tell_target() -> tuple[int, int, int]:
         FRICTION.index("cant_tell"),
         UNEVEN.index("cant_tell"),
     )
+
+
+HEAD_NAMES = ("material", "friction", "uneven")
+HEAD_CLASSES = (MATERIAL, FRICTION, UNEVEN)
+UNKNOWN_WORDS = ("", "unknown", "ignore", "mask", "none", "nan", "-1")
+
+
+def parse_head_label(head: int, text: str | None) -> int:
+    """One head's label word to a class index. Blank or unknown words are MASK.
+
+    cant_tell is a real class (a labeled non-road or unreadable crop). unknown
+    means this dataset or this labeler did not label the head, so the loss and
+    the metrics skip it.
+    """
+    raw = (text or "").strip().lower()
+    if raw in UNKNOWN_WORDS:
+        return MASK
+    word = raw.replace("-", "_").replace(" ", "_")
+    classes = HEAD_CLASSES[head]
+    if word not in classes:
+        raise ValueError(f"{HEAD_NAMES[head]}: {text!r} is not one of {classes} or unknown")
+    return classes.index(word)
+
+
+def label_word(head: int, index: int) -> str:
+    return "unknown" if index < 0 else HEAD_CLASSES[head][index]

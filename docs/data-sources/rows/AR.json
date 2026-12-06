@@ -1,0 +1,58 @@
+{
+ "state": "AR",
+ "name": "Arkansas",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "Arkansas Centerline File (ROADS_ACF)",
+  "publisher": "Arkansas GIS Office (Division of GIS), compiled under the Arkansas GIS Board ACF Standard",
+  "landing_url": "https://geodata.gis.arkansas.gov/pages/arkansas-centerline-file-acf",
+  "endpoint_url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18",
+  "format": "ArcGIS MapServer layer (query enabled)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json and /query returnCountOnly"
+  },
+  "license": {
+   "stated": false,
+   "text": "No license stated. The publisher metadata only says \"See access and use constraints information.\" and \"Refer to distribution liability in this document.\"; the exported metadata page contains no distribution-liability text.",
+   "source_url": "https://gis.arkansas.gov/metadata/HTML/asdi.transportation.ROADS_ACF_export.html"
+  },
+  "bulk_download": "maxRecordCount 200 with resultOffset pagination; 458,050 features, so about 2,300 requests. The Arkansas GIS Office download page (https://gis.arkansas.gov/download/) also offers file downloads.",
+  "feature_count": 458050,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Publisher description: 'road centerline of all clearly defined passages through which a vehicle may travel', built county by county to the ACF Standard (10 m horizontal accuracy)."
+  },
+  "vertex_density": {
+   "median_spacing_m": 23.8,
+   "vertices_per_km": 21.8,
+   "sample_km": 145.4,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "rd_surftyp",
+   "values": "Free text, mostly 'Paved' (231,458), 'Unpaved' (108,988), 'P' (24,735), 'U' (9,915), plus 'Paved: Asphalt', 'Paved: Chip Seal', 'Unpaved: Gravel' and ~20 spelling variants; 7,470 empty strings."
+  },
+  "fields": {
+   "name": "pstr_fulnam",
+   "class": "rd_class",
+   "speed_limit": null,
+   "oneway": "log_direct (direction of digitising, not a one-way flag)",
+   "other": "ah_route/ah_section/ah_blm/ah_elm (ARDOT LRS), rd_design, cn_l_fips/cn_r_fips"
+  },
+  "updated": "Service exposes no lastEditDate; metadata page has no edition date."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy of the ARDOT all-roads LRS; OSM fills private and new roads."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "ARDOT and Arkansas GIS Office REST folders (Transportation MapServer); HPMS curves_a..f exist only on sample sections (see national.hpms)."
+ },
+ "recommendation": "Use ROADS_ACF as the primary (current Rydar source); HPMS/OSM only for gap fill.",
+ "notes": "This is the reference row that defines tier A."
+}

@@ -1,13 +1,41 @@
 import SwiftUI
+import UIKit
 
 struct DriveScreen: View {
     @ObservedObject var trip: TripScreenBridge
     var onFinish: () -> Void
     @ScaledMetric(relativeTo: .largeTitle) private var distanceSize: CGFloat = 64
     @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 52
+    @AppStorage(DriveContrast.key) private var userHighContrast = false
+    @Environment(\.colorSchemeContrast) private var colorContrast
+    @Environment(\.legibilityWeight) private var legibilityWeight
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var shownAlert: WarningAlert?
+
     private var soundAllowed: Bool { trip.driverMode.map(allowsInDriveSound) ?? false }
     private var audioOnly: Bool { trip.driverMode == .under18 }
-    private var showsMap: Bool { soundAllowed && !audioOnly && !trip.drive.isPaused }
+    private var passenger: Bool { trip.driverMode == .passenger }
+    private var showsCamera: Bool { !audioOnly && !passenger }
+    private var showsMap: Bool { (soundAllowed || passenger) && !audioOnly && !trip.drive.isPaused }
+    private var landscape: Bool { verticalSizeClass == .compact }
+    /// At the largest text sizes the camera card moves into the scrolling readout so Pause keeps its room.
+    private var largeType: Bool { typeSize >= .accessibility2 }
+    private var contrast: DriveContrast {
+        DriveContrast(
+            userHighContrast: userHighContrast,
+            systemIncreasedContrast: colorContrast == .increased,
+            boldText: legibilityWeight == .bold
+        )
+    }
+    private var secondary: AnyShapeStyle {
+        contrast.secondaryUsesPrimary ? AnyShapeStyle(Color.primary) : AnyShapeStyle(HierarchicalShapeStyle.secondary)
+    }
+    private var warningColor: Color {
+        DrivePalette.warning(dark: colorScheme == .dark, highContrast: contrast.highContrast)
+    }
     /// Curve name, or the rider's place while stopped. A stop does not repeat "Standing still".
     private var readout: DriveReadout {
         driveReadout(
@@ -22,137 +50,296 @@ struct DriveScreen: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            HStack {
-                RydarEyebrow(text: trip.drive.isPaused ? "Trip paused" : trip.drive.tripTitle)
-                Spacer()
-                Image(systemName: soundAllowed ? "speaker.wave.2" : "speaker.slash")
-                    .symbolRenderingMode(.monochrome)
-                    .foregroundStyle(.secondary)
-                    .accessibilityLabel(soundAllowed ? "Sound on" : "Sound off")
-            }
-            if showsMap, let latitude = trip.drive.latitude, let longitude = trip.drive.longitude {
-                DriveGlanceMap(latitude: latitude, longitude: longitude)
-            }
-            if audioOnly || !soundAllowed {
-                Image(systemName: "moon.zzz.fill")
-                    .font(.system(size: iconSize))
-                    .foregroundStyle(RydarTheme.accent)
-                Text("Put the phone away.")
-                    .font(.largeTitle.bold())
-                Text(trip.drive.isPaused ? "Warnings paused." : "Warnings are on.")
-                    .font(.title2.weight(.semibold))
-            } else if trip.drive.isPaused {
-                Text("Paused")
-                    .font(.system(.largeTitle, design: .rounded).bold())
-                Text("Warnings paused.")
-                    .foregroundStyle(.secondary)
+        Group {
+            if landscape {
+                landscapeLayout
             } else {
-                RydarEyebrow(text: "Next curve")
-                if let distance = trip.drive.distanceMeters, distance.isFinite, distance >= 0 {
-                    let shown = distanceText(meters: distance)
-                    Text(shown)
-                        .font(.system(size: distanceSize, weight: .bold, design: .rounded))
-                        .minimumScaleFactor(0.5)
-                        .lineLimit(1)
-                        .accessibilityLabel(shown)
-                        .accessibilityIdentifier("nextCurveDistance")
-                } else {
-                    Text("—")
-                        .font(.system(size: distanceSize, weight: .bold, design: .rounded))
-                        .accessibilityLabel("Distance unknown")
-                }
-                Text(readout.headline)
-                    .font(.title2.weight(.semibold))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .accessibilityIdentifier("driveHeadline")
-                if let notice = trip.drive.advisoryNotice {
-                    let warning = trip.drive.advisoryWarning ?? false
-                    Text(notice)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(warning ? RydarTheme.warningText : .primary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("advisorySpeed")
-                }
-                if let curve = trip.drive.nextCurve {
-                    SurfaceBadge(fileSurface: curve.surface, camera: trip.drive.cameraEvidence,
-                                 threshold: trip.drive.cameraThreshold)
-                    if let range = trip.drive.screeningRange {
-                        ScreeningRangeLabel(range: range)
-                    }
-                }
-                HStack(alignment: .firstTextBaseline) {
-                    if let mph = readout.speedMPH {
-                        Text(speedText(mph: mph))
-                            .font(.title3.monospacedDigit().bold())
-                            .accessibilityIdentifier("measuredSpeed")
-                        Text("now")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Text("Speed unknown")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    if let pin = readout.locationPin, pin != trip.drive.gpsStatus {
-                        Label(pin, systemImage: "location")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .symbolRenderingMode(.monochrome)
-                            .multilineTextAlignment(.trailing)
-                            .lineLimit(2)
-                            .accessibilityIdentifier("riderLocation")
-                    }
-                }
-                if let measured = trip.drive.measuredSpeedMPH,
-                   let prompt = trip.drive.promptSpeedMPH,
-                   measured - prompt > 3 {
-                    Text("GPS speed is shaky. Using \(speedText(mph: prompt)).")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            Spacer(minLength: 0)
-            if !audioOnly {
-                RydarCard {
-                    DashCameraCard(
-                        status: soundAllowed && !trip.drive.isPaused ? trip.drive.cameraStatus : "Camera off",
-                        session: trip.cameraPreview,
-                        camera: trip.drive.cameraEvidence,
-                        live: trip.drive.cameraRunning
-                    )
-                }
-            }
-            RydarGlassGroup(spacing: 12) {
-                VStack(spacing: 12) {
-                    Button {
-                        trip.setPaused(!trip.drive.isPaused)
-                    } label: {
-                        Label(trip.drive.isPaused ? "Resume" : "Pause",
-                              systemImage: trip.drive.isPaused ? "play.fill" : "pause.fill")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .rydarProminentAction()
-                    .accessibilityIdentifier("pauseTrip")
-                    if trip.drive.isPaused {
-                        Button(action: onFinish) {
-                            Text("I'm parked · end trip")
-                                .frame(maxWidth: .infinity)
-                        }
-                        .rydarGlassAction()
-                        .accessibilityIdentifier("endTrip")
-                    }
-                }
+                portraitLayout
             }
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 16)
-        // A glanceable, non-scrolling screen. Past this size the Pause button would leave the screen.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .overlay(alignment: .top) {
+            if let shownAlert {
+                WarningBanner(alert: shownAlert, reduceMotion: reduceMotion)
+                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? nil : .default, value: shownAlert?.id)
+        .onChange(of: trip.alert?.id) { _, _ in
+            guard let alert = trip.alert, alert.delivery.banner else { return }
+            shownAlert = alert
+            if let text = voiceOverAnnouncement(for: alert, voiceOverRunning: UIAccessibility.isVoiceOverRunning) {
+                AccessibilityNotification.Announcement(text).post()
+            }
+        }
+        .task(id: shownAlert?.id) {
+            guard shownAlert != nil else { return }
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            if !Task.isCancelled { shownAlert = nil }
+        }
+        // Content scrolls and Pause stays pinned, so the cap can sit higher than it did when this screen was fixed.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private var portraitLayout: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            header
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    TripStatusNotices(trip: trip, onEndTrip: onFinish)
+                    glanceMap
+                    mainBlock
+                    if largeType && showsCamera { cameraCard }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            if showsCamera && !largeType { cameraCard }
+            controls
+        }
+    }
+
+    /// Landscape: the readout on the left, the camera and Pause on the right.
+    private var landscapeLayout: some View {
+        HStack(alignment: .top, spacing: 24) {
+            VStack(alignment: .leading, spacing: 12) {
+                header
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        TripStatusNotices(trip: trip, onEndTrip: onFinish)
+                        mainBlock
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
+            VStack(spacing: 12) {
+                Spacer(minLength: 0)
+                if showsCamera { cameraCard }
+                controls
+            }
+            .frame(maxWidth: 320)
+        }
+    }
+
+    private var header: some View {
+        HStack {
+            RydarEyebrow(text: trip.drive.isPaused ? "Trip paused" : (passenger ? PassengerCopy.eyebrow : trip.drive.tripTitle))
+            Spacer()
+            Image(systemName: soundAllowed ? "speaker.wave.2" : "speaker.slash")
+                .symbolRenderingMode(.monochrome)
+                .foregroundStyle(secondary)
+                .accessibilityLabel(soundAllowed ? Text("Sound on") : Text("Sound off"))
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("driveHeader")
+    }
+
+    @ViewBuilder
+    private var glanceMap: some View {
+        if showsMap, !landscape, let latitude = trip.drive.latitude, let longitude = trip.drive.longitude {
+            DriveGlanceMap(latitude: latitude, longitude: longitude, warningVisible: shownAlert != nil)
+        }
+    }
+
+    @ViewBuilder
+    private var mainBlock: some View {
+        if audioOnly || (!soundAllowed && !passenger) {
+            VStack(alignment: .leading, spacing: 24) {
+                Image(systemName: "moon.zzz.fill")
+                    .font(.system(size: iconSize))
+                    .foregroundStyle(RydarTheme.accent)
+                    .accessibilityHidden(true)
+                Text("Put the phone away.")
+                    .font(.largeTitle.bold())
+                Text(localizedText(warningStatusLine(paused: trip.drive.isPaused, availability: trip.drive.warningAvailability)))
+                    .font(.title2.weight(.semibold))
+                    .accessibilityIdentifier("warningStatus")
+                if let line = trip.drive.noticeLine {
+                    Text(localizedText(line))
+                        .font(.title3)
+                        .accessibilityIdentifier("driveNotice")
+                }
+            }
+            .accessibilityElement(children: .combine)
+        } else if trip.drive.isPaused {
+            VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 24) {
+                    Text("Paused")
+                        .font(.system(.largeTitle, design: .rounded).bold())
+                    Text("Warnings paused.")
+                        .foregroundStyle(secondary)
+                }
+                .accessibilityElement(children: .combine)
+                if let explanation = pausedExplanation {
+                    WhyThisSpeedButton(explanation: explanation)
+                }
+            }
+        } else {
+            liveReadout
+        }
+    }
+
+    /// While parked, the paused screen can explain the last suggested speed.
+    private var pausedExplanation: SpeedExplanation? {
+        guard let curve = trip.drive.nextCurve, let range = trip.drive.screeningRange else { return nil }
+        return SpeedExplanation.make(
+            radiusFeet: curve.radiusFeet,
+            surface: curve.surface,
+            tread: TreadStore.choice ?? .unsure,
+            range: range
+        )
+    }
+
+    private var liveReadout: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            if let line = trip.drive.noticeLine {
+                Text(localizedText(line))
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(warningColor)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("driveNotice")
+            }
+            curveReadout
+            HStack(alignment: .firstTextBaseline) {
+                if let mph = readout.speedMPH {
+                    Text(speedText(mph: mph))
+                        .font(.title3.monospacedDigit().bold())
+                        .accessibilityIdentifier("measuredSpeed")
+                    Text("now")
+                        .font(.caption)
+                        .foregroundStyle(secondary)
+                } else {
+                    Text("Speed unknown")
+                        .font(.subheadline)
+                        .foregroundStyle(secondary)
+                }
+                Spacer()
+                if let pin = readout.locationPin, pin != trip.drive.gpsStatus {
+                    Label(localizedText(pin), systemImage: "location")
+                        .font(.subheadline)
+                        .foregroundStyle(secondary)
+                        .symbolRenderingMode(.monochrome)
+                        .multilineTextAlignment(.trailing)
+                        .lineLimit(2)
+                        .accessibilityIdentifier("riderLocation")
+                }
+            }
+            WetRoadToggle()
+            if let measured = trip.drive.measuredSpeedMPH,
+               let prompt = trip.drive.promptSpeedMPH,
+               measured - prompt > 3 {
+                Text("GPS speed is shaky. Using \(speedText(mph: prompt)).")
+                    .font(.caption)
+                    .foregroundStyle(secondary)
+            }
+        }
+    }
+
+    /// The curve, its distance, and its advice as one VoiceOver element, so a swipe reads it in order.
+    private var curveReadout: some View {
+        let shown: String? = {
+            guard let distance = trip.drive.distanceMeters, distance.isFinite, distance >= 0 else { return nil }
+            return distanceText(meters: distance)
+        }()
+        return VStack(alignment: .leading, spacing: 24) {
+            RydarEyebrow(text: "Next curve")
+            if let shown {
+                Text(shown)
+                    .font(.system(size: distanceSize, weight: .bold, design: .rounded))
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("nextCurveDistance")
+            } else {
+                Text("—")
+                    .font(.system(size: distanceSize, weight: .bold, design: .rounded))
+            }
+            Text(localizedText(readout.headline))
+                .font(.title2.weight(.semibold))
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+                .accessibilityIdentifier("driveHeadline")
+            if let notice = trip.drive.advisoryNotice {
+                let warning = trip.drive.advisoryWarning ?? false
+                Text(localizedText(notice))
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(warning ? warningColor : Color.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("advisorySpeed")
+            }
+            if let curve = trip.drive.nextCurve {
+                SurfaceBadge(fileSurface: curve.surface, camera: trip.drive.cameraEvidence,
+                             threshold: trip.drive.cameraThreshold)
+                if let range = trip.drive.screeningRange {
+                    ScreeningRangeLabel(range: range)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(curveSummary(distance: shown)))
+        .accessibilityAddTraits(.updatesFrequently)
+        .accessibilityIdentifier("driveReadout")
+    }
+
+    private func curveSummary(distance: String?) -> String {
+        var surface: String?
+        var range: String?
+        if let curve = trip.drive.nextCurve {
+            let fused = fuseSurface(fileLabel: curve.surface, camera: trip.drive.cameraEvidence,
+                                    threshold: trip.drive.cameraThreshold).0
+            surface = localizedText(fused == .paved ? "Paved" : "Unpaved")
+            if let screening = trip.drive.screeningRange {
+                let text = suggestedSpeedRangeText(low: screening.low, high: screening.high)
+                range = String(localized: "Suggested range \(text)")
+            }
+        }
+        return driveAccessibilitySummary(
+            distance: distance,
+            headline: localizedText(readout.headline),
+            notice: trip.drive.advisoryNotice.map(localizedText),
+            surface: surface,
+            range: range
+        )
+    }
+
+    private var cameraCard: some View {
+        RydarCard {
+            DashCameraCard(
+                status: soundAllowed && !trip.drive.isPaused ? trip.drive.cameraStatus : "Camera off",
+                session: trip.cameraPreview,
+                camera: trip.drive.cameraEvidence,
+                live: trip.drive.cameraRunning
+            )
+        }
+    }
+
+    private var controls: some View {
+        RydarGlassGroup(spacing: 12) {
+            VStack(spacing: 12) {
+                Button {
+                    trip.setPaused(!trip.drive.isPaused)
+                } label: {
+                    Label(LocalizedStringKey(trip.drive.isPaused ? "Resume" : "Pause"),
+                          systemImage: trip.drive.isPaused ? "play.fill" : "pause.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .rydarProminentAction()
+                .accessibilityHint(LocalizedStringKey(
+                    trip.drive.isPaused ? "Warnings start again." : "Stops warnings until you resume."))
+                .accessibilityIdentifier("pauseTrip")
+                if trip.drive.isPaused {
+                    Button(action: onFinish) {
+                        Text("I'm parked · end trip")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .rydarGlassAction()
+                    .accessibilityIdentifier("endTrip")
+                }
+            }
+        }
     }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="RydAR" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>tunnel-entry</name></metadata>
+  <wpt lat="36.271890976" lon="-94.116214967"><time>2026-10-25T03:00:00.000Z</time></wpt>
+  <wpt lat="36.271976091" lon="-94.116250596"><time>2026-10-25T03:00:01.000Z</time></wpt>
+  <wpt lat="36.272061206" lon="-94.116286226"><time>2026-10-25T03:00:02.000Z</time></wpt>
+  <wpt lat="36.272146321" lon="-94.116321855"><time>2026-10-25T03:00:03.000Z</time></wpt>
+  <wpt lat="36.272231436" lon="-94.116357485"><time>2026-10-25T03:00:04.000Z</time></wpt>
+  <wpt lat="36.272316551" lon="-94.116393114"><time>2026-10-25T03:00:05.000Z</time></wpt>
+  <wpt lat="36.272401666" lon="-94.116428744"><time>2026-10-25T03:00:06.000Z</time></wpt>
+  <wpt lat="36.272486781" lon="-94.116464373"><time>2026-10-25T03:00:07.000Z</time></wpt>
+  <wpt lat="36.272571896" lon="-94.116500003"><time>2026-10-25T03:00:08.000Z</time></wpt>
+  <wpt lat="36.272657011" lon="-94.116535633"><time>2026-10-25T03:00:09.000Z</time></wpt>
+  <wpt lat="36.272742126" lon="-94.116571262"><time>2026-10-25T03:00:10.000Z</time></wpt>
+  <wpt lat="36.272827241" lon="-94.116606892"><time>2026-10-25T03:00:11.000Z</time></wpt>
+</gpx>

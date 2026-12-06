@@ -1,0 +1,69 @@
+{
+ "state": "OR",
+ "name": "Oregon",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "OR-Trans All Public Roads (ODOT TransGIS catalog layer 164)",
+  "publisher": "Oregon Department of Transportation (ODOT), compiled from each road authority's data (Oregon Framework transportation theme)",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=984da4596d084af4a3aa42cfaf562973",
+  "endpoint_url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/164",
+  "format": "ArcGIS MapServer layer (query enabled, polyline)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly)"
+  },
+  "license": {
+   "stated": false,
+   "text": "No licence grant. Item licenseInfo only says: 'This dataset is meant for general information about roads. The data is derived from various sources and the process of data development is different from jurisdiction to jurisdiction. Generally the data is derived from heads-up digitizing from imagery.'",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/984da4596d084af4a3aa42cfaf562973?f=json"
+  },
+  "bulk_download": "maxRecordCount 100000 with resultOffset pagination (about 8 requests for 758k features, large responses). Item description says the SQL master is 'exported in numerous formats'; geoportal https://geoportalprod-ordot.msappproxy.net/geoportal/catalog/main/home.page (not checked).",
+  "feature_count": 758494,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Publisher: OR-Trans 'compiled from numerous sources ... from the road authority responsible ... statewide dataset that has the best available data from each road authority'. ROADOWNER grouped (288 values): Bureau of Land Management 235,905, City of Portland 38,256, Klamath County 33,188, Harney County 28,911, USDA national forests (tens of thousands), ODOT 21,376, plus every county and city; 'Unknown' 24,126."
+  },
+  "vertex_density": {
+   "median_spacing_m": 22.2,
+   "vertices_per_km": 21.8,
+   "sample_km": 124.3,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": null,
+  "fields": {
+   "name": "PREFIX + NAME + TYPE + SUFFIX",
+   "class": null,
+   "speed_limit": null,
+   "oneway": null,
+   "other": "ROADOWNER/OWNER_ID, ROADMGR/MGR_ID, ORIGINATOR, LRS_KEY, HWYNUMB, BEGMP/ENDMP, UD_DT"
+  },
+  "updated": "No service lastEditDate; per-feature UD_DT/GIS_PRC_DT; item modified 1753477441000 (2025-07-25)."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain geometry with functional class; HPMS local surface coverage in Oregon is only 8.3% of a tiny local set (national.hpms.by_state_2024), so OSM is the realistic local surface source."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "All 219 layers of the ODOT TransGIS catalog MapServer (Roadway group: Pavement Condition, Number of Lanes, Medians, Shoulder Width and Type, Lane Width; no curve/geometrics layer); ArcGIS Online search 'ODOT curves Oregon'."
+ },
+ "recommendation": "Use OR-Trans All Public Roads for geometry and ownership (drop BLM/USFS roads or treat them as likely unpaved) with OSM surface tags for paved/unpaved; HPMS as a public-domain geometry fallback.",
+ "extra_sources": [
+  {
+   "name": "ODOT Pavement Condition (state highways)",
+   "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/125",
+   "http_status": 200,
+   "note": "2,401 features, fields CONDITION, PAVE_CODE, LRS_KEY, BEGMP/ENDMP; state highways only, joinable on LRS_KEY + milepoints."
+  },
+  {
+   "name": "ODOT Low Volume Road (LVR) Pavement Routes",
+   "url": "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/324",
+   "http_status": null,
+   "note": "Listed in the catalog, not probed."
+  }
+ ],
+ "notes": "Tier B: all public roads, including about 236k BLM and many USFS segments, but no surface attribute and no functional class on this layer (classes are in separate layers 171/173). Many federal-land roads are primitive; ownership is the best available unpaved proxy. maxRecordCount 100000 makes single responses very large; page with resultRecordCount 2000."
+}

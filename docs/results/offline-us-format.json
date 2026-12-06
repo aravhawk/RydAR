@@ -1,0 +1,699 @@
+{
+ "generated_by": "python3 tools/rydu/assemble_results.py <work dir>",
+ "dataset": {
+  "states": 51,
+  "curves": 6734177,
+  "source": "tools/osm per-state records regenerated from Geofabrik extracts of 2026-11-29 (39 states match the WS3 manifest curve count exactly, 12 differ by 1 to 20 curves because the extract is newer)",
+  "ws3_manifest_curves": 6734114
+ },
+ "baselines": {
+  "per_state_sqlite_lossless_reference_bytes": 3761106944,
+  "rydc_packs_bytes": 246911237,
+  "ws3_reported_sqlite_bytes": 3798220800
+ },
+ "files": {
+  "rydu_0.01ft_radius": {
+   "file": "us.rydu",
+   "bytes": 92976797,
+   "mb_decimal": 92.98,
+   "mib": 88.67,
+   "curves": 6734177,
+   "bytes_per_curve": 13.807,
+   "bits_per_curve": 110.45,
+   "vs_sqlite_reference_x": 40.5,
+   "vs_rydc_packs_x": 2.66,
+   "bits_per_curve_by_field": {
+    "continuation flag": 0.77,
+    "county group": 0.41,
+    "deflection": 5.78,
+    "first step": 5.86,
+    "id index": 7.8,
+    "id zone": 0.1,
+    "later vertices": 32.15,
+    "marker": 7.28,
+    "paved bit": 0.19,
+    "radius": 14.9,
+    "road name reference": 3.9,
+    "start position": 20.31,
+    "vertex count": 3.99
+   },
+   "bytes_blocks": 87118581,
+   "bytes_directory": 1866034,
+   "bytes_names": 3762611
+  },
+  "rydu_exact_radius": {
+   "file": "us_exact.rydu",
+   "bytes": 129831367,
+   "mb_decimal": 129.83,
+   "mib": 123.82,
+   "curves": 6734177,
+   "bytes_per_curve": 19.279,
+   "bits_per_curve": 154.24,
+   "vs_sqlite_reference_x": 29.0,
+   "vs_rydc_packs_x": 1.9,
+   "bits_per_curve_by_field": {
+    "continuation flag": 0.77,
+    "county group": 0.41,
+    "deflection": 5.78,
+    "first step": 5.86,
+    "id index": 7.8,
+    "id zone": 0.1,
+    "later vertices": 32.15,
+    "marker": 7.28,
+    "paved bit": 0.19,
+    "radius": 58.65,
+    "road name reference": 3.9,
+    "start position": 20.31,
+    "vertex count": 3.99
+   },
+   "bytes_blocks": 123947098,
+   "bytes_directory": 1892087,
+   "bytes_names": 3762611
+  }
+ },
+ "replay_vs_lossless_reference": {
+  "rydu_exact_radius": {
+   "gpx": {
+    "curves_sampled": null,
+    "drives": 10,
+    "differences_total": 0,
+    "different_warnings": 0,
+    "warnings_old": 27,
+    "warnings_new": 27,
+    "warnings_matching_exactly_incl_fix_index": 27,
+    "fixes_compared": 1125,
+    "identical_warning_sequence_pct": 100,
+    "same_curves_warned_pct": 100,
+    "fix_same_focus_curve_pct": 100,
+    "fix_same_advisory_notice_pct": 100,
+    "drives_with_identical_completed_passes_pct": 100,
+    "focus_distance_delta_m": {
+     "max": 0,
+     "mean": 0,
+     "p95": 0,
+     "samples": 835
+    }
+   },
+   "synth_seed1": {
+    "curves_sampled": 6000,
+    "drives": 24000,
+    "differences_total": 0,
+    "different_warnings": 0,
+    "warnings_old": 39421,
+    "warnings_new": 39421,
+    "warnings_matching_exactly_incl_fix_index": 39421,
+    "fixes_compared": 1219702,
+    "identical_warning_sequence_pct": 100,
+    "same_curves_warned_pct": 100,
+    "fix_same_focus_curve_pct": 100,
+    "fix_same_advisory_notice_pct": 100,
+    "drives_with_identical_completed_passes_pct": 99.97916666666667,
+    "focus_distance_delta_m": {
+     "max": 0,
+     "mean": 0,
+     "p95": 0,
+     "samples": 1043564
+    }
+   },
+   "synth_jitter3": {
+    "curves_sampled": 3000,
+    "drives": 12000,
+    "differences_total": 0,
+    "different_warnings": 0,
+    "warnings_old": 20479,
+    "warnings_new": 20479,
+    "warnings_matching_exactly_incl_fix_index": 20479,
+    "fixes_compared": 610132,
+    "identical_warning_sequence_pct": 100,
+    "same_curves_warned_pct": 100,
+    "fix_same_focus_curve_pct": 100,
+    "fix_same_advisory_notice_pct": 100,
+    "drives_with_identical_completed_passes_pct": 99.95833333333333,
+    "focus_distance_delta_m": {
+     "max": 0,
+     "mean": 0,
+     "p95": 0,
+     "samples": 524982
+    }
+   },
+   "completed_pass_lists": {
+    "drives": 24000,
+    "lists_differing": 5,
+    "differing_only_in_order": 5,
+    "examples": [
+     {
+      "drive": "37113-17-388145@8.0",
+      "new": [
+       "37113-17-388143",
+       "37113-17-118058",
+       "37113-17-388145",
+       "37113-17-89019",
+       "37113-17-388144"
+      ],
+      "old": [
+       "37113-17-388143",
+       "37113-17-118058",
+       "37113-17-89019",
+       "37113-17-388145",
+       "37113-17-388144"
+      ],
+      "only_order_differs": true
+     },
+     {
+      "drive": "37113-17-388145@13.0",
+      "new": [
+       "37113-17-388143",
+       "37113-17-118058",
+       "37113-17-388145",
+       "37113-17-89019",
+       "37113-17-388144"
+      ],
+      "old": [
+       "37113-17-388143",
+       "37113-17-118058",
+       "37113-17-89019",
+       "37113-17-388145",
+       "37113-17-388144"
+      ],
+      "only_order_differs": true
+     },
+     {
+      "drive": "37113-17-388145@18.0",
+      "new": [
+       "37113-17-388143",
+       "37113-17-118058",
+       "37113-17-388145",
+       "37113-17-89019",
+       "37113-17-388144"
+      ],
+      "old": [
+       "37113-17-388143",
+       "37113-17-118058",
+       "37113-17-89019",
+       "37113-17-388145",
+       "37113-17-388144"
+      ],
+      "only_order_differs": true
+     },
+     {
+      "drive": "37113-17-388145@24.0",
+      "new": [
+       "37113-17-388143",
+       "37113-17-118058",
+       "37113-17-388145",
+       "37113-17-89019",
+       "37113-17-388144"
+      ],
+      "old": [
+       "37113-17-388143",
+       "37113-17-118058",
+       "37113-17-89019",
+       "37113-17-388145",
+       "37113-17-388144"
+      ],
+      "only_order_differs": true
+     },
+     {
+      "drive": "39155-17-155643@24.0",
+      "new": [
+       "39155-17-155641",
+       "39155-17-39965",
+       "39155-17-155643"
+      ],
+      "old": [
+       "39155-17-39965",
+       "39155-17-155641",
+       "39155-17-155643"
+      ],
+      "only_order_differs": true
+     }
+    ]
+   }
+  },
+  "rydu_0.01ft_radius": {
+   "gpx": {
+    "curves_sampled": null,
+    "drives": 10,
+    "differences_total": 0,
+    "different_warnings": 0,
+    "warnings_old": 27,
+    "warnings_new": 27,
+    "warnings_matching_exactly_incl_fix_index": 27,
+    "fixes_compared": 1125,
+    "identical_warning_sequence_pct": 100,
+    "same_curves_warned_pct": 100,
+    "fix_same_focus_curve_pct": 100,
+    "fix_same_advisory_notice_pct": 100,
+    "drives_with_identical_completed_passes_pct": 100,
+    "focus_distance_delta_m": {
+     "max": 0,
+     "mean": 0,
+     "p95": 0,
+     "samples": 835
+    }
+   },
+   "synth_seed1": {
+    "curves_sampled": 6000,
+    "drives": 24000,
+    "differences_total": 1,
+    "different_warnings": 1,
+    "warnings_old": 39421,
+    "warnings_new": 39422,
+    "warnings_matching_exactly_incl_fix_index": 39421,
+    "fixes_compared": 1219702,
+    "identical_warning_sequence_pct": 99.99583333333334,
+    "same_curves_warned_pct": 99.99583333333334,
+    "fix_same_focus_curve_pct": 100,
+    "fix_same_advisory_notice_pct": 99.99557268906668,
+    "drives_with_identical_completed_passes_pct": 99.97916666666667,
+    "focus_distance_delta_m": {
+     "max": 0,
+     "mean": 0,
+     "p95": 0,
+     "samples": 1043564
+    },
+    "differences": [
+     {
+      "drive": "51059-18-101711@8.0",
+      "kind": "different warnings",
+      "old": [],
+      "new": [
+       {
+        "curve": "51059-18-101711",
+        "fix": 46,
+        "line": "Slow to 16 mph for the curve ahead."
+       }
+      ]
+     }
+    ]
+   },
+   "synth_jitter3": {
+    "curves_sampled": 3000,
+    "drives": 12000,
+    "differences_total": 1,
+    "different_warnings": 1,
+    "warnings_old": 20479,
+    "warnings_new": 20480,
+    "warnings_matching_exactly_incl_fix_index": 20479,
+    "fixes_compared": 610132,
+    "identical_warning_sequence_pct": 99.99166666666666,
+    "same_curves_warned_pct": 99.99166666666666,
+    "fix_same_focus_curve_pct": 100,
+    "fix_same_advisory_notice_pct": 99.988199274911,
+    "drives_with_identical_completed_passes_pct": 99.95833333333333,
+    "focus_distance_delta_m": {
+     "max": 0,
+     "mean": 0,
+     "p95": 0,
+     "samples": 524982
+    },
+    "differences": [
+     {
+      "drive": "51059-18-101711@8.0",
+      "kind": "different warnings",
+      "old": [],
+      "new": [
+       {
+        "curve": "51059-18-101711",
+        "fix": 48,
+        "line": "Slow to 16 mph for the curve ahead."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "field_by_field_equality": {
+  "rydu_exact_radius": [
+   {
+    "box": 1,
+    "old_curves": 2101235,
+    "new_curves": 2101235,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0,
+    "radius_bit_differences": 0,
+    "max_marker_displacement_m": 1.0119315951953867,
+    "markers_over_1m": 1,
+    "max_bbox_delta_degrees": 0
+   },
+   {
+    "box": 2,
+    "old_curves": 527344,
+    "new_curves": 527344,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0,
+    "radius_bit_differences": 0,
+    "max_marker_displacement_m": 0.8358589035479297,
+    "markers_over_1m": 0,
+    "max_bbox_delta_degrees": 0
+   },
+   {
+    "box": 3,
+    "old_curves": 688538,
+    "new_curves": 688538,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0,
+    "radius_bit_differences": 0,
+    "max_marker_displacement_m": 0.799751145376859,
+    "markers_over_1m": 0,
+    "max_bbox_delta_degrees": 0
+   },
+   {
+    "box": 4,
+    "old_curves": 825522,
+    "new_curves": 825522,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0,
+    "radius_bit_differences": 0,
+    "max_marker_displacement_m": 0.7969217150372819,
+    "markers_over_1m": 0,
+    "max_bbox_delta_degrees": 0
+   },
+   {
+    "box": 5,
+    "old_curves": 1634524,
+    "new_curves": 1634524,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0,
+    "radius_bit_differences": 0,
+    "max_marker_displacement_m": 1.0935175405864213,
+    "markers_over_1m": 1,
+    "max_bbox_delta_degrees": 0
+   },
+   {
+    "box": 6,
+    "old_curves": 921000,
+    "new_curves": 921000,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0,
+    "radius_bit_differences": 0,
+    "max_marker_displacement_m": 1.1092603014530544,
+    "markers_over_1m": 1,
+    "max_bbox_delta_degrees": 0
+   },
+   {
+    "box": 7,
+    "old_curves": 19634,
+    "new_curves": 19634,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0,
+    "radius_bit_differences": 0,
+    "max_marker_displacement_m": 0.6429449248144465,
+    "markers_over_1m": 0,
+    "max_bbox_delta_degrees": 0
+   },
+   {
+    "box": 8,
+    "old_curves": 16546,
+    "new_curves": 16546,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0,
+    "radius_bit_differences": 0,
+    "max_marker_displacement_m": 0.7874234790191226,
+    "markers_over_1m": 0,
+    "max_bbox_delta_degrees": 0
+   }
+  ],
+  "rydu_0.01ft_radius": [
+   {
+    "box": 1,
+    "old_curves": 2101235,
+    "new_curves": 2101235,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0.009999948722303031,
+    "radius_bit_differences": 2101235,
+    "max_marker_displacement_m": null,
+    "markers_over_1m": null,
+    "max_bbox_delta_degrees": null
+   },
+   {
+    "box": 2,
+    "old_curves": 527344,
+    "new_curves": 527344,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0.009996631770405884,
+    "radius_bit_differences": 527342,
+    "max_marker_displacement_m": null,
+    "markers_over_1m": null,
+    "max_bbox_delta_degrees": null
+   },
+   {
+    "box": 3,
+    "old_curves": 688538,
+    "new_curves": 688538,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0.009998618754025301,
+    "radius_bit_differences": 688537,
+    "max_marker_displacement_m": null,
+    "markers_over_1m": null,
+    "max_bbox_delta_degrees": null
+   },
+   {
+    "box": 4,
+    "old_curves": 825522,
+    "new_curves": 825522,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0.009999030560720712,
+    "radius_bit_differences": 825521,
+    "max_marker_displacement_m": null,
+    "markers_over_1m": null,
+    "max_bbox_delta_degrees": null
+   },
+   {
+    "box": 5,
+    "old_curves": 1634524,
+    "new_curves": 1634524,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0.009999979134462933,
+    "radius_bit_differences": 1634521,
+    "max_marker_displacement_m": null,
+    "markers_over_1m": null,
+    "max_bbox_delta_degrees": null
+   },
+   {
+    "box": 6,
+    "old_curves": 921000,
+    "new_curves": 921000,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0.00999977996934831,
+    "radius_bit_differences": 920999,
+    "max_marker_displacement_m": null,
+    "markers_over_1m": null,
+    "max_bbox_delta_degrees": null
+   },
+   {
+    "box": 7,
+    "old_curves": 19634,
+    "new_curves": 19634,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0.009944720876632118,
+    "radius_bit_differences": 19634,
+    "max_marker_displacement_m": null,
+    "markers_over_1m": null,
+    "max_bbox_delta_degrees": null
+   },
+   {
+    "box": 8,
+    "old_curves": 16546,
+    "new_curves": 16546,
+    "mismatches": {},
+    "all_identical": true,
+    "max_radius_delta_ft": 0.00995937778827738,
+    "radius_bit_differences": 16546,
+    "max_marker_displacement_m": null,
+    "markers_over_1m": null,
+    "max_bbox_delta_degrees": null
+   }
+  ]
+ },
+ "latency_and_memory_linux_x86_64_release": {
+  "old": {
+   "curve_by_id": {
+    "max_us": 74.58999752998352,
+    "mean_us": 47.34843000769615,
+    "n": 100,
+    "p50_us": 45.60000076889992,
+    "p95_us": 62.369998544454575
+   },
+   "curve_by_id_after_the_curve_was_seen": {
+    "max_us": 127.25099921226501,
+    "mean_us": 53.538520000874996,
+    "n": 100,
+    "p50_us": 49.500998109579086,
+    "p95_us": 78.39000225067139
+   },
+   "id_and_search_index_build_ms": 22593.37039199844,
+   "near_550m_first_pass": {
+    "max_us": 2415.9379974007607,
+    "mean_us": 835.6540705952793,
+    "n": 2000,
+    "p50_us": 801.901999861002,
+    "p95_us": 1467.025000602007
+   },
+   "near_550m_second_pass": {
+    "max_us": 2407.2879999876022,
+    "mean_us": 833.7217655014247,
+    "n": 2000,
+    "p50_us": 800.4730008542538,
+    "p95_us": 1452.284999191761
+   },
+   "open_ms": 0.16048000007867813,
+   "rss_kb_after_open": 26416,
+   "rss_kb_after_queries": 280168,
+   "rss_kb_before_open": 26416,
+   "rss_kb_peak_hwm": 341832,
+   "search_roads_limit8": {
+    "max_us": 425379.8219971359,
+    "mean_us": 124155.46954992626,
+    "n": 140,
+    "p50_us": 23201.310999691486,
+    "p95_us": 413103.51499915123
+   },
+   "viewport_0.3deg_limit800_points_only": {
+    "max_us": 539917.1060025692,
+    "mean_us": 273803.1042700261,
+    "n": 100,
+    "p50_us": 286080.47300204635,
+    "p95_us": 499050.6809987128
+   },
+   "viewport_0.05deg_limit400_with_coordinates": {
+    "max_us": 566005.5580027401,
+    "mean_us": 267605.9524059221,
+    "n": 500,
+    "p50_us": 270385.98399981856,
+    "p95_us": 506647.3530009389
+   }
+  },
+  "us": {
+   "curve_by_id": {
+    "max_us": 547741.9460006058,
+    "mean_us": 187098.16222976893,
+    "n": 100,
+    "p50_us": 171329.27499711514,
+    "p95_us": 445829.2150013149
+   },
+   "curve_by_id_after_the_curve_was_seen": {
+    "max_us": 302.18200013041496,
+    "mean_us": 171.14086996763945,
+    "n": 100,
+    "p50_us": 225.5910001695156,
+    "p95_us": 270.8499990403652
+   },
+   "id_and_search_index_build_ms": 14.741544999182224,
+   "near_550m_first_pass": {
+    "max_us": 6597.693998366594,
+    "mean_us": 1032.4138140305877,
+    "n": 2000,
+    "p50_us": 922.434002161026,
+    "p95_us": 1955.8949992060661
+   },
+   "near_550m_second_pass": {
+    "max_us": 3143.146999180317,
+    "mean_us": 876.0236484631896,
+    "n": 2000,
+    "p50_us": 811.4829994738102,
+    "p95_us": 1644.9939981102943
+   },
+   "open_ms": 24.788065001368523,
+   "rss_kb_after_open": 32956,
+   "rss_kb_after_queries": 214376,
+   "rss_kb_before_open": 26528,
+   "rss_kb_peak_hwm": 214376,
+   "search_roads_limit8": {
+    "max_us": 267133.6639970541,
+    "mean_us": 93174.81377148734,
+    "n": 140,
+    "p50_us": 87886.32699847221,
+    "p95_us": 124727.77000069618
+   },
+   "viewport_0.3deg_limit800_points_only": {
+    "max_us": 87372.88000062108,
+    "mean_us": 21230.042209923267,
+    "n": 100,
+    "p50_us": 14527.905996888876,
+    "p95_us": 60125.90999901295
+   },
+   "viewport_0.05deg_limit400_with_coordinates": {
+    "max_us": 15246.844999492168,
+    "mean_us": 2272.1535319909453,
+    "n": 500,
+    "p50_us": 1891.3360014557838,
+    "p95_us": 5434.859000146389
+   }
+  },
+  "us_exact": {
+   "curve_by_id": {
+    "max_us": 580640.7730020583,
+    "mean_us": 203501.17469988763,
+    "n": 100,
+    "p50_us": 184540.5489988625,
+    "p95_us": 469991.1309964955
+   },
+   "curve_by_id_after_the_curve_was_seen": {
+    "max_us": 311.2810030579567,
+    "mean_us": 183.39025016874075,
+    "n": 100,
+    "p50_us": 243.85100230574608,
+    "p95_us": 290.8320017158985
+   },
+   "id_and_search_index_build_ms": 15.113497000187635,
+   "near_550m_first_pass": {
+    "max_us": 6393.290001899004,
+    "mean_us": 1084.6936340015382,
+    "n": 2000,
+    "p50_us": 966.7430035769939,
+    "p95_us": 2040.2659997344017
+   },
+   "near_550m_second_pass": {
+    "max_us": 3376.4309994876385,
+    "mean_us": 932.5954029634595,
+    "n": 2000,
+    "p50_us": 862.1230013668537,
+    "p95_us": 1797.04499989748
+   },
+   "open_ms": 24.958288002759218,
+   "rss_kb_after_open": 32768,
+   "rss_kb_after_queries": 245124,
+   "rss_kb_before_open": 26340,
+   "rss_kb_peak_hwm": 245124,
+   "search_roads_limit8": {
+    "max_us": 266757.7839978039,
+    "mean_us": 93600.04472157785,
+    "n": 140,
+    "p50_us": 88231.79199919105,
+    "p95_us": 128166.185002774
+   },
+   "viewport_0.3deg_limit800_points_only": {
+    "max_us": 90976.656999439,
+    "mean_us": 21645.581600032747,
+    "n": 100,
+    "p50_us": 15088.47600221634,
+    "p95_us": 56747.20199778676
+   },
+   "viewport_0.05deg_limit400_with_coordinates": {
+    "max_us": 15385.416999459267,
+    "mean_us": 2391.9460299164057,
+    "n": 500,
+    "p50_us": 2048.7649999558926,
+    "p95_us": 5718.9259976148605
+   }
+  }
+ },
+ "ci_macos_simulator_delaware": []
+}

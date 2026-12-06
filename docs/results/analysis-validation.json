@@ -1,0 +1,140 @@
+{
+  "bootstrap_draws": 300,
+  "by_tau": {
+    "0.0": {
+      "entry_over_advisory_all": {
+        "bias_mph": -0.015656470084443232,
+        "coverage_95": {
+          "within_curve_bootstrap": 0.925,
+          "within_curve_cr1_driver": 0.96,
+          "within_curve_cr1_trip": 0.79
+        },
+        "mean_interval_width_mph": {
+          "within_curve_bootstrap": 1.5188914681778045,
+          "within_curve_cr1_driver": 1.83652203849155,
+          "within_curve_cr1_trip": 0.9763062996845343
+        },
+        "rejects_zero": {
+          "within_curve_bootstrap": 0.075,
+          "within_curve_cr1_driver": 0.04,
+          "within_curve_cr1_trip": 0.21
+        },
+        "rmse_mph": 0.3992260486502979
+      },
+      "entry_over_advisory_warned": {
+        "bias_mph": -0.015794221642749028,
+        "coverage_95": {
+          "within_curve_bootstrap": 0.905,
+          "within_curve_cr1_driver": 0.97,
+          "within_curve_cr1_trip": 0.735
+        },
+        "mean_interval_width_mph": {
+          "within_curve_bootstrap": 1.7686777645540668,
+          "within_curve_cr1_driver": 2.1437317654972405,
+          "within_curve_cr1_trip": 0.9895554985518241
+        },
+        "rejects_zero": {
+          "within_curve_bootstrap": 0.095,
+          "within_curve_cr1_driver": 0.03,
+          "within_curve_cr1_trip": 0.265
+        },
+        "rmse_mph": 0.46282308026519947
+      },
+      "warning_to_entry_reduction": {
+        "bias_mph": -0.0002836558388096022,
+        "coverage_95": {
+          "within_curve_bootstrap": 0.925,
+          "within_curve_cr1_driver": 0.965,
+          "within_curve_cr1_trip": 0.645
+        },
+        "mean_interval_width_mph": {
+          "within_curve_bootstrap": 1.6602822025204915,
+          "within_curve_cr1_driver": 2.0142110077252595,
+          "within_curve_cr1_trip": 0.7486553342480267
+        },
+        "rejects_zero": {
+          "within_curve_bootstrap": 0.075,
+          "within_curve_cr1_driver": 0.035,
+          "within_curve_cr1_trip": 0.355
+        },
+        "rmse_mph": 0.4226242605265707
+      }
+    },
+    "3.0": {
+      "entry_over_advisory_all": {
+        "bias_mph": -0.015604516513300096,
+        "coverage_95": {
+          "within_curve_bootstrap": 0.94,
+          "within_curve_cr1_driver": 0.97,
+          "within_curve_cr1_trip": 0.785
+        },
+        "mean_interval_width_mph": {
+          "within_curve_bootstrap": 1.6106418446277655,
+          "within_curve_cr1_driver": 1.9501122795344275,
+          "within_curve_cr1_trip": 0.9474489649520572
+        },
+        "rejects_zero": {
+          "within_curve_bootstrap": 1.0,
+          "within_curve_cr1_driver": 1.0,
+          "within_curve_cr1_trip": 1.0
+        },
+        "rmse_mph": 0.3896799768227598
+      },
+      "entry_over_advisory_warned": {
+        "bias_mph": -0.015606883344733518,
+        "coverage_95": {
+          "within_curve_bootstrap": 0.905,
+          "within_curve_cr1_driver": 0.97,
+          "within_curve_cr1_trip": 0.735
+        },
+        "mean_interval_width_mph": {
+          "within_curve_bootstrap": 1.7685319167984341,
+          "within_curve_cr1_driver": 2.143524460210648,
+          "within_curve_cr1_trip": 0.9894852906789204
+        },
+        "rejects_zero": {
+          "within_curve_bootstrap": 1.0,
+          "within_curve_cr1_driver": 1.0,
+          "within_curve_cr1_trip": 1.0
+        },
+        "rmse_mph": 0.46280862416071666
+      },
+      "warning_to_entry_reduction": {
+        "bias_mph": -0.0004709941368251158,
+        "coverage_95": {
+          "within_curve_bootstrap": 0.925,
+          "within_curve_cr1_driver": 0.965,
+          "within_curve_cr1_trip": 0.645
+        },
+        "mean_interval_width_mph": {
+          "within_curve_bootstrap": 1.6601138051717321,
+          "within_curve_cr1_driver": 2.0139715743974747,
+          "within_curve_cr1_trip": 0.7486010549304548
+        },
+        "rejects_zero": {
+          "within_curve_bootstrap": 1.0,
+          "within_curve_cr1_driver": 1.0,
+          "within_curve_cr1_trip": 1.0
+        },
+        "rmse_mph": 0.42260993706457045
+      }
+    }
+  },
+  "command": "python3 tools/study/validate_analysis.py --sims 200 --boot 300",
+  "parameters": {
+    "curves": 60,
+    "drivers": 12,
+    "mean_over": 5.0,
+    "passes_per_trip": 6,
+    "sd_curve": 3.0,
+    "sd_driver": 4.0,
+    "sd_noise": 3.0,
+    "sd_tau": 1.5,
+    "sd_trip": 1.5,
+    "tau": 3.0,
+    "trips": 24
+  },
+  "seconds": 259.2,
+  "sims": 200,
+  "synthetic": true
+}

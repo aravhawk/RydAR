@@ -1,0 +1,195 @@
+{
+ "state": "DE",
+ "build": {
+  "state": "DE",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_deldot_lane_surface": {
+    "unknown_before": 6284,
+    "filled": 1208,
+    "donor_features": 60461,
+    "donor_license": "Disclaimer only, no license grant"
+   },
+   "surface_from_osm_tags": {
+    "unknown_before": 5076,
+    "filled": 975
+   },
+   "surface_by_class": {
+    "paved_by_class": 8
+   },
+   "gap_geometry_decision": "auto: hpms local share 0.657 >= 0.25"
+  },
+  "primary_features": 76542,
+  "primary_duplicates_dropped": 4,
+  "primary_km": 11241.1,
+  "surface_pct_km_primary": {
+   "paved": 85.39,
+   "unpaved": 0.0,
+   "unknown": 14.61
+  },
+  "osm_km": 15564.5,
+  "hpms_local_share": 0.657,
+  "surface_pct_km_final": {
+   "paved": 89.73,
+   "unpaved": 0.01,
+   "unknown": 10.26
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "deldot_lane_surface",
+    "url": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/Transportation/DE_Roadways_Main/FeatureServer/20",
+    "license": "Disclaimer only, no license grant",
+    "license_class": "unstated",
+    "role": "surface"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "unclear",
+  "extract_last_modified": "Sun, 29 Nov 2026 15:08:10 GMT",
+  "extract_sha256": "5aae1ed503387e59631e7bf3a62a07ffa291901b3ab2ff357612703529b08951",
+  "download_s": 84.7,
+  "ways": 76542,
+  "way_km": 11241.110700393225,
+  "vertices": 408994,
+  "vertices_per_km": 36.38,
+  "t_read_s": 84.9,
+  "curves_detected": 11988,
+  "curves_dropped_other_state_or_offshore": 10,
+  "curves": 11978,
+  "curves_clean": 9619,
+  "records_bytes": 8146944,
+  "t_total_s": 92.4,
+  "t_detect_and_write_s": 7.5
+ },
+ "flags": {
+  "curves": 11978,
+  "closed_loop": 1030,
+  "sparse_vertices": 1083,
+  "lt50ft": 446,
+  "ramp_like": 270,
+  "private_class": 0
+ },
+ "pack": {
+  "code": "DE",
+  "format": "rydc",
+  "curves": 9619,
+  "build_stats": {
+   "records_in": 11978,
+   "records_kept": 9619,
+   "dropped_unwarnable": 2359,
+   "tiles": 1091,
+   "names": 4902,
+   "groups": 3,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 399342,
+   "bytes_header": 64,
+   "bytes_groups": 101,
+   "bytes_names": 74661,
+   "bytes_dir": 6647,
+   "bytes_tiles": 317869,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 399342,
+  "sha256": "64a2e12ba08e60a09c0c397f5011fe91eeeee84a0e14d82c1e2d0dd02d1bde94",
+  "extract_sha256": "5aae1ed503387e59631e7bf3a62a07ffa291901b3ab2ff357612703529b08951",
+  "extract_last_modified": "Sun, 29 Nov 2026 15:08:10 GMT",
+  "records_curves": 11978,
+  "pack_seconds": 158.3
+ },
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "hpms",
+  "b": "osm",
+  "surface_known_share_a_pct": 84.2,
+  "surface_known_share_b_pct": 24.43,
+  "app_eligible_both": {
+   "hpms_curves": 9619,
+   "osm_curves": 13334,
+   "hpms_recalled_by_osm_pct": 60.87,
+   "osm_confirmed_by_hpms_pct": 43.92,
+   "radius_agreement": {
+    "pairs": 5855,
+    "median_abs_diff_ft": 12.38,
+    "median_abs_diff_pct": 6.66,
+    "within_10pct": 65.81,
+    "within_20pct": 89.04,
+    "median_ratio_b_over_a": 1.014
+   },
+   "surface_agreement_known_both": {
+    "pairs": 1254,
+    "agree_pct": 100.0
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "hpms_curves": 9619,
+   "osm_curves": 23019,
+   "hpms_recalled_by_osm_pct": 86.97,
+   "osm_confirmed_by_hpms_pct": 36.83,
+   "radius_agreement": {
+    "pairs": 8366,
+    "median_abs_diff_ft": 13.9,
+    "median_abs_diff_pct": 7.46,
+    "within_10pct": 61.21,
+    "within_20pct": 86.09,
+    "median_ratio_b_over_a": 0.9995
+   },
+   "surface_agreement_known_both": {
+    "pairs": 1466,
+    "agree_pct": 99.66
+   }
+  },
+  "seconds": 4.1,
+  "state": "DE",
+  "osm_curves_total": 23019
+ },
+ "osm_baseline": {
+  "state": "DE",
+  "source": "osm",
+  "extract": "delaware-latest.osm.pbf",
+  "extract_bytes": 22307163,
+  "extract_sha256": "1a2181584bcd8c402ce652b3962eef4d7ae9a07a6f80ce27be278d94f4f2b2c1",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:00:25 GMT",
+  "ways": 46016,
+  "way_km": 15564.467804560029,
+  "vertices": 487530,
+  "vertices_per_km": 31.32,
+  "t_read_s": 1.5,
+  "curves_detected": 23512,
+  "curves_dropped_other_state_or_offshore": 493,
+  "curves": 23019,
+  "curves_clean": 13334,
+  "records_bytes": 16019456,
+  "t_total_s": 10.2,
+  "t_detect_and_write_s": 8.7
+ },
+ "stages": {
+  "osm": {
+   "seconds": 10.6,
+   "finished": "2026-11-29T15:30:29Z"
+  },
+  "build": {
+   "seconds": 93.0,
+   "finished": "2026-11-29T15:08:18Z"
+  },
+  "validate": {
+   "seconds": 4.2,
+   "finished": "2026-11-29T15:30:33Z"
+  }
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "state": "WV",
+ "name": "West Virginia",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "WVDOT All Routes (WV Enterprise LRS) with WVDOT SURFACE_TYPE events",
+  "publisher": "West Virginia Department of Transportation (WVDOT), LRS Service Unit / Geospatial Transportation Information Division",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=af5dcaa395fa43d783ed82acaf84320b",
+  "endpoint_url": "https://services2.arcgis.com/xLpB90lOmCXYDAWo/arcgis/rest/services/All_Routes/FeatureServer/21",
+  "format": "ArcGIS FeatureServer layer (hosted, polyline M routes)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly, groupByFieldsForStatistics)"
+  },
+  "license": {
+   "stated": false,
+   "text": "No licence grant. Item licenseInfo: 'This map was developed by the West Virginia Department of Transportation Geospatial Transportation Information Division. It is provided for general reference and is not warranted in any way... The West Virginia Department of Transportation shall not be held responsible for inappropriate or unintended uses of this information.' SURFACE_TYPE item (9acbd97553804a8c851c173d128024ef) has empty licenseInfo and description.",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/af5dcaa395fa43d783ed82acaf84320b?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination (50 requests for routes, 20 for surface events). WVDOT data catalog https://transportation.wv.gov/IT/GIS/Pages/DataCatalog.aspx (referenced by the publisher) returned HTTP 404 on 2026-11-29.",
+  "feature_count": 98397,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Publisher: routes 'derived from the WV Enterprise LRS route network, which includes all roadways, regardless of ownership'. CO_SignSystem counts: 0 Municipal Non-State 67,559, 4 County Route 23,281, 8 HARP 3,820, 1 Interstate 1,091, 3 WV State Route 854, 2 U.S. 635, 7 FANS 550, U US Forest Road 328, 6 State Park/Forest 277."
+  },
+  "vertex_density": {
+   "median_spacing_m": 6.4,
+   "vertices_per_km": 72,
+   "sample_km": 260.7,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "SURFACE_TYPE (event layer SURFACE_TYPE/FeatureServer/0, join on ROUTE_ID = CO_ROUTEID and FROM_MEASURE/TO_MEASURE)",
+   "values": "38,707 events, coded domain: 11 Asphaltic Concrete 16,963; 5 Gravel or Stone 11,942; 6 Bit. Surface Treated 4,010; 2 Unimproved 2,469; 1 Primitive 1,827; 12 Concrete 1,005; 7 Mixed Bituminous <7\" 302; 4 Soil/Dirt 118; 13 Brick 50; 3/8/9/10 <10 each. 31,215 of the events are on County Routes (ROUTE_ID sign-system digit 4), only 2 on municipal streets. A newer copy Surface_Type_WFL1 (lastEditDate 2024-06-04, 45,771 events, 34,026 on county routes) uses an undocumented decimal code (2.1 22,440, 1.3 12,338, 2.2 4,130, 1.1 2,437, 99 1,905, ...)."
+  },
+  "fields": {
+   "name": "CO_RouteLabel",
+   "class": "CO_SignSystem (route system); functional class in State_Functional_Classification_Routes",
+   "speed_limit": null,
+   "oneway": "SurveyDirection",
+   "other": "CO_ROUTEID (LRS key), CO_CountyID, CO_RouteNumber, CO_SubRoute, CO_SuppCode, FROMDATE/TODATE"
+  },
+  "updated": "Item description 'Data current as of July 2025; Data published October 2025'; routes lastEditDate 1789667693315 (2026-09-17); SURFACE_TYPE lastEditDate 1621451846300 (2021-05-19)."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry, 43.6% of local miles carry surface_type in WV) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain copy of the WVDOT LRS with partial local surface (national.hpms.by_state_2024); OSM for municipal streets."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "All 326 services in the WVDOT_Publisher hosted org (services2.arcgis.com/xLpB90lOmCXYDAWo): only 'Curve_Signs' (sign inventory) matches; no curve radius/superelevation layer."
+ },
+ "recommendation": "Use WVDOT All Routes for geometry and dynamically segment the SURFACE_TYPE events (ROUTE_ID + measures) onto it, which covers the state-maintained county-route network where unpaved roads are; OSM for municipal street surface.",
+ "extra_sources": [
+  {
+   "name": "WVDOT SURFACE_TYPE events (2021, coded)",
+   "url": "https://services2.arcgis.com/xLpB90lOmCXYDAWo/arcgis/rest/services/SURFACE_TYPE/FeatureServer/0",
+   "http_status": 200,
+   "note": "38,707 events with coded domain; joinable on ROUTE_ID + FROM_MEASURE/TO_MEASURE; has its own geometry."
+  },
+  {
+   "name": "WVDOT Surface_Type_WFL1 (2024)",
+   "url": "https://services2.arcgis.com/xLpB90lOmCXYDAWo/arcgis/rest/services/Surface_Type_WFL1/FeatureServer/0",
+   "http_status": 200,
+   "note": "45,771 events, CountyName added, decimal SURFACE_TYPE codes with no domain; needs a WVDOT code list."
+  },
+  {
+   "name": "WVDOT County Routes",
+   "url": "https://services2.arcgis.com/xLpB90lOmCXYDAWo/arcgis/rest/services/county_routes/FeatureServer/9",
+   "http_status": null,
+   "note": "County-route subset; not probed."
+  }
+ ],
+ "notes": "West Virginia DOH maintains nearly all non-municipal roads (county routes), so the DOT surface events cover the rural local network; municipal streets (67k routes) have no surface. The 2021 coded layer is older than the 2024 one; prefer the 2024 layer once its codes are confirmed."
+}

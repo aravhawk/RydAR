@@ -1,0 +1,1702 @@
+{
+ "best_overall": "b_repvit_m09",
+ "best_cleared_only": "s2_student_kd_cleared",
+ "gap": 0.1614205315576288,
+ "max_params_m": 10.0,
+ "variants": [
+  {
+   "name": "shipped",
+   "data": "RSCD only (trained by WS5)",
+   "license": "non-commercial training data (CC BY-NC)",
+   "trained_on_rscd": false,
+   "note": "shipped RoadSurface.mlpackage, as deployed",
+   "rscd_seq": {
+    "material": 0.8555555555555555,
+    "friction": 0.7027777777777777,
+    "uneven": 0.675569176882662
+   },
+   "rscd_days": {
+    "material": null,
+    "friction": null,
+    "uneven": null
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.6887417218543046,
+    "rtkq_test:material": 0.8069333333333333,
+    "rtkq_test:uneven": 0.4896,
+    "seasons_test:material": 0.6318443804034583,
+    "cycling_test:material": 0.5034965034965035,
+    "wadverse_test:friction": 0.5576923076923077
+   },
+   "score_rscd_seq": 0.7446341700719984,
+   "score_rscd_days": null,
+   "score_cleared": 0.6130513744633178,
+   "score": null,
+   "params_m": null,
+   "synthetic": {},
+   "recalls": {
+    "water_testseq": 0.7943262411347518,
+    "water_days": null,
+    "snow_ice_days": null,
+    "severe_testseq": 0.8987341772151899,
+    "unpaved": {
+     "rtk_heldout": 0.06,
+     "rtkq_test": 0.08838383838383838,
+     "seasons_test": 0.5496774193548387,
+     "cycling_test": 0.1566265060240964,
+     "rscd_testseq": 0.7751677852348994
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.08592944861111113,
+    "rscd_testseq:friction": 0.1351814493055556,
+    "rscd_testseq:uneven": 0.13375792513134843,
+    "rtk_heldout:material": 0.29934560264900656,
+    "rtkq_test:material": 0.16705896906666662,
+    "rtkq_test:uneven": 0.35429739893333334,
+    "seasons_test:material": 0.22906518659942365,
+    "cycling_test:material": 0.4025508846153848,
+    "wadverse_test:friction": 0.3264751346153846
+   },
+   "temperature": null,
+   "train_seconds": null,
+   "cost": {
+    "backbone": "mobilenetv4_conv_small.e2400_r224_in1k",
+    "params_m": 2.82,
+    "gflops_224": 0.185,
+    "cpu_ms_1thread_median": 14.1,
+    "coreml_fp16_mb": 5.68
+   }
+  },
+  {
+   "name": "shipped-exactnorm",
+   "data": "RSCD only (trained by WS5)",
+   "license": "non-commercial training data (CC BY-NC)",
+   "trained_on_rscd": false,
+   "note": "shipped weights, exact per-channel normalization",
+   "rscd_seq": {
+    "material": 0.8809027777777778,
+    "friction": 0.7197916666666667,
+    "uneven": 0.7162872154115587
+   },
+   "rscd_days": {
+    "material": null,
+    "friction": null,
+    "uneven": null
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.6887417218543046,
+    "rtkq_test:material": 0.8005333333333333,
+    "rtkq_test:uneven": 0.48213333333333336,
+    "seasons_test:material": 0.659221902017291,
+    "cycling_test:material": 0.493006993006993,
+    "wadverse_test:friction": 0.5
+   },
+   "score_rscd_seq": 0.7723272199520012,
+   "score_rscd_days": null,
+   "score_cleared": 0.6039395472575425,
+   "score": null,
+   "params_m": null,
+   "synthetic": {},
+   "recalls": {
+    "water_testseq": 0.7777777777777778,
+    "water_days": null,
+    "snow_ice_days": null,
+    "severe_testseq": 0.9113924050632911,
+    "unpaved": {
+     "rtk_heldout": 0.06,
+     "rtkq_test": 0.05808080808080808,
+     "seasons_test": 0.5729032258064516,
+     "cycling_test": 0.13253012048192772,
+     "rscd_testseq": 0.7449664429530202
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.06930032465277783,
+    "rscd_testseq:friction": 0.11856920798611109,
+    "rscd_testseq:uneven": 0.10089369264448336,
+    "rtk_heldout:material": 0.29650258278145697,
+    "rtkq_test:material": 0.17756618240000016,
+    "rtkq_test:uneven": 0.35749781173333334,
+    "seasons_test:material": 0.20170063832853025,
+    "cycling_test:material": 0.41219316433566433,
+    "wadverse_test:friction": 0.3313552692307692
+   },
+   "temperature": null,
+   "train_seconds": null,
+   "cost": {
+    "backbone": "mobilenetv4_conv_small.e2400_r224_in1k",
+    "params_m": 2.82,
+    "gflops_224": 0.185,
+    "cpu_ms_1thread_median": 14.1,
+    "coreml_fp16_mb": 5.68
+   }
+  },
+  {
+   "name": "c1_cleared_only",
+   "data": "RTK, RTK-Q, Seasons, Loudoun, weather-adverse (no RSCD)",
+   "license": "cleared data only",
+   "trained_on_rscd": false,
+   "note": "cleared datasets only, no RSCD anywhere in the pipeline",
+   "rscd_seq": {
+    "material": 0.7142361111111111,
+    "friction": 0.5111111111111111,
+    "uneven": 0.2508756567425569
+   },
+   "rscd_days": {
+    "material": 0.6908997429305913,
+    "friction": 0.4272296188218129,
+    "uneven": 0.3674349442379182
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.9867549668874173,
+    "rtkq_test:material": 0.9765333333333334,
+    "rtkq_test:uneven": 0.8661333333333333,
+    "seasons_test:material": 0.6534582132564841,
+    "cycling_test:material": 0.9825174825174825,
+    "wadverse_test:friction": 0.8269230769230769
+   },
+   "score_rscd_seq": 0.4920742929882597,
+   "score_rscd_days": 0.49518810199677415,
+   "score_cleared": 0.8820534010418545,
+   "score": 0.623105265342296,
+   "params_m": 2.824044,
+   "synthetic": {
+    "material": {
+     "clean": 0.7091666666666666,
+     "mean_ops": 0.7154629629629629,
+     "worst": 0.6725,
+     "worst_op": "glare"
+    },
+    "friction": {
+     "clean": 0.5083333333333333,
+     "mean_ops": 0.5115740740740741,
+     "worst": 0.49083333333333334,
+     "worst_op": "fog"
+    },
+    "uneven": {
+     "clean": 0.2367601246105919,
+     "mean_ops": 0.2609899619245414,
+     "worst": 0.19730010384215993,
+     "worst_op": "glare"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.0,
+    "water_days": 0.0,
+    "snow_ice_days": 0.0,
+    "severe_testseq": 0.8227848101265823,
+    "unpaved": {
+     "rtk_heldout": 0.98,
+     "rtkq_test": 0.9772727272727273,
+     "seasons_test": 0.8206451612903226,
+     "cycling_test": 0.9879518072289156,
+     "rscd_testseq": 0.6610738255033557
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.04259631736111115,
+    "rscd_testseq:friction": 0.2667994017361111,
+    "rscd_testseq:uneven": 0.49613805866900174,
+    "rtk_heldout:material": 0.031450390728476836,
+    "rtkq_test:material": 0.036808976533333274,
+    "rtkq_test:uneven": 0.03989795999999993,
+    "seasons_test:material": 0.16977040273775215,
+    "cycling_test:material": 0.04023481818181822,
+    "wadverse_test:friction": 0.09316749999999989
+   },
+   "temperature": [
+    0.8430505394935608,
+    1.0,
+    0.6722002029418945
+   ],
+   "train_seconds": 425.9,
+   "cost": {
+    "backbone": "mobilenetv4_conv_small.e2400_r224_in1k",
+    "params_m": 2.82,
+    "gflops_224": 0.185,
+    "cpu_ms_1thread_median": 14.1,
+    "coreml_fp16_mb": 5.68
+   }
+  },
+  {
+   "name": "c2_cleared_light_aug",
+   "data": "RTK, RTK-Q, Seasons, Loudoun, weather-adverse (no RSCD)",
+   "license": "cleared data only",
+   "trained_on_rscd": false,
+   "note": "cleared only, light augmentation (is strong aug too much for 12k images?)",
+   "rscd_seq": {
+    "material": 0.6517361111111111,
+    "friction": 0.44583333333333336,
+    "uneven": 0.3905429071803853
+   },
+   "rscd_days": {
+    "material": 0.74426735218509,
+    "friction": 0.40880904614262265,
+    "uneven": 0.41501858736059477
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.9735099337748344,
+    "rtkq_test:material": 0.9877333333333334,
+    "rtkq_test:uneven": 0.8645333333333334,
+    "seasons_test:material": 0.707492795389049,
+    "cycling_test:material": 0.9755244755244755,
+    "wadverse_test:friction": 0.9230769230769231
+   },
+   "score_rscd_seq": 0.4960374505416099,
+   "score_rscd_days": 0.5226983285627691,
+   "score_cleared": 0.9053117990719916,
+   "score": 0.6413491927254569,
+   "params_m": 2.824044,
+   "synthetic": {
+    "material": {
+     "clean": 0.6641666666666667,
+     "mean_ops": 0.6401851851851852,
+     "worst": 0.43333333333333335,
+     "worst_op": "low_light"
+    },
+    "friction": {
+     "clean": 0.43333333333333335,
+     "mean_ops": 0.4328703703703704,
+     "worst": 0.3975,
+     "worst_op": "motion_blur"
+    },
+    "uneven": {
+     "clean": 0.3862928348909657,
+     "mean_ops": 0.3455636321679935,
+     "worst": 0.22118380062305296,
+     "worst_op": "rain_streaks"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.0,
+    "water_days": 0.0,
+    "snow_ice_days": 0.0,
+    "severe_testseq": 0.4177215189873418,
+    "unpaved": {
+     "rtk_heldout": 1.0,
+     "rtkq_test": 0.9747474747474747,
+     "seasons_test": 0.687741935483871,
+     "cycling_test": 0.9939759036144579,
+     "rscd_testseq": 0.3573825503355705
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.16857984930555558,
+    "rscd_testseq:friction": 0.4311379496527778,
+    "rscd_testseq:uneven": 0.34785210770577935,
+    "rtk_heldout:material": 0.037227523178807925,
+    "rtkq_test:material": 0.023096134399999996,
+    "rtkq_test:uneven": 0.06412492,
+    "seasons_test:material": 0.13369516786743518,
+    "cycling_test:material": 0.021196206293706193,
+    "wadverse_test:friction": 0.08790117307692302
+   },
+   "temperature": [
+    0.7687292098999023,
+    1.0,
+    0.648481547832489
+   ],
+   "train_seconds": 333.2,
+   "cost": {
+    "backbone": "mobilenetv4_conv_small.e2400_r224_in1k",
+    "params_m": 2.82,
+    "gflops_224": 0.185,
+    "cpu_ms_1thread_median": 14.1,
+    "coreml_fp16_mb": 5.68
+   }
+  },
+  {
+   "name": "m1_mixed",
+   "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
+   "license": "non-commercial training data (CC BY-NC)",
+   "trained_on_rscd": true,
+   "note": "RSCD + cleared, dataset-balanced sampling",
+   "rscd_seq": {
+    "material": 0.8819444444444444,
+    "friction": 0.6961805555555556,
+    "uneven": 0.7880910683012259
+   },
+   "rscd_days": {
+    "material": 0.9051928020565553,
+    "friction": 0.7929053437898961,
+    "uneven": 0.7959851301115242
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.9933774834437086,
+    "rtkq_test:material": 0.9984,
+    "rtkq_test:uneven": 0.8906666666666667,
+    "seasons_test:material": 0.6289625360230547,
+    "cycling_test:material": 0.9965034965034965,
+    "wadverse_test:friction": 0.9423076923076923
+   },
+   "score_rscd_seq": 0.7887386894337419,
+   "score_rscd_days": 0.8313610919859918,
+   "score_cleared": 0.9083696458241032,
+   "score": 0.8428231424146123,
+   "params_m": 2.824044,
+   "synthetic": {
+    "material": {
+     "clean": 0.8775,
+     "mean_ops": 0.8738888888888889,
+     "worst": 0.8533333333333334,
+     "worst_op": "rain_streaks"
+    },
+    "friction": {
+     "clean": 0.685,
+     "mean_ops": 0.6557407407407407,
+     "worst": 0.6375,
+     "worst_op": "fog"
+    },
+    "uneven": {
+     "clean": 0.7892004153686397,
+     "mean_ops": 0.7822776047075112,
+     "worst": 0.7663551401869159,
+     "worst_op": "low_light"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.8652482269503546,
+    "water_days": 0.8941136671177267,
+    "snow_ice_days": 0.8428686543110395,
+    "severe_testseq": 0.8227848101265823,
+    "unpaved": {
+     "rtk_heldout": 1.0,
+     "rtkq_test": 1.0,
+     "seasons_test": 0.44516129032258067,
+     "cycling_test": 0.9939759036144579,
+     "rscd_testseq": 0.7030201342281879
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.024588711111111168,
+    "rscd_testseq:friction": 0.0845023329861111,
+    "rscd_testseq:uneven": 0.03761277101576173,
+    "rtk_heldout:material": 0.034454953642384406,
+    "rtkq_test:material": 0.036669458133333395,
+    "rtkq_test:uneven": 0.041493454399999935,
+    "seasons_test:material": 0.2476821613832853,
+    "cycling_test:material": 0.028906608391608492,
+    "wadverse_test:friction": 0.10243394230769229
+   },
+   "temperature": [
+    0.8918668627738953,
+    0.8889816999435425,
+    0.9883388876914978
+   ],
+   "train_seconds": 1848.4,
+   "cost": {
+    "backbone": "mobilenetv4_conv_small.e2400_r224_in1k",
+    "params_m": 2.82,
+    "gflops_224": 0.185,
+    "cpu_ms_1thread_median": 14.1,
+    "coreml_fp16_mb": 5.68
+   }
+  },
+  {
+   "name": "m2_rscd_pretrain_finetune",
+   "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
+   "license": "non-commercial training data (CC BY-NC)",
+   "trained_on_rscd": true,
+   "note": "start from r1 (RSCD), then fine-tune on RSCD + cleared",
+   "rscd_seq": {
+    "material": 0.8871527777777778,
+    "friction": 0.7052083333333333,
+    "uneven": 0.7867775831873906
+   },
+   "rscd_days": {
+    "material": 0.9116709511568123,
+    "friction": 0.8125113988692322,
+    "uneven": 0.8264684014869889
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.9933774834437086,
+    "rtkq_test:material": 0.9973333333333333,
+    "rtkq_test:uneven": 0.8869333333333334,
+    "seasons_test:material": 0.6858789625360231,
+    "cycling_test:material": 1.0,
+    "wadverse_test:friction": 0.8846153846153846
+   },
+   "score_rscd_seq": 0.7930462314328338,
+   "score_rscd_days": 0.8502169171710111,
+   "score_cleared": 0.908023082876964,
+   "score": 0.8504287438269363,
+   "params_m": 2.824044,
+   "synthetic": {
+    "material": {
+     "clean": 0.89,
+     "mean_ops": 0.8823148148148148,
+     "worst": 0.865,
+     "worst_op": "low_light"
+    },
+    "friction": {
+     "clean": 0.69,
+     "mean_ops": 0.6555555555555556,
+     "worst": 0.6125,
+     "worst_op": "low_light"
+    },
+    "uneven": {
+     "clean": 0.7808930425752856,
+     "mean_ops": 0.7895465559016961,
+     "worst": 0.7798546209761164,
+     "worst_op": "rain_streaks"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.8652482269503546,
+    "water_days": 0.8826116373477673,
+    "snow_ice_days": 0.8887993553585818,
+    "severe_testseq": 0.8227848101265823,
+    "unpaved": {
+     "rtk_heldout": 1.0,
+     "rtkq_test": 0.9974747474747475,
+     "seasons_test": 0.5406451612903226,
+     "cycling_test": 1.0,
+     "rscd_testseq": 0.6795302013422819
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.025657733680555544,
+    "rscd_testseq:friction": 0.0760446138888889,
+    "rscd_testseq:uneven": 0.04342382924693523,
+    "rtk_heldout:material": 0.05192713907284777,
+    "rtkq_test:material": 0.05884723360000001,
+    "rtkq_test:uneven": 0.049878336000000016,
+    "seasons_test:material": 0.15388367219020171,
+    "cycling_test:material": 0.049648090909090926,
+    "wadverse_test:friction": 0.10177134615384617
+   },
+   "temperature": [
+    1.0443013906478882,
+    0.9373632073402405,
+    1.0797322988510132
+   ],
+   "train_seconds": 923.0,
+   "cost": {
+    "backbone": "mobilenetv4_conv_small.e2400_r224_in1k",
+    "params_m": 2.82,
+    "gflops_224": 0.185,
+    "cpu_ms_1thread_median": 14.1,
+    "coreml_fp16_mb": 5.68
+   }
+  },
+  {
+   "name": "r1_rscd_only",
+   "data": "RSCD only",
+   "license": "non-commercial training data (CC BY-NC)",
+   "trained_on_rscd": true,
+   "note": "RSCD only, improved recipe (GPU aug, EMA, label smoothing, temperature)",
+   "rscd_seq": {
+    "material": 0.896875,
+    "friction": 0.7003472222222222,
+    "uneven": 0.7806479859894921
+   },
+   "rscd_days": {
+    "material": 0.9219537275064268,
+    "friction": 0.8157030822542404,
+    "uneven": 0.8272118959107807
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.7350993377483444,
+    "rtkq_test:material": 0.8064,
+    "rtkq_test:uneven": 0.5317333333333333,
+    "seasons_test:material": 0.6152737752161384,
+    "cycling_test:material": 0.4405594405594406,
+    "wadverse_test:friction": 0.23076923076923078
+   },
+   "score_rscd_seq": 0.7926234027372381,
+   "score_rscd_days": 0.854956235223816,
+   "score_cleared": 0.5599725196044145,
+   "score": 0.7358507191884897,
+   "params_m": 2.824044,
+   "synthetic": {
+    "material": {
+     "clean": 0.8983333333333333,
+     "mean_ops": 0.8900925925925927,
+     "worst": 0.8716666666666667,
+     "worst_op": "low_light"
+    },
+    "friction": {
+     "clean": 0.6783333333333333,
+     "mean_ops": 0.6546296296296297,
+     "worst": 0.6241666666666666,
+     "worst_op": "low_light"
+    },
+    "uneven": {
+     "clean": 0.7902388369678089,
+     "mean_ops": 0.7837775470174224,
+     "worst": 0.7642782969885774,
+     "worst_op": "low_light"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.8865248226950354,
+    "water_days": 0.8805818673883626,
+    "snow_ice_days": 0.8420628525382756,
+    "severe_testseq": 0.7848101265822784,
+    "unpaved": {
+     "rtk_heldout": 0.22,
+     "rtkq_test": 0.08333333333333333,
+     "seasons_test": 0.3419354838709677,
+     "cycling_test": 0.03614457831325301,
+     "rscd_testseq": 0.7013422818791947
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.024794578819444434,
+    "rscd_testseq:friction": 0.08305458472222221,
+    "rscd_testseq:uneven": 0.03073217162872157,
+    "rtk_heldout:material": 0.15527268874172187,
+    "rtkq_test:material": 0.10177904586666668,
+    "rtkq_test:uneven": 0.24755476373333335,
+    "seasons_test:material": 0.22580006772334293,
+    "cycling_test:material": 0.4674929685314686,
+    "wadverse_test:friction": 0.5042611346153847
+   },
+   "temperature": [
+    0.9871993660926819,
+    0.9191403388977051,
+    1.0427594184875488
+   ],
+   "train_seconds": 1616.0,
+   "cost": {
+    "backbone": "mobilenetv4_conv_small.e2400_r224_in1k",
+    "params_m": 2.82,
+    "gflops_224": 0.185,
+    "cpu_ms_1thread_median": 14.1,
+    "coreml_fp16_mb": 5.68
+   }
+  },
+  {
+   "name": "b_convnext_atto",
+   "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
+   "license": "non-commercial training data (CC BY-NC)",
+   "trained_on_rscd": true,
+   "note": "mixed data, ConvNeXt-Atto backbone, 12 epochs",
+   "rscd_seq": {
+    "material": 0.8854166666666666,
+    "friction": 0.7194444444444444,
+    "uneven": 0.7933450087565674
+   },
+   "rscd_days": {
+    "material": 0.9208226221079692,
+    "friction": 0.8316614991792814,
+    "uneven": 0.799553903345725
+   },
+   "cleared": {
+    "rtk_heldout:material": 1.0,
+    "rtkq_test:material": 1.0,
+    "rtkq_test:uneven": 0.8944,
+    "seasons_test:material": 0.6606628242074928,
+    "cycling_test:material": 0.9895104895104895,
+    "wadverse_test:friction": 0.9038461538461539
+   },
+   "score_rscd_seq": 0.7994020399558929,
+   "score_rscd_days": 0.8506793415443252,
+   "score_cleared": 0.9080699112606894,
+   "score": 0.8527170975869692,
+   "params_m": 3.45978,
+   "synthetic": {
+    "material": {
+     "clean": 0.8833333333333333,
+     "mean_ops": 0.8805555555555556,
+     "worst": 0.87,
+     "worst_op": "rain_streaks"
+    },
+    "friction": {
+     "clean": 0.7116666666666667,
+     "mean_ops": 0.6881481481481481,
+     "worst": 0.6491666666666667,
+     "worst_op": "jpeg"
+    },
+    "uneven": {
+     "clean": 0.7840083073727934,
+     "mean_ops": 0.787815853236414,
+     "worst": 0.7767393561786086,
+     "worst_op": "dash_crop"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.8888888888888888,
+    "water_days": 0.9008795669824087,
+    "snow_ice_days": 0.878323932312651,
+    "severe_testseq": 0.8860759493670886,
+    "unpaved": {
+     "rtk_heldout": 1.0,
+     "rtkq_test": 1.0,
+     "seasons_test": 0.48258064516129034,
+     "cycling_test": 0.9879518072289156,
+     "rscd_testseq": 0.697986577181208
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.03277969930555548,
+    "rscd_testseq:friction": 0.07229529201388893,
+    "rscd_testseq:uneven": 0.058280556479859885,
+    "rtk_heldout:material": 0.03648819867549662,
+    "rtkq_test:material": 0.03749014133333327,
+    "rtkq_test:uneven": 0.04776991946666664,
+    "seasons_test:material": 0.2397734337175793,
+    "cycling_test:material": 0.028530702797202722,
+    "wadverse_test:friction": 0.0792880192307692
+   },
+   "temperature": [
+    0.9178490042686462,
+    0.9372968673706055,
+    0.9895346164703369
+   ],
+   "train_seconds": 2358.9,
+   "cost": {
+    "backbone": "convnext_atto.d2_in1k",
+    "params_m": 3.46,
+    "gflops_224": 0.547,
+    "cpu_ms_1thread_median": 27.4,
+    "coreml_fp16_mb": 6.98
+   }
+  },
+  {
+   "name": "b_edgenext_xxs",
+   "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
+   "license": "non-commercial training data (CC BY-NC)",
+   "trained_on_rscd": true,
+   "note": "mixed data, EdgeNeXt-XXS backbone, 12 epochs",
+   "rscd_seq": {
+    "material": 0.8711805555555555,
+    "friction": 0.7361111111111112,
+    "uneven": 0.8003502626970228
+   },
+   "rscd_days": {
+    "material": 0.910025706940874,
+    "friction": 0.8191683385008207,
+    "uneven": 0.8029739776951673
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.9933774834437086,
+    "rtkq_test:material": 0.9973333333333333,
+    "rtkq_test:uneven": 0.8842666666666666,
+    "seasons_test:material": 0.6347262247838616,
+    "cycling_test:material": 1.0,
+    "wadverse_test:friction": 0.9230769230769231
+   },
+   "score_rscd_seq": 0.8025473097878965,
+   "score_rscd_days": 0.8440560077122874,
+   "score_cleared": 0.9054634385507488,
+   "score": 0.8506889186836442,
+   "params_m": 1.204564,
+   "synthetic": {
+    "material": {
+     "clean": 0.8733333333333333,
+     "mean_ops": 0.8681481481481481,
+     "worst": 0.8516666666666667,
+     "worst_op": "rain_streaks"
+    },
+    "friction": {
+     "clean": 0.7266666666666667,
+     "mean_ops": 0.6923148148148148,
+     "worst": 0.6425,
+     "worst_op": "fog"
+    },
+    "uneven": {
+     "clean": 0.7964693665628245,
+     "mean_ops": 0.7928925810545748,
+     "worst": 0.7767393561786086,
+     "worst_op": "motion_blur"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.8841607565011821,
+    "water_days": 0.8981732070365359,
+    "snow_ice_days": 0.8678485092667204,
+    "severe_testseq": 0.8607594936708861,
+    "unpaved": {
+     "rtk_heldout": 1.0,
+     "rtkq_test": 1.0,
+     "seasons_test": 0.432258064516129,
+     "cycling_test": 1.0,
+     "rscd_testseq": 0.6812080536912751
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.029536254166666612,
+    "rscd_testseq:friction": 0.06084679513888885,
+    "rscd_testseq:uneven": 0.045936139667250415,
+    "rtk_heldout:material": 0.02664447682119227,
+    "rtkq_test:material": 0.03381457866666663,
+    "rtkq_test:uneven": 0.045724099733333384,
+    "seasons_test:material": 0.25677993371757923,
+    "cycling_test:material": 0.028887615384615505,
+    "wadverse_test:friction": 0.13606271153846156
+   },
+   "temperature": [
+    0.8947778344154358,
+    0.9332172870635986,
+    0.9663954973220825
+   ],
+   "train_seconds": 1773.8,
+   "cost": {
+    "backbone": "edgenext_xx_small.in1k",
+    "params_m": 1.2,
+    "gflops_224": 0.197,
+    "cpu_ms_1thread_median": 17.0,
+    "coreml_fp16_mb": 2.62
+   }
+  },
+  {
+   "name": "s2_student_kd_cleared",
+   "data": "RTK, RTK-Q, Seasons, Loudoun, weather-adverse (no RSCD)",
+   "license": "cleared data only",
+   "trained_on_rscd": false,
+   "note": "student distilled from t2; RSCD-free",
+   "rscd_seq": {
+    "material": 0.7802083333333333,
+    "friction": 0.5354166666666667,
+    "uneven": 0.47504378283712784
+   },
+   "rscd_days": {
+    "material": 0.7973264781491003,
+    "friction": 0.4911544774758344,
+    "uneven": 0.47345724907063197
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.9867549668874173,
+    "rtkq_test:material": 0.9989333333333333,
+    "rtkq_test:uneven": 0.8688,
+    "seasons_test:material": 0.7168587896253602,
+    "cycling_test:material": 0.993006993006993,
+    "wadverse_test:friction": 0.9230769230769231
+   },
+   "score_rscd_seq": 0.5968895942790425,
+   "score_rscd_days": 0.5873127348985222,
+   "score_cleared": 0.9145718343216712,
+   "score": 0.6995913878330787,
+   "params_m": 2.824044,
+   "synthetic": {
+    "material": {
+     "clean": 0.7925,
+     "mean_ops": 0.7937037037037037,
+     "worst": 0.7666666666666667,
+     "worst_op": "dash_crop"
+    },
+    "friction": {
+     "clean": 0.5341666666666667,
+     "mean_ops": 0.5404629629629629,
+     "worst": 0.5258333333333334,
+     "worst_op": "dash_crop"
+    },
+    "uneven": {
+     "clean": 0.48390446521287644,
+     "mean_ops": 0.505019037729318,
+     "worst": 0.4766355140186916,
+     "worst_op": "rain_streaks"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.0,
+    "water_days": 0.0,
+    "snow_ice_days": 0.0,
+    "severe_testseq": 0.7215189873417721,
+    "unpaved": {
+     "rtk_heldout": 0.98,
+     "rtkq_test": 0.9974747474747475,
+     "seasons_test": 0.6580645161290323,
+     "cycling_test": 0.9939759036144579,
+     "rscd_testseq": 0.40268456375838924
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.053329580555555575,
+    "rscd_testseq:friction": 0.24192394479166668,
+    "rscd_testseq:uneven": 0.21039507267950963,
+    "rtk_heldout:material": 0.04358908609271524,
+    "rtkq_test:material": 0.05239090879999988,
+    "rtkq_test:uneven": 0.06158135626666668,
+    "seasons_test:material": 0.1362285749279539,
+    "cycling_test:material": 0.050670087412587404,
+    "wadverse_test:friction": 0.03487082692307682
+   },
+   "temperature": [
+    1.0121254920959473,
+    1.0,
+    0.9394218325614929
+   ],
+   "train_seconds": 943.3,
+   "cost": {
+    "backbone": "mobilenetv4_conv_small.e2400_r224_in1k",
+    "params_m": 2.82,
+    "gflops_224": 0.185,
+    "cpu_ms_1thread_median": 14.1,
+    "coreml_fp16_mb": 5.68
+   }
+  },
+  {
+   "name": "t2_teacher_cleared",
+   "data": "RTK, RTK-Q, Seasons, Loudoun, weather-adverse (no RSCD)",
+   "license": "cleared data only",
+   "trained_on_rscd": false,
+   "note": "big teacher on cleared data only",
+   "rscd_seq": {
+    "material": 0.7875,
+    "friction": 0.5128472222222222,
+    "uneven": 0.4032399299474606
+   },
+   "rscd_days": {
+    "material": 0.8309511568123393,
+    "friction": 0.5058362210468722,
+    "uneven": 0.41724907063197025
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.9933774834437086,
+    "rtkq_test:material": 1.0,
+    "rtkq_test:uneven": 0.8810666666666667,
+    "seasons_test:material": 0.7031700288184438,
+    "cycling_test:material": 0.9965034965034965,
+    "wadverse_test:friction": 0.9038461538461539
+   },
+   "score_rscd_seq": 0.567862384056561,
+   "score_rscd_days": 0.5846788161637273,
+   "score_cleared": 0.9129939715464116,
+   "score": 0.6885117239222333,
+   "params_m": 20.508508,
+   "synthetic": {
+    "material": {
+     "clean": 0.7991666666666667,
+     "mean_ops": 0.7989814814814815,
+     "worst": 0.7833333333333333,
+     "worst_op": "jpeg"
+    },
+    "friction": {
+     "clean": 0.5058333333333334,
+     "mean_ops": 0.5198148148148148,
+     "worst": 0.4925,
+     "worst_op": "dash_crop"
+    },
+    "uneven": {
+     "clean": 0.4091381100726895,
+     "mean_ops": 0.4315218645436714,
+     "worst": 0.38006230529595014,
+     "worst_op": "rain_streaks"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.0,
+    "water_days": 0.0,
+    "snow_ice_days": 0.0,
+    "severe_testseq": 0.569620253164557,
+    "unpaved": {
+     "rtk_heldout": 1.0,
+     "rtkq_test": 1.0,
+     "seasons_test": 0.5780645161290323,
+     "cycling_test": 1.0,
+     "rscd_testseq": 0.3288590604026846
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.05129953194444449,
+    "rscd_testseq:friction": 0.36785413541666667,
+    "rscd_testseq:uneven": 0.2921849982486865,
+    "rtk_heldout:material": 0.05420397350993378,
+    "rtkq_test:material": 0.05812352693333349,
+    "rtkq_test:uneven": 0.04211106666666677,
+    "seasons_test:material": 0.1640298688760807,
+    "cycling_test:material": 0.04614913636363645,
+    "wadverse_test:friction": 0.08645465384615396
+   },
+   "temperature": [
+    1.058959722518921,
+    1.0,
+    0.9454749822616577
+   ],
+   "train_seconds": 1443.4,
+   "cost": {
+    "backbone": "tf_efficientnetv2_s.in21k_ft_in1k",
+    "params_m": 20.51,
+    "gflops_224": 2.849,
+    "cpu_ms_1thread_median": 115.7,
+    "coreml_fp16_mb": 40.93
+   }
+  },
+  {
+   "name": "b_effnet_lite0",
+   "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
+   "license": "non-commercial training data (CC BY-NC)",
+   "trained_on_rscd": true,
+   "note": "mixed data, EfficientNet-Lite0 backbone, 12 epochs",
+   "rscd_seq": {
+    "material": 0.9142361111111111,
+    "friction": 0.715625,
+    "uneven": 0.7942206654991243
+   },
+   "rscd_days": {
+    "material": 0.9210282776349614,
+    "friction": 0.817070946562101,
+    "uneven": 0.7800743494423792
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.9933774834437086,
+    "rtkq_test:material": 0.9978666666666667,
+    "rtkq_test:uneven": 0.8965333333333333,
+    "seasons_test:material": 0.6635446685878963,
+    "cycling_test:material": 1.0,
+    "wadverse_test:friction": 0.8846153846153846
+   },
+   "score_rscd_seq": 0.8080272588700784,
+   "score_rscd_days": 0.8393911912131472,
+   "score_cleared": 0.9059895894411648,
+   "score": 0.8511360131747968,
+   "params_m": 3.702028,
+   "synthetic": {
+    "material": {
+     "clean": 0.9125,
+     "mean_ops": 0.9027777777777778,
+     "worst": 0.8841666666666667,
+     "worst_op": "low_light"
+    },
+    "friction": {
+     "clean": 0.7041666666666667,
+     "mean_ops": 0.6687037037037037,
+     "worst": 0.5975,
+     "worst_op": "jpeg"
+    },
+    "uneven": {
+     "clean": 0.794392523364486,
+     "mean_ops": 0.792661820699204,
+     "worst": 0.7736240913811008,
+     "worst_op": "low_light"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.9078014184397163,
+    "water_days": 0.9018944519621109,
+    "snow_ice_days": 0.9105560032232071,
+    "severe_testseq": 0.8481012658227848,
+    "unpaved": {
+     "rtk_heldout": 1.0,
+     "rtkq_test": 1.0,
+     "seasons_test": 0.5070967741935484,
+     "cycling_test": 1.0,
+     "rscd_testseq": 0.8389261744966443
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.020221751736111133,
+    "rscd_testseq:friction": 0.09468845902777778,
+    "rscd_testseq:uneven": 0.043095087565674206,
+    "rtk_heldout:material": 0.03783392715231801,
+    "rtkq_test:material": 0.03795490506666653,
+    "rtkq_test:uneven": 0.020941500799999978,
+    "seasons_test:material": 0.23260377953890488,
+    "cycling_test:material": 0.028958437062937048,
+    "wadverse_test:friction": 0.08127200000000001
+   },
+   "temperature": [
+    0.9041206240653992,
+    0.9324396252632141,
+    0.9795319437980652
+   ],
+   "train_seconds": 2545.4,
+   "cost": {
+    "backbone": "tf_efficientnet_lite0.in1k",
+    "params_m": 3.7,
+    "gflops_224": 0.384,
+    "cpu_ms_1thread_median": 30.9,
+    "coreml_fp16_mb": 7.42
+   }
+  },
+  {
+   "name": "b_mnv3_large",
+   "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
+   "license": "non-commercial training data (CC BY-NC)",
+   "trained_on_rscd": true,
+   "note": "mixed data, MobileNetV3-Large backbone, 12 epochs",
+   "rscd_seq": {
+    "material": 0.9107638888888889,
+    "friction": 0.7322916666666667,
+    "uneven": 0.792907180385289
+   },
+   "rscd_days": {
+    "material": 0.9205141388174807,
+    "friction": 0.8323910268101404,
+    "uneven": 0.7961338289962825
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.9933774834437086,
+    "rtkq_test:material": 1.0,
+    "rtkq_test:uneven": 0.9088,
+    "seasons_test:material": 0.6743515850144092,
+    "cycling_test:material": 1.0,
+    "wadverse_test:friction": 0.9230769230769231
+   },
+   "score_rscd_seq": 0.8119875786469483,
+   "score_rscd_days": 0.8496796648746345,
+   "score_cleared": 0.9166009985891735,
+   "score": 0.8594227473702521,
+   "params_m": 4.533052,
+   "synthetic": {
+    "material": {
+     "clean": 0.9141666666666667,
+     "mean_ops": 0.9041666666666666,
+     "worst": 0.8866666666666667,
+     "worst_op": "low_light"
+    },
+    "friction": {
+     "clean": 0.7216666666666667,
+     "mean_ops": 0.6902777777777778,
+     "worst": 0.6558333333333334,
+     "worst_op": "jpeg"
+    },
+    "uneven": {
+     "clean": 0.7871235721703012,
+     "mean_ops": 0.7888542748355831,
+     "worst": 0.7694704049844237,
+     "worst_op": "motion_blur"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.9219858156028369,
+    "water_days": 0.902232746955345,
+    "snow_ice_days": 0.8831587429492345,
+    "severe_testseq": 0.8607594936708861,
+    "unpaved": {
+     "rtk_heldout": 1.0,
+     "rtkq_test": 1.0,
+     "seasons_test": 0.5135483870967742,
+     "cycling_test": 1.0,
+     "rscd_testseq": 0.7348993288590604
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.017860622222222254,
+    "rscd_testseq:friction": 0.08385725208333339,
+    "rscd_testseq:uneven": 0.0378155704903678,
+    "rtk_heldout:material": 0.03484057615894027,
+    "rtkq_test:material": 0.03711463840000014,
+    "rtkq_test:uneven": 0.01851973973333338,
+    "seasons_test:material": 0.2109361484149856,
+    "cycling_test:material": 0.0294524895104895,
+    "wadverse_test:friction": 0.11886182692307701
+   },
+   "temperature": [
+    0.9030137658119202,
+    0.8900351524353027,
+    0.9967705607414246
+   ],
+   "train_seconds": 1879.5,
+   "cost": {
+    "backbone": "mobilenetv3_large_100.ra_in1k",
+    "params_m": 4.53,
+    "gflops_224": 0.216,
+    "cpu_ms_1thread_median": 23.3,
+    "coreml_fp16_mb": 9.14
+   }
+  },
+  {
+   "name": "b_mnv4_medium",
+   "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
+   "license": "non-commercial training data (CC BY-NC)",
+   "trained_on_rscd": true,
+   "note": "mixed data, MobileNetV4-Conv-Medium backbone, 12 epochs",
+   "rscd_seq": {
+    "material": 0.8722222222222222,
+    "friction": 0.6875,
+    "uneven": 0.7810858143607706
+   },
+   "rscd_days": {
+    "material": 0.910025706940874,
+    "friction": 0.8176180922852453,
+    "uneven": 0.7647583643122676
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.9933774834437086,
+    "rtkq_test:material": 0.9989333333333333,
+    "rtkq_test:uneven": 0.8848,
+    "seasons_test:material": 0.6721902017291066,
+    "cycling_test:material": 1.0,
+    "wadverse_test:friction": 0.8846153846153846
+   },
+   "score_rscd_seq": 0.7802693455276642,
+   "score_rscd_days": 0.8308007211794624,
+   "score_cleared": 0.9056527338535888,
+   "score": 0.8389076001869052,
+   "params_m": 8.765532,
+   "synthetic": {
+    "material": {
+     "clean": 0.8716666666666667,
+     "mean_ops": 0.8732407407407408,
+     "worst": 0.8633333333333333,
+     "worst_op": "rain_streaks"
+    },
+    "friction": {
+     "clean": 0.6816666666666666,
+     "mean_ops": 0.6503703703703704,
+     "worst": 0.6133333333333333,
+     "worst_op": "fog"
+    },
+    "uneven": {
+     "clean": 0.7684319833852544,
+     "mean_ops": 0.7754701742240683,
+     "worst": 0.7653167185877466,
+     "worst_op": "dash_crop"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.8936170212765957,
+    "water_days": 0.8856562922868741,
+    "snow_ice_days": 0.8863819500402901,
+    "severe_testseq": 0.8734177215189873,
+    "unpaved": {
+     "rtk_heldout": 1.0,
+     "rtkq_test": 0.9974747474747475,
+     "seasons_test": 0.5174193548387097,
+     "cycling_test": 1.0,
+     "rscd_testseq": 0.6476510067114094
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.02550544375000001,
+    "rscd_testseq:friction": 0.09706082465277775,
+    "rscd_testseq:uneven": 0.030827705779334583,
+    "rtk_heldout:material": 0.040306145695364205,
+    "rtkq_test:material": 0.04367065280000005,
+    "rtkq_test:uneven": 0.027299545066666656,
+    "seasons_test:material": 0.2097571023054755,
+    "cycling_test:material": 0.03546762237762252,
+    "wadverse_test:friction": 0.11271665384615383
+   },
+   "temperature": [
+    0.9182880520820618,
+    0.8887761831283569,
+    0.9933255910873413
+   ],
+   "train_seconds": 2206.7,
+   "cost": {
+    "backbone": "mobilenetv4_conv_medium.e500_r256_in1k",
+    "params_m": 8.77,
+    "gflops_224": 0.827,
+    "cpu_ms_1thread_median": 40.5,
+    "coreml_fp16_mb": 17.52
+   }
+  },
+  {
+   "name": "b_repvit_m09",
+   "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
+   "license": "non-commercial training data (CC BY-NC)",
+   "trained_on_rscd": true,
+   "note": "mixed data, RepViT-M0.9 backbone, 12 epochs",
+   "rscd_seq": {
+    "material": 0.925,
+    "friction": 0.7086805555555555,
+    "uneven": 0.797723292469352
+   },
+   "rscd_days": {
+    "material": 0.9193830334190232,
+    "friction": 0.8289257705635601,
+    "uneven": 0.806542750929368
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.9933774834437086,
+    "rtkq_test:material": 0.9989333333333333,
+    "rtkq_test:uneven": 0.9024,
+    "seasons_test:material": 0.7219020172910663,
+    "cycling_test:material": 0.986013986013986,
+    "wadverse_test:friction": 0.9230769230769231
+   },
+   "score_rscd_seq": 0.8104679493416359,
+   "score_rscd_days": 0.8516171849706504,
+   "score_cleared": 0.9209506238598363,
+   "score": 0.8610119193907075,
+   "params_m": 4.819436,
+   "synthetic": {
+    "material": {
+     "clean": 0.9191666666666667,
+     "mean_ops": 0.9060185185185186,
+     "worst": 0.8925,
+     "worst_op": "jpeg"
+    },
+    "friction": {
+     "clean": 0.7008333333333333,
+     "mean_ops": 0.6715740740740741,
+     "worst": 0.6433333333333333,
+     "worst_op": "jpeg"
+    },
+    "uneven": {
+     "clean": 0.8058151609553479,
+     "mean_ops": 0.7964693665628246,
+     "worst": 0.7767393561786086,
+     "worst_op": "low_light"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.9290780141843972,
+    "water_days": 0.8958051420838972,
+    "snow_ice_days": 0.8904109589041096,
+    "severe_testseq": 0.810126582278481,
+    "unpaved": {
+     "rtk_heldout": 1.0,
+     "rtkq_test": 1.0,
+     "seasons_test": 0.6116129032258064,
+     "cycling_test": 0.9819277108433735,
+     "rscd_testseq": 0.8238255033557047
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.021549214236111197,
+    "rscd_testseq:friction": 0.09773655833333335,
+    "rscd_testseq:uneven": 0.036751005691768764,
+    "rtk_heldout:material": 0.03802294039735098,
+    "rtkq_test:material": 0.03714501439999994,
+    "rtkq_test:uneven": 0.023775058133333284,
+    "seasons_test:material": 0.1643315518731989,
+    "cycling_test:material": 0.03325173076923072,
+    "wadverse_test:friction": 0.16711984615384612
+   },
+   "temperature": [
+    0.8968834280967712,
+    0.9174526333808899,
+    1.0178751945495605
+   ],
+   "train_seconds": 2608.1,
+   "cost": {
+    "backbone": "repvit_m0_9.dist_450e_in1k",
+    "params_m": 4.82,
+    "gflops_224": 0.817,
+    "cpu_ms_1thread_median": 87.1,
+    "coreml_fp16_mb": 9.78
+   }
+  },
+  {
+   "name": "s1_student_kd_mixed",
+   "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
+   "license": "non-commercial training data (CC BY-NC)",
+   "trained_on_rscd": true,
+   "note": "MobileNetV4-Conv-Small student distilled from t1 on mixed data",
+   "rscd_seq": {
+    "material": 0.8833333333333333,
+    "friction": 0.7159722222222222,
+    "uneven": 0.7775831873905429
+   },
+   "rscd_days": {
+    "material": 0.9097172236503857,
+    "friction": 0.8056720773299288,
+    "uneven": 0.7977695167286245
+   },
+   "cleared": {
+    "rtk_heldout:material": 1.0,
+    "rtkq_test:material": 1.0,
+    "rtkq_test:uneven": 0.8885333333333333,
+    "seasons_test:material": 0.6448126801152738,
+    "cycling_test:material": 0.9965034965034965,
+    "wadverse_test:friction": 0.8269230769230769
+   },
+   "score_rscd_seq": 0.7922962476486995,
+   "score_rscd_days": 0.8377196059029797,
+   "score_cleared": 0.8927954311458633,
+   "score": 0.8409370948991809,
+   "params_m": 2.824044,
+   "synthetic": {
+    "material": {
+     "clean": 0.8833333333333333,
+     "mean_ops": 0.8817592592592591,
+     "worst": 0.8683333333333333,
+     "worst_op": "motion_blur"
+    },
+    "friction": {
+     "clean": 0.7016666666666667,
+     "mean_ops": 0.673148148148148,
+     "worst": 0.6508333333333334,
+     "worst_op": "low_light"
+    },
+    "uneven": {
+     "clean": 0.7736240913811008,
+     "mean_ops": 0.7863159109265028,
+     "worst": 0.770508826583593,
+     "worst_op": "motion_blur"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.8794326241134752,
+    "water_days": 0.8893775372124493,
+    "snow_ice_days": 0.8533440773569702,
+    "severe_testseq": 0.8227848101265823,
+    "unpaved": {
+     "rtk_heldout": 1.0,
+     "rtkq_test": 1.0,
+     "seasons_test": 0.4464516129032258,
+     "cycling_test": 0.9939759036144579,
+     "rscd_testseq": 0.6375838926174496
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.03036351284722226,
+    "rscd_testseq:friction": 0.06895499166666672,
+    "rscd_testseq:uneven": 0.05028187565674259,
+    "rtk_heldout:material": 0.037151317880794524,
+    "rtkq_test:material": 0.04042059520000012,
+    "rtkq_test:uneven": 0.048666873066666644,
+    "seasons_test:material": 0.24126441498559076,
+    "cycling_test:material": 0.03318576573426574,
+    "wadverse_test:friction": 0.08019761538461535
+   },
+   "temperature": [
+    0.9183465242385864,
+    0.9116855263710022,
+    0.9545145034790039
+   ],
+   "train_seconds": 4015.6,
+   "cost": {
+    "backbone": "mobilenetv4_conv_small.e2400_r224_in1k",
+    "params_m": 2.82,
+    "gflops_224": 0.185,
+    "cpu_ms_1thread_median": 14.1,
+    "coreml_fp16_mb": 5.68
+   }
+  },
+  {
+   "name": "t1_teacher_mixed",
+   "data": "RSCD + RTK, RTK-Q, Seasons, Loudoun, weather-adverse",
+   "license": "non-commercial training data (CC BY-NC)",
+   "trained_on_rscd": true,
+   "note": "big teacher (EfficientNetV2-S), mixed data; not for the app",
+   "rscd_seq": {
+    "material": 0.90625,
+    "friction": 0.7635416666666667,
+    "uneven": 0.8130472854640981
+   },
+   "rscd_days": {
+    "material": 0.9196915167095115,
+    "friction": 0.8473463432427503,
+    "uneven": 0.8154646840148699
+   },
+   "cleared": {
+    "rtk_heldout:material": 1.0,
+    "rtkq_test:material": 0.9994666666666666,
+    "rtkq_test:uneven": 0.8874666666666666,
+    "seasons_test:material": 0.649135446685879,
+    "cycling_test:material": 1.0,
+    "wadverse_test:friction": 0.9230769230769231
+   },
+   "score_rscd_seq": 0.8276129840435883,
+   "score_rscd_days": 0.8608341813223772,
+   "score_cleared": 0.9098576171826892,
+   "score": 0.8661015941828848,
+   "params_m": 20.508508,
+   "synthetic": {
+    "material": {
+     "clean": 0.9058333333333334,
+     "mean_ops": 0.9027777777777778,
+     "worst": 0.8866666666666667,
+     "worst_op": "motion_blur"
+    },
+    "friction": {
+     "clean": 0.7391666666666666,
+     "mean_ops": 0.7162037037037038,
+     "worst": 0.665,
+     "worst_op": "fog"
+    },
+    "uneven": {
+     "clean": 0.8172377985462098,
+     "mean_ops": 0.8095073266412831,
+     "worst": 0.794392523364486,
+     "worst_op": "low_light"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.8676122931442081,
+    "water_days": 0.8907307171853857,
+    "snow_ice_days": 0.9041095890410958,
+    "severe_testseq": 0.8987341772151899,
+    "unpaved": {
+     "rtk_heldout": 1.0,
+     "rtkq_test": 1.0,
+     "seasons_test": 0.4696774193548387,
+     "cycling_test": 1.0,
+     "rscd_testseq": 0.6996644295302014
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.043295073263888914,
+    "rscd_testseq:friction": 0.06435589583333337,
+    "rscd_testseq:uneven": 0.047986301663747746,
+    "rtk_heldout:material": 0.042179238410596016,
+    "rtkq_test:material": 0.04416135946666667,
+    "rtkq_test:uneven": 0.03322862293333331,
+    "seasons_test:material": 0.2575002031700288,
+    "cycling_test:material": 0.03300227972027984,
+    "wadverse_test:friction": 0.08014465384615385
+   },
+   "temperature": [
+    0.9592491984367371,
+    0.9393723607063293,
+    1.0277836322784424
+   ],
+   "train_seconds": 4958.8,
+   "cost": {
+    "backbone": "tf_efficientnetv2_s.in21k_ft_in1k",
+    "params_m": 20.51,
+    "gflops_224": 2.849,
+    "cpu_ms_1thread_median": 115.7,
+    "coreml_fp16_mb": 40.93
+   }
+  },
+  {
+   "name": "c3_cleared_convnext",
+   "data": "RTK, RTK-Q, Seasons, Loudoun, weather-adverse (no RSCD)",
+   "license": "cleared data only",
+   "trained_on_rscd": false,
+   "note": "cleared only, ConvNeXt-Atto backbone",
+   "rscd_seq": {
+    "material": 0.75,
+    "friction": 0.5211805555555555,
+    "uneven": 0.21672504378283713
+   },
+   "rscd_days": {
+    "material": 0.7863239074550129,
+    "friction": 0.504103592923582,
+    "uneven": 0.35315985130111527
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.9801324503311258,
+    "rtkq_test:material": 0.9946666666666667,
+    "rtkq_test:uneven": 0.8757333333333334,
+    "seasons_test:material": 0.6909221902017291,
+    "cycling_test:material": 0.9825174825174825,
+    "wadverse_test:friction": 0.7884615384615384
+   },
+   "score_rscd_seq": 0.4959685331127976,
+   "score_rscd_days": 0.5478624505599033,
+   "score_cleared": 0.8854056102519793,
+   "score": 0.64307886464156,
+   "params_m": 3.45978,
+   "synthetic": {
+    "material": {
+     "clean": 0.7508333333333334,
+     "mean_ops": 0.7482407407407408,
+     "worst": 0.6733333333333333,
+     "worst_op": "dash_crop"
+    },
+    "friction": {
+     "clean": 0.52,
+     "mean_ops": 0.5285185185185185,
+     "worst": 0.505,
+     "worst_op": "white_balance"
+    },
+    "uneven": {
+     "clean": 0.2035306334371755,
+     "mean_ops": 0.2339910003461405,
+     "worst": 0.1640706126687435,
+     "worst_op": "jpeg"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.0,
+    "water_days": 0.0,
+    "snow_ice_days": 0.0,
+    "severe_testseq": 0.8227848101265823,
+    "unpaved": {
+     "rtk_heldout": 1.0,
+     "rtkq_test": 1.0,
+     "seasons_test": 0.5922580645161291,
+     "cycling_test": 0.9819277108433735,
+     "rscd_testseq": 0.48322147651006714
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.03199347465277774,
+    "rscd_testseq:friction": 0.2975055680555556,
+    "rscd_testseq:uneven": 0.41032489010507883,
+    "rtk_heldout:material": 0.046455364238410575,
+    "rtkq_test:material": 0.04343564213333334,
+    "rtkq_test:uneven": 0.03876695306666672,
+    "seasons_test:material": 0.11931605259365988,
+    "cycling_test:material": 0.026362692307692333,
+    "wadverse_test:friction": 0.15040061538461533
+   },
+   "temperature": [
+    0.8852806091308594,
+    1.0,
+    0.8564550280570984
+   ],
+   "train_seconds": 817.0,
+   "cost": {
+    "backbone": "convnext_atto.d2_in1k",
+    "params_m": 3.46,
+    "gflops_224": 0.547,
+    "cpu_ms_1thread_median": 27.4,
+    "coreml_fp16_mb": 6.98
+   }
+  },
+  {
+   "name": "c4_cleared_edgenext",
+   "data": "RTK, RTK-Q, Seasons, Loudoun, weather-adverse (no RSCD)",
+   "license": "cleared data only",
+   "trained_on_rscd": false,
+   "note": "cleared only, EdgeNeXt-XXS backbone",
+   "rscd_seq": {
+    "material": 0.7934027777777778,
+    "friction": 0.5041666666666667,
+    "uneven": 0.37565674255691767
+   },
+   "rscd_days": {
+    "material": 0.7848843187660668,
+    "friction": 0.44109064380813423,
+    "uneven": 0.46289962825278813
+   },
+   "cleared": {
+    "rtk_heldout:material": 1.0,
+    "rtkq_test:material": 0.9978666666666667,
+    "rtkq_test:uneven": 0.888,
+    "seasons_test:material": 0.6757925072046109,
+    "cycling_test:material": 0.9790209790209791,
+    "wadverse_test:friction": 0.9230769230769231
+   },
+   "score_rscd_seq": 0.5577420623337874,
+   "score_rscd_days": 0.5629581969423297,
+   "score_cleared": 0.9106261793281968,
+   "score": 0.6771088128681048,
+   "params_m": 1.204564,
+   "synthetic": {
+    "material": {
+     "clean": 0.8075,
+     "mean_ops": 0.809537037037037,
+     "worst": 0.7941666666666667,
+     "worst_op": "low_light"
+    },
+    "friction": {
+     "clean": 0.48333333333333334,
+     "mean_ops": 0.498425925925926,
+     "worst": 0.4716666666666667,
+     "worst_op": "white_balance"
+    },
+    "uneven": {
+     "clean": 0.38317757009345793,
+     "mean_ops": 0.3924079843082958,
+     "worst": 0.34787123572170303,
+     "worst_op": "low_light"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.0,
+    "water_days": 0.0,
+    "snow_ice_days": 0.0,
+    "severe_testseq": 0.5063291139240507,
+    "unpaved": {
+     "rtk_heldout": 1.0,
+     "rtkq_test": 1.0,
+     "seasons_test": 0.5187096774193548,
+     "cycling_test": 0.9819277108433735,
+     "rscd_testseq": 0.23825503355704697
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.07432805798611114,
+    "rscd_testseq:friction": 0.3640462829861111,
+    "rscd_testseq:uneven": 0.34875752977232927,
+    "rtk_heldout:material": 0.061079211920529855,
+    "rtkq_test:material": 0.06111970559999999,
+    "rtkq_test:uneven": 0.0411334208000001,
+    "seasons_test:material": 0.163740666426513,
+    "cycling_test:material": 0.056113283216783244,
+    "wadverse_test:friction": 0.054416865384615445
+   },
+   "temperature": [
+    1.0805869102478027,
+    1.0,
+    0.8873019814491272
+   ],
+   "train_seconds": 637.0,
+   "cost": {
+    "backbone": "edgenext_xx_small.in1k",
+    "params_m": 1.2,
+    "gflops_224": 0.197,
+    "cpu_ms_1thread_median": 17.0,
+    "coreml_fp16_mb": 2.62
+   }
+  },
+  {
+   "name": "s3_student_convnext_kd_cleared",
+   "data": "RTK, RTK-Q, Seasons, Loudoun, weather-adverse (no RSCD)",
+   "license": "cleared data only",
+   "trained_on_rscd": false,
+   "note": "ConvNeXt-Atto student distilled from the cleared teacher t2 (RSCD-free)",
+   "rscd_seq": {
+    "material": 0.8197916666666667,
+    "friction": 0.5211805555555555,
+    "uneven": 0.37259194395796846
+   },
+   "rscd_days": {
+    "material": 0.8197429305912597,
+    "friction": 0.5027357286157214,
+    "uneven": 0.417546468401487
+   },
+   "cleared": {
+    "rtk_heldout:material": 0.9867549668874173,
+    "rtkq_test:material": 0.9994666666666666,
+    "rtkq_test:uneven": 0.9034666666666666,
+    "seasons_test:material": 0.6318443804034583,
+    "cycling_test:material": 0.9895104895104895,
+    "wadverse_test:friction": 0.9423076923076923
+   },
+   "score_rscd_seq": 0.5711880553933969,
+   "score_rscd_days": 0.5800083758694893,
+   "score_cleared": 0.9088918104070651,
+   "score": 0.6866960805566503,
+   "params_m": 3.45978,
+   "synthetic": {
+    "material": {
+     "clean": 0.8308333333333333,
+     "mean_ops": 0.8224074074074075,
+     "worst": 0.8058333333333333,
+     "worst_op": "fog"
+    },
+    "friction": {
+     "clean": 0.5191666666666667,
+     "mean_ops": 0.5206481481481481,
+     "worst": 0.5041666666666667,
+     "worst_op": "fog"
+    },
+    "uneven": {
+     "clean": 0.3821391484942887,
+     "mean_ops": 0.393907926618207,
+     "worst": 0.3312564901349948,
+     "worst_op": "low_light"
+    }
+   },
+   "recalls": {
+    "water_testseq": 0.0,
+    "water_days": 0.0,
+    "snow_ice_days": 0.0,
+    "severe_testseq": 0.6708860759493671,
+    "unpaved": {
+     "rtk_heldout": 0.98,
+     "rtkq_test": 0.9974747474747475,
+     "seasons_test": 0.4309677419354839,
+     "cycling_test": 0.9879518072289156,
+     "rscd_testseq": 0.33557046979865773
+    }
+   },
+   "ece": {
+    "rscd_testseq:material": 0.05044416840277775,
+    "rscd_testseq:friction": 0.32817430451388885,
+    "rscd_testseq:uneven": 0.287608761821366,
+    "rtk_heldout:material": 0.06827556953642376,
+    "rtkq_test:material": 0.06540025653333344,
+    "rtkq_test:uneven": 0.03706779679999999,
+    "seasons_test:material": 0.2405148393371758,
+    "cycling_test:material": 0.05300397202797204,
+    "wadverse_test:friction": 0.11168769230769232
+   },
+   "temperature": [
+    1.1169699430465698,
+    1.0,
+    0.9708687663078308
+   ],
+   "train_seconds": 1354.1,
+   "cost": {
+    "backbone": "convnext_atto.d2_in1k",
+    "params_m": 3.46,
+    "gflops_224": 0.547,
+    "cpu_ms_1thread_median": 27.4,
+    "coreml_fp16_mb": 6.98
+   }
+  }
+ ]
+}

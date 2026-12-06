@@ -1,4 +1,6 @@
+import CoreLocation
 import AVFoundation
+import CoreLocation
 import UIKit
 import XCTest
 @testable import RydAR
@@ -225,7 +227,7 @@ final class TripEngineTests: XCTestCase {
         XCTAssertEqual(harness.engine.locationManager.desiredAccuracy, kCLLocationAccuracyBestForNavigation)
         XCTAssertEqual(harness.engine.locationManager.distanceFilter, kCLDistanceFilterNone)
         XCTAssertEqual(harness.engine.locationManager.activityType, .automotiveNavigation)
-        XCTAssertEqual(harness.engine.motionManager.deviceMotionUpdateInterval, 0.01, accuracy: 0.0001)
+        XCTAssertEqual(harness.engine.motionManager.deviceMotionUpdateInterval, MotionSampling.intervalSeconds, accuracy: 0.0001)
         XCTAssertFalse(harness.engine.motionManager.isDeviceMotionActive)
         let update = harness.engine.handle(fix: fix(at: date(hour: 14)), nearby: [line(id: "c", north: 80)], now: date(hour: 14))
         XCTAssertNil(update.prompt)
@@ -272,7 +274,7 @@ final class TripEngineTests: XCTestCase {
         XCTAssertEqual(update.prompt, .speak)
         XCTAssertTrue(update.gate.allowsSound)
         XCTAssertFalse(update.gate.allowsCamera)
-        XCTAssertTrue(update.gate.allowsUpload)
+        XCTAssertFalse(update.gate.allowsUpload, "teen trips never upload")
         XCTAssertEqual(harness.speech.spoken, [advisoryLine()])
         XCTAssertEqual(harness.speech.taps, 1)
         XCTAssertEqual(harness.speech.holds, 0)
@@ -281,7 +283,7 @@ final class TripEngineTests: XCTestCase {
         XCTAssertTrue(parked.gate.allowsSound)
         XCTAssertNil(parked.prompt)
         XCTAssertFalse(parked.gate.allowsCamera)
-        XCTAssertTrue(parked.gate.allowsUpload)
+        XCTAssertFalse(parked.gate.allowsUpload)
     }
 
     func testBothDriverModesHoldAudioAndReleaseItOnPauseAndEnd() throws {
@@ -735,7 +737,8 @@ final class TripEngineTests: XCTestCase {
 
     func testEnglishWarningsKeepAnEnglishVoiceOnNonEnglishDevices() {
         XCTAssertEqual(SpeechVoicePicker.warningLanguage(for: "fr-FR"), "en-US")
-        XCTAssertEqual(SpeechVoicePicker.warningLanguage(for: "es-MX"), "en-US")
+        XCTAssertEqual(SpeechVoicePicker.warningLanguage(for: "es-MX"), "es-MX")
+        XCTAssertEqual(SpeechVoicePicker.warningLanguage(for: "pt-BR"), "en-US")
         XCTAssertEqual(SpeechVoicePicker.warningLanguage(for: "en_GB"), "en-GB")
     }
 

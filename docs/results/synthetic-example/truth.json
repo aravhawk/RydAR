@@ -1,0 +1,22 @@
+{
+  "oracle_effect_entry_over_advisory_all": -2.4930555555555554,
+  "oracle_effect_entry_over_advisory_warned": -3.0,
+  "oracle_effect_warning_to_entry_reduction": 3.0,
+  "parameters": {
+    "curves": 60,
+    "drivers": 12,
+    "mean_over": 5.0,
+    "passes_per_trip": 6,
+    "sd_curve": 3.0,
+    "sd_driver": 4.0,
+    "sd_noise": 3.0,
+    "sd_tau": 1.5,
+    "sd_trip": 1.5,
+    "seed": 1,
+    "tau": 3.0,
+    "trips": 24
+  },
+  "sample_mean_driver_tau": 3.460082311362133,
+  "synthetic": true,
+  "warning_trigger_rate": 0.8310185185185185
+}

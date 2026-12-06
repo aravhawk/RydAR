@@ -1,0 +1,169 @@
+{
+ "state": "KS",
+ "build": {
+  "state": "KS",
+  "primary": "ksdot_road_surface",
+  "license": "No license (KDOT copyright text only)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 85,
+    "filled": 34
+   }
+  },
+  "primary_features": 125952,
+  "primary_duplicates_dropped": 198,
+  "primary_km": 228485.7,
+  "surface_pct_km_primary": {
+   "paved": 30.01,
+   "unpaved": 69.97,
+   "unknown": 0.02
+  },
+  "osm_km": 264540.7,
+  "surface_pct_km_final": {
+   "paved": 30.02,
+   "unpaved": 69.97,
+   "unknown": 0.01
+  },
+  "sources": [
+   {
+    "name": "ksdot_road_surface",
+    "url": "https://kanplan.ksdot.gov/arcgis_web_adaptor/rest/services/Transportation/Road_Surface/FeatureServer/0",
+    "license": "No license (KDOT copyright text only)",
+    "license_class": "unstated",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "unclear",
+  "extract_last_modified": "Sun, 29 Nov 2026 11:10:55 GMT",
+  "extract_sha256": "b9ec8d933ef08d081fc0d5bbeeeb480ef185546f8b8a5baffd550512a5ec4f45",
+  "download_s": 90.3,
+  "ways": 125952,
+  "way_km": 228485.65753538322,
+  "vertices": 2224898,
+  "vertices_per_km": 9.74,
+  "t_read_s": 90.8,
+  "curves_detected": 76913,
+  "curves_dropped_other_state_or_offshore": 99,
+  "curves": 76814,
+  "curves_clean": 56299,
+  "records_bytes": 51654656,
+  "t_total_s": 113.1,
+  "t_detect_and_write_s": 22.3
+ },
+ "pack": {
+  "code": "KS",
+  "format": "rydc",
+  "curves": 56299,
+  "build_stats": {
+   "records_in": 76814,
+   "records_kept": 56299,
+   "dropped_unwarnable": 20515,
+   "tiles": 12856,
+   "names": 1,
+   "groups": 105,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 1874569,
+   "bytes_header": 64,
+   "bytes_groups": 3520,
+   "bytes_names": 1,
+   "bytes_dir": 68673,
+   "bytes_tiles": 1802311,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 1874569,
+  "sha256": "614e050b4c4b898de25ed90e2c1d5c72bf64e8928993030ee4e34d1c7fac4b5e",
+  "extract_sha256": "b9ec8d933ef08d081fc0d5bbeeeb480ef185546f8b8a5baffd550512a5ec4f45",
+  "extract_last_modified": "Sun, 29 Nov 2026 11:10:55 GMT",
+  "records_curves": 76814,
+  "pack_seconds": 984.6
+ },
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "authoritative",
+  "b": "osm",
+  "surface_known_share_a_pct": 99.99,
+  "surface_known_share_b_pct": 41.5,
+  "app_eligible_both": {
+   "authoritative_curves": 56299,
+   "osm_curves": 49747,
+   "authoritative_recalled_by_osm_pct": 38.47,
+   "osm_confirmed_by_authoritative_pct": 43.94,
+   "radius_agreement": {
+    "pairs": 21657,
+    "median_abs_diff_ft": 11.35,
+    "median_abs_diff_pct": 6.71,
+    "within_10pct": 61.82,
+    "within_20pct": 84.29,
+    "median_ratio_b_over_a": 0.9823
+   },
+   "surface_agreement_known_both": {
+    "pairs": 7056,
+    "agree_pct": 97.45
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "authoritative_curves": 56299,
+   "osm_curves": 121241,
+   "authoritative_recalled_by_osm_pct": 68.45,
+   "osm_confirmed_by_authoritative_pct": 32.65,
+   "radius_agreement": {
+    "pairs": 38538,
+    "median_abs_diff_ft": 16.61,
+    "median_abs_diff_pct": 9.58,
+    "within_10pct": 51.39,
+    "within_20pct": 75.73,
+    "median_ratio_b_over_a": 0.9562
+   },
+   "surface_agreement_known_both": {
+    "pairs": 12964,
+    "agree_pct": 97.23
+   }
+  },
+  "seconds": 18.3,
+  "state": "KS",
+  "osm_curves_total": 121241
+ },
+ "osm_baseline": {
+  "state": "KS",
+  "source": "osm",
+  "extract": "kansas-latest.osm.pbf",
+  "extract_bytes": 118381362,
+  "extract_sha256": "bd7326a85359d887492601672abea71d9f4dcf129d540844136e13458060da46",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:02:13 GMT",
+  "ways": 227788,
+  "way_km": 264540.7391314698,
+  "vertices": 2761665,
+  "vertices_per_km": 10.44,
+  "t_read_s": 65.9,
+  "curves_detected": 122275,
+  "curves_dropped_other_state_or_offshore": 1034,
+  "curves": 121241,
+  "curves_clean": 49747,
+  "records_bytes": 80039936,
+  "t_total_s": 107.4,
+  "t_detect_and_write_s": 41.5
+ },
+ "stages": {
+  "osm": {
+   "seconds": 108.0,
+   "finished": "2026-11-29T11:09:25Z"
+  },
+  "build": {
+   "seconds": 113.8,
+   "finished": "2026-11-29T11:11:19Z"
+  },
+  "validate": {
+   "seconds": 18.4,
+   "finished": "2026-11-29T11:11:37Z"
+  }
+ }
+}

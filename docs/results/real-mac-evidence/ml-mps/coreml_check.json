@@ -1,0 +1,36 @@
+{
+  "input": {
+    "name": "image",
+    "width": 224,
+    "height": 224
+  },
+  "outputs": [
+    "material",
+    "friction",
+    "uneven"
+  ],
+  "metadata": {
+    "training_datasets": "rscd=WORK/mldata/rscd rtk=WORK/mldata/rtk",
+    "com.github.apple.coremltools.source": "torch==2.15.0",
+    "material_labels": "paved,unpaved,cant_tell",
+    "com.github.apple.coremltools.source_dialect": "TorchScript",
+    "uneven_labels": "smooth,slight,severe,cant_tell",
+    "friction_labels": "dry,wet,water,snow_ice,cant_tell",
+    "com.github.apple.coremltools.version": "9.0",
+    "com.github.apple.coremltools.conversion_date": "2026-11-29"
+  },
+  "structure": {
+    "input_ok": true,
+    "outputs_ok": true,
+    "labels_ok": true,
+    "parity_ok": false
+  },
+  "numeric_parity": {
+    "max_abs_prob_diff": {
+      "material": 0.012840747833251953,
+      "friction": 0.021045714616775513,
+      "uneven": 0.021838903427124023
+    },
+    "tolerance": 0.02
+  }
+}

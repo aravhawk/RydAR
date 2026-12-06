@@ -1,0 +1,8 @@
+Timestamp               Ty Process[PID:TID]
+2026-11-30 23:55:27.768 Df bluetoothd[411:3ee473] [com.apple.bluetooth:CBDaemonServer] Memory pressure changed from 2 to 1
+2026-11-30 23:59:29.019 Df bluetoothd[411:3f301b] [com.apple.bluetooth:CBDaemonServer] Memory pressure changed from 1 to 2
+2026-12-01 00:24:49.881 Df bluetoothd[411:404fde] [com.apple.bluetooth:CBDaemonServer] Memory pressure changed from 2 to 1
+2026-12-01 00:34:58.237 Df bluetoothd[411:40b66b] [com.apple.bluetooth:CBDaemonServer] Memory pressure changed from 1 to 2
+2026-12-01 00:38:44.720 Df bluetoothd[411:40ecae] [com.apple.bluetooth:CBDaemonServer] Memory pressure changed from 2 to 1
+2026-12-01 01:05:27.558 Df bluetoothd[411:41fbf2] [com.apple.bluetooth:CBDaemonServer] Memory pressure changed from 1 to 2
+2026-12-01 01:07:57.982 Df bluetoothd[411:4217c7] [com.apple.bluetooth:CBDaemonServer] Memory pressure changed from 2 to 1

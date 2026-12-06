@@ -1,0 +1,14 @@
+	 Executed 422 tests, with 0 failures (0 unexpected) in 152.358 (179.381) seconds
+	 Executed 422 tests, with 0 failures (0 unexpected) in 152.358 (179.394) seconds
+##[group]Run grep -E "RYDU-MEASURE|RydUStoreTests" build/xcodebuild.log || true
+##[group]Run grep -h "RYDAR-PERF" build/xcodebuild.log || echo "no RYDAR-PERF lines"
+RYDAR-PERF engine_handle_cpu_us_per_fix=338.8 fixes=2000
+RYDAR-PERF power_policy_cpu_us_per_fix=0.646 published=200000/200000
+RYDU-MEASURE decode_all_13334_curves_ms=2230.5 curve_by_id_ms=0.11
+RYDU-MEASURE file_bytes=219252 curves=13334 bytes_per_curve=16.44
+RYDU-MEASURE near550_cold_ms p50=1.084 p95=3.773 max=13.205
+RYDU-MEASURE near550_warm_ms p50=1.046 p95=3.547 max=9.067
+RYDU-MEASURE open_ms=16.19
+RYDU-MEASURE rss_kb before=271024 after_open=271072 after_queries=239360
+grep -E "RYDU-MEASURE|RydUStoreTests" build/xcodebuild.log || true
+grep -h "RYDAR-PERF" build/xcodebuild.log || echo "no RYDAR-PERF lines"

@@ -1,0 +1,99 @@
+{
+ "chosen": {
+  "max_radius_m": 182.88,
+  "max_rms_m": 3.0,
+  "min_fit_radius_m": 0.0,
+  "min_points": 4,
+  "min_rmin_m": 0.0,
+  "min_sweep_deg": 0.0,
+  "outlier_ratio": Infinity,
+  "ratio_hi": 3.0,
+  "ratio_lo": 1.0
+ },
+ "command": "python3 tools/tests/guard_tuning.py",
+ "grid": {
+  "noises": [
+   0.0,
+   0.7,
+   1.5,
+   2.5
+  ],
+  "radii": [
+   20,
+   35,
+   50,
+   80,
+   120,
+   200,
+   300,
+   500
+  ],
+  "shapes": [
+   "arc",
+   "clothoid"
+  ],
+  "spacings": [
+   7,
+   15,
+   30
+  ],
+  "sweeps": [
+   45,
+   75,
+   120
+  ],
+  "trials": 6
+ },
+ "in_code_defaults_match": true,
+ "search_space": {
+  "max_rms_m": [
+   1.0,
+   2.0,
+   3.0,
+   5.0,
+   1000000000.0
+  ],
+  "min_points": [
+   4,
+   6,
+   8
+  ],
+  "min_rmin_m": [
+   0.0,
+   25.0,
+   40.0,
+   50.0,
+   60.0
+  ],
+  "min_sweep_deg": [
+   0.0,
+   10.0,
+   20.0,
+   30.0
+  ],
+  "ratio_hi": [
+   1.2,
+   1.5,
+   2.0,
+   3.0
+  ],
+  "ratio_lo": [
+   0.6,
+   0.8,
+   1.0
+  ]
+ },
+ "seconds": 148,
+ "split": "tune",
+ "trials": 2437,
+ "tune_split_speed_bias_mph": {
+  "fit": -1.8896183832581042,
+  "fit_guarded": -3.9630693475584735,
+  "rmin": -7.090274928190398
+ },
+ "tune_split_speed_mae_mph": {
+  "fit": 3.992203528929011,
+  "fit_guarded": 5.436192039392696,
+  "rmin": 7.8370947886746
+ }
+}

@@ -1,0 +1,187 @@
+{
+ "state": "WV",
+ "build": {
+  "state": "WV",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_wvdot_surface_type": {
+    "unknown_before": 53660,
+    "filled": 33437,
+    "donor_features": 38284,
+    "donor_license": "No license grant (WVDOT: reference use, not warranted)"
+   },
+   "surface_from_osm_tags": {
+    "unknown_before": 20223,
+    "filled": 2059
+   },
+   "surface_by_class": {
+    "paved_by_class": 43
+   },
+   "gap_geometry_decision": "auto: hpms local share 0.623 >= 0.25"
+  },
+  "primary_features": 332630,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 65714.3,
+  "surface_pct_km_primary": {
+   "paved": 58.7,
+   "unpaved": 0.0,
+   "unknown": 41.3
+  },
+  "osm_km": 97207.4,
+  "hpms_local_share": 0.623,
+  "surface_pct_km_final": {
+   "paved": 69.49,
+   "unpaved": 23.62,
+   "unknown": 6.9
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "wvdot_surface_type",
+    "url": "https://services2.arcgis.com/xLpB90lOmCXYDAWo/arcgis/rest/services/SURFACE_TYPE/FeatureServer/0",
+    "license": "No license grant (WVDOT: reference use, not warranted)",
+    "license_class": "unstated",
+    "role": "surface"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "unclear",
+  "extract_last_modified": "Sun, 29 Nov 2026 11:44:25 GMT",
+  "extract_sha256": "d17cd221bd0b047a24494d3e50720d714c60f15ebcb749ce11428b704292889e",
+  "download_s": 231.6,
+  "ways": 332630,
+  "way_km": 65714.31507661636,
+  "vertices": 3401477,
+  "vertices_per_km": 51.76,
+  "t_read_s": 232.6,
+  "curves_detected": 189877,
+  "curves_dropped_other_state_or_offshore": 60,
+  "curves": 189817,
+  "curves_clean": 129131,
+  "records_bytes": 125313024,
+  "t_total_s": 263.2,
+  "t_detect_and_write_s": 30.6
+ },
+ "pack": {
+  "code": "WV",
+  "format": "rydc",
+  "curves": 129117,
+  "build_stats": {
+   "records_in": 189817,
+   "records_kept": 129117,
+   "dropped_unwarnable": 60700,
+   "tiles": 13000,
+   "names": 13876,
+   "groups": 55,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 4305872,
+   "bytes_header": 64,
+   "bytes_groups": 1851,
+   "bytes_names": 191036,
+   "bytes_dir": 88499,
+   "bytes_tiles": 4024422,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 4305872,
+  "sha256": "6b5cb2d9e9c57847a0417da1d1257f853bafe349d46a54eeadf6268ef52ed9ca",
+  "extract_sha256": "d17cd221bd0b047a24494d3e50720d714c60f15ebcb749ce11428b704292889e",
+  "extract_last_modified": "Sun, 29 Nov 2026 11:44:25 GMT",
+  "records_curves": 189817,
+  "pack_seconds": 1272.3
+ },
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "hpms",
+  "b": "osm",
+  "surface_known_share_a_pct": 94.36,
+  "surface_known_share_b_pct": 38.11,
+  "app_eligible_both": {
+   "hpms_curves": 129131,
+   "osm_curves": 74365,
+   "hpms_recalled_by_osm_pct": 25.81,
+   "osm_confirmed_by_hpms_pct": 44.11,
+   "radius_agreement": {
+    "pairs": 33327,
+    "median_abs_diff_ft": 11.61,
+    "median_abs_diff_pct": 8.51,
+    "within_10pct": 56.11,
+    "within_20pct": 82.63,
+    "median_ratio_b_over_a": 0.9888
+   },
+   "surface_agreement_known_both": {
+    "pairs": 12944,
+    "agree_pct": 94.66
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "hpms_curves": 129131,
+   "osm_curves": 242894,
+   "hpms_recalled_by_osm_pct": 61.9,
+   "osm_confirmed_by_hpms_pct": 33.39,
+   "radius_agreement": {
+    "pairs": 79928,
+    "median_abs_diff_ft": 17.56,
+    "median_abs_diff_pct": 11.51,
+    "within_10pct": 44.82,
+    "within_20pct": 71.96,
+    "median_ratio_b_over_a": 0.9676
+   },
+   "surface_agreement_known_both": {
+    "pairs": 23221,
+    "agree_pct": 93.7
+   }
+  },
+  "seconds": 33.1,
+  "state": "WV",
+  "osm_curves_total": 242894
+ },
+ "osm_baseline": {
+  "state": "WV",
+  "source": "osm",
+  "extract": "west-virginia-latest.osm.pbf",
+  "extract_bytes": 99501666,
+  "extract_sha256": "0b710ea9315c5c697b0a482e9e09d65fd949d18f834603546dd801b0a04859ec",
+  "extract_last_modified": "Sun, 29 Nov 2026 08:58:30 GMT",
+  "ways": 140253,
+  "way_km": 97207.39368960178,
+  "vertices": 2711386,
+  "vertices_per_km": 27.89,
+  "t_read_s": 35.6,
+  "curves_detected": 252051,
+  "curves_dropped_other_state_or_offshore": 9157,
+  "curves": 242894,
+  "curves_clean": 74365,
+  "records_bytes": 160735232,
+  "t_total_s": 79.7,
+  "t_detect_and_write_s": 44.1
+ },
+ "stages": {
+  "osm": {
+   "seconds": 80.2,
+   "finished": "2026-11-29T11:40:33Z"
+  },
+  "build": {
+   "seconds": 264.1,
+   "finished": "2026-11-29T11:44:57Z"
+  },
+  "validate": {
+   "seconds": 33.2,
+   "finished": "2026-11-29T11:45:31Z"
+  }
+ }
+}

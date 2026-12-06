@@ -1,0 +1,78 @@
+{
+ "state": "SD",
+ "name": "South Dakota",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "SDDOT Local Roads (Non-State Trunk Road Inventory, NSTRI)",
+  "publisher": "South Dakota Department of Transportation, Office of Inventory Management and Research, with the Local Planning Districts",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=ed3b489797754aa0a60ce3896bea4681",
+  "endpoint_url": "https://sdgis.sd.gov/dot/rest/services/TIM/DOT_Local_Roads_viewer/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (polyline)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly, groupByFieldsForStatistics)"
+  },
+  "license": {
+   "stated": true,
+   "text": "The South Dakota Department of Transportation makes no representations or warranties regarding the accuracy of data or maps... The user may utilize and redistribute the data or maps for commercial use. The user will cite the State and/or any Department as the original source of the data, but will clearly denote cases where the original data have been updated, modified, or in any way altered from the original condition.",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/ed3b489797754aa0a60ce3896bea4681?f=json"
+  },
+  "bulk_download": "maxRecordCount 5000 with resultOffset pagination (31 requests). Also on the South Dakota GIS Open Data Portal.",
+  "feature_count": 150584,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Non-state-trunk roads only (state highways are in TIM/DOT_Route_System). LOCAL_SYSTEM counts: 7 City Street 54,756, 6 Township System 38,395, 4 County System 25,899, 3 County Secondary System 14,266, 8 Road District 3,095, 0 Other Administration 6,224, 99 Not Attributed 7,949. Publisher: cooperative inventory with the Local Planning Districts, 'updated daily', collected by GPS."
+  },
+  "vertex_density": {
+   "median_spacing_m": 21,
+   "vertices_per_km": 17.2,
+   "sample_km": 248.4,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100 (probe auto-picked SURFACE_WIDTH as surface field; real surface counts below)"
+  },
+  "surface": {
+   "field": "SURFACE_TYPE",
+   "values": "Coded domain: 8 Bituminous 65,155; 5 Gravel or Crushed Rock 62,160; 1 Primitive (Trail) 8,272; 9 Concrete 7,585; 3 Graded & Drained Earth 3,719; 2 Unimproved 3,665; 4 Brick 21; 0 Not Attributed 7."
+  },
+  "fields": {
+   "name": "ROADNAME",
+   "class": "FUNC_CLASS; LOCAL_SYSTEM (owner system); DATA_CLASS",
+   "speed_limit": null,
+   "oneway": "ONE_WAY_TWO_WAY",
+   "other": "SURFACE_WIDTH, TOTAL_LANES, THROUGH_LANES, SHOULDER_TYPE/WIDTH, CURRENT_ADT, RUR_URB_DESIG, COUNTY_CODE, CITY_CODE, FEDAID_ELIG"
+  },
+  "updated": "Publisher says 'updated daily'; item modified 1777919114000 (2026-05-04); no service lastEditDate."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry, surface on 100% of local miles in SD) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "HPMS SD carries surface_type on 100% of local miles (national.hpms.by_state_2024), so it is a full public-domain surface-bearing fallback; OSM for private roads."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "All services in sdgis.sd.gov/dot/rest/services/TIM (Crashes, Intersections, MileageReferenceMarkers, PavementConditionMetrics, Route_System, Shop_Roads, Structures, TrafficCountLoc, HR49_GisADT, Transportation_Roads); ArcGIS Online search 'SDDOT'. No curve layer."
+ },
+ "recommendation": "Use SDDOT NSTRI local roads (SURFACE_TYPE coded on all but 7 segments, commercial redistribution allowed with citation) plus SDDOT state highways or HPMS for the state trunk system; OSM for private roads.",
+ "extra_sources": [
+  {
+   "name": "SDDOT Route System (state highways and ramps)",
+   "url": "https://sdgis.sd.gov/dot/rest/services/TIM/DOT_Route_System/FeatureServer/0",
+   "http_status": 200,
+   "note": "290 route features (HIGHWAY only); state trunk geometry to pair with the local layer; surface for state highways from HPMS."
+  },
+  {
+   "name": "SDDOT Transportation_Roads MapServer",
+   "url": "https://sdgis.sd.gov/dot/rest/services/TIM/Transportation_Roads/MapServer",
+   "http_status": 200,
+   "note": "Interstates, Highways, Local Roads display layers."
+  },
+  {
+   "name": "SDDOT Pavement Condition Metrics",
+   "url": "https://sdgis.sd.gov/dot/rest/services/TIM/DOT_PavementConditionMetrics",
+   "http_status": null,
+   "note": "Listed, not probed."
+  }
+ ],
+ "notes": "Best licence in this batch (explicit commercial redistribution). Primitive trails (SURFACE_TYPE 1) and 'Not Attributed' systems should be reviewed before routing."
+}
