@@ -99,14 +99,16 @@ jobs:
       IOS: ${{ matrix.ios }}
     steps:
       - uses: actions/checkout@v4
-      - name: Prefer iOS 17.0; try 17.5 when the runner cannot use it
+      - name: Prefer iOS 17.0 on SE and iOS 17.5 on Pro Max
         if: matrix.ios == '17'
+        env:
+          RUNTIME_ORDER: ${{ matrix.id == 'max-ios17' && '17.5 17.0' || '17.0 17.5' }}
         run: |
           set -o pipefail
           mkdir -p build
           {
             xcodebuild -version
-            for version in 17.0 17.5; do
+            for version in $RUNTIME_ORDER; do
               echo "Trying iOS $version"
               if xcodebuild -downloadPlatform iOS -buildVersion "$version" &&
                  python3 tools/ci/pick_sim.py --device "$DEVICE" --ios "$version" --boot; then
