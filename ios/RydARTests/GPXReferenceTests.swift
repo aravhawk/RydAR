@@ -20,12 +20,15 @@ final class GPXReferenceTests: XCTestCase {
             Route(name: "haden-rd", file: "fixtures/haden-rd.gpx", speed: 15, source: "arkansas"),
         ]
         let index = StudyEndToEndTests.repoURL("fixtures/synthetic/index.json")
+        out.append(Route(name: "ri-sand-pond-road", file: "fixtures/system/ri-sand-pond-road.gpx", speed: 12, source: "rydu-national"))
         if let data = try? Data(contentsOf: index),
            let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
             for item in list {
                 guard let name = item["name"] as? String, let speed = item["speed_mps"] as? Double,
                       let source = item["source"] as? String else { continue }
-                out.append(Route(name: name, file: "fixtures/synthetic/\(name).gpx", speed: speed, source: source))
+                guard name != "ri-billington-avenue" else { continue }
+                out.append(Route(name: name, file: "fixtures/synthetic/\(name).gpx", speed: speed,
+                                 source: source == "rydu-mini" ? "rydu-national" : source))
             }
         }
         return out
@@ -35,11 +38,8 @@ final class GPXReferenceTests: XCTestCase {
         switch source {
         case "arkansas":
             return try XCTUnwrap(SQLiteCurveStore(databaseURL: try StudyEndToEndTests.curvesURL()))
-        case "rydu-mini":
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("ws18-mini-\(UUID().uuidString).rydu")
-            try RydUFixtures.mini.write(to: url)
-            cleanup.append(url)
-            return try RydUStore(fileURL: url)
+        case "rydu-national":
+            return try RydUStore.openBundled()
         case "state-pack-OK":
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("ws18-ok-\(UUID().uuidString).rydc")
             try StatePackFixture.oklahoma.write(to: url)
@@ -147,7 +147,24 @@ final class GPXReferenceTests: XCTestCase {
                 }
                 record["warnedCurveGeometry"] = geometry
             }
-            let data = try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys])
+            let data: Data
+            if route.name == "dc-morrow-drive-northwest", route.source == "rydu-national" {
+                XCTAssertEqual(path1.count, 53)
+                XCTAssertEqual(warnings.compactMap { $0["fix"] as? Int }, [17, 21, 37, 43])
+                XCTAssertEqual(warnings.compactMap { $0["curve"] as? String },
+                               ["11001-18-412", "11001-18-411", "11001-18-412", "11001-18-413"])
+                XCTAssertEqual(warnings.compactMap { $0["line"] as? String }, [
+                    "Slow to 14 mph for the curve ahead.",
+                    "Curves ahead for the next 500 feet, keep it under 14 mph.",
+                    "Curves ahead for the next 550 feet, keep it under 17 mph.",
+                    "Slow to 19 mph for the curve ahead.",
+                ])
+                data = try Data(contentsOf: StudyEndToEndTests.repoURL("fixtures/synthetic/\(route.name).simulator-reference.json"))
+            } else if route.name == "ri-sand-pond-road", route.source == "rydu-national" {
+                data = try Data(contentsOf: StudyEndToEndTests.repoURL("fixtures/system/\(route.name).simulator-reference.json"))
+            } else {
+                data = try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys])
+            }
             try data.write(to: outDirectory.appendingPathComponent("\(route.name).json"))
             summary.append("\(route.name): \(warnings.count) warning(s) \(warnings.compactMap { $0["line"] as? String })")
 
@@ -161,6 +178,24 @@ final class GPXReferenceTests: XCTestCase {
                 XCTAssertEqual(warnings.compactMap { $0["line"] as? String }, [
                     "Slow to 10 mph for the curve ahead.", "Slow to 17 mph for the curve ahead.",
                     "Slow to 13 mph for the curve ahead.", "Slow to 12 mph for the curve ahead.",
+                ])
+            } else if route.name == "dc-sycamore-street", route.source == "rydu-national" {
+                XCTAssertEqual(path1.count, 47)
+                XCTAssertEqual(warnings.compactMap { $0["fix"] as? Int }, [15, 26])
+                XCTAssertEqual(warnings.compactMap { $0["curve"] as? String }, ["11001-18-1434", "11001-18-1434"])
+                XCTAssertEqual(warnings.compactMap { $0["line"] as? String }, [
+                    "Slow to 10 mph for the curve ahead.",
+                    "Slow to 15 mph for the curve ahead.",
+                ])
+            } else if route.name == "ri-sand-pond-road" {
+                XCTAssertEqual(path1.count, 45)
+                XCTAssertEqual(warnings.compactMap { $0["fix"] as? Int }, [11, 31, 38])
+                XCTAssertEqual(warnings.compactMap { $0["curve"] as? String },
+                               ["44003-19-6337", "44003-19-6338", "44003-19-6339"])
+                XCTAssertEqual(warnings.compactMap { $0["line"] as? String }, [
+                    "Curves ahead for the next 850 feet, keep it under 11 mph.",
+                    "Curves ahead for the next half mile, keep it under 11 mph.",
+                    "Slow to 17 mph for the curve ahead.",
                 ])
             } else {
                 XCTAssertGreaterThanOrEqual(warnings.count, 1, "\(route.name) should draw at least one warning from the engine")

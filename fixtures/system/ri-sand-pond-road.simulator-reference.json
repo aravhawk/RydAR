@@ -1,0 +1,11 @@
+{
+  "route": "ri-sand-pond-road",
+  "source": "rydu-national-hosted-playback",
+  "run": 47686687539,
+  "job": 146203680846,
+  "speed_mps": 12,
+  "warnings": [
+    {"fix": 18, "t": 39.247, "line": "Curves ahead for the next quarter mile, keep it under 14 mph.", "curve": "44003-19-6338", "distanceM": 182.4, "lat": 41.74548, "lon": -71.42535, "mph": 26.8},
+    {"fix": 44, "t": 65.362, "line": "Slow to 17 mph for the curve ahead.", "curve": "44003-19-6338", "distanceM": 0.8, "lat": 41.74370, "lon": -71.42429, "mph": 26.8}
+  ]
+}

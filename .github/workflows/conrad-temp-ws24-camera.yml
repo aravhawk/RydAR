@@ -28,6 +28,7 @@ jobs:
           SIM_UDID: ${{ steps.sim.outputs.udid }}
         run: |
           set -euo pipefail
+          bash tools/ci/fetch_us_rydu.sh
           xcodebuild test -project ios/RydAR.xcodeproj -scheme DashCameraMemory \
             -configuration Release -destination "id=$SIM_UDID" -parallel-testing-enabled NO \
             -only-testing:RydARTests/DashCameraMemoryTests/testRoadSurfaceV2MemoryAtFiveHz \

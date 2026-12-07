@@ -9,7 +9,7 @@ and collect the JSON lines the debug build posts for every fix and every spoken 
 
 Endpoints (GET unless noted; every answer is JSON):
   /ping
-  /location/start?route=NAME&speed=10&interval=1    plays fixtures/NAME.gpx or build/ws18/gpx/NAME.gpx (or an absolute GPX path)
+  /location/start?route=NAME&speed=10&interval=1    plays a named GPX fixture, generated route, or absolute GPX path
   /location/set?lat=..&lon=..   /location/clear
   /privacy?action=grant|revoke|reset&service=location&bundle=org.rydar.app
   /preferences/units            reads only the simulator app's persisted display-units preference
@@ -38,7 +38,7 @@ from urllib.parse import parse_qs, urlparse
 ROOT = Path(__file__).resolve().parents[2]
 UDID = os.environ.get("SIM_UDID", "booted")
 OUT = Path(os.environ.get("OUT_DIR", ROOT / "build" / "ws18")).resolve()
-GPX_DIRS = [ROOT / "fixtures", OUT / "gpx", ROOT / "fixtures" / "synthetic"]
+GPX_DIRS = [ROOT / "fixtures", OUT / "gpx", ROOT / "fixtures" / "synthetic", ROOT / "fixtures" / "system"]
 STATE = {"player": None, "events": None, "lock": threading.Lock(), "started": time.time()}
 SAFE = re.compile(r"^[A-Za-z0-9._/-]+$")
 SERVICES = {"location", "camera", "microphone", "photos", "all", "location-always"}

@@ -75,6 +75,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p build
+          bash tools/ci/fetch_us_rydu.sh
           xcodebuild test \
             -project ios/RydAR.xcodeproj \
             -scheme RydAR \
@@ -220,6 +221,22 @@ jobs:
             --extra "${{ steps.sim.outputs.desc }}" --out build/ui-${{ matrix.id }}.json || true
           [ -d build/ws18/screens ] && python3 tools/ci/make_contact_sheet.py build/ws18/screens --out build/ws18/screens/index.html || true
 
+      - name: Report additional drive cues
+        if: always() && matrix.id == 'drives'
+        run: |
+          {
+            printf '### Additional hosted drive cues\n\n'
+            shopt -s nullglob
+            reports=(build/ws18/observed/*-additional-cues.json)
+            if [ "${#reports[@]}" -eq 0 ]; then
+              printf 'No additional cues recorded.\n'
+            else
+              for report in "${reports[@]}"; do
+                jq -r '.route as $route | .additional[] | "- \($route), cue \(.index) (\(.curve)): \(.line)"' "$report"
+              done
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -260,6 +277,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p build/ws18
+          bash tools/ci/fetch_us_rydu.sh
           xcodebuild archive \
             -project ios/RydAR.xcodeproj -scheme RydAR -configuration Release \
             -destination "generic/platform=iOS" -archivePath build/RydAR.xcarchive \
@@ -342,6 +360,7 @@ jobs:
       - name: The same images through the app's model on the simulator
         run: |
           set -o pipefail
+          bash tools/ci/fetch_us_rydu.sh
           xcodebuild test -project ios/RydAR.xcodeproj -scheme RydAR -destination "id=${{ steps.sim.outputs.udid }}" \
             -only-testing:RydARTests/CoreMLParityTests -resultBundlePath build/coreml.xcresult \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tee build/coreml.log | tail -n 30

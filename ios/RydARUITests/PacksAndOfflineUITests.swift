@@ -1,9 +1,9 @@
 import XCTest
 
 /// State packs from a local https server (tools/ci/serve_statepacks.py, a throwaway root certificate installed in
-/// the simulator) and the whole-US RYDU file (the 40-curve DC and RI test file bundled as us.rydu by the job).
+/// the simulator) and the shipping US RYDU resource.
 final class PacksAndOfflineUITests: RydARUITestCase {
-    static let manifestArguments = ["-rydar.multiStateCoverage", "YES", "-rydar.statePackManifestURL", Env.packServer + "/manifest.json"]
+    static let manifestArguments = ["-rydar.offlineUS", "NO", "-rydar.multiStateCoverage", "YES", "-rydar.statePackManifestURL", Env.packServer + "/manifest.json"]
     private let oklahomaCity = (latitude: 35.4967, longitude: -97.5255)
     private let washington = (latitude: 38.88926, longitude: -76.93846)
 
@@ -52,7 +52,7 @@ final class PacksAndOfflineUITests: RydARUITestCase {
     func testWholeUSFileMakesPacksUnnecessary() throws {
         HostAgent.privacy("grant")
         HostAgent.setLocation(washington.latitude, washington.longitude)
-        launch(extra: ["-rydar.offlineUS", "YES"] + Self.manifestArguments)
+        launch()
 
         waitForStartTrip()
         XCTAssertFalse(el("statePackPrompt").exists, "The whole-US file is bundled, so no state pack should be offered")
@@ -63,13 +63,13 @@ final class PacksAndOfflineUITests: RydARUITestCase {
         snap("offline-us-settings")
     }
 
-    func testWithoutTheFlagWashingtonIsOutsideCoverage() throws {
+    func testOutsideUnitedStatesCannotStartTrip() throws {
         HostAgent.privacy("grant")
-        HostAgent.setLocation(washington.latitude, washington.longitude)
+        HostAgent.setLocation(48.8566, 2.3522)
         launch()
         let start = require("startTrip", timeout: 60)
-        require("tripReadiness", timeout: 60)
-        XCTAssertFalse(start.isEnabled, "Arkansas-only coverage must not start a trip in Washington, DC")
-        snap("arkansas-only-outside")
+        XCTAssertTrue(require("tripReadiness", timeout: 60).label.contains("No warnings will play"))
+        XCTAssertFalse(start.isEnabled, "US coverage must not start a trip in Paris")
+        snap("outside-us-coverage")
     }
 }

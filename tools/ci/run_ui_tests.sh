@@ -3,6 +3,7 @@
 #   run_ui_tests.sh <simulator udid> <name> [extra xcodebuild arguments, e.g. -only-testing:...]
 # Environment: TAG (screenshot folder), STUDY=1 for a -DSTUDY_ENABLED build. Writes build/<name>.log and build/<name>.xcresult.
 set -uo pipefail
+bash tools/ci/fetch_us_rydu.sh || exit $?
 UDID="${1:?simulator udid}"
 NAME="${2:?result name}"
 shift 2

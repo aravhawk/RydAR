@@ -7,14 +7,15 @@ final class ArkansasCoverageTests: XCTestCase {
 
     override func setUpWithError() throws {
         coverage = try XCTUnwrap(ArkansasCoverage.bundled, "ArkansasCounties.json ships in the app")
-        // These tests pin the Arkansas-only wording, which is what the multi-state flag turns off.
-        let previous = UserDefaults.standard.object(forKey: MultiStateFlag.defaultsKey)
-        UserDefaults.standard.set(false, forKey: MultiStateFlag.defaultsKey)
-        addTeardownBlock {
-            if let previous {
-                UserDefaults.standard.set(previous, forKey: MultiStateFlag.defaultsKey)
-            } else {
-                UserDefaults.standard.removeObject(forKey: MultiStateFlag.defaultsKey)
+        for key in [MultiStateFlag.defaultsKey, OfflineUSFlag.defaultsKey] {
+            let previous = UserDefaults.standard.object(forKey: key)
+            UserDefaults.standard.set(false, forKey: key)
+            addTeardownBlock {
+                if let previous {
+                    UserDefaults.standard.set(previous, forKey: key)
+                } else {
+                    UserDefaults.standard.removeObject(forKey: key)
+                }
             }
         }
     }
@@ -52,6 +53,19 @@ final class ArkansasCoverageTests: XCTestCase {
     func testNonFinitePositionsAreNotCovered() {
         XCTAssertFalse(coverage.covers(latitude: .nan, longitude: -92.29))
         XCTAssertFalse(coverage.covers(latitude: 34.74, longitude: .infinity, marginMeters: 5_000))
+    }
+
+    func testDisjointRingBoundsKeepExactContainmentAndEdgeMargins() throws {
+        let region = try XCTUnwrap(CoverageRegion.from(flatRings: [
+            [-94, 34, -93, 34, -94, 35],
+            [-92, 34, -91, 34, -91, 35, -92, 35],
+        ]))
+        XCTAssertTrue(region.covers(latitude: 34.2, longitude: -93.8))
+        XCTAssertTrue(region.covers(latitude: 34.2, longitude: -91.8))
+        XCTAssertFalse(region.covers(latitude: 34.8, longitude: -93.2))
+        XCTAssertFalse(region.covers(latitude: 34.2, longitude: -92.5, marginMeters: 1_000))
+        XCTAssertFalse(region.covers(latitude: 34.2, longitude: -92.005))
+        XCTAssertTrue(region.covers(latitude: 34.2, longitude: -92.005, marginMeters: 1_000))
     }
 
     func testReadinessNeedsLocationThenPreciseThenArkansas() {
