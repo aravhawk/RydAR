@@ -1,5 +1,11 @@
 # App Store review checklist
 
+## Build 7 submission taps
+
+1. Verify the go verdict and exact archive SHA on [RydAR#41](https://github.com/aravhawk/RydAR/pull/41), then follow the [release runbook](release-runbook-v2.md#3-sign-and-submit-arav-only) to fetch the verified offline bundle and archive **2.0.0 / 7**. Do not select build 6.
+2. Regenerate [all eight screenshots](app-store-screenshots/README.md) on the nationwide build. Use the hosted screens tour as a starting point and get a native review of the Spanish strings and images.
+3. In App Store Connect, select build 7, paste the [listing and review notes](release-copy-v2.md), confirm privacy answers and review contact, and attach the locale screenshots. Do not submit until the release owner has verified the live privacy policy and cleared the open release gates.
+
 Maps each guideline the issue #17 audit found relevant (source: Apple's App Review Guidelines, last updated October 16, 2026, which has no dedicated distracted-driving rule) to the code, test, and copy that satisfy it. "Unverified" marks what only a lawyer, Apple, or a device can confirm.
 
 | Guideline | What it asks | What RydAR does | Code | Test | Copy |

@@ -2,7 +2,13 @@
 
 ## Go/no-go conditions
 
-**Verdict at `d7a0daa`: national replay and the standard hosted iOS gates pass for Arkansas-only v2.0.0.** Promoted archive pin: `878bf71da172849fc97623bb4786360783657ad9`. The dedicated SE study/screens retry and two-hour soak are pending; the remaining device-only checks below are not proven by CI.
+**Do not archive until the exact nationwide 2.0.0 build 7 head has a go verdict in [RydAR#41](https://github.com/aravhawk/RydAR/pull/41).** The promoted product tree is `c466bcc26e957e615515d375282e21b9c304c41e`, from integration `91a26d3`; the PR pins the full archive SHA, run IDs and outcomes. Build 6 is not for submission.
+
+The release candidate requires exact-head standard simulator, readiness (both iOS 17 setup smokes must pass, unlike the integration exception), installed v1 upgrade, unsigned archive/launch/memory, national SQLite/RYDU parity and Arkansas zero drift against the approved build 7 baseline. Earlier exact iOS 17.0 hosting failures include simulator bootstrap, XCTest connection and accessibility errors; a 17.5 pass does not prove 17.0. Unsigned simulator archive size is not the App Store download size. Record the capped full-US simulator soak and real footprint sampling separately from any on-device results; there is no real-phone memory proof.
+
+Sycamore's occasional extra hosted cue is allowed only if all reference cues still appear verbatim in order. Sand Pond's hosted timing reference was pinned after two matching captures; the fixed 45-fix replay still must produce 11/11/17 mph. Morrow retains its independent 53-fix exact replay. The [integration gate record](https://github.com/aravhawk/RydAR/pull/62) explains those inputs. The asset’s license/source checks verify provenance, not legal sufficiency. Regenerate eight store screenshots and obtain native Spanish review.
+
+The table below records the earlier Arkansas-only validation baseline at `d7a0daa`; it is not a build 7 gate result.
 
 | Area | What the tests prove | Evidence and reproduction | Status |
 | --- | --- | --- | --- |

@@ -51,11 +51,16 @@ git diff --exit-code "$web_reference^" "$main" -- "${web_paths[@]}"
 git merge-base --is-ancestor "$web_base" "$base"
 git -C "$work" restore --source="$web_reference" --staged --worktree -- "${web_paths[@]}"
 web_patch="$work/.release-web.patch"
-git diff --binary "$web_base" "$base" -- "${web_paths[@]}" > "$web_patch"
+privacy_page=web/public/data-and-privacy.html
+git diff --binary "$web_base" "$base" -- "${web_paths[@]}" ":(exclude)$privacy_page" > "$web_patch"
 if [[ -s $web_patch ]]; then
   git -C "$work" apply --3way --index "$web_patch"
 fi
 rm "$web_patch"
+if ! git diff --quiet "$web_base" "$base" -- "$privacy_page"; then
+  (cd "$work/web" && npm ci && node scripts/build-pages.mjs)
+  git -C "$work" add -- "$privacy_page"
+fi
 git -C "$work" diff --cached --exit-code "$base" -- ios
 git -C "$work" rm -f --ignore-unmatch -- ':(glob).github/workflows/conrad-temp-*.yml' ':(glob).github/workflows/conrad-temp-*.yaml'
 python3 - "$work" <<'PYDOC'

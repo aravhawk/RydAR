@@ -4,7 +4,7 @@ Ship **nationwide and offline** as v2.0.0 build 7. Build 6 was uploaded but is n
 
 ## 1. Verify the candidate (maintainer)
 
-Build 7 supersedes the old build 6 pin. Do not archive until a new exact promotion SHA has been recorded in [PR #41](https://github.com/aravhawk/RydAR/pull/41). Archive only its pinned `conrad/release-v2` head, never moving integration. Before opening Xcode run `bash tools/ci/fetch_us_rydu.sh` to download and verify the licensed resource.
+Build 7 supersedes the old build 6 pin. The frozen product tree comes from promotion commit `c466bcc26e957e615515d375282e21b9c304c41e`; the exact archive SHA (including this handoff) and its gate results are pinned in [RydAR#41](https://github.com/aravhawk/RydAR/pull/41). Archive only that verified `conrad/release-v2` SHA, never moving integration. Before opening Xcode, `bash tools/ci/fetch_us_rydu.sh` downloads and verifies the exact licensed resource, or verifies the existing file without downloading it again.
 
 Do not merge directly into `conrad/release-v2`. The only way to replace it is an explicitly authorized rebuild with `tools/ci/make_release_branch.sh`; if main has diverged, use `--local-only`, reconcile with main and reverify before a lease-push. Do not rebuild this pinned v2.0.0 release from moving integration; post-release work goes only into `conrad/integration` for v2.0.1. Do not reopen a closed or merged release PR.
 
@@ -48,19 +48,22 @@ Leave the in-app address unchanged. Arav provisions and monitors the mailbox, th
 
 Use the [paste-ready store fields and review notes](release-copy-v2.md). Keep the current app name and subtitle unless separately approved. Use `https://rydar.org/` for Support URL and `https://rydar.org/data-and-privacy` for Privacy Policy URL. Select manual release in App Store Connect if release should wait for approval.
 
-Use [English and Spanish simulator screenshots](app-store-screenshots/README.md). Do not stretch screenshots into another device size or use simulator images to claim audible or physical behavior. See the screenshot handoff for device sizes and capture evidence.
+Regenerate all eight [English and Spanish store screenshots](app-store-screenshots/README.md) on the nationwide build. Use the exact-head hosted screenshots tour as source material, confirm the required App Store device sizes, and check that the current copy and default high contrast are represented. The Spanish strings still need a native reviewer. Do not stretch screenshots or use simulator images to claim audible or physical behavior.
 
 ## 3. Sign and submit (Arav only)
 
 1. On the Mac, use a clean checkout. Run:
 
    ```sh
-   git fetch
-   git checkout conrad/release-v2
-   git rev-parse HEAD
+   set -e
+   git fetch origin conrad/release-v2
+   ARCHIVE_SHA='<exact-build-7-sha-from-rydar-pr-41>'
+   test "$(git rev-parse FETCH_HEAD)" = "$ARCHIVE_SHA"
+   git switch --detach "$ARCHIVE_SHA"
+   bash tools/ci/fetch_us_rydu.sh
    ```
 
-   The last command must print the new build 7 SHA pinned in PR #41. Stop if it differs or if only build 6 is pinned. Run `bash tools/ci/fetch_us_rydu.sh` before Xcode. After archiving, verify `us.rydu` ships in the app and the archive says 2.0.0 / 7.
+   Stop if the SHA differs, the asset check fails, or the PR has no exact-head go verdict. After archiving, verify the archive says **2.0.0 / 7** for both the app and extension. In the archive, verify `Products/Applications/RydAR.app/us.rydu` is 197,717,693 bytes with SHA-256 `d928ca8ed16a751e18a4a6f7cdfe90dc16f2cc056193f9dc2e87ed0dab2af617`.
 2. Run `touch ~/rydar-swarm-PAUSE` before archiving. Open `ios/RydAR.xcodeproj`, choose **RydAR** and **Any iOS Device (arm64)**, check signing for the app and Live Activity, and verify build 7 is available. Choose **Product → Archive**. Remove the pause file with `rm ~/rydar-swarm-PAUSE` after archiving. In Organizer, confirm the archive's version/build and select **Validate App**. Resolve any errors before continuing.
 3. In Organizer select **Distribute App → App Store Connect → Upload**. Keep the expected build number rather than letting Xcode silently change it. Wait for App Store Connect processing; optionally invite an internal TestFlight tester for a smoke test.
 4. In **App Store Connect → Apps → RydAR → iOS**, create or open the **2.0.0** version. Select the processed build in **Build** and save. If prompted about export compliance, review the answer above.
@@ -78,7 +81,7 @@ Budget **15–25 minutes hands-on** for these taps, plus unmeasured archive, pro
    node tools/check-launch-state.mjs
    python3 tools/ci/check_release_privacy.py
    uv run --with markdown-it-py python tools/ci/check_doc_links.py
-   git diff --exit-code 2d4e030 HEAD -- ios
+   git diff --exit-code 91a26d301617de5df2746dfefeb28c79534f3009 HEAD -- ios
    gitleaks git --redact --no-banner --log-opts='origin/main..HEAD' .
    ```
 

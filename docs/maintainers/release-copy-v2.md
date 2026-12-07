@@ -1,5 +1,7 @@
 # App Store Connect copy: RydAR 2.0.0 (build 7)
 
+Use only with the nationwide build 7 archive pinned in [RydAR#41](https://github.com/aravhawk/RydAR/pull/41). Regenerate all eight store screenshots on that build; the hosted screens tour can seed them. Have a native Spanish reviewer approve the Spanish strings and screenshots before submission.
+
 These fields are for the nationwide build: the licensed US road file (50 states and DC, offline; Arkansas through its original bundled store) with the offline US setting on by default. No account is required. The privacy label answers are unchanged. If coverage or report delivery changes, update the copy and review notes before pasting.
 
 TODO before pasting: the bundled-file curve count is stated in `docs/results/national-offline-validation.md` (10,339,070 warnable curves in the licensed app candidate). It is not quoted in the copy below; add it only if the final shipped file's count is confirmed there.
