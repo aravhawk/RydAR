@@ -179,6 +179,14 @@ final class GPXReferenceTests: XCTestCase {
                     "Slow to 10 mph for the curve ahead.", "Slow to 17 mph for the curve ahead.",
                     "Slow to 13 mph for the curve ahead.", "Slow to 12 mph for the curve ahead.",
                 ])
+            } else if route.name == "dc-sycamore-street", route.source == "rydu-national" {
+                XCTAssertEqual(path1.count, 47)
+                XCTAssertEqual(warnings.compactMap { $0["fix"] as? Int }, [15, 26])
+                XCTAssertEqual(warnings.compactMap { $0["curve"] as? String }, ["11001-18-1434", "11001-18-1434"])
+                XCTAssertEqual(warnings.compactMap { $0["line"] as? String }, [
+                    "Slow to 10 mph for the curve ahead.",
+                    "Slow to 15 mph for the curve ahead.",
+                ])
             } else if route.name == "ri-sand-pond-road" {
                 XCTAssertEqual(path1.count, 45)
                 XCTAssertEqual(warnings.compactMap { $0["fix"] as? Int }, [11, 31, 38])

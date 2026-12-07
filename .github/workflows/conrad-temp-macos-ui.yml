@@ -221,6 +221,22 @@ jobs:
             --extra "${{ steps.sim.outputs.desc }}" --out build/ui-${{ matrix.id }}.json || true
           [ -d build/ws18/screens ] && python3 tools/ci/make_contact_sheet.py build/ws18/screens --out build/ws18/screens/index.html || true
 
+      - name: Report additional drive cues
+        if: always() && matrix.id == 'drives'
+        run: |
+          {
+            printf '### Additional hosted drive cues\n\n'
+            shopt -s nullglob
+            reports=(build/ws18/observed/*-additional-cues.json)
+            if [ "${#reports[@]}" -eq 0 ]; then
+              printf 'No additional cues recorded.\n'
+            else
+              for report in "${reports[@]}"; do
+                jq -r '.route as $route | .additional[] | "- \($route), cue \(.index) (\(.curve)): \(.line)"' "$report"
+              done
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
