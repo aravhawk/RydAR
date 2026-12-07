@@ -1,0 +1,72 @@
+{
+ "state": "NH",
+ "name": "New Hampshire",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "NH Public Roads (NH DOT Roads, Roadway Data Inventory)",
+  "publisher": "New Hampshire Department of Transportation, Bureau of Planning & Community Assistance; distributed by NH GRANIT (UNH)",
+  "landing_url": "https://ftp.granit.unh.edu/GRANIT_Data/Vector_Data/Transportation_Networks/d-roads/Roads_DOT.html",
+  "endpoint_url": "https://nhgeodata.unh.edu/hosting/rest/services/Hosted/GV_BaseLayers/FeatureServer/18",
+  "format": "ArcGIS FeatureServer layer (query enabled); also statewide shapefile zip",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly, groupByFieldsForStatistics (arcgis_probe.py); HEAD on the zip"
+  },
+  "license": {
+   "stated": true,
+   "text": "Access_Constraints: \"This data set is the property of the State of New Hampshire and is available for public use under the State's Right-to-Know laws.\" Use_Constraints: \"This data set is under continual review and is not guaranteed to be free of errors or omissions.\"",
+   "source_url": "https://ftp.granit.unh.edu/GRANIT_Data/Vector_Data/Transportation_Networks/d-roads/Roads_DOT.html"
+  },
+  "bulk_download": "Statewide shapefile https://ftp.granit.unh.edu/GRANIT_Data/Vector_Data/Transportation_Networks/d-roads/Roads_DOT.zip (HEAD 200, content-length 34,450,949 bytes). Service: maxRecordCount 2000 with resultOffset pagination; 112,827 features, about 57 requests.",
+  "feature_count": 112827,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Publisher abstract: 'Statewide dataset containing the location of state, local and selected private roads'. legis_class by sect_length miles: V (town roads) 11,843.2 mi, I 2,346.2, II 2,198.4, VI (unmaintained public) 1,543.6, IV 301.2, VII 143.3, III 49.3, 0 (private) 4,223.5; jurisdiction TOWN 13,693.9 mi."
+  },
+  "vertex_density": {
+   "median_spacing_m": 9.4,
+   "vertices_per_km": 70.5,
+   "sample_km": 40.4,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "surf_type",
+   "values": "Two values, no nulls: Paved 84,584 features / 14,864.6 mi, Unpaved 28,243 / 7,784.1 mi. On Class V town roads: Paved 8,687.4 mi, Unpaved 3,155.7 mi."
+  },
+  "fields": {
+   "name": "street",
+   "class": "legis_class (NH RSA 229:5 class I-VII, 0 private), funct_system / funct_system_descr",
+   "speed_limit": null,
+   "oneway": "direction_way",
+   "other": "route_id/mp_start/mp_end (LRS), roadway_width, num_lanes, lane_width, shoulder types/widths, aadt, jurisdiction, winter_maint, plow_level, town_name, county_name"
+  },
+  "updated": "Metadata: 'NHDOT road network as of July 7, 2026', quarterly snapshot; build_date 1783369550000 on all features."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy of the same NHDOT network; OSM fills private and new roads."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "NHDOT GIS Data Catalog page (dot.nh.gov), GRANIT d-roads directory and nhgeodata.unh.edu GV_BaseLayers, ArcGIS Online search for NHDOT curve items; only an academic 'National Horizontal Curve Inventory - New Hampshire' (aichengbo.com, not a DOT publication) turned up. HPMS curves_a..f only on sample sections."
+ },
+ "recommendation": "Use NH DOT Roads (all public roads, surf_type Paved/Unpaved on every segment) as primary; HPMS/OSM only for gap fill.",
+ "extra_sources": [
+  {
+   "name": "NH DOT Roads statewide shapefile (GRANIT)",
+   "url": "https://ftp.granit.unh.edu/GRANIT_Data/Vector_Data/Transportation_Networks/d-roads/Roads_DOT.zip",
+   "http_status": 200,
+   "note": "34,450,949 bytes; same dataset as the service."
+  },
+  {
+   "name": "Roadway Data Inventory User Guide (attribute dictionary)",
+   "url": "https://ftp.granit.unh.edu/GRANIT_Data/Vector_Data/Transportation_Networks/d-roads/2018RDIUserGuide_Oct30.pdf",
+   "http_status": null,
+   "note": "Listed in the directory; not fetched."
+  }
+ ],
+ "notes": "Class VI roads are public but not maintained (often impassable); Class 0 are private. sect_length is in miles. Total 22,648.7 mi including 4,223.5 mi private."
+}

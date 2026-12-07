@@ -1,0 +1,73 @@
+{
+ "state": "CA",
+ "name": "California",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "Caltrans All Roads LRS network (California ARNOLD)",
+  "publisher": "California Department of Transportation (Caltrans), DRISI Office of Data Services and Technology, LRS Branch",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=2d56e65de89c418780056651640291e8",
+  "endpoint_url": "https://caltrans-gis.dot.ca.gov/arcgis/rest/services/CHhighway/All_Roads/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (query enabled), native SR EPSG:3310",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly, arcgis_probe.py"
+  },
+  "license": {
+   "stated": true,
+   "text": "\"This dataset is made available to the public solely for informational purposes. ... Information is provided on an \\\"as is\\\" and an \\\"as available\\\" basis. ... This work is licensed under a Creative Commons Attribution 4.0 International License.\"",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/2d56e65de89c418780056651640291e8?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 723,692 features (about 362 requests). Also listed in the Caltrans GIS Data Library (Hub) with download options.",
+  "feature_count": 723692,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Item description: 'The Federal Highway Administration (FHWA) requires all state DOT's to develop and submit a Linear Referencing System (LRS) network for all public roads ... To meet the ARNOLD requirement, DRISI has developed a representation of all roads in California using a combination of the Census Bureau’s TIGER files and previously developed line work representing the State Highway System.' 723,692 segments; RouteIds such as 'STREET-UNNAMED_179487_P' show local streets are included."
+  },
+  "vertex_density": {
+   "median_spacing_m": 19.4,
+   "vertices_per_km": 32.3,
+   "sample_km": 130.4,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": null,
+  "fields": {
+   "name": "RouteId (encodes street name, e.g. 'STREET-UNNAMED_179487_P')",
+   "class": null,
+   "speed_limit": null,
+   "oneway": null,
+   "other": "LRSFromDate/LRSToDate; functional class via CRS_Functional_Classification (https://caltrans-gis.dot.ca.gov/arcgis/rest/services/CHhighway/CRS_Functional_Classification/FeatureServer)"
+  },
+  "updated": "Item modified 2026-08-11; layer exposes no lastEditDate"
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy of the same Caltrans ARNOLD; HPMS 2024 codes surface on 16.1 of 114,094 CA local miles (0.0%), so OSM surface tags are the only local surface source."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "Caltrans CHhighway REST folder (All_Roads, CRS_Functional_Classification, SHN_Postmiles, SHN_Odometer, HOV, Truck_Network, ...) and ArcGIS Online search 'Caltrans curve/curvature/superelevation': no curve layer published. HPMS curves_a..f cover 19,158 CA miles (sample panel only)."
+ },
+ "recommendation": "Caltrans All Roads LRS (CC BY 4.0) is an authoritative all-public-roads geometry but carries no surface and is TIGER-derived, so keep OSM as the primary geometry and surface source in California and use All Roads/CRS only to confirm public-road status and functional class.",
+ "extra_sources": [
+  {
+   "name": "Caltrans CRS Functional Classification",
+   "url": "https://caltrans-gis.dot.ca.gov/arcgis/rest/services/CHhighway/CRS_Functional_Classification/FeatureServer",
+   "http_status": 200,
+   "note": "Listed in the CHhighway folder (200); functional class of public roads, no surface."
+  },
+  {
+   "name": "Riverside County Centerlines",
+   "url": "https://gis.countyofriverside.us/arcgis_mapping/rest/services/OpenData/General/MapServer/70",
+   "http_status": null,
+   "note": "County-level only; California has no statewide public NG911 centerline. Not checked."
+  }
+ ],
+ "notes": "No statewide authoritative surface attribute exists for California local roads; geometry is TIGER-based (32 vertices/km), coarser than OSM in most urban areas. Native SR EPSG:3310 (California Albers); request outSR=4326."
+}

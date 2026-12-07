@@ -1,0 +1,79 @@
+{
+ "state": "AL",
+ "name": "Alabama",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "ALDOT EGIS Inventory Routes (all-roads LRS)",
+  "publisher": "Alabama Department of Transportation (ALDOT), Enterprise GIS (EGIS)",
+  "landing_url": "https://aldotgis.dot.state.al.us/pubgis2/rest/services/Roads",
+  "endpoint_url": "https://aldotgis.dot.state.al.us/pubgis2/rest/services/Roads/EGISRoutes_WGS84/FeatureServer/3",
+  "format": "ArcGIS FeatureServer layer (query enabled), native SR EPSG:26916",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly, arcgis_probe.py"
+  },
+  "license": {
+   "stated": false,
+   "text": "No license stated. The layer has an empty description and empty copyrightText, and the Roads folder exposes no metadata or terms; ALDOT's maps page (https://www.dot.state.al.us/maps.html) states no data license.",
+   "source_url": "https://aldotgis.dot.state.al.us/pubgis2/rest/services/Roads/EGISRoutes_WGS84/FeatureServer/3?f=json"
+  },
+  "bulk_download": "maxRecordCount 1000 with resultOffset pagination; 156,694 Inventory route features (about 157 requests). Sibling layers 0 Interstate, 1 State Routes, 2 Ramps, 4 New Construction complete the LRS network. No file download found.",
+  "feature_count": 156694,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "ALDOT HSIP 2023 report: 'ALDOT's Enterprise GIS (EGIS) is comprised of a Linear Referencing System for all the roads in the state of Alabama'; FHWA NG911 peer exchange (2022): 'ALDOT maintains the authoritative LRS line work for the State of Alabama'. RouteType domain IN/AL/RP/IV/NC; layer 3 holds 156,694 'IV' (inventory = county/city/local) routes keyed by county FIPS (RouteID e.g. IV0014800083). The companion Street Names event layer (MilepostRoutes/MapServer/1, 167,100 events with FullName and MAFTigerCode) names them."
+  },
+  "vertex_density": {
+   "median_spacing_m": 14.5,
+   "vertices_per_km": 62.6,
+   "sample_km": 708.8,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": null,
+  "fields": {
+   "name": null,
+   "class": "RouteType (IN Interstate, AL State, RP Ramp, IV Inventory, NC New Construction)",
+   "speed_limit": null,
+   "oneway": "RouteDirection (LRS direction)",
+   "other": "RouteID, RouteNumber, CountyFIPSCode, FromDate/ToDate (temporal LRS); names via event layer https://aldotgis.dot.state.al.us/pubgis2/rest/services/Roads/MilepostRoutes/MapServer/1 (FullName, MAFTigerCode, RouteID, FromMeasure/ToMeasure)"
+  },
+  "updated": "Service exposes no lastEditDate; records carry FromDate (e.g. 2014-09-01) and last_edited_date per feature."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy of the same ALDOT LRS; HPMS 2024 codes surface_type on only 8.4 of 67,133 AL local miles (0.0%), so OSM surface tags remain the only local surface source."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "ALDOT pubgis2 REST folders Roads, TSI_Services, EGISATDServices, ATD_Services, Basemaps, Utilities, Annotation: no curve/geometrics layer. A research Horizontal Curve Inventory for Alabama exists from the UMass AI Lab (https://aichengbo.com/2019/05/horizontal-curve-inventory-alabama/, HTTP 200) built from ALDOT routes, but it is not a DOT publication and no download endpoint was verified. HPMS curves_a..f cover 2,539 AL miles (sample panel only)."
+ },
+ "recommendation": "Use ALDOT EGIS Inventory Routes (with Interstate/State/Ramp layers) as the authoritative all-roads geometry and take surface from OSM tags (HPMS has none on locals), so surface on Alabama local roads remains a gap.",
+ "extra_sources": [
+  {
+   "name": "ALDOT MilepointLRSService Centerline",
+   "url": "https://aldotgis.dot.state.al.us/pubgis2/rest/services/Roads/MilepointLRSService/MapServer/0",
+   "http_status": 200,
+   "note": "150,927 LRS centerline segments, fields CenterlineId only."
+  },
+  {
+   "name": "ALDOT Street Names events",
+   "url": "https://aldotgis.dot.state.al.us/pubgis2/rest/services/Roads/MilepostRoutes/MapServer/1",
+   "http_status": 200,
+   "note": "167,100 name events on RouteID with FromMeasure/ToMeasure; join to Inventory Routes for names."
+  },
+  {
+   "name": "Huntsville-Madison County E-911 Road Centerlines",
+   "url": "https://maps.huntsvilleal.gov/server/rest/services/Transportation/HuntsvilleMadisonCountyE911CenterRoadCenterlines/MapServer/0",
+   "http_status": null,
+   "note": "County-level only, not checked further."
+  }
+ ],
+ "notes": "No statewide NG911 centerline or surface event layer is published on ALDOT's public REST server; ALDOT's internal EGIS holds road inventory attributes but none are exposed publicly. Native SR is EPSG:26916 (UTM 16N); request outSR=4326."
+}

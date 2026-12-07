@@ -1,0 +1,428 @@
+{
+ "state": "TX",
+ "build": {
+  "state": "TX",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_hpms_tags": {
+    "unknown_before": 2105599,
+    "filled": 70407
+   },
+   "surface_from_osm_tags": {
+    "unknown_before": 1912378,
+    "filled": 272476
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 1639902,
+    "filled": 0
+   },
+   "surface_by_class": {
+    "paved_by_class": 40448
+   }
+  },
+  "primary_features": 1188808,
+  "primary_duplicates_dropped": 19,
+  "primary_km": 531398.7,
+  "surface_pct_km_primary": {
+   "paved": 7.08,
+   "unpaved": 0.01,
+   "unknown": 92.91
+  },
+  "hpms_local_share": 0.666,
+  "osm_features": 1436284,
+  "tiger_county_vintage_exceptions": {},
+  "tiger_features": 1372587,
+  "conflation": [
+   {
+    "layer": "hpms",
+    "km_in": 531398.7,
+    "km_dense": 40115.2,
+    "km_kept": 489736.34,
+    "km_covered": 42861.72,
+    "km_slivers_dropped": 2179.8,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "osm",
+    "km_in": 932705.6,
+    "km_dense": 58132.7,
+    "km_kept": 404724.26,
+    "km_covered": 523233.52,
+    "km_slivers_dropped": 5115.219999999999,
+    "union_covers_pct": 99.49
+   },
+   {
+    "layer": "tiger",
+    "km_in": 1122104.9,
+    "km_dense": 79555.8,
+    "km_kept": 279408.65,
+    "km_covered": 835448.51,
+    "km_slivers_dropped": 7025.860000000001,
+    "union_covers_pct": 99.35
+   }
+  ],
+  "layer_order": {
+   "vertices_per_km": {
+    "osm": 17.13,
+    "hpms": 19.0
+   },
+   "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+  },
+  "surface_pct_km_final": {
+   "paved": 16.77,
+   "unpaved": 19.68,
+   "unknown": 63.55
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://data.transportation.gov/resource/42um-tgh5.json",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [
+   {
+    "name": "TxDOT Roadway Inventory",
+    "url": "https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/TxDOT_Roadway_Inventory/FeatureServer/0",
+    "license_class": "restricted",
+    "reason": "TxDOT: no commercial use, no distribution to third parties without permission"
+   }
+  ],
+  "redistribution": "allowed",
+  "extract_last_modified": "Mon, 30 Nov 2026 05:39:05 GMT",
+  "extract_sha256": "39892ffd7b2fb78ffa146521121a70d1330ccb587fd295abde1bc4c065be14be",
+  "download_s": 2259.4,
+  "ways": 2398718,
+  "way_km": 1173869.2645493236,
+  "vertices": 23509075,
+  "vertices_per_km": 20.03,
+  "t_read_s": 2265.9,
+  "curves_detected": 1400265,
+  "curves_dropped_other_state_or_offshore": 5302,
+  "curves": 1394963,
+  "curves_clean": 516197,
+  "records_bytes": 900956160,
+  "t_total_s": 2661.9,
+  "t_detect_and_write_s": 396.0,
+  "curves_by_source": {
+   "hpms": {
+    "curves": 323079,
+    "warnable": 210710
+   },
+   "osm": {
+    "curves": 608124,
+    "warnable": 146849
+   },
+   "tiger": {
+    "curves": 463760,
+    "warnable": 137646
+   }
+  },
+  "curves_warnable": 495205,
+  "peak_rss_mib": 10390.3
+ },
+ "flags": {
+  "warnable": 495205,
+  "warnable_by_source": {
+   "hpms": {
+    "curves": 323079,
+    "warnable": 210710
+   },
+   "osm": {
+    "curves": 608124,
+    "warnable": 146849
+   },
+   "tiger": {
+    "curves": 463760,
+    "warnable": 137646
+   }
+  },
+  "curves": 1394963,
+  "closed_loop": 44220,
+  "sparse_vertices": 827027,
+  "lt50ft": 96174,
+  "ramp_like": 10469,
+  "private_class": 90270,
+  "surface_known_share_pct": 30.06,
+  "single_source_warnable": null
+ },
+ "pack": null,
+ "validation": {
+  "state": "TX",
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 45.94,
+   "surface_known_share_b_pct": 30.06,
+   "app_eligible_both": {
+    "osm_curves": 295483,
+    "union_curves": 495205,
+    "osm_recalled_by_union_pct": 82.67,
+    "union_confirmed_by_osm_pct": 49.2,
+    "radius_agreement": {
+     "pairs": 244283,
+     "median_abs_diff_ft": 0.12,
+     "median_abs_diff_pct": 0.09,
+     "within_10pct": 85.2,
+     "within_20pct": 93.45,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 105406,
+     "agree_pct": 99.89
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 295483,
+    "union_curves": 1394963,
+    "osm_recalled_by_union_pct": 91.45,
+    "union_confirmed_by_osm_pct": 19.41,
+    "radius_agreement": {
+     "pairs": 270230,
+     "median_abs_diff_ft": 0.38,
+     "median_abs_diff_pct": 0.28,
+     "within_10pct": 82.16,
+     "within_20pct": 91.72,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 113830,
+     "agree_pct": 99.89
+    }
+   },
+   "seconds": 159.3
+  },
+  "osm_curves_total": 951095
+ },
+ "single_source": {
+  "state": "TX",
+  "build": {
+   "state": "TX",
+   "primary": "hpms",
+   "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 868737,
+     "filled": 259478
+    },
+    "surface_by_class": {
+     "paved_by_class": 38480
+    },
+    "gap_geometry_decision": "auto: hpms local share 0.666 >= 0.25"
+   },
+   "primary_features": 1188808,
+   "primary_duplicates_dropped": 19,
+   "primary_km": 531398.7,
+   "surface_pct_km_primary": {
+    "paved": 7.08,
+    "unpaved": 0.01,
+    "unknown": 92.91
+   },
+   "osm_km": 932749.7,
+   "hpms_local_share": 0.666,
+   "surface_pct_km_final": {
+    "paved": 31.92,
+    "unpaved": 7.81,
+    "unknown": 60.27
+   },
+   "sources": [
+    {
+     "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+     "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+     "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+     "license_class": "pd",
+     "role": "geometry"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    }
+   ],
+   "withheld_sources": [
+    {
+     "name": "TxDOT Roadway Inventory",
+     "url": "https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/TxDOT_Roadway_Inventory/FeatureServer/0",
+     "license_class": "restricted",
+     "reason": "TxDOT: no commercial use, no distribution to third parties without permission"
+    }
+   ],
+   "redistribution": "allowed",
+   "extract_last_modified": "Sun, 29 Nov 2026 17:21:19 GMT",
+   "extract_sha256": "62d96078558c667e4ae88de729a731fff0c31e78168ac44658d9009758133a29",
+   "download_s": 119.8,
+   "ways": 1188808,
+   "way_km": 531398.6850758225,
+   "vertices": 10098153,
+   "vertices_per_km": 19.0,
+   "t_read_s": 123.1,
+   "curves_detected": 419070,
+   "curves_dropped_other_state_or_offshore": 15,
+   "curves": 419055,
+   "curves_clean": 256254,
+   "records_bytes": 268533760,
+   "t_total_s": 259.2,
+   "t_detect_and_write_s": 136.1
+  },
+  "flags": {
+   "curves": 419055,
+   "closed_loop": 5264,
+   "sparse_vertices": 154584,
+   "lt50ft": 24302,
+   "ramp_like": 1213,
+   "private_class": 1
+  },
+  "pack": null,
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "hpms",
+   "b": "osm",
+   "surface_known_share_a_pct": 25.93,
+   "surface_known_share_b_pct": 45.94,
+   "app_eligible_both": {
+    "hpms_curves": 256254,
+    "osm_curves": 295483,
+    "hpms_recalled_by_osm_pct": 42.89,
+    "osm_confirmed_by_hpms_pct": 37.58,
+    "radius_agreement": {
+     "pairs": 109899,
+     "median_abs_diff_ft": 8.76,
+     "median_abs_diff_pct": 5.94,
+     "within_10pct": 65.06,
+     "within_20pct": 86.03,
+     "median_ratio_b_over_a": 0.9942
+    },
+    "surface_agreement_known_both": {
+     "pairs": 31113,
+     "agree_pct": 99.65
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "hpms_curves": 256254,
+    "osm_curves": 951095,
+    "hpms_recalled_by_osm_pct": 72.1,
+    "osm_confirmed_by_hpms_pct": 19.93,
+    "radius_agreement": {
+     "pairs": 184762,
+     "median_abs_diff_ft": 12.29,
+     "median_abs_diff_pct": 8.46,
+     "within_10pct": 55.18,
+     "within_20pct": 78.42,
+     "median_ratio_b_over_a": 0.9767
+    },
+    "surface_agreement_known_both": {
+     "pairs": 48898,
+     "agree_pct": 99.65
+    }
+   },
+   "seconds": 92.0,
+   "state": "TX",
+   "osm_curves_total": 951095
+  },
+  "osm_baseline": {
+   "state": "TX",
+   "source": "osm",
+   "extract": "texas-latest.osm.pbf",
+   "extract_bytes": 729276845,
+   "extract_sha256": "1f523a6e2f93f13768674d6fd1b5a3a53e3967947a517b47f38f76388f42e3b4",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:04:15 GMT",
+   "ways": 1436274,
+   "way_km": 932749.7053710053,
+   "vertices": 15977942,
+   "vertices_per_km": 17.13,
+   "t_read_s": 49.3,
+   "curves_detected": 956459,
+   "curves_dropped_other_state_or_offshore": 5364,
+   "curves": 951095,
+   "curves_clean": 295483,
+   "records_bytes": 622178304,
+   "t_total_s": 334.4,
+   "t_detect_and_write_s": 285.1
+  },
+  "stages": {
+   "build": {
+    "seconds": 262.0,
+    "finished": "2026-11-29T17:23:41Z"
+   },
+   "osm": {
+    "seconds": 336.4,
+    "finished": "2026-11-29T17:38:17Z"
+   },
+   "validate": {
+    "seconds": 92.7,
+    "finished": "2026-11-29T17:39:50Z"
+   }
+  },
+  "curve_inventory": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "ours",
+   "b": "inventory",
+   "surface_known_share_a_pct": 25.93,
+   "surface_known_share_b_pct": 0.0,
+   "app_eligible_both": {
+    "ours_curves": 256254,
+    "inventory_curves": 72799,
+    "ours_recalled_by_inventory_pct": 1.33,
+    "inventory_confirmed_by_ours_pct": 2.75,
+    "radius_agreement": {
+     "pairs": 3406,
+     "median_abs_diff_ft": 159.76,
+     "median_abs_diff_pct": 63.64,
+     "within_10pct": 4.43,
+     "within_20pct": 9.01,
+     "median_ratio_b_over_a": 0.4136
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   },
+   "seconds": 11.7,
+   "state": "TX",
+   "inventory": "TxDOT Curves_Experimental (estimated degree of curve, on-system only; statistics only, data not kept)",
+   "inventory_url": "https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/Curves_Experimental/FeatureServer/0",
+   "inventory_curves_under_600ft": 74006,
+   "seconds_total": 31.8
+  }
+ },
+ "stages": {
+  "build": {
+   "seconds": 2668.4,
+   "finished": "2026-11-30T05:45:54Z"
+  },
+  "validate": {
+   "seconds": 160.3,
+   "finished": "2026-11-30T05:48:35Z"
+  }
+ }
+}

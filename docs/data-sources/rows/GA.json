@@ -1,0 +1,79 @@
+{
+ "state": "GA",
+ "name": "Georgia",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "GDOT Statewide LRS Network (GDOT_ROUTE_NETWORK) / Road Inventory 2025 geodatabase",
+  "publisher": "Georgia Department of Transportation (GDOT), Office of Transportation Data",
+  "landing_url": "https://www.dot.ga.gov/GDOT/Pages/RoadTrafficData.aspx",
+  "endpoint_url": "https://rnhp.dot.ga.gov/hosting/rest/services/GDOT_ROUTE_NETWORK/MapServer/0",
+  "format": "ArcGIS MapServer layer (query enabled); also zipped FGDB and CSV downloads",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly and groupByFieldsForStatistics, arcgis_probe.py; HEAD on downloads"
+  },
+  "license": {
+   "stated": false,
+   "text": "No license stated. The MapServer layer has empty copyrightText; the Road & Traffic Data download page and the ArcGIS item 'GDOT Road Inventory Geodatabase' (d443abcb825e4702bdccfb5ab098685e, owner Walter_Heisenberg, not a GDOT account) carry no licenseInfo.",
+   "source_url": "https://www.dot.ga.gov/GDOT/Pages/RoadTrafficData.aspx"
+  },
+  "bulk_download": "MapServer maxRecordCount 1000 with resultOffset pagination; 240,775 features (241 requests). File downloads: https://myfiles.dot.ga.gov/OTD/RoadAndTrafficData/Road_Inventory_Geodatabase.zip (HEAD 200, 766,213,083 bytes, Last-Modified 2026-07-14; feature classes GA_2025_Routes, GA_ArnoldRoute_AsUploaded, COUNTY_ID, FACILITY_TYPE, F_SYSTEM, LANE_WIDTH, MEDIAN_TYPE, MEDIAN_WIDTH, NHS, OWNERSHIP, SHOULDER_TYPE, SHOULDER_WIDTH_L/R, THROUGH_LANES, URBAN_ID) and Road_Inventory_Excel.zip (HEAD 200, 24,486,349 bytes, same items as CSV, 207,566 route rows).",
+  "feature_count": 240775,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Layer description 'GDOT Statewide LRS Network'. SYSTEM_CODE: 2 Public Roads 227,726, 1 State Highway Routes 8,011, 4 Federal 2,684, 3 Private 2,352. The geodatabase includes GA_ArnoldRoute_AsUploaded (the HPMS ARNOLD submission); OWNERSHIP events sum to 128,319 miles vs HPMS 2024 GA all_miles 128,234."
+  },
+  "vertex_density": {
+   "median_spacing_m": 22.1,
+   "vertices_per_km": 20.8,
+   "sample_km": 17028.6,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100 (sample dominated by long state routes)"
+  },
+  "surface": null,
+  "fields": {
+   "name": null,
+   "class": "FUNCTION_TYPE (main line, ramp, CD, frontage, alley, private, roundabout ...), SYSTEM_CODE; F_SYSTEM events in the download",
+   "speed_limit": null,
+   "oneway": "DIRECTION / EXTENDED_DIRECTION; FACILITY_TYPE events in the download",
+   "other": "COUNTY, ROUTE_CODE, SEQUENCE_NUMBER, LRS_ESTABLISH_DATE/LRS_RETIRE_DATE; download events keyed by RouteId + BeginPoint/EndPoint (THROUGH_LANES, LANE_WIDTH, SHOULDER_TYPE, OWNERSHIP)"
+  },
+  "updated": "Road Inventory 2025 release; downloads Last-Modified 2026-07-14 (GDB) and 2026-08-18 (CSV)"
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy of the same GDOT ARNOLD; HPMS 2024 codes surface on 18.1 of 87,477 GA local miles (0.0%), so OSM is the only local surface source."
+ },
+ "curve_inventory": {
+  "available": false,
+  "name": null,
+  "url": null,
+  "fields": null,
+  "coverage": null,
+  "where_looked": "rnhp.dot.ga.gov hosting services (FCRS, GDOT_Network_LRSN, RNH_ROUTE_DETAILS, LRS_Events_Travelway_refPost; Planning folder needs a token), enterprisegis.dot.ga.gov, Road Inventory 2025 GDB catalog (no curve/surface items), ArcGIS Online search 'GDOT surface/road inventory/curve'. HPMS curves_a..f cover 3,416 GA miles (sample panel only)."
+ },
+ "recommendation": "Use the GDOT LRS network (or GA_2025_Routes from the Road Inventory GDB) to confirm public-road status, ownership and lanes, but take geometry and surface from OSM, because GDOT publishes no surface attribute.",
+ "extra_sources": [
+  {
+   "name": "GDOT Road Inventory Geodatabase 2025",
+   "url": "https://myfiles.dot.ga.gov/OTD/RoadAndTrafficData/Road_Inventory_Geodatabase.zip",
+   "http_status": 200,
+   "note": "766 MB FGDB, catalog read via HTTP range requests; no surface item."
+  },
+  {
+   "name": "GDOT Road Inventory CSV 2025",
+   "url": "https://myfiles.dot.ga.gov/OTD/RoadAndTrafficData/Road_Inventory_Excel.zip",
+   "http_status": 200,
+   "note": "24.5 MB; downloaded and inspected (15 CSVs, no surface)."
+  },
+  {
+   "name": "GDOT RNH_ROUTE_DETAILS Travel Way",
+   "url": "https://rnhp.dot.ga.gov/hosting/rest/services/RNH_ROUTE_DETAILS/MapServer/0",
+   "http_status": 200,
+   "note": "Travel-way events used for official mileage."
+  }
+ ],
+ "notes": "No surface type is present in the public road inventory release or in any public GDOT REST layer found. The ArcGIS item describing the GDB is owned by a non-GDOT account, so the landing page is GDOT's Road & Traffic Data page."
+}

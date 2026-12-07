@@ -1,0 +1,81 @@
+{
+ "state": "NE",
+ "name": "Nebraska",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "Nebraska NG911 Street Centerlines (statewide aggregation)",
+  "publisher": "Nebraska Public Service Commission (PSC) 911 Department, hosted by the Nebraska Office of the CIO GIS (gis.ne.gov); data maintained by local PSAPs and counties",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=1cfb967a70dd4b0abee9d38249c06b0a",
+  "endpoint_url": "https://gis.ne.gov/Enterprise/rest/services/Street_Centerlines/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (query enabled)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly, groupByFieldsForStatistics (arcgis_probe.py)"
+  },
+  "license": {
+   "stated": true,
+   "text": "\"The geographic information system (GIS) data made available through this application is provided for general informational and planning purposes only. ... The Nebraska Public Service Commission and its partners make no representations or warranties ... the data is provided 'as is' ...\" Access information: \"Acknowledgement of the Nebraska Public Service Commission would be appreciated in products derived from this data.\" (Disclaimer plus attribution request; no explicit reuse licence.)",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/1cfb967a70dd4b0abee9d38249c06b0a?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 300,161 features, so about 151 requests.",
+  "feature_count": 300161,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Publisher: 'statewide aggregation of road centerlines with address ranges compiled ... to support Nebraska's Next Generation 911 system', maintained by local PSAPs with county governments. RoadClass by LenMiles: LOCAL 81,885 mi (232,881 features), SECONDARY 8,295, PRIMARY 874, PRIVATE 1,117, null 9,136; total 102,749 mi vs Nebraska's ~97,000 public-road miles."
+  },
+  "vertex_density": {
+   "median_spacing_m": 32.6,
+   "vertices_per_km": 11.8,
+   "sample_km": 166.4,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": null,
+  "fields": {
+   "name": "Full_St_Nm (St_Name, St_PosTyp, ...)",
+   "class": "RoadClass (NENA, mixed spellings)",
+   "speed_limit": "SpeedLimit",
+   "oneway": "OneWay",
+   "other": "DiscrpAgID (provider), address ranges, ESN/MSAG, LenMiles, LenMin, FromLevel/ToLevel"
+  },
+  "updated": "max(DateUpdate) = 1792680256000 epoch ms (2026-10-22)."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain NDOT ARNOLD submission; HPMS local surface is ~0% for NE (national.hpms.by_state_2024), so OSM surface tags are the only statewide surface source for locals."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "gis.ne.gov/dot and giscat.ne.gov/dot REST directories (AADT, shoulder width, rumble strips, pavement condition, ROW; no curve/geometrics layer), gis.ne.gov/Enterprise, ndotdata.nebraska.gov hub, ArcGIS Online search; HPMS curves_a..f only on sample sections."
+ },
+ "recommendation": "Use the PSC NG911 Street Centerlines for all-roads geometry and names, with surface from OSM tags (NDOT publishes no local-road surface); HPMS/ARNOLD as the public-domain fallback.",
+ "extra_sources": [
+  {
+   "name": "NDOT Highways (state highway LRS)",
+   "url": "https://gis.ne.gov/Enterprise/rest/services/Highways/FeatureServer/0",
+   "http_status": 200,
+   "note": "453 route features, no surface field."
+  },
+  {
+   "name": "NDOT HighwaySurfaceTypeDOT",
+   "url": "https://giscat.ne.gov/dot/rest/services/HighwaySurfaceTypeDOT/MapServer/0",
+   "http_status": null,
+   "note": "Found by web search; not listed in the current giscat.ne.gov/dot service directory (checked 2026-11-29), state highways only."
+  },
+  {
+   "name": "NDOT County Bridge Match Program: Minimum Maintenance Roads",
+   "url": "https://gis.ne.gov/dot/rest/services/CountyBridgeMatchProgramDOT/MapServer/10",
+   "http_status": 200,
+   "note": "County minimum-maintenance roads (mostly unimproved); could flag unpaved locals but not a surface inventory."
+  },
+  {
+   "name": "NDOT LRS Local Roads (third-party copy, LNRPSG account)",
+   "url": "https://services8.arcgis.com/ovrd81pb0zC79CeU/arcgis/rest/services/LRS_Local_Roads_shp/FeatureServer/0",
+   "http_status": 200,
+   "note": "42,680 features with route/log-mile fields but no surface; not published by NDOT, no licence."
+  }
+ ],
+ "notes": "The NENA layer has no surface attribute; a handful of RoadClass values are surface words (ROCK 31, DIRT 6, PAVED 2), which confirms some providers misuse the field. 190,457 features (77,860 mi) come from vendor GeoComm on behalf of PSAPs."
+}

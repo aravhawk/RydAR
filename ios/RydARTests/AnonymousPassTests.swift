@@ -30,6 +30,20 @@ final class AnonymousPassTests: XCTestCase {
         XCTAssertFalse(AnonymousPass.isCurveID("007-2"))
     }
 
+    func testStatePackIDsMatchTheServerGrammar() {
+        XCTAssertTrue(AnonymousPass.isCurveID("AL-16-1204-3"))
+        XCTAssertTrue(AnonymousPass.isCurveID("AR-5-1-0"))
+        XCTAssertTrue(AnonymousPass.isCurveID("WA-60-123456789-123456"))
+        XCTAssertFalse(AnonymousPass.isCurveID("al-16-1204-3"))
+        XCTAssertFalse(AnonymousPass.isCurveID("AL-0-1204-3"))
+        XCTAssertFalse(AnonymousPass.isCurveID("AL-61-1204-3"))
+        XCTAssertFalse(AnonymousPass.isCurveID("AL-05-1204-3"))
+        XCTAssertFalse(AnonymousPass.isCurveID("AL-16-1234567890-3"))
+        XCTAssertFalse(AnonymousPass.isCurveID("AL-16-1204-1234567"))
+        XCTAssertFalse(AnonymousPass.isCurveID("AL-16-١٢٠٤-3"))
+        XCTAssertFalse(AnonymousPass.isCurveID("ALA-16-1204-3"))
+    }
+
     private func sample(id: String, speed: Double, hour: Int) -> CompletedPass {
         CompletedPass(
             curveID: id,

@@ -1,0 +1,2 @@
+ios/RydAR/CurveHaptic.swift:96:106: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+ios/RydAR/SpeechPrompt.swift:35:17: warning: stored property 'synthesizer' of 'Sendable'-conforming class 'SpeechPrompt' has non-Sendable type 'AVSpeechSynthesizer'

@@ -1,0 +1,38 @@
+{
+ "DE": {
+  "osm_curves": 13334,
+  "tiger_curves": 12392,
+  "osm_recalled_by_tiger_pct": 48.47,
+  "tiger_confirmed_by_osm_pct": 57.0,
+  "radius_agreement": {
+   "pairs": 6463,
+   "median_abs_diff_ft": 16.24,
+   "median_abs_diff_pct": 10.03,
+   "within_10pct": 49.93,
+   "within_20pct": 77.8,
+   "median_ratio_b_over_a": 0.9694
+  },
+  "surface_agreement_known_both": {
+   "pairs": 0,
+   "agree_pct": null
+  }
+ },
+ "ME": {
+  "osm_curves": 48759,
+  "tiger_curves": 83829,
+  "osm_recalled_by_tiger_pct": 45.31,
+  "tiger_confirmed_by_osm_pct": 27.87,
+  "radius_agreement": {
+   "pairs": 22095,
+   "median_abs_diff_ft": 1.86,
+   "median_abs_diff_pct": 1.02,
+   "within_10pct": 76.99,
+   "within_20pct": 88.66,
+   "median_ratio_b_over_a": 1.0
+  },
+  "surface_agreement_known_both": {
+   "pairs": 0,
+   "agree_pct": null
+  }
+ }
+}

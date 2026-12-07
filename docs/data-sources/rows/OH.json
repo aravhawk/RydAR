@@ -1,0 +1,78 @@
+{
+ "state": "OH",
+ "name": "Ohio",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "ODOT Road Inventory (TIMS, all public roads)",
+  "publisher": "Ohio Department of Transportation, Office of Technical Services, Transportation Information Management Section",
+  "landing_url": "https://tims.dot.state.oh.us/tims/data/dataset/8999c0f518cc46b99b454c9fa51ce409",
+  "endpoint_url": "https://tims.dot.state.oh.us/ags/rest/services/Roadway_Information/Road_Inventory/MapServer/0",
+  "format": "ArcGIS MapServer layer (query enabled); FeatureServer twin at .../Road_Inventory/FeatureServer",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly, groupByFieldsForStatistics (arcgis_probe.py)"
+  },
+  "license": {
+   "stated": false,
+   "text": "No license stated. The service copyrightText is 'ODOT Office of Technical Services'; the TIMS landing page says 'TIMS is available to the public at no cost' but gives no terms; the TIMS dataset page is a JavaScript app whose rendered text (first 10,000 characters) shows no license.",
+   "source_url": "https://www.transportation.ohio.gov/tims"
+  },
+  "bulk_download": "maxRecordCount 200,000 with resultOffset pagination; 465,332 features, so about 3 requests (geometry-heavy pages; smaller pages advisable). TIMS also offers dataset exports via its ExportData service.",
+  "feature_count": 465332,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Publisher: the State's 'official' source for certified mileage and HPMS. JURISDICTION_CD by SEGMENT_LENGTH_NBR: T township 43,995.0 mi (114,534 features), C county 32,626.8, M municipal 28,930.8, S state 27,360.6, P private 6,915.0, F federal 112.2; total 139,940 mi."
+  },
+  "vertex_density": {
+   "median_spacing_m": 11.3,
+   "vertices_per_km": 34.3,
+   "sample_km": 97.4,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "SURFACE_TYPE_RIGHT_CD (inventory direction; SURFACE_TYPE_LEFT_CD is null on non-cardinal divided segments)",
+   "values": "Codes from the ODOT Roadway Information Manual: A Combination, B Brick, C Continuous Reinforced, D Reinforced Concrete, E Plain Concrete, G Bituminous Concrete, I Chip Seal on Granular, K Open Graded Bituminous, L Chip Seal or Micro, M Gravel, U Unimproved, X Right of Way only. All roads by miles: G 90,117.6, M 12,416.6, K 12,183.4, L 12,120.1, null 5,804.0, U 5,476.8, D 1,301.7. County/township/municipal roads: G 61,666.3, M 12,386.0, L 12,117.9, K 12,163.9, U 5,038.2, null 1,130.6 of 105,552.4 mi (98.9% coded)."
+  },
+  "fields": {
+   "name": "STREET_NAME (+ STREET_PREFIX_DIR_CD, STREET_SUFFIX_CD)",
+   "class": "FUNCTION_CLASS_CD, ROUTE_TYPE, JURISDICTION_CD",
+   "speed_limit": "SPEED_LIMIT_NBR",
+   "oneway": "DIRECTION_OF_TRAVEL_CD",
+   "other": "NLF_ID + CTL_BEGIN_NBR/CTL_END_NBR (LRS), LANES_NBR, LANE_WIDTH_NBR, SURFACE_WIDTH_*, PVMT_TYPE_*, BASE_TYPE_*, SHOULDER_*, MEDIAN_*, ADT_*, RESURFACE_YEAR, ROADWAY_WIDTH"
+  },
+  "updated": "PERP_YEAR = 2025 on all records; per-record LAST_MODIFIED_DATE."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy of the same ODOT network; OSM for gaps."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "TIMS REST folders Roadway_Information, Assets, Safety, TIMS, MapViewers, StandardMaps (no curve/alignment service). FHWA's Ohio HSIS Guidebook (https://highways.dot.gov/media/32351) documents an ODOT Horizontal Curve File for state routes only ('It does not include any local routes'), distributed through HSIS on request, not as a public service. HPMS curves_a..f only on sample sections."
+ },
+ "recommendation": "Use ODOT Road Inventory (all public roads incl. township/county/municipal, SURFACE_TYPE_RIGHT_CD ~99% coded on locals) as primary; HPMS/OSM only for gap fill.",
+ "extra_sources": [
+  {
+   "name": "ODOT Roadway Information Manual (code lists)",
+   "url": "https://dam.assets.ohio.gov/image/upload/transportation.ohio.gov/technical-services/roadway-manual/RoadwayInformationManual.pdf",
+   "http_status": 200,
+   "note": "21.6 MB PDF; surface type codes on Chapter 3 pages 108-109."
+  },
+  {
+   "name": "ODOT HPMS Segments",
+   "url": "https://tims.dot.state.oh.us/ags/rest/services/Roadway_Information/HPMS_Segments/MapServer",
+   "http_status": 200,
+   "note": "Listed in the Roadway_Information folder; not probed."
+  },
+  {
+   "name": "ODOT PCR Local (pavement condition ratings, local roads)",
+   "url": "https://tims.dot.state.oh.us/ags/rest/services/Roadway_Information/PCR_Local/MapServer",
+   "http_status": 200,
+   "note": "Listed in the Roadway_Information folder; not probed."
+  }
+ ],
+ "notes": "X (right of way only) segments are unbuilt and should be excluded. Divided routes carry cardinal and non-cardinal segments; use SURFACE_TYPE_RIGHT_CD for the inventory side."
+}

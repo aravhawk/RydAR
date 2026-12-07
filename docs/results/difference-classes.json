@@ -1,0 +1,890 @@
+{
+ "/home/user/.capy/work/ws1/synth_tol1.0.json": {
+  "drives": 4000,
+  "differences_total": 153,
+  "listed": 153,
+  "buckets": {
+   "same curves, only the spoken distance or limit differs (rounding boundary)": 40,
+   "same warnings, one fix earlier or later": 27,
+   "same lines, a different curve of the same group is named": 20,
+   "different curve warned": 14,
+   "compact run speaks one extra warning (second bend of a group)": 19,
+   "compact run omits one warning (second bend of a group)": 27,
+   "same curves, different line type (single vs grouped warning)": 5,
+   "same curves, different number of warnings": 1
+  },
+  "example_per_bucket": {
+   "same curves, only the spoken distance or limit differs (rounding boundary)": {
+    "drive": "093-113246-158290@13.0",
+    "old": [
+     {
+      "curve": "093-111352-157276",
+      "fix": 23,
+      "line": "Slow to 23 mph for the curve ahead."
+     },
+     {
+      "curve": "093-113246-158290",
+      "fix": 37,
+      "line": "Slow to 13 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "093-111352-157276",
+      "fix": 25,
+      "line": "Slow to 23 mph for the curve ahead."
+     },
+     {
+      "curve": "093-113246-158290",
+      "fix": 37,
+      "line": "Slow to 13 mph for the curve ahead."
+     }
+    ]
+   },
+   "same warnings, one fix earlier or later": {
+    "drive": "093-113246-158290@18.0",
+    "old": [
+     {
+      "curve": "093-113246-158290",
+      "fix": 15,
+      "line": "Slow to 29 mph for the curve ahead."
+     },
+     {
+      "curve": "093-111352-157276",
+      "fix": 17,
+      "line": "Slow to 23 mph for the curve ahead."
+     },
+     {
+      "curve": "093-113246-158290",
+      "fix": 27,
+      "line": "Slow to 13 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "093-113246-158290",
+      "fix": 15,
+      "line": "Slow to 29 mph for the curve ahead."
+     },
+     {
+      "curve": "093-111352-157276",
+      "fix": 18,
+      "line": "Slow to 23 mph for the curve ahead."
+     },
+     {
+      "curve": "093-113246-158290",
+      "fix": 27,
+      "line": "Slow to 13 mph for the curve ahead."
+     }
+    ]
+   },
+   "same lines, a different curve of the same group is named": {
+    "drive": "087-104804-144066@24.0",
+    "old": [
+     {
+      "curve": "087-104804-144068",
+      "fix": 8,
+      "line": "Curves ahead for the next quarter mile, keep it under 8 mph."
+     },
+     {
+      "curve": "087-104797-144018",
+      "fix": 24,
+      "line": "Slow to 17 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "087-104804-144066",
+      "fix": 8,
+      "line": "Curves ahead for the next quarter mile, keep it under 8 mph."
+     },
+     {
+      "curve": "087-104797-144018",
+      "fix": 25,
+      "line": "Slow to 17 mph for the curve ahead."
+     }
+    ]
+   },
+   "different curve warned": {
+    "drive": "087-105030-145546@24.0",
+    "old": [
+     {
+      "curve": "087-105030-145545",
+      "fix": 8,
+      "line": "Curves ahead for the next 900 feet, keep it under 11 mph."
+     }
+    ],
+    "new": [
+     {
+      "curve": "087-105030-145546",
+      "fix": 8,
+      "line": "Slow to 17 mph for the curve ahead."
+     }
+    ]
+   },
+   "compact run speaks one extra warning (second bend of a group)": {
+    "drive": "015-31075-38723@13.0",
+    "old": [
+     {
+      "curve": "015-31075-38722",
+      "fix": 23,
+      "line": "Curves ahead for the next 500 feet, keep it under 9 mph."
+     }
+    ],
+    "new": [
+     {
+      "curve": "015-31075-38723",
+      "fix": 23,
+      "line": "Slow to 11 mph for the curve ahead."
+     },
+     {
+      "curve": "015-31075-38722",
+      "fix": 24,
+      "line": "Curves ahead for the next 450 feet, keep it under 9 mph."
+     }
+    ]
+   },
+   "compact run omits one warning (second bend of a group)": {
+    "drive": "129-173428-243475@8.0",
+    "old": [
+     {
+      "curve": "129-173428-243475",
+      "fix": 47,
+      "line": "Slow to 15 mph for the curve ahead."
+     },
+     {
+      "curve": "129-173428-243475",
+      "fix": 58,
+      "line": "Slow to 8 mph for the curve ahead."
+     },
+     {
+      "curve": "129-173428-243475",
+      "fix": 60,
+      "line": "Slow to 7 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "129-173428-243475",
+      "fix": 47,
+      "line": "Slow to 15 mph for the curve ahead."
+     },
+     {
+      "curve": "129-173428-243475",
+      "fix": 60,
+      "line": "Slow to 7 mph for the curve ahead."
+     }
+    ]
+   },
+   "same curves, different line type (single vs grouped warning)": {
+    "drive": "129-173428-243475@24.0",
+    "old": [
+     {
+      "curve": "129-173428-243475",
+      "fix": 8,
+      "line": "Slow to 15 mph for the curve ahead."
+     },
+     {
+      "curve": "129-173428-243475",
+      "fix": 11,
+      "line": "Curves ahead for the next 900 feet, keep it under 7 mph."
+     },
+     {
+      "curve": "129-173428-243475",
+      "fix": 21,
+      "line": "Slow to 8 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "129-173428-243475",
+      "fix": 8,
+      "line": "Slow to 15 mph for the curve ahead."
+     },
+     {
+      "curve": "129-173428-243475",
+      "fix": 11,
+      "line": "Slow to 7 mph for the curve ahead."
+     },
+     {
+      "curve": "129-173428-243475",
+      "fix": 21,
+      "line": "Slow to 8 mph for the curve ahead."
+     }
+    ]
+   },
+   "same curves, different number of warnings": {
+    "drive": "111-130947-196566@18.0",
+    "old": [
+     {
+      "curve": "111-130659-196413",
+      "fix": 4,
+      "line": "Slow to 24 mph for the curve ahead."
+     },
+     {
+      "curve": "111-130659-196413",
+      "fix": 5,
+      "line": "Slow to 13 mph for the curve ahead."
+     },
+     {
+      "curve": "111-129890-195679",
+      "fix": 14,
+      "line": "Slow to 10 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "111-129890-195679",
+      "fix": 5,
+      "line": "Slow to 13 mph for the curve ahead."
+     },
+     {
+      "curve": "111-130659-196413",
+      "fix": 6,
+      "line": "Slow to 24 mph for the curve ahead."
+     },
+     {
+      "curve": "111-129890-195679",
+      "fix": 14,
+      "line": "Slow to 10 mph for the curve ahead."
+     }
+    ]
+   }
+  }
+ },
+ "/home/user/.capy/work/ws1/synth_tol0.5.json": {
+  "drives": 4000,
+  "differences_total": 102,
+  "listed": 102,
+  "buckets": {
+   "same curves, only the spoken distance or limit differs (rounding boundary)": 28,
+   "same warnings, one fix earlier or later": 26,
+   "same lines, a different curve of the same group is named": 12,
+   "compact run speaks one extra warning (second bend of a group)": 16,
+   "different curve warned": 6,
+   "compact run omits one warning (second bend of a group)": 12,
+   "same curves, different number of warnings": 2
+  },
+  "example_per_bucket": {
+   "same curves, only the spoken distance or limit differs (rounding boundary)": {
+    "drive": "093-113246-158290@13.0",
+    "old": [
+     {
+      "curve": "093-111352-157276",
+      "fix": 23,
+      "line": "Slow to 23 mph for the curve ahead."
+     },
+     {
+      "curve": "093-113246-158290",
+      "fix": 37,
+      "line": "Slow to 13 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "093-111352-157276",
+      "fix": 25,
+      "line": "Slow to 23 mph for the curve ahead."
+     },
+     {
+      "curve": "093-113246-158290",
+      "fix": 37,
+      "line": "Slow to 13 mph for the curve ahead."
+     }
+    ]
+   },
+   "same warnings, one fix earlier or later": {
+    "drive": "093-113246-158290@18.0",
+    "old": [
+     {
+      "curve": "093-113246-158290",
+      "fix": 15,
+      "line": "Slow to 29 mph for the curve ahead."
+     },
+     {
+      "curve": "093-111352-157276",
+      "fix": 17,
+      "line": "Slow to 23 mph for the curve ahead."
+     },
+     {
+      "curve": "093-113246-158290",
+      "fix": 27,
+      "line": "Slow to 13 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "093-113246-158290",
+      "fix": 15,
+      "line": "Slow to 29 mph for the curve ahead."
+     },
+     {
+      "curve": "093-111352-157276",
+      "fix": 18,
+      "line": "Slow to 23 mph for the curve ahead."
+     },
+     {
+      "curve": "093-113246-158290",
+      "fix": 27,
+      "line": "Slow to 13 mph for the curve ahead."
+     }
+    ]
+   },
+   "same lines, a different curve of the same group is named": {
+    "drive": "087-104804-144066@24.0",
+    "old": [
+     {
+      "curve": "087-104804-144068",
+      "fix": 8,
+      "line": "Curves ahead for the next quarter mile, keep it under 8 mph."
+     },
+     {
+      "curve": "087-104797-144018",
+      "fix": 24,
+      "line": "Slow to 17 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "087-104804-144066",
+      "fix": 8,
+      "line": "Curves ahead for the next quarter mile, keep it under 8 mph."
+     },
+     {
+      "curve": "087-104797-144018",
+      "fix": 24,
+      "line": "Slow to 17 mph for the curve ahead."
+     }
+    ]
+   },
+   "compact run speaks one extra warning (second bend of a group)": {
+    "drive": "023-38722-51905@18.0",
+    "old": [
+     {
+      "curve": "023-38722-51905",
+      "fix": 15,
+      "line": "Slow to 12 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "023-38722-51905",
+      "fix": 15,
+      "line": "Slow to 12 mph for the curve ahead."
+     },
+     {
+      "curve": "023-38722-51904",
+      "fix": 21,
+      "line": "Curves ahead for the next 350 feet, keep it under 12 mph."
+     }
+    ]
+   },
+   "different curve warned": {
+    "drive": "137-182638-259589@13.0",
+    "old": [
+     {
+      "curve": "137-182638-259583",
+      "fix": 16,
+      "line": "Curves ahead for the next quarter mile, keep it under 8 mph."
+     }
+    ],
+    "new": [
+     {
+      "curve": "137-182638-259584",
+      "fix": 18,
+      "line": "Curves ahead for the next 900 feet, keep it under 8 mph."
+     }
+    ]
+   },
+   "compact run omits one warning (second bend of a group)": {
+    "drive": "051-70160-90211@13.0",
+    "old": [
+     {
+      "curve": "051-70160-90210",
+      "fix": 20,
+      "line": "Curves ahead for the next 900 feet, keep it under 12 mph."
+     },
+     {
+      "curve": "051-72155-96313",
+      "fix": 50,
+      "line": "Slow to 18 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "051-70160-90210",
+      "fix": 20,
+      "line": "Curves ahead for the next 900 feet, keep it under 12 mph."
+     }
+    ]
+   },
+   "same curves, different number of warnings": {
+    "drive": "125-165064-224626@24.0",
+    "old": [
+     {
+      "curve": "125-165064-224627",
+      "fix": 5,
+      "line": "Curves ahead for the next quarter mile, keep it under 13 mph."
+     },
+     {
+      "curve": "125-165064-224627",
+      "fix": 15,
+      "line": "Slow to 22 mph for the curve ahead."
+     },
+     {
+      "curve": "125-165064-224627",
+      "fix": 17,
+      "line": "Slow to 16 mph for the curve ahead."
+     },
+     {
+      "curve": "125-165064-224626",
+      "fix": 20,
+      "line": "Slow to 15 mph for the curve ahead."
+     },
+     {
+      "curve": "125-165064-224626",
+      "fix": 21,
+      "line": "Slow to 27 mph for the curve ahead."
+     },
+     {
+      "curve": "125-165064-224626",
+      "fix": 22,
+      "line": "Slow to 16 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "125-165064-224626",
+      "fix": 8,
+      "line": "Slow to 20 mph for the curve ahead."
+     },
+     {
+      "curve": "125-165064-224627",
+      "fix": 15,
+      "line": "Slow to 22 mph for the curve ahead."
+     },
+     {
+      "curve": "125-165064-224627",
+      "fix": 17,
+      "line": "Slow to 16 mph for the curve ahead."
+     },
+     {
+      "curve": "125-165064-224626",
+      "fix": 20,
+      "line": "Slow to 15 mph for the curve ahead."
+     },
+     {
+      "curve": "125-165064-224626",
+      "fix": 21,
+      "line": "Slow to 27 mph for the curve ahead."
+     },
+     {
+      "curve": "125-165064-224626",
+      "fix": 22,
+      "line": "Slow to 16 mph for the curve ahead."
+     }
+    ]
+   }
+  }
+ },
+ "/home/user/.capy/work/ws1/synth_tol0.25.json": {
+  "drives": 4000,
+  "differences_total": 56,
+  "listed": 56,
+  "buckets": {
+   "same warnings, one fix earlier or later": 22,
+   "same curves, only the spoken distance or limit differs (rounding boundary)": 12,
+   "same lines, a different curve of the same group is named": 9,
+   "compact run speaks one extra warning (second bend of a group)": 6,
+   "different curve warned": 1,
+   "compact run omits one warning (second bend of a group)": 4,
+   "same curves, different line type (single vs grouped warning)": 2
+  },
+  "example_per_bucket": {
+   "same warnings, one fix earlier or later": {
+    "drive": "141-189561-270679@8.0",
+    "old": [
+     {
+      "curve": "141-189561-270678",
+      "fix": 46,
+      "line": "Slow to 10 mph for the curve ahead."
+     },
+     {
+      "curve": "141-189561-270679",
+      "fix": 61,
+      "line": "Curves ahead for the next 650 feet, keep it under 8 mph."
+     },
+     {
+      "curve": "141-189561-270679",
+      "fix": 65,
+      "line": "Slow to 7 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "141-189561-270678",
+      "fix": 46,
+      "line": "Slow to 10 mph for the curve ahead."
+     },
+     {
+      "curve": "141-189561-270679",
+      "fix": 61,
+      "line": "Curves ahead for the next 650 feet, keep it under 8 mph."
+     },
+     {
+      "curve": "141-189561-270679",
+      "fix": 64,
+      "line": "Slow to 7 mph for the curve ahead."
+     }
+    ]
+   },
+   "same curves, only the spoken distance or limit differs (rounding boundary)": {
+    "drive": "087-105030-145546@13.0",
+    "old": [
+     {
+      "curve": "087-105030-145545",
+      "fix": 14,
+      "line": "Curves ahead for the next quarter mile, keep it under 11 mph."
+     }
+    ],
+    "new": [
+     {
+      "curve": "087-105030-145545",
+      "fix": 15,
+      "line": "Curves ahead for the next 900 feet, keep it under 11 mph."
+     }
+    ]
+   },
+   "same lines, a different curve of the same group is named": {
+    "drive": "125-167620-228448@8.0",
+    "old": [
+     {
+      "curve": "125-167620-228446",
+      "fix": 36,
+      "line": "Curves ahead for the next 600 feet, keep it under 16 mph."
+     }
+    ],
+    "new": [
+     {
+      "curve": "125-167620-228447",
+      "fix": 36,
+      "line": "Curves ahead for the next 600 feet, keep it under 16 mph."
+     }
+    ]
+   },
+   "compact run speaks one extra warning (second bend of a group)": {
+    "drive": "023-38722-51905@8.0",
+    "old": [
+     {
+      "curve": "023-38722-51904",
+      "fix": 48,
+      "line": "Curves ahead for the next 300 feet, keep it under 12 mph."
+     }
+    ],
+    "new": [
+     {
+      "curve": "023-38722-51905",
+      "fix": 48,
+      "line": "Slow to 12 mph for the curve ahead."
+     },
+     {
+      "curve": "023-38722-51904",
+      "fix": 49,
+      "line": "Curves ahead for the next 300 feet, keep it under 12 mph."
+     }
+    ]
+   },
+   "different curve warned": {
+    "drive": "125-165672-225335@8.0",
+    "old": [
+     {
+      "curve": "125-165672-225335",
+      "fix": 48,
+      "line": "Slow to 11 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "125-165672-225334",
+      "fix": 46,
+      "line": "Curves ahead for the next 350 feet, keep it under 11 mph."
+     }
+    ]
+   },
+   "compact run omits one warning (second bend of a group)": {
+    "drive": "045-59413-75754@13.0",
+    "old": [
+     {
+      "curve": "045-59413-75754",
+      "fix": 23,
+      "line": "Slow to 12 mph for the curve ahead."
+     },
+     {
+      "curve": "045-59413-75753",
+      "fix": 24,
+      "line": "Curves ahead for the next 450 feet, keep it under 12 mph."
+     },
+     {
+      "curve": "045-59413-75754",
+      "fix": 37,
+      "line": "Slow to 19 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "045-59413-75753",
+      "fix": 23,
+      "line": "Curves ahead for the next 500 feet, keep it under 12 mph."
+     },
+     {
+      "curve": "045-59413-75754",
+      "fix": 37,
+      "line": "Slow to 19 mph for the curve ahead."
+     }
+    ]
+   },
+   "same curves, different line type (single vs grouped warning)": {
+    "drive": "121-160185-217193@24.0",
+    "old": [
+     {
+      "curve": "121-160185-217194",
+      "fix": 8,
+      "line": "Slow to 9 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "121-160185-217194",
+      "fix": 2,
+      "line": "Curves ahead for the next quarter mile, keep it under 9 mph."
+     }
+    ]
+   }
+  }
+ },
+ "/home/user/.capy/work/ws1/synth_jitter3_tol1.0.json": {
+  "drives": 4000,
+  "differences_total": 163,
+  "listed": 163,
+  "buckets": {
+   "same warnings, one fix earlier or later": 39,
+   "compact run speaks one extra warning (second bend of a group)": 24,
+   "same curves, only the spoken distance or limit differs (rounding boundary)": 40,
+   "same lines, a different curve of the same group is named": 28,
+   "compact run omits one warning (second bend of a group)": 16,
+   "different curve warned": 13,
+   "same curves, different line type (single vs grouped warning)": 3
+  },
+  "example_per_bucket": {
+   "same warnings, one fix earlier or later": {
+    "drive": "009-23789-26634@18.0",
+    "old": [
+     {
+      "curve": "009-23789-26634",
+      "fix": 14,
+      "line": "Slow to 17 mph for the curve ahead."
+     },
+     {
+      "curve": "009-23789-26634",
+      "fix": 27,
+      "line": "Slow to 16 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "009-23789-26634",
+      "fix": 14,
+      "line": "Slow to 17 mph for the curve ahead."
+     },
+     {
+      "curve": "009-23789-26634",
+      "fix": 26,
+      "line": "Slow to 16 mph for the curve ahead."
+     }
+    ]
+   },
+   "compact run speaks one extra warning (second bend of a group)": {
+    "drive": "063-84187-117086@8.0",
+    "old": [
+     {
+      "curve": "063-84187-117085",
+      "fix": 4,
+      "line": "Curves ahead for the next quarter mile, keep it under 10 mph."
+     }
+    ],
+    "new": [
+     {
+      "curve": "063-84187-117085",
+      "fix": 2,
+      "line": "Slow to 10 mph for the curve ahead."
+     },
+     {
+      "curve": "063-84187-117086",
+      "fix": 47,
+      "line": "Curves ahead for the next 500 feet, keep it under 16 mph."
+     }
+    ]
+   },
+   "same curves, only the spoken distance or limit differs (rounding boundary)": {
+    "drive": "087-104804-144066@13.0",
+    "old": [
+     {
+      "curve": "087-104804-144066",
+      "fix": 25,
+      "line": "Curves ahead for the next 650 feet, keep it under 8 mph."
+     },
+     {
+      "curve": "087-104797-144018",
+      "fix": 45,
+      "line": "Slow to 17 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "087-104804-144066",
+      "fix": 25,
+      "line": "Curves ahead for the next 650 feet, keep it under 8 mph."
+     },
+     {
+      "curve": "087-104797-144018",
+      "fix": 50,
+      "line": "Slow to 17 mph for the curve ahead."
+     }
+    ]
+   },
+   "same lines, a different curve of the same group is named": {
+    "drive": "033-47657-62461@8.0",
+    "old": [
+     {
+      "curve": "033-47657-62461",
+      "fix": 47,
+      "line": "Slow to 15 mph for the curve ahead."
+     },
+     {
+      "curve": "033-47657-62462",
+      "fix": 76,
+      "line": "Slow to 11 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "033-47657-62461",
+      "fix": 47,
+      "line": "Slow to 15 mph for the curve ahead."
+     },
+     {
+      "curve": "033-47657-62461",
+      "fix": 75,
+      "line": "Slow to 11 mph for the curve ahead."
+     }
+    ]
+   },
+   "compact run omits one warning (second bend of a group)": {
+    "drive": "033-47853-62906@13.0",
+    "old": [
+     {
+      "curve": "033-47853-62903",
+      "fix": 5,
+      "line": "Curves ahead for the next quarter mile, keep it under 10 mph."
+     },
+     {
+      "curve": "033-47853-62903",
+      "fix": 20,
+      "line": "Curves ahead for the next 700 feet, keep it under 10 mph."
+     },
+     {
+      "curve": "033-47853-62906",
+      "fix": 42,
+      "line": "Slow to 20 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "033-47853-62903",
+      "fix": 5,
+      "line": "Curves ahead for the next quarter mile, keep it under 10 mph."
+     },
+     {
+      "curve": "033-47853-62906",
+      "fix": 42,
+      "line": "Slow to 20 mph for the curve ahead."
+     }
+    ]
+   },
+   "different curve warned": {
+    "drive": "101-121206-174407@24.0",
+    "old": [
+     {
+      "curve": "101-121206-174407",
+      "fix": 8,
+      "line": "Slow to 8 mph for the curve ahead."
+     },
+     {
+      "curve": "101-121206-174407",
+      "fix": 22,
+      "line": "Curves ahead for the next quarter mile, keep it under 13 mph."
+     },
+     {
+      "curve": "101-121208-174415",
+      "fix": 26,
+      "line": "Curves ahead for the next quarter mile, keep it under 9 mph."
+     }
+    ],
+    "new": [
+     {
+      "curve": "101-121206-174408",
+      "fix": 7,
+      "line": "Curves ahead for the next quarter mile, keep it under 8 mph."
+     },
+     {
+      "curve": "101-121206-174407",
+      "fix": 22,
+      "line": "Curves ahead for the next quarter mile, keep it under 13 mph."
+     },
+     {
+      "curve": "101-121208-174415",
+      "fix": 26,
+      "line": "Curves ahead for the next quarter mile, keep it under 9 mph."
+     }
+    ]
+   },
+   "same curves, different line type (single vs grouped warning)": {
+    "drive": "135-180223-252063@13.0",
+    "old": [
+     {
+      "curve": "135-180223-252064",
+      "fix": 25,
+      "line": "Slow to 16 mph for the curve ahead."
+     },
+     {
+      "curve": "135-180223-252063",
+      "fix": 41,
+      "line": "Slow to 24 mph for the curve ahead."
+     },
+     {
+      "curve": "135-180223-252063",
+      "fix": 42,
+      "line": "Slow to 20 mph for the curve ahead."
+     }
+    ],
+    "new": [
+     {
+      "curve": "135-180223-252064",
+      "fix": 19,
+      "line": "Curves ahead for the next 750 feet, keep it under 16 mph."
+     },
+     {
+      "curve": "135-180223-252063",
+      "fix": 41,
+      "line": "Slow to 24 mph for the curve ahead."
+     },
+     {
+      "curve": "135-180223-252063",
+      "fix": 42,
+      "line": "Slow to 20 mph for the curve ahead."
+     }
+    ]
+   }
+  }
+ }
+}

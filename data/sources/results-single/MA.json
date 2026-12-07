@@ -1,0 +1,180 @@
+{
+ "state": "MA",
+ "build": {
+  "state": "MA",
+  "primary": "massdot_road_inventory",
+  "license": "MassDOT: public domain, usable by anyone for any purpose",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 143374,
+    "filled": 23591
+   },
+   "surface_by_class": {
+    "paved_by_class": 0
+   }
+  },
+  "primary_features": 501851,
+  "primary_duplicates_dropped": 3027,
+  "primary_km": 81547.0,
+  "surface_pct_km_primary": {
+   "paved": 68.37,
+   "unpaved": 7.55,
+   "unknown": 24.08
+  },
+  "osm_km": 75771.3,
+  "surface_pct_km_final": {
+   "paved": 70.83,
+   "unpaved": 8.85,
+   "unknown": 20.32
+  },
+  "sources": [
+   {
+    "name": "massdot_road_inventory",
+    "url": "https://gis.massdot.state.ma.us/arcgis/rest/services/Roads/RoadInventory/MapServer/0",
+    "license": "MassDOT: public domain, usable by anyone for any purpose",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Sun, 29 Nov 2026 14:53:03 GMT",
+  "extract_sha256": "659457ad91641f9b6f1e4c6bc1f7dd1cceaaeb5e94ce49c18ba65fb14a50d36f",
+  "download_s": 197.7,
+  "ways": 501851,
+  "way_km": 81547.02612912613,
+  "vertices": 4836007,
+  "vertices_per_km": 59.3,
+  "t_read_s": 199.0,
+  "curves_detected": 161213,
+  "curves_dropped_other_state_or_offshore": 4,
+  "curves": 161209,
+  "curves_clean": 110349,
+  "records_bytes": 114806784,
+  "t_total_s": 271.6,
+  "t_detect_and_write_s": 72.6
+ },
+ "flags": {
+  "curves": 161209,
+  "closed_loop": 12035,
+  "sparse_vertices": 36769,
+  "lt50ft": 12854,
+  "ramp_like": 0,
+  "private_class": 536
+ },
+ "pack": {
+  "code": "MA",
+  "format": "rydc",
+  "curves": 110049,
+  "build_stats": {
+   "records_in": 161209,
+   "records_kept": 110049,
+   "dropped_unwarnable": 51160,
+   "tiles": 5862,
+   "names": 27689,
+   "groups": 14,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 3974014,
+   "bytes_header": 64,
+   "bytes_groups": 487,
+   "bytes_names": 449189,
+   "bytes_dir": 41648,
+   "bytes_tiles": 3482626,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 3974014,
+  "sha256": "8800c9a8e405ec1d4dd2c2adba49f1c70381a305147758a46ca58aff1b1aab1c",
+  "extract_sha256": "659457ad91641f9b6f1e4c6bc1f7dd1cceaaeb5e94ce49c18ba65fb14a50d36f",
+  "extract_last_modified": "Sun, 29 Nov 2026 14:53:03 GMT",
+  "records_curves": 161209,
+  "pack_seconds": 1406.8
+ },
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "authoritative",
+  "b": "osm",
+  "surface_known_share_a_pct": 63.74,
+  "surface_known_share_b_pct": 48.84,
+  "app_eligible_both": {
+   "authoritative_curves": 110349,
+   "osm_curves": 99943,
+   "authoritative_recalled_by_osm_pct": 59.07,
+   "osm_confirmed_by_authoritative_pct": 65.06,
+   "radius_agreement": {
+    "pairs": 65185,
+    "median_abs_diff_ft": 3.45,
+    "median_abs_diff_pct": 1.8,
+    "within_10pct": 78.27,
+    "within_20pct": 89.89,
+    "median_ratio_b_over_a": 1.0
+   },
+   "surface_agreement_known_both": {
+    "pairs": 24141,
+    "agree_pct": 94.95
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "authoritative_curves": 110349,
+   "osm_curves": 150607,
+   "authoritative_recalled_by_osm_pct": 69.73,
+   "osm_confirmed_by_authoritative_pct": 51.14,
+   "radius_agreement": {
+    "pairs": 76949,
+    "median_abs_diff_ft": 4.32,
+    "median_abs_diff_pct": 2.25,
+    "within_10pct": 74.78,
+    "within_20pct": 87.79,
+    "median_ratio_b_over_a": 0.9998
+   },
+   "surface_agreement_known_both": {
+    "pairs": 30538,
+    "agree_pct": 95.32
+   }
+  },
+  "seconds": 36.1,
+  "state": "MA",
+  "osm_curves_total": 150607
+ },
+ "osm_baseline": {
+  "state": "MA",
+  "source": "osm",
+  "extract": "massachusetts-latest.osm.pbf",
+  "extract_bytes": 312236634,
+  "extract_sha256": "5f259374bc4befc592c1d35dced6f9ec2399187e83326d9b4d4b505b6ab78d00",
+  "extract_last_modified": "Sun, 29 Nov 2026 08:55:35 GMT",
+  "ways": 248224,
+  "way_km": 75771.31931902135,
+  "vertices": 3889656,
+  "vertices_per_km": 51.33,
+  "t_read_s": 10.4,
+  "curves_detected": 151885,
+  "curves_dropped_other_state_or_offshore": 1278,
+  "curves": 150607,
+  "curves_clean": 99943,
+  "records_bytes": 101097472,
+  "t_total_s": 59.2,
+  "t_detect_and_write_s": 48.8
+ },
+ "stages": {
+  "osm": {
+   "seconds": 59.8,
+   "finished": "2026-11-29T15:26:38Z"
+  },
+  "build": {
+   "seconds": 272.7,
+   "finished": "2026-11-29T14:54:18Z"
+  },
+  "validate": {
+   "seconds": 36.2,
+   "finished": "2026-11-29T15:27:15Z"
+  }
+ }
+}

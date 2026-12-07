@@ -1,0 +1,78 @@
+{
+ "state": "MT",
+ "name": "Montana",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "MT Statewide Routes (MDT ALTIS LRS road log, on- and off-system)",
+  "publisher": "Montana Department of Transportation (MDT), ALTIS linear referencing system",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=986a7ea6f99443a0a41653123c18d0d9",
+  "endpoint_url": "https://gis.mtmdt.us/server/rest/services/MDTGIS/MT_Statewide_Routes/MapServer/0",
+  "format": "ArcGIS MapServer layer (query enabled)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly, groupByFieldsForStatistics (arcgis_probe.py)"
+  },
+  "license": {
+   "stated": true,
+   "text": "This map is provided \"as-is\" without warranty of any kind. The Montana Department of Transportation makes no representations or warranties whatsoever with respect to the accuracy or completeness of this map and assumes no responsibility for the suitability of this map for a particular purpose; and MDT will not be liable for any damages incurred as a result of errors in this map. (Disclaimer only; no reuse licence is granted or restricted.)",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/986a7ea6f99443a0a41653123c18d0d9?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 130,923 features, so about 66 requests. Same attributes as the Road_Log tables (MDTGIS/Road_Log/MapServer tables 0-6, current and 2020-2025 snapshots).",
+  "feature_count": 130923,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "SYSTEM grouped by CENTERLINE_MI: Off System 61,957.2 mi (65,787 features), Secondary 4,495, NI-NHS 2,998, Primary 2,691, Interstate 1,193, State Highway 1,144, Urban 426, Ramp 261; total 75,173.7 centerline miles, in line with Montana's ~75,000 public-road miles. 51,768 features with SYSTEM null carry only 7.6 mi (zero-length/point-like records)."
+  },
+  "vertex_density": {
+   "median_spacing_m": 8.7,
+   "vertices_per_km": 116.5,
+   "sample_km": 344.2,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "SURF_TYPE",
+   "values": "Asphalt 39,511 features / 21,210.5 mi, Unpaved 38,642 / 53,868.5 mi, Concrete 449 / 87.0 mi, null 52,321 / 7.6 mi. On Off System routes: Unpaved 52,341.8 mi, Asphalt 9,600.7 mi, Concrete 14.7 mi, null 0.0 mi, so local-road surface is effectively complete."
+  },
+  "fields": {
+   "name": "ROUTE_NAME (SIGN_ROUTE, DEPT_ROUTE)",
+   "class": "FUNC_CLASS, SYSTEM, ROUTE_CATG",
+   "speed_limit": "SPEED_LIMIT",
+   "oneway": "ONE_WAY",
+   "other": "ROUTE_ID/BEGIN_MILE/END_MILE (ALTIS LRS), SURF_WIDTH, THRU_LANES, AADT, DIVIDED, SEASONAL, STATE_MNT, COUNTY, CITY, RESERVTN, NAT_PARK, CENTERLINE_MI"
+  },
+  "updated": "Item description: 'The roadway data was last updated on November 10th, 2026'; item modified 1794951451000 (epoch ms)."
+ },
+ "fallback": {
+  "name": "Montana Transportation Framework (MSL) + HPMS 2024 + OSM",
+  "endpoint_url": "https://services.arcgis.com/qnjIrwR8z5Izc0ij/arcgis/rest/services/Montana_Transportation_Framework/FeatureServer/0",
+  "reason": "MSL NG911-style aggregation of county/city/tribal/federal centerlines (238,768 features, includes forest roads and private drives) with address ranges and a partly filled SurfaceType; HPMS (https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data) is the public-domain floor; OSM for gaps."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "gis.mtmdt.us/server MDTGIS, ALTIS (ALTIS_Route_Events: 30 event layers incl. surface, widths, speed, median, rumble strip but no curve/geometrics layer), APPDATA and GEOINFO folders; ArcGIS Online search for MDT curve items; HPMS curves_a..f only on sample sections."
+ },
+ "recommendation": "Use MDT MT_Statewide_Routes (ALTIS all-roads LRS, SURF_TYPE complete on off-system) as primary; MSL Transportation Framework/OSM fill private, forest and new roads.",
+ "extra_sources": [
+  {
+   "name": "Montana Transportation Framework (Montana State Library, MSDI)",
+   "url": "https://services.arcgis.com/qnjIrwR8z5Izc0ij/arcgis/rest/services/Montana_Transportation_Framework/FeatureServer/0",
+   "http_status": 200,
+   "note": "238,768 features, 11.4 m median vertex spacing (28.3 v/km over 146.9 km). SurfaceType domain Paved/Gravel/Dirt/Other/Unknown, null on 143,953 features (53% of Shape__Length); Ownership mostly null. Licence text is an MSL 'informational purposes only' disclaimer. Not edge-matched: 'gaps, overlaps, and duplicate features are present'."
+  },
+  {
+   "name": "MDT ALTIS_Route_Events Surface Type event layer",
+   "url": "https://gis.mtmdt.us/server/rest/services/ALTIS/ALTIS_Route_Events/MapServer/6",
+   "http_status": null,
+   "note": "Listed in the ALTIS folder (layer 6 'Surface Type'); the road-log layer already carries the same attribute, not probed separately."
+  },
+  {
+   "name": "MDT Routes MapServer (On System / Off System / Ramps)",
+   "url": "https://gis.mtmdt.us/server/rest/services/MDTGIS/Routes/MapServer",
+   "http_status": 200,
+   "note": "Split versions of the same LRS."
+  }
+ ],
+ "notes": "Road log segments split at every attribute change, so expect many short segments. SURF_TYPE has only three values (Asphalt/Concrete/Unpaved), so gravel vs dirt is not distinguished; the MSL framework's SurfaceType has Gravel/Dirt where counties populate it."
+}

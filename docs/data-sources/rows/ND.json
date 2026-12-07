@@ -1,0 +1,72 @@
+{
+ "state": "ND",
+ "name": "North Dakota",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "NDGISHUB County Roads (NDDOT county, township, city, federal and tribal roads)",
+  "publisher": "North Dakota Department of Transportation (NDDOT), published on the ND GIS Hub",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=c2d0341ee06d4256b34f2b975ddba926",
+  "endpoint_url": "https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_County_Roads/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (hosted, query enabled)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "GET ?f=json, /query returnCountOnly, groupByFieldsForStatistics (arcgis_probe.py)"
+  },
+  "license": {
+   "stated": true,
+   "text": "\"The State of North Dakota has compiled this data according to conventional cartographic standards, using what is thought to be the most reliable information available. ... The State of North Dakota does not guarantee this data to be free from errors, inaccuracies, or viruses, and disclaims any responsibility or liability for interpretations or decisions based on this data.\" (disclaimer only, no reuse licence)",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/c2d0341ee06d4256b34f2b975ddba926?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 104,546 features, about 53 requests. The State and Federal Roads layer (921 features) must be added for the state highway system.",
+  "feature_count": 104546,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "RTE_SIN: C County 60,982 features, M Municipal 31,461, F Federal 9,532, A Forest Service 1,167, P Private 925, I BIA 330, S State 149. HPMS_OWNERSHIP 3 (Town or Township) 77,370 features / 189.8M m of Shape__Length, 2 County 6,735, 4 City 17,515. Total Shape__Length 237.7M (Web Mercator metres, about 161,000 ground km / 100,000 mi at ND latitude) plus 921 state/federal route features in the companion layer."
+  },
+  "vertex_density": {
+   "median_spacing_m": 4.1,
+   "vertices_per_km": 35.6,
+   "sample_km": 123.2,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "SURFACE_TYPE",
+   "values": "Coded domain, by feature count / Shape__Length share: Gravel 36,152 (58.0%), Paved 35,005 (9.9%), Trail 15,456 (15.9%), Graded & Drained 9,347 (8.4%), Unimproved 5,804 (5.1%), Seldom Used Trails 2,779 (2.6%), null 3."
+  },
+  "fields": {
+   "name": "CMC_ROUTE (plus STR_TYP, SUF_DIR, COUNTY_HIGHWAY, FS_RD_NAME, BIA_RD_NAME)",
+   "class": "FUNCTIONAL_CLASS, RTE_SIN",
+   "speed_limit": null,
+   "oneway": "HPMS_FACILITY_TYPE / LANE_DIR",
+   "other": "ROUTEID/FROMMEASURE/TOMEASURE (NDDOT LRS), HPMS_OWNERSHIP, HPMS_THROUGH_LANES, AADT, AADT_YR, COUNTY_FIPS, CITY_FIPS, FROMDATE/TODATE"
+  },
+  "updated": "Service lastEditDate 1769522638189 epoch ms (2026-01-27); change log in description starts '1/23/2026- County-wide road updates throughout McKenzie Counties'."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy of the same NDDOT network; OSM for new and private roads."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "NDGISHUB items owned by NDGISHDP-DOT (roads, mile markers, districts, railroads only), NDDOT GIS and Mapping and Roadway Data Management Program pages (web search); HPMS curves_a..f only on sample sections."
+ },
+ "recommendation": "Use NDGISHUB County Roads (all non-state public roads with SURFACE_TYPE) plus NDGISHUB State and Federal Roads as primary; HPMS/OSM only for gap fill and state-highway surface.",
+ "extra_sources": [
+  {
+   "name": "NDGISHUB State and Federal Roads",
+   "url": "https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_State_and_Federal_Roads/FeatureServer/0",
+   "http_status": 200,
+   "note": "921 route features for interstates, US and ND highways; no surface field, so state-highway surface comes from HPMS/OSM."
+  },
+  {
+   "name": "NDDOT State and Federal Roads (DMR mirror)",
+   "url": "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/NDDOT_State_and_Federal_Roads/FeatureServer",
+   "http_status": null,
+   "note": "Found by web search, not probed."
+  }
+ ],
+ "notes": "Trail and Seldom Used Trails classes should be treated as unpaved/possibly impassable rather than standard gravel roads. State highways live in a separate layer without surface."
+}

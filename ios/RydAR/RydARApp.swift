@@ -8,11 +8,16 @@ struct RydARApp: App {
     private let startupFailure: String?
 
     init() {
+        #if DEBUG
+        UITestSupport.configure()
+        #endif
+        UnitDefaults.migrate()
         // No trip survives a relaunch. A Lock Screen card left by a trip the system ended
         // would still read "Watching for curves" while nothing is watching, so clear it.
         DriveLiveActivity.end()
+        UploadConsent.migrate()
         do {
-            let curves = try SQLiteCurveStore.openBundled()
+            let curves = try BundledCurveStore.open()
             let engine = try TripEngine.bundled()
             let bridge = TripScreenBridge()
             session = LiveTripSession(engine: engine, bridge: bridge, curves: curves)

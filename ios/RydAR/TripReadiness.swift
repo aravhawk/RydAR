@@ -44,13 +44,13 @@ enum TripReadiness: Equatable {
     var explanation: String {
         switch self {
         case .needsPermission, .locationOff:
-            return "Trips need your location to find the curves ahead."
+            return String(localized: "Trips need your location to find the curves ahead.")
         case .needsPrecise:
-            return "Trips need Precise Location to match the curve you're approaching."
+            return String(localized: "Trips need Precise Location to match the curve you're approaching.")
         case .locating:
-            return "Finding your location…"
+            return String(localized: "Finding your location…")
         case .outsideArkansas:
-            return "RydAR covers Arkansas roads. More states are coming soon."
+            return CoverageCopy.homeExplanation()
         case .ready:
             return ""
         }
@@ -62,6 +62,13 @@ enum TripReadiness: Equatable {
 @MainActor
 final class TripReadinessMonitor: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published private(set) var readiness: TripReadiness = .locating
+    /// The coarse fix behind `readiness`, for offering road data for where the rider is.
+    @Published private(set) var coordinate: Coordinate?
+
+    struct Coordinate: Equatable {
+        var latitude: Double
+        var longitude: Double
+    }
     private let manager = CLLocationManager()
     private var fix: CLLocation?
     /// A fix older than this may be from before a drive out of state.
@@ -98,12 +105,13 @@ final class TripReadinessMonitor: NSObject, ObservableObject, CLLocationManagerD
 
     private func evaluate() {
         if let fix, !Self.usable(fix) { self.fix = nil }
+        coordinate = fix.map { Coordinate(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude) }
         readiness = TripReadiness.evaluate(
             authorization: manager.authorizationStatus,
             accuracy: manager.accuracyAuthorization,
             latitude: fix?.coordinate.latitude,
             longitude: fix?.coordinate.longitude,
-            coverage: ArkansasCoverage.bundled
+            coverage: AppCoverage.current()
         )
     }
 

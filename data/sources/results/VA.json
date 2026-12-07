@@ -1,0 +1,513 @@
+{
+ "state": "VA",
+ "build": {
+  "state": "VA",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_hpms_tags": {
+    "unknown_before": 577501,
+    "filled": 47115
+   },
+   "surface_from_osm_tags": {
+    "unknown_before": 497136,
+    "filled": 39002
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 458134,
+    "filled": 0
+   },
+   "surface_by_class": {
+    "paved_by_class": 2391
+   }
+  },
+  "primary_features": 563557,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 129664.0,
+  "surface_pct_km_primary": {
+   "paved": 74.3,
+   "unpaved": 6.86,
+   "unknown": 18.83
+  },
+  "hpms_local_share": 0.595,
+  "osm_features": 463595,
+  "tiger_county_vintage_exceptions": {},
+  "tiger_features": 502006,
+  "conflation": [
+   {
+    "layer": "hpms",
+    "km_in": 129664.0,
+    "km_dense": 85221.2,
+    "km_kept": 120251.88,
+    "km_covered": 9612.46,
+    "km_slivers_dropped": 928.58,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "osm",
+    "km_in": 230386.1,
+    "km_dense": 113142.4,
+    "km_kept": 101296.23,
+    "km_covered": 127935.56,
+    "km_slivers_dropped": 1320.35,
+    "union_covers_pct": 99.5
+   },
+   {
+    "layer": "tiger",
+    "km_in": 282838.4,
+    "km_dense": 123471.6,
+    "km_kept": 62892.95,
+    "km_covered": 218162.76,
+    "km_slivers_dropped": 1851.83,
+    "union_covers_pct": 99.37
+   }
+  ],
+  "layer_order": {
+   "vertices_per_km": {
+    "osm": 45.3,
+    "hpms": 80.22
+   },
+   "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+  },
+  "surface_pct_km_final": {
+   "paved": 39.33,
+   "unpaved": 24.91,
+   "unknown": 35.76
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://data.transportation.gov/resource/42um-tgh5.json",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [
+   {
+    "name": "VDOT LRS Route Master, pavement events and ODU horizontal curve inventory",
+    "url": "https://www.arcgis.com/home/item.html?id=f0fab44361e342298880d1d848a4e720",
+    "license_class": "unstated",
+    "reason": "No app redistribution grant established: use federal HPMS, OSM and Census TIGER for distribution; VDOT data for separate evaluation only."
+   }
+  ],
+  "redistribution": "allowed",
+  "extract_last_modified": "Mon, 30 Nov 2026 04:31:31 GMT",
+  "extract_sha256": "aede08ff4a54deccadf0a6853a36aeb28b293297b360b326274826c2dec333a5",
+  "download_s": 1225.0,
+  "ways": 1015723,
+  "way_km": 284441.0566867906,
+  "vertices": 19696892,
+  "vertices_per_km": 69.25,
+  "t_read_s": 1229.3,
+  "curves_detected": 903028,
+  "curves_dropped_other_state_or_offshore": 5537,
+  "curves": 897491,
+  "curves_clean": 750869,
+  "records_bytes": 584302592,
+  "t_total_s": 1432.9,
+  "t_detect_and_write_s": 203.6,
+  "curves_by_source": {
+   "hpms": {
+    "curves": 216869,
+    "warnable": 202219
+   },
+   "osm": {
+    "curves": 428466,
+    "warnable": 351612
+   },
+   "tiger": {
+    "curves": 252156,
+    "warnable": 134961
+   }
+  },
+  "curves_warnable": 688792,
+  "peak_rss_mib": 5777.5
+ },
+ "flags": {
+  "warnable": 688792,
+  "warnable_by_source": {
+   "hpms": {
+    "curves": 216869,
+    "warnable": 202219
+   },
+   "osm": {
+    "curves": 428466,
+    "warnable": 351612
+   },
+   "tiger": {
+    "curves": 252156,
+    "warnable": 134961
+   }
+  },
+  "curves": 897491,
+  "closed_loop": 17910,
+  "sparse_vertices": 98243,
+  "lt50ft": 44702,
+  "ramp_like": 4147,
+  "private_class": 75631,
+  "surface_known_share_pct": 57.67,
+  "single_source_warnable": null
+ },
+ "pack": null,
+ "validation": {
+  "state": "VA",
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 59.48,
+   "surface_known_share_b_pct": 57.67,
+   "app_eligible_both": {
+    "osm_curves": 535381,
+    "union_curves": 688792,
+    "osm_recalled_by_union_pct": 95.32,
+    "union_confirmed_by_osm_pct": 74.11,
+    "radius_agreement": {
+     "pairs": 510348,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 95.22,
+     "within_20pct": 97.84,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 309138,
+     "agree_pct": 98.28
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 535381,
+    "union_curves": 897491,
+    "osm_recalled_by_union_pct": 96.23,
+    "union_confirmed_by_osm_pct": 57.48,
+    "radius_agreement": {
+     "pairs": 515187,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 94.88,
+     "within_20pct": 97.63,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 311188,
+     "agree_pct": 98.21
+    }
+   },
+   "seconds": 224.4
+  },
+  "osm_curves_total": 658294
+ },
+ "single_source": {
+  "state": "VA",
+  "build": {
+   "state": "VA",
+   "primary": "hpms",
+   "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+   "fallbacks": {
+    "surface_from_vdot_surface_pavement": {
+     "unknown_before": 85417,
+     "filled": 35880,
+     "donor_features": 107866,
+     "donor_license": "VDOT: use at own risk, no license grant"
+    },
+    "surface_from_osm_tags": {
+     "unknown_before": 49537,
+     "filled": 13614
+    },
+    "surface_by_class": {
+     "paved_by_class": 28
+    },
+    "gap_geometry_decision": "auto: hpms local share 0.595 >= 0.25"
+   },
+   "primary_features": 563557,
+   "primary_duplicates_dropped": 0,
+   "primary_km": 129664.0,
+   "surface_pct_km_primary": {
+    "paved": 74.3,
+    "unpaved": 6.86,
+    "unknown": 18.83
+   },
+   "osm_km": 230387.0,
+   "hpms_local_share": 0.595,
+   "surface_pct_km_final": {
+    "paved": 84.61,
+    "unpaved": 6.87,
+    "unknown": 8.52
+   },
+   "sources": [
+    {
+     "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+     "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+     "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+     "license_class": "pd",
+     "role": "geometry"
+    },
+    {
+     "name": "vdot_surface_pavement",
+     "url": "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/services/VDOT_Surface_Pavement_Type/FeatureServer/0",
+     "license": "VDOT: use at own risk, no license grant",
+     "license_class": "unstated",
+     "role": "surface"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "unclear",
+   "extract_last_modified": "Sun, 29 Nov 2026 14:19:39 GMT",
+   "extract_sha256": "85f789b997ee41c4b6d91de71359df0a39ba5413269dc0f1fbc4ff8cd4b3efc6",
+   "download_s": 2253.0,
+   "ways": 563557,
+   "way_km": 129663.97569949231,
+   "vertices": 10401812,
+   "vertices_per_km": 80.22,
+   "t_read_s": 2255.7,
+   "curves_detected": 225489,
+   "curves_dropped_other_state_or_offshore": 175,
+   "curves": 225314,
+   "curves_clean": 206854,
+   "records_bytes": 151502848,
+   "t_total_s": 2324.4,
+   "t_detect_and_write_s": 68.7
+  },
+  "pack": null,
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "hpms",
+   "b": "osm",
+   "surface_known_share_a_pct": 91.56,
+   "surface_known_share_b_pct": 59.48,
+   "app_eligible_both": {
+    "hpms_curves": 206854,
+    "osm_curves": 535381,
+    "hpms_recalled_by_osm_pct": 78.22,
+    "osm_confirmed_by_hpms_pct": 30.22,
+    "radius_agreement": {
+     "pairs": 161791,
+     "median_abs_diff_ft": 4.81,
+     "median_abs_diff_pct": 2.15,
+     "within_10pct": 85.09,
+     "within_20pct": 93.29,
+     "median_ratio_b_over_a": 1.0026
+    },
+    "surface_agreement_known_both": {
+     "pairs": 51822,
+     "agree_pct": 90.52
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "hpms_curves": 206854,
+    "osm_curves": 658294,
+    "hpms_recalled_by_osm_pct": 89.07,
+    "osm_confirmed_by_hpms_pct": 28.08,
+    "radius_agreement": {
+     "pairs": 184242,
+     "median_abs_diff_ft": 5.38,
+     "median_abs_diff_pct": 2.33,
+     "within_10pct": 83.2,
+     "within_20pct": 92.13,
+     "median_ratio_b_over_a": 1.0023
+    },
+    "surface_agreement_known_both": {
+     "pairs": 58962,
+     "agree_pct": 90.5
+    }
+   },
+   "seconds": 87.7,
+   "state": "VA",
+   "osm_curves_total": 658294
+  },
+  "osm_baseline": {
+   "state": "VA",
+   "source": "osm",
+   "extract": "virginia-latest.osm.pbf",
+   "extract_bytes": 430147647,
+   "extract_sha256": "bc8e9ffca782ef6974416dbbb04944f1b2d12ac8a27b1109dcedab0ffa7edf98",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:03:58 GMT",
+   "ways": 463597,
+   "way_km": 230386.9663778106,
+   "vertices": 10437245,
+   "vertices_per_km": 45.3,
+   "t_read_s": 106.7,
+   "curves_detected": 663879,
+   "curves_dropped_other_state_or_offshore": 5585,
+   "curves": 658294,
+   "curves_clean": 535381,
+   "records_bytes": 433774592,
+   "t_total_s": 261.8,
+   "t_detect_and_write_s": 155.1
+  },
+  "stages": {
+   "osm": {
+    "seconds": 262.8,
+    "finished": "2026-11-29T13:42:06Z"
+   },
+   "build": {
+    "seconds": 2326.2,
+    "finished": "2026-11-29T14:20:52Z"
+   },
+   "validate": {
+    "seconds": 88.1,
+    "finished": "2026-11-29T14:22:20Z"
+   }
+  },
+  "curve_inventory": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "ours",
+   "b": "inventory",
+   "surface_known_share_a_pct": 91.56,
+   "surface_known_share_b_pct": 0.0,
+   "app_eligible_both": {
+    "ours_curves": 206854,
+    "inventory_curves": 570143,
+    "ours_recalled_by_inventory_pct": 94.34,
+    "inventory_confirmed_by_ours_pct": 31.47,
+    "radius_agreement": {
+     "pairs": 195148,
+     "median_abs_diff_ft": 11.39,
+     "median_abs_diff_pct": 5.35,
+     "within_10pct": 72.34,
+     "within_20pct": 85.52,
+     "median_ratio_b_over_a": 0.9516
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   },
+   "seconds": 59.2,
+   "state": "VA",
+   "inventory": "Horizontal Curve Dataset (ODU for VDOT, radius assumed feet)",
+   "inventory_url": "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/services/Horizontal_Curve_Dataset_ODU/FeatureServer/0",
+   "inventory_curves_under_600ft": 596946,
+   "seconds_total": 330.4
+  }
+ },
+ "stages": {
+  "build": {
+   "seconds": 1435.9,
+   "finished": "2026-11-30T04:35:01Z"
+  },
+  "validate": {
+   "seconds": 225.1,
+   "finished": "2026-11-30T04:38:47Z"
+  }
+ },
+ "curve_inventory": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "ours",
+  "b": "inventory",
+  "surface_known_share_a_pct": 57.67,
+  "surface_known_share_b_pct": 0.0,
+  "app_eligible_both": {
+   "ours_curves": 688792,
+   "inventory_curves": 570143,
+   "ours_recalled_by_inventory_pct": 40.86,
+   "inventory_confirmed_by_ours_pct": 47.44,
+   "radius_agreement": {
+    "pairs": 281434,
+    "median_abs_diff_ft": 17.18,
+    "median_abs_diff_pct": 8.76,
+    "within_10pct": 53.47,
+    "within_20pct": 70.24,
+    "median_ratio_b_over_a": 0.924
+   },
+   "surface_agreement_known_both": {
+    "pairs": 0,
+    "agree_pct": null
+   }
+  },
+  "seconds": 97.2,
+  "by_source": {
+   "hpms": {
+    "ours_curves": 202219,
+    "inventory_curves": 570143,
+    "ours_recalled_by_inventory_pct": 94.53,
+    "inventory_confirmed_by_ours_pct": 30.77,
+    "radius_agreement": {
+     "pairs": 191149,
+     "median_abs_diff_ft": 11.3,
+     "median_abs_diff_pct": 5.3,
+     "within_10pct": 72.69,
+     "within_20pct": 85.74,
+     "median_ratio_b_over_a": 0.9519
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   },
+   "osm": {
+    "ours_curves": 351612,
+    "inventory_curves": 570143,
+    "ours_recalled_by_inventory_pct": 20.98,
+    "inventory_confirmed_by_ours_pct": 13.67,
+    "radius_agreement": {
+     "pairs": 73763,
+     "median_abs_diff_ft": 38.39,
+     "median_abs_diff_pct": 24.55,
+     "within_10pct": 12.71,
+     "within_20pct": 37.66,
+     "median_ratio_b_over_a": 0.7671
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   },
+   "tiger": {
+    "ours_curves": 134961,
+    "inventory_curves": 570143,
+    "ours_recalled_by_inventory_pct": 12.24,
+    "inventory_confirmed_by_ours_pct": 2.98,
+    "radius_agreement": {
+     "pairs": 16522,
+     "median_abs_diff_ft": 38.73,
+     "median_abs_diff_pct": 25.44,
+     "within_10pct": 12.95,
+     "within_20pct": 36.38,
+     "median_ratio_b_over_a": 0.7647
+    },
+    "surface_agreement_known_both": {
+     "pairs": 0,
+     "agree_pct": null
+    }
+   }
+  },
+  "state": "VA",
+  "inventory": "Horizontal Curve Dataset (ODU for VDOT, radius assumed feet)",
+  "inventory_url": "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/services/Horizontal_Curve_Dataset_ODU/FeatureServer/0",
+  "inventory_curves_under_600ft": 596946,
+  "seconds_total": 496.3
+ }
+}

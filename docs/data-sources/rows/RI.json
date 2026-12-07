@@ -1,0 +1,69 @@
+{
+ "state": "RI",
+ "name": "Rhode Island",
+ "tier": "B",
+ "status": "verified",
+ "primary": {
+  "name": "RIGIS E-911 Road Centerlines (2026)",
+  "publisher": "Rhode Island E 9-1-1 Uniform Emergency Telephone System with RIDOT, distributed by RIGIS (URI EDC)",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=603273fae1224bd5b7dc2b3f4e3cd953",
+  "endpoint_url": "https://services2.arcgis.com/S8zZg9pg23JUEexQ/arcgis/rest/services/TRANS_RoadCenterLines_E911_2026_spf/FeatureServer/8",
+  "format": "ArcGIS FeatureServer layer (hosted, polyline)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly)"
+  },
+  "license": {
+   "stated": true,
+   "text": "These data are designed and maintained for RI E 9-1-1 mapping software. They are not intended for any other purpose. This dataset is provided 'as is.' ... Please acknowledge both RIGIS and the primary producer(s) of this dataset in any derived products.",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/603273fae1224bd5b7dc2b3f4e3cd953?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination (35 requests); also downloadable from the RIGIS hub (https://www.rigis.org).",
+  "feature_count": 69262,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Publisher: 'a maintained road centerline network for Rhode Island, supporting statewide emergency response and geocoding'; NENA-based roadclass domain covers town roads (1-4), state highway (30), US (40), interstate (50), private (9) and driveways (10). 69,262 segments vs 71,384 in RIDOT Roads 2016, which says it 'includes all highways, roads, and street center lines paved and unpaved suitable for vehicular traffic'."
+  },
+  "vertex_density": {
+   "median_spacing_m": 13.7,
+   "vertices_per_km": 48.7,
+   "sample_km": 55.9,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": null,
+  "fields": {
+   "name": "fullname",
+   "class": "roadclass",
+   "speed_limit": null,
+   "oneway": "oneway (Y/N) and onewaydir (From-To/To-From)",
+   "other": "routenumberdisplay, munileft/muniright, abandonment, e911yesno, address ranges, esnleft/esnright"
+  },
+  "updated": "Service lastEditDate 1789564818660 (2026-09-16)."
+ },
+ "fallback": {
+  "name": "RIDOT Roads (2016) SURFACE transfer + HPMS 2024 + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "RIDOT Roads 2016 has a SURFACE code for every segment but is frozen and its codes are undocumented; HPMS local surface is ~0% in Rhode Island; OSM fills the rest."
+ },
+ "curve_inventory": {
+  "available": false,
+  "where_looked": "RIGIS ArcGIS Online org (services2.arcgis.com/S8zZg9pg23JUEexQ) search results for Rhode Island road layers; no RIDOT curve or geometrics layer found in ArcGIS Online search."
+ },
+ "recommendation": "Use the 2026 E-911 centerlines for geometry/class/one-way and transfer SURFACE from RIDOT Roads 2016 by spatial match (almost all paved), with OSM for anything unmatched; acknowledge RIGIS.",
+ "extra_sources": [
+  {
+   "name": "RIDOT Roads (2016) (mature)",
+   "url": "https://services2.arcgis.com/S8zZg9pg23JUEexQ/arcgis/rest/services/RIDOT_Roads_2016/FeatureServer/0",
+   "http_status": 200,
+   "note": "71,384 segments; SURFACE codes 1 70,774, 9 307, 3 168, 2 61, 5 60, 0 14 (no domain; 1 is presumably paved); JURIS 1 57,023, 2 9,240, 3 2,884, ...; CLASS has 42 values incl. proposed/discontinued. Publisher: 'placed in mature status. The E-911 Road Centerlines dataset should be used in its place.' Licence: RIGIS 'as is' with acknowledgement."
+  },
+  {
+   "name": "RIGIS E911_Road_Centerlines_2024",
+   "url": "https://services2.arcgis.com/S8zZg9pg23JUEexQ/arcgis/rest/services/TRANS_Roads_E911_24r1/FeatureServer",
+   "http_status": null,
+   "note": "Previous release, not probed."
+  }
+ ],
+ "notes": "Tier B because the current authoritative layer has no surface; Rhode Island has very few unpaved public roads, so a surface gap matters little. The E911 licence says the data is 'not intended for any other purpose', which is a use caveat, not a prohibition."
+}

@@ -8,7 +8,8 @@
 	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
-		<!-- An anonymous pass names the curve that was driven, which is a place on the map. -->
+		<!-- An anonymous pass names the curve that was driven, which is a place on the map. Sent only
+		     after the rider turns sharing on (off by default), and never from teen-mode trips. -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypePreciseLocation</string>

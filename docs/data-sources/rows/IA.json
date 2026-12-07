@@ -1,0 +1,76 @@
+{
+ "state": "IA",
+ "name": "Iowa",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "Iowa DOT Road Network (RAMS all-routes LRS segments)",
+  "publisher": "Iowa Department of Transportation, Bureau of Research and Technology (Roadway Asset Management System)",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=a8d6cac036164c0194eb3226f66f2aa8",
+  "endpoint_url": "https://services.arcgis.com/8lRhdTsQyJpO52F1/arcgis/rest/services/Road_Network_View/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (hosted view, Web Mercator)",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly) plus groupByFieldsForStatistics on SURFACE_TYPE and ROAD_SYSTEM"
+  },
+  "license": {
+   "stated": true,
+   "text": "\"This work is licensed under a Creative Commons Attribution 4.0 International License.\" Additional Terms and Conditions: Iowa DOT's GIS Data Terms of Use (https://iowadot.gov/policies_and_statements/terms-of-use#gis).",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/a8d6cac036164c0194eb3226f66f2aa8?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 359,330 features, so about 180 requests. Hub downloads (CSV/shapefile/GeoJSON) via data.iowadot.gov.",
+  "feature_count": 359330,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Item description: 'Information about all routes in the State of Iowa including Federal, State, County, Municipal, Institutional and Ramp systems.' ROAD_SYSTEM (secondary/county system) counts: 4 Area Service 235,830; 1 Farm to Market 40,217; 2 FM extension 13,410; 3 FM ext. <500 3,318; null (state, municipal, other) 66,555."
+  },
+  "vertex_density": {
+   "median_spacing_m": 41,
+   "vertices_per_km": 16.5,
+   "sample_km": 158.9,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "SURFACE_TYPE",
+   "values": "Coded domain: 20 gravel or stone 108,719; 70 PCC 71,957; 60 asphalt 59,788; 65 asphalt over PCC 42,473; 74 PCC not reinforced 28,799; 69 asphalt over asphalt 12,451; 3 graded and drained earth 8,317; 31 bituminous over gravel 7,644; 76 PCC fully reinforced 4,920; 30 bituminous 4,585; 79 PCC over asphalt 2,320; 92 combination 1,876; 61 HPMS asphalt 823; 81 brick 767; 71 HPMS concrete 562; 77 PCC over PCC 462; 0 unknown 48; null 2,819. Unpaved = 3, 20."
+  },
+  "fields": {
+   "name": "COMMON_NAME_1 (also STATE_ROUTE_NAME_1, SECONDARY_ROUTE_NAME_1, MUNICIPAL_ROUTE_NAME_1, ROUTEID_NAME)",
+   "class": "FED_FUNCTIONAL_CLASS, ROAD_SYSTEM, HIGHWAY_RESPONSIBILITY, OWNER_CODE",
+   "speed_limit": "SPEED_LIMIT",
+   "oneway": "ROUTEID_DIRECTION / IS_DIVIDED_RDWY / LANE_DIRECTION_1..9",
+   "other": "ROUTEID, FROMMEASURE, TOMEASURE, SURFACE_WIDTH, NUMBER_LANES, shoulder type/width, AADT, TERRAIN, FACILITY_TYPE, ROAD_STATUS"
+  },
+  "updated": "lastEditDate 1795781569924 (2026-11-26); item modified 2026-06-29."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain copy of the same RAMS network; HPMS has surface_type on 100% of Iowa local miles (national.hpms.by_state_2024)."
+ },
+ "curve_inventory": {
+  "available": true,
+  "name": "Iowa DOT RAMS Pathway 2018-2019 Asset Collection: Horizontal Curvature (layer 0; Vertical Curvature is layer 1)",
+  "url": "https://gis.iowadot.gov/agshost/rest/services/RAMS/Pathway_2018_2019_Asset_Collection/MapServer/0",
+  "fields": "RouteId, RoadName, FromMP, ToMP, InvDir, Length_Feet, Radius_Feet, Degree_Curve, Central_Angle, Average_Cross_Slope, Max_Cross_Slope, Average_Speed_Mph, begin/end lat/lon",
+  "coverage": "129,436 curve polylines (HTTP 200, 2026-11-29); RouteId prefixes: M municipal 91,269, C county 20,056, S state 13,254, I 1,973; collected by Pathway Services van 2018-2019 (paved routes driven), so gravel county roads are likely absent. Same terms as other Iowa DOT services are not stated on this MapServer.",
+  "where_looked": "gis.iowadot.gov/agshost RAMS folder; also gis.iowadot.gov/rams lrs FeatureServer (no curve layer) and ArcGIS Online search 'curve owner:IowaDOT_GIS' (0 hits)."
+ },
+ "recommendation": "Use the Iowa DOT Road Network (all routes, coded SURFACE_TYPE, CC BY 4.0) as primary plus the Pathway Horizontal Curvature layer for radius/superelevation; HPMS 2024 and OSM only for gap fill.",
+ "extra_sources": [
+  {
+   "name": "Iowa DOT LRS FeatureServer (RAMS events: Surface Type 29, Speed Limit 78, Road Ownership 67, ...)",
+   "url": "https://gis.iowadot.gov/rams/rest/services/lrs/FeatureServer",
+   "http_status": 200,
+   "note": "Event-level source behind the Road Network view; SURFACE_TYPE domain read from layer 29."
+  },
+  {
+   "name": "Iowa DOT Road Network (Portal copy)",
+   "url": "https://gis.iowadot.gov/agshost/rest/services/RAMS/Road_Network/FeatureServer",
+   "http_status": 200,
+   "note": "Same dataset on Iowa DOT's own server (AGOL item f07494c9bc6048d8a34c50af400f2264, CC-BY-4.0)."
+  }
+ ],
+ "notes": "Shape__Length is in Web Mercator metres (about 1.35x true length at Iowa latitudes). Segments are split at every attribute change (dynamic segmentation of RAMS), so dissolve by ROUTEID for routing. Curvature layer is 2018-2019 vintage and keyed to RouteId/mile points, so it joins to the Road Network by ROUTEID + measure."
+}

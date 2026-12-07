@@ -1,0 +1,72 @@
+[
+  {
+    "name": "dc-sycamore-street",
+    "state": "DC",
+    "road": "Sycamore Street",
+    "radius_ft": 61.3,
+    "source": "rydu-mini",
+    "speed_mps": 12.0,
+    "waypoints": 62,
+    "seconds": 46.3,
+    "start": [
+      38.848555,
+      -76.991309
+    ]
+  },
+  {
+    "name": "dc-morrow-drive-northwest",
+    "state": "DC",
+    "road": "Morrow Drive Northwest",
+    "radius_ft": 107.7,
+    "source": "rydu-mini",
+    "speed_mps": 12.0,
+    "waypoints": 78,
+    "seconds": 52.5,
+    "start": [
+      38.958551,
+      -77.042934
+    ]
+  },
+  {
+    "name": "ri-billington-avenue",
+    "state": "RI",
+    "road": "Billington Avenue",
+    "radius_ft": 63.8,
+    "source": "rydu-mini",
+    "speed_mps": 12.0,
+    "waypoints": 63,
+    "seconds": 46.7,
+    "start": [
+      41.41986,
+      -71.504165
+    ]
+  },
+  {
+    "name": "ri-poppin-john-lane",
+    "state": "RI",
+    "road": "Poppin John Lane",
+    "radius_ft": 107.4,
+    "source": "rydu-mini",
+    "speed_mps": 12.0,
+    "waypoints": 60,
+    "seconds": 45.0,
+    "start": [
+      41.691604,
+      -71.589521
+    ]
+  },
+  {
+    "name": "ok-north-shartel-avenue",
+    "state": "OK",
+    "road": "North Shartel Avenue",
+    "radius_ft": 207.0,
+    "source": "state-pack-OK",
+    "speed_mps": 12.0,
+    "waypoints": 60,
+    "seconds": 45.5,
+    "start": [
+      35.499981,
+      -97.52528
+    ]
+  }
+]

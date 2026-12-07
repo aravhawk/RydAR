@@ -1,0 +1,143 @@
+{
+  "app": "~/.capy/work/ws19/RydAR.xcarchive/Products/Applications/RydAR.app",
+  "files": 24,
+  "uncompressed_bytes": 104551334,
+  "uncompressed_mb": 104.55,
+  "ipa_like_zip_bytes": 42796631,
+  "ipa_like_zip_mb": 42.8,
+  "over_the_air_limit_mb": 200,
+  "headroom_to_limit_mb": 157.2,
+  "by_category": [
+    {
+      "category": "curves.sqlite (Arkansas road data)",
+      "bytes": 92467200,
+      "mb": 92.47,
+      "compressed_mb": 32.96
+    },
+    {
+      "category": "Core ML model (RoadSurface.mlmodelc)",
+      "bytes": 5718891,
+      "mb": 5.72,
+      "compressed_mb": 5.25
+    },
+    {
+      "category": "curves.rydc (compact Arkansas file)",
+      "bytes": 4017244,
+      "mb": 4.02,
+      "compressed_mb": 3.65
+    },
+    {
+      "category": "executable and frameworks",
+      "bytes": 2115488,
+      "mb": 2.12,
+      "compressed_mb": 0.85
+    },
+    {
+      "category": "app extension (Live Activity)",
+      "bytes": 95848,
+      "mb": 0.1,
+      "compressed_mb": 0.02
+    },
+    {
+      "category": "localizations",
+      "bytes": 82384,
+      "mb": 0.08,
+      "compressed_mb": 0.03
+    },
+    {
+      "category": "asset catalog and images",
+      "bytes": 33254,
+      "mb": 0.03,
+      "compressed_mb": 0.01
+    },
+    {
+      "category": "JSON data",
+      "bytes": 16104,
+      "mb": 0.02,
+      "compressed_mb": 0.0
+    },
+    {
+      "category": "other",
+      "bytes": 4921,
+      "mb": 0.0,
+      "compressed_mb": 0.0
+    }
+  ],
+  "largest_files": [
+    {
+      "path": "curves.sqlite",
+      "bytes": 92467200,
+      "mb": 92.47
+    },
+    {
+      "path": "RoadSurface.mlmodelc/weights/weight.bin",
+      "bytes": 5629248,
+      "mb": 5.63
+    },
+    {
+      "path": "curves.rydc",
+      "bytes": 4017244,
+      "mb": 4.02
+    },
+    {
+      "path": "RydAR",
+      "bytes": 2115488,
+      "mb": 2.12
+    },
+    {
+      "path": "PlugIns/RydARLiveActivity.appex/RydARLiveActivity",
+      "bytes": 94928,
+      "mb": 0.09
+    },
+    {
+      "path": "RoadSurface.mlmodelc/model.mil",
+      "bytes": 85811,
+      "mb": 0.09
+    },
+    {
+      "path": "es.lproj/Localizable.strings",
+      "bytes": 57855,
+      "mb": 0.06
+    },
+    {
+      "path": "Assets.car",
+      "bytes": 28408,
+      "mb": 0.03
+    },
+    {
+      "path": "en.lproj/Localizable.strings",
+      "bytes": 20130,
+      "mb": 0.02
+    },
+    {
+      "path": "ArkansasCounties.json",
+      "bytes": 15971,
+      "mb": 0.02
+    },
+    {
+      "path": "RoadSurface.mlmodelc/metadata.json",
+      "bytes": 2811,
+      "mb": 0.0
+    },
+    {
+      "path": "AppIcon76x76@2x~ipad.png",
+      "bytes": 2734,
+      "mb": 0.0
+    },
+    {
+      "path": "Info.plist",
+      "bytes": 2525,
+      "mb": 0.0
+    },
+    {
+      "path": "PrivacyInfo.xcprivacy",
+      "bytes": 2388,
+      "mb": 0.0
+    },
+    {
+      "path": "AppIcon60x60@2x.png",
+      "bytes": 2112,
+      "mb": 0.0
+    }
+  ]
+}

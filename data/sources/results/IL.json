@@ -1,0 +1,455 @@
+{
+ "state": "IL",
+ "build": {
+  "state": "IL",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 528270,
+    "filled": 23205
+   },
+   "surface_from_hpms_tags": {
+    "unknown_before": 616739,
+    "filled": 49196
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 479814,
+    "filled": 0
+   },
+   "surface_by_class": {
+    "paved_by_class": 2270
+   }
+  },
+  "primary_features": 445757,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 245021.0,
+  "surface_pct_km_primary": {
+   "paved": 5.71,
+   "unpaved": 0.05,
+   "unknown": 94.23
+  },
+  "hpms_local_share": 0.709,
+  "osm_features": 506005,
+  "tiger_county_vintage_exceptions": {
+   "17159": 2024
+  },
+  "tiger_features": 389234,
+  "conflation": [
+   {
+    "layer": "osm",
+    "km_in": 266553.2,
+    "km_dense": 23271.9,
+    "km_kept": 247706.11000000002,
+    "km_covered": 18868.49,
+    "km_slivers_dropped": 949.13,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "hpms",
+    "km_in": 245021.0,
+    "km_dense": 8267.8,
+    "km_kept": 8740.04,
+    "km_covered": 235033.12,
+    "km_slivers_dropped": 1084.17,
+    "union_covers_pct": 99.49
+   },
+   {
+    "layer": "tiger",
+    "km_in": 338718.5,
+    "km_dense": 29807.8,
+    "km_kept": 32493.089999999997,
+    "km_covered": 304703.18999999994,
+    "km_slivers_dropped": 1425.27,
+    "union_covers_pct": 99.55
+   }
+  ],
+  "layer_order": {
+   "vertices_per_km": {
+    "osm": 18.97,
+    "hpms": 12.8
+   },
+   "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+  },
+  "surface_pct_km_final": {
+   "paved": 23.3,
+   "unpaved": 4.88,
+   "unknown": 71.83
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [
+   {
+    "name": "IDOT Highway System File HWY2025",
+    "url": "https://apps1.dot.illinois.gov/gist2/gisdata/all2025.zip",
+    "license_class": "restricted",
+    "reason": "metadata forbids reproduction or redistribution of the data or derived products without IDOT permission"
+   }
+  ],
+  "redistribution": "allowed",
+  "extract_last_modified": "Mon, 30 Nov 2026 03:06:57 GMT",
+  "extract_sha256": "8b2ad3f02d54e661d9546514d9ad8f84124da1df0db34a444e3b8d237d85b0c8",
+  "download_s": 257.6,
+  "ways": 639307,
+  "way_km": 288939.2378574019,
+  "vertices": 6259461,
+  "vertices_per_km": 21.66,
+  "t_read_s": 259.5,
+  "curves_detected": 253829,
+  "curves_dropped_other_state_or_offshore": 1160,
+  "curves": 252669,
+  "curves_clean": 136806,
+  "records_bytes": 170459136,
+  "t_total_s": 379.2,
+  "t_detect_and_write_s": 119.7,
+  "curves_by_source": {
+   "hpms": {
+    "curves": 18478,
+    "warnable": 9014
+   },
+   "osm": {
+    "curves": 165653,
+    "warnable": 89959
+   },
+   "tiger": {
+    "curves": 68538,
+    "warnable": 34223
+   }
+  },
+  "curves_warnable": 133196,
+  "peak_rss_mib": 3250.5
+ },
+ "flags": {
+  "warnable": 133196,
+  "warnable_by_source": {
+   "hpms": {
+    "curves": 18478,
+    "warnable": 9014
+   },
+   "osm": {
+    "curves": 165653,
+    "warnable": 89959
+   },
+   "tiger": {
+    "curves": 68538,
+    "warnable": 34223
+   }
+  },
+  "curves": 252669,
+  "closed_loop": 17666,
+  "sparse_vertices": 90412,
+  "lt50ft": 27075,
+  "ramp_like": 4818,
+  "private_class": 10277,
+  "surface_known_share_pct": 18.36,
+  "single_source_warnable": 48957
+ },
+ "pack": null,
+ "validation": {
+  "state": "IL",
+  "union_vs_single_source": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "single",
+   "b": "union",
+   "surface_known_share_a_pct": 15.7,
+   "surface_known_share_b_pct": 18.36,
+   "app_eligible_both": {
+    "single_curves": 48957,
+    "union_curves": 133196,
+    "single_recalled_by_union_pct": 68.77,
+    "union_confirmed_by_single_pct": 25.55,
+    "radius_agreement": {
+     "pairs": 33670,
+     "median_abs_diff_ft": 6.51,
+     "median_abs_diff_pct": 5.1,
+     "within_10pct": 67.66,
+     "within_20pct": 86.36,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 5107,
+     "agree_pct": 99.9
+    }
+   },
+   "seconds": 19.3
+  },
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 23.54,
+   "surface_known_share_b_pct": 18.36,
+   "app_eligible_both": {
+    "osm_curves": 100123,
+    "union_curves": 133196,
+    "osm_recalled_by_union_pct": 94.22,
+    "union_confirmed_by_osm_pct": 70.91,
+    "radius_agreement": {
+     "pairs": 94335,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 97.1,
+     "within_20pct": 98.66,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 20437,
+     "agree_pct": 99.95
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 100123,
+    "union_curves": 252669,
+    "osm_recalled_by_union_pct": 95.55,
+    "union_confirmed_by_osm_pct": 37.99,
+    "radius_agreement": {
+     "pairs": 95666,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 96.68,
+     "within_20pct": 98.37,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 20711,
+     "agree_pct": 99.93
+    }
+   },
+   "seconds": 45.7
+  },
+  "osm_curves_total": 197532
+ },
+ "single_source": {
+  "state": "IL",
+  "build": {
+   "state": "IL",
+   "primary": "hpms",
+   "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 334383,
+     "filled": 55403
+    },
+    "surface_by_class": {
+     "paved_by_class": 17284
+    },
+    "gap_geometry_decision": "auto: hpms local share 0.709 >= 0.25"
+   },
+   "primary_features": 445757,
+   "primary_duplicates_dropped": 0,
+   "primary_km": 245021.0,
+   "surface_pct_km_primary": {
+    "paved": 5.71,
+    "unpaved": 0.05,
+    "unknown": 94.23
+   },
+   "osm_km": 266554.0,
+   "hpms_local_share": 0.709,
+   "surface_pct_km_final": {
+    "paved": 25.83,
+    "unpaved": 2.41,
+    "unknown": 71.76
+   },
+   "sources": [
+    {
+     "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+     "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+     "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+     "license_class": "pd",
+     "role": "geometry"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    }
+   ],
+   "withheld_sources": [
+    {
+     "name": "IDOT Highway System File HWY2025",
+     "url": "https://apps1.dot.illinois.gov/gist2/gisdata/all2025.zip",
+     "license_class": "restricted",
+     "reason": "metadata forbids reproduction or redistribution of the data or derived products without IDOT permission"
+    }
+   ],
+   "redistribution": "allowed",
+   "extract_last_modified": "Sun, 29 Nov 2026 15:54:40 GMT",
+   "extract_sha256": "2988488ef1e56c2137cfe6d604e9fa54d6960cf2e2cbf01713d6093b0993689a",
+   "download_s": 39.3,
+   "ways": 445757,
+   "way_km": 245020.9802887133,
+   "vertices": 3135708,
+   "vertices_per_km": 12.8,
+   "t_read_s": 40.5,
+   "curves_detected": 154433,
+   "curves_dropped_other_state_or_offshore": 20,
+   "curves": 154413,
+   "curves_clean": 49710,
+   "records_bytes": 103727104,
+   "t_total_s": 104.4,
+   "t_detect_and_write_s": 63.9
+  },
+  "flags": {
+   "curves": 154413,
+   "closed_loop": 8581,
+   "sparse_vertices": 94395,
+   "lt50ft": 9675,
+   "ramp_like": 2840,
+   "private_class": 3659
+  },
+  "pack": {
+   "code": "IL",
+   "format": "rydc",
+   "curves": 48957,
+   "build_stats": {
+    "records_in": 154413,
+    "records_kept": 48957,
+    "dropped_unwarnable": 105456,
+    "tiles": 10754,
+    "names": 21917,
+    "groups": 102,
+    "radius_signature_not_preservable": 0,
+    "bytes_total": 2033659,
+    "bytes_header": 64,
+    "bytes_groups": 3435,
+    "bytes_names": 267828,
+    "bytes_dir": 71072,
+    "bytes_tiles": 1691260,
+    "fit_err_over_tol": 0
+   },
+   "bytes": 2033659,
+   "sha256": "ede35154a31d674d81683f7a2d5ac279517619b2870dbcf87236d16b2e50e8d0",
+   "extract_sha256": "2988488ef1e56c2137cfe6d604e9fa54d6960cf2e2cbf01713d6093b0993689a",
+   "extract_last_modified": "Sun, 29 Nov 2026 15:54:40 GMT",
+   "records_curves": 154413,
+   "pack_seconds": 679.8
+  },
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "hpms",
+   "b": "osm",
+   "surface_known_share_a_pct": 15.7,
+   "surface_known_share_b_pct": 23.54,
+   "app_eligible_both": {
+    "hpms_curves": 49710,
+    "osm_curves": 100116,
+    "hpms_recalled_by_osm_pct": 52.06,
+    "osm_confirmed_by_hpms_pct": 26.07,
+    "radius_agreement": {
+     "pairs": 25879,
+     "median_abs_diff_ft": 11.48,
+     "median_abs_diff_pct": 8.08,
+     "within_10pct": 58.05,
+     "within_20pct": 82.97,
+     "median_ratio_b_over_a": 1.0121
+    },
+    "surface_agreement_known_both": {
+     "pairs": 4648,
+     "agree_pct": 99.87
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "hpms_curves": 49710,
+    "osm_curves": 197525,
+    "hpms_recalled_by_osm_pct": 77.44,
+    "osm_confirmed_by_hpms_pct": 19.92,
+    "radius_agreement": {
+     "pairs": 38493,
+     "median_abs_diff_ft": 13.38,
+     "median_abs_diff_pct": 9.18,
+     "within_10pct": 53.12,
+     "within_20pct": 78.85,
+     "median_ratio_b_over_a": 0.9974
+    },
+    "surface_agreement_known_both": {
+     "pairs": 6074,
+     "agree_pct": 99.7
+    }
+   },
+   "seconds": 20.9,
+   "state": "IL",
+   "osm_curves_total": 197525
+  },
+  "osm_baseline": {
+   "state": "IL",
+   "source": "osm",
+   "extract": "illinois-latest.osm.pbf",
+   "extract_bytes": 364520109,
+   "extract_sha256": "9f52ff081ae652823a4bdd9621daaa642f00ac0aa2e0928d43e51fe78513ef21",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:03:00 GMT",
+   "ways": 505990,
+   "way_km": 266554.03429943795,
+   "vertices": 5057289,
+   "vertices_per_km": 18.97,
+   "t_read_s": 152.7,
+   "curves_detected": 198699,
+   "curves_dropped_other_state_or_offshore": 1174,
+   "curves": 197525,
+   "curves_clean": 100116,
+   "records_bytes": 134352896,
+   "t_total_s": 228.6,
+   "t_detect_and_write_s": 75.9
+  },
+  "stages": {
+   "osm": {
+    "seconds": 229.4,
+    "finished": "2026-11-29T15:54:00Z"
+   },
+   "build": {
+    "seconds": 105.6,
+    "finished": "2026-11-29T15:55:46Z"
+   },
+   "validate": {
+    "seconds": 21.0,
+    "finished": "2026-11-29T15:56:07Z"
+   }
+  }
+ },
+ "stages": {
+  "osm": {
+   "seconds": 229.4,
+   "finished": "2026-11-29T15:54:00Z"
+  },
+  "build": {
+   "seconds": 381.5,
+   "finished": "2026-11-30T03:09:00Z"
+  },
+  "validate": {
+   "seconds": 170.6,
+   "finished": "2026-11-30T03:11:51Z"
+  }
+ }
+}
