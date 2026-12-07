@@ -20,7 +20,7 @@ get() {
 }
 
 get / 200 '/states'
-get /iphone-app 200 'Arkansas roads today'
+get /iphone-app 200 'all 50 states and DC, offline'
 get /data-and-privacy 200 'Trips in Teen driver mode are never uploaded'
 get /how-it-works
 get /curve-speed-calculator
