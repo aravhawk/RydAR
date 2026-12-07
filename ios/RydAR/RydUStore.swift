@@ -4,7 +4,7 @@ import Foundation
 /// tools/rydu/README.md and docs/OFFLINE_US.md), with no state downloads. The shipped default is the one constant below.
 enum OfflineUSFlag {
     static let defaultsKey = "rydar.offlineUS"
-    static let defaultEnabled = false
+    static let defaultEnabled = true
 
     static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: defaultsKey) as? Bool ?? defaultEnabled
@@ -552,7 +552,9 @@ struct OfflineNationalCurveStore: CurveStore {
         }
         if arkansasRegion.covers(latitude: latitude, longitude: longitude, marginMeters: radiusMeters) {
             let legacy = arkansas.curves(nearLatitude: latitude, longitude: longitude, radiusMeters: radiusMeters)
-            if legacy.contains(where: canWarn(on:)) { return legacy }
+            var seen = Set(legacy.map(\.id))
+            let supplemental = national.curves(nearLatitude: latitude, longitude: longitude, radiusMeters: radiusMeters)
+            return legacy + supplemental.filter { seen.insert($0.id).inserted }
         }
         return national.curves(nearLatitude: latitude, longitude: longitude, radiusMeters: radiusMeters)
     }

@@ -21,6 +21,12 @@ async function sandbox(mutate = {}) {
   return dir + '/';
 }
 
+test('shipping coverage uses the offline file and never a state-pack host', async () => {
+  assert.match(await readFile(repo + 'ios/RydAR/RydUStore.swift', 'utf8'), /static let defaultEnabled = true/);
+  assert.match(await readFile(repo + 'ios/RydAR/MultiStateCoverage.swift', 'utf8'), /static let defaultEnabled = false/);
+  assert.match(await readFile(repo + 'ios/RydAR/StatePacks.swift', 'utf8'), /static let defaultManifestURL: String\? = nil/);
+});
+
 test('the shipped launch state is consistent', async () => {
   assert.deepEqual(await checkLaunchState(repo), []);
 });
@@ -29,30 +35,29 @@ test('a flag flipped on without a pack host fails', async () => {
   const dir = await sandbox({ 'ios/RydAR/MultiStateCoverage.swift': (s) => s.replace('defaultEnabled = false', 'defaultEnabled = true') });
   const errors = await checkLaunchState(dir);
   assert.ok(errors.some((e) => /defaultManifestURL is nil/.test(e)));
-  assert.ok(errors.some((e) => /README/.test(e)));
-  assert.ok(errors.some((e) => /app\.mjs/.test(e)));
+  assert.ok(errors.some((e) => /disable hosted state packs/.test(e)));
 });
 
-test('the offline US file on by default without the public copy updated fails', async () => {
-  const dir = await sandbox({ 'ios/RydAR/RydUStore.swift': (s) => s.replace('static let defaultEnabled = false', 'static let defaultEnabled = true') });
+test('disabling the offline US file while public copy says nationwide fails', async () => {
+  const dir = await sandbox({ 'ios/RydAR/RydUStore.swift': (s) => s.replace('static let defaultEnabled = true', 'static let defaultEnabled = false') });
   const errors = await checkLaunchState(dir);
   assert.ok(errors.some((e) => /README/.test(e)));
   assert.ok(errors.some((e) => /app\.mjs/.test(e)));
   assert.ok(!errors.some((e) => /defaultManifestURL/.test(e)), 'the offline file needs no pack host');
 });
 
-test('a purpose string that drops Arkansas while the launch is Arkansas only fails', async () => {
-  const dir = await sandbox({ 'ios/RydAR/Info.plist': (s) => s.replaceAll('Arkansas today', 'somewhere') });
+test('a stale Arkansas-only purpose string fails', async () => {
+  const dir = await sandbox({ 'ios/RydAR/Info.plist': (s) => s.replaceAll('in the United States', '(Arkansas today)') });
   assert.ok((await checkLaunchState(dir)).some((e) => /purpose string/.test(e)));
 });
 
 test('a README that disagrees fails', async () => {
-  const dir = await sandbox({ 'README.md': (s) => s.replace('Launch coverage: Arkansas only', 'Launch coverage: nationwide') });
+  const dir = await sandbox({ 'README.md': (s) => s.replace('Launch coverage: nationwide', 'Launch coverage: Arkansas only') });
   assert.ok((await checkLaunchState(dir)).some((e) => /README/.test(e)));
 });
 
 test('site copy that drifts from the app flag fails', async () => {
-  const dir = await sandbox({ 'web/content/app.mjs': (s) => s.replace('nationwide: false', 'nationwide: true') });
+  const dir = await sandbox({ 'web/content/app.mjs': (s) => s.replace('nationwide: true', 'nationwide: false') });
   assert.ok((await checkLaunchState(dir)).some((e) => /app\.mjs/.test(e)));
 });
 

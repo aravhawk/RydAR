@@ -13,6 +13,7 @@ final class StatePackTests: XCTestCase {
         let suite = "statepack-tests-\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suite)
         defaults.removePersistentDomain(forName: suite)
+        defaults.set(false, forKey: OfflineUSFlag.defaultsKey)
     }
 
     override func tearDownWithError() throws {

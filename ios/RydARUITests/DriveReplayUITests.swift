@@ -14,7 +14,7 @@ final class DriveReplayUITests: RydARUITestCase {
     }
 
     static func gpxPath(_ route: String) -> String {
-        FileManager.default.fileExists(atPath: Repo.url("fixtures/\(route).gpx").path) ? "fixtures/\(route).gpx" : "fixtures/synthetic/\(route).gpx"
+        FileManager.default.fileExists(atPath: Repo.url("fixtures/\(route).gpx").path) ? "fixtures/\(route).gpx" : (FileManager.default.fileExists(atPath: Repo.url("fixtures/system/\(route).gpx").path) ? "fixtures/system/\(route).gpx" : "fixtures/synthetic/\(route).gpx")
     }
 
     /// First waypoint and the seconds the route takes at `speed`.
@@ -133,15 +133,48 @@ final class DriveReplayUITests: RydARUITestCase {
         tap("debriefDone", timeout: 30)
     }
 
-    /// The reference run and the app saw the same curve warnings, in the same order, at nearly the same place.
+    private func referenceIndices(_ reference: [String], in observed: [String]) -> [Int]? {
+        var indices: [Int] = []
+        for (index, line) in observed.enumerated() where indices.count < reference.count {
+            if line == reference[indices.count] { indices.append(index) }
+        }
+        return indices.count == reference.count ? indices : nil
+    }
+
+    func testHostedComparisonAllowsOnlyAdditionsToTheReference() {
+        let first = "Slow to 14 mph for the curve ahead."
+        let second = "Curves ahead for the next 550 feet, keep it under 17 mph."
+        let third = "Slow to 19 mph for the curve ahead."
+        let reference = [first, second, third]
+        XCTAssertEqual(referenceIndices(reference, in: [first, "Sharp turn ahead. Slow down.", second, third]), [0, 2, 3])
+        XCTAssertNil(referenceIndices(reference, in: [first, third]))
+        XCTAssertNil(referenceIndices(reference, in: [first, second.replacingOccurrences(of: "17 mph", with: "18 mph"), third]))
+        XCTAssertNil(referenceIndices(reference, in: [first, second.replacingOccurrences(of: "550 feet", with: "600 feet"), third]))
+        XCTAssertNil(referenceIndices(reference, in: [second, first, third]))
+    }
+
+    /// Each reference cue must still occur in order, verbatim, and at nearly the same place.
     func compare(_ route: String, _ observed: [Warning], speed: Double) {
         guard let reference = Repo.readJSON("build/ws18/reference/\(route).json"),
               let expected = reference["warnings"] as? [[String: Any]] else {
             return XCTFail("No reference for \(route). Run GPXReferenceTests first so build/ws18/reference exists.")
         }
-        XCTAssertEqual(observed.map(\.line), expected.compactMap { $0["line"] as? String }, "\(route): spoken lines differ from the engine's reference")
+        let lines = expected.compactMap { $0["line"] as? String }
+        let observedLines = observed.map(\.line)
+        guard lines.count == expected.count, let indices = referenceIndices(lines, in: observedLines) else {
+            return XCTFail("\(route): missing, changed, or out-of-order reference cue. Expected: \(lines). Observed: \(observedLines)")
+        }
+        let matched = Set(indices)
+        let additional = observed.indices.filter { !matched.contains($0) }.map { index in
+            let warning = observed[index]
+            return ["index": index + 1, "line": warning.line, "curve": warning.curve] as [String: Any]
+        }
+        if !additional.isEmpty {
+            print("RYDAR-DRIVE-ADDITIONS \(route): \(additional)")
+            Repo.writeJSON(["route": route, "additional": additional], to: "build/ws18/observed/\(route)-additional-cues.json")
+        }
         let tolerance = 12 * speed
-        for (index, pair) in zip(observed, expected).enumerated() {
+        for (index, pair) in zip(indices.map { observed[$0] }, expected).enumerated() {
             let wanted = number(pair.1["distanceM"])
             XCTAssertEqual(pair.0.distance, wanted, accuracy: tolerance, "\(route) warning \(index + 1): distance to curve \(pair.0.distance) m vs reference \(wanted) m")
             if let id = pair.1["curve"] as? String { XCTAssertEqual(pair.0.curve, id, "\(route) warning \(index + 1): curve id") }
@@ -182,7 +215,7 @@ final class DriveReplayUITests: RydARUITestCase {
         finishTrip()
     }
 
-    // MARK: Other states (whole-US test file, flag on)
+    // MARK: Other states (shipping national resource)
 
     private let whole = ["-rydar.offlineUS", "YES"]
 
@@ -200,9 +233,9 @@ final class DriveReplayUITests: RydARUITestCase {
         finishTrip()
     }
 
-    func testRhodeIslandBillingtonAvenue() throws {
-        let result = drive(route: "ri-billington-avenue", speed: 12, flags: whole)
-        compare("ri-billington-avenue", result.warnings, speed: 12)
+    func testRhodeIslandSandPondRoad() throws {
+        let result = drive(route: "ri-sand-pond-road", speed: 12, flags: whole)
+        compare("ri-sand-pond-road", result.warnings, speed: 12)
         XCTAssertGreaterThanOrEqual(result.warnings.count, 1)
         finishTrip()
     }

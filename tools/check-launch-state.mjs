@@ -21,6 +21,8 @@ export async function checkLaunchState(rootDir = root) {
   })();
   const nationwide = flag === 'true' || offline;
   const hasHost = manifest !== 'nil';
+  if (!offline) errors.push('the v2.0.0 launch requires OfflineUSFlag.defaultEnabled = true');
+  if (flag !== 'false' || hasHost) errors.push('offline launch must disable hosted state packs');
 
   if (flag === 'true' && !hasHost) errors.push('flag is ON but defaultManifestURL is nil: Settings would offer downloads that cannot work');
   if (flag !== 'true' && hasHost) errors.push('flag is OFF but defaultManifestURL is set: a pack host exists that no build uses');
@@ -49,6 +51,7 @@ export async function checkLaunchState(rootDir = root) {
   }
   const store = rd('docs/app-store-copy.md');
   if (!nationwide && !/Arkansas roads today/.test(store)) errors.push('docs/app-store-copy.md does not say the app warns on Arkansas roads today');
+  if (nationwide && /Arkansas roads today|warns on Arkansas roads only/.test(store)) errors.push('docs/app-store-copy.md still describes an Arkansas-only app');
   return errors;
 }
 
