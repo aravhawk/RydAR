@@ -47,7 +47,7 @@ enum CoverageCopy {
 
     /// Settings > About > Road data.
     static func roadDataSource(_ defaults: UserDefaults = .standard) -> String {
-        usWide(defaults) ? "Arkansas GIS Office, OpenStreetMap" : "Arkansas GIS Office"
+        usWide(defaults) ? "Arkansas GIS Office, OpenStreetMap, US Census TIGER/Line, FHWA HPMS" : "Arkansas GIS Office"
     }
 
     static func outsideHeadline(_ defaults: UserDefaults = .standard) -> String {
@@ -56,7 +56,7 @@ enum CoverageCopy {
 
     static func homeExplanation(_ defaults: UserDefaults = .standard) -> String {
         usWide(defaults)
-            ? String(localized: "RydAR doesn't have curve data for this area yet. No warnings will play here.")
+            ? String(localized: "RydAR doesn't have curve data for this area. No warnings will play here.")
             : String(localized: "RydAR only has curve data for Arkansas right now. No warnings will play here.")
     }
 }

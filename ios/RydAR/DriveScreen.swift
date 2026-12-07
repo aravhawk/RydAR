@@ -6,7 +6,7 @@ struct DriveScreen: View {
     var onFinish: () -> Void
     @ScaledMetric(relativeTo: .largeTitle) private var distanceSize: CGFloat = 64
     @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 52
-    @AppStorage(DriveContrast.key) private var userHighContrast = false
+    @AppStorage(DriveContrast.key) private var userHighContrast = DriveContrast.defaultEnabled
     @Environment(\.colorSchemeContrast) private var colorContrast
     @Environment(\.legibilityWeight) private var legibilityWeight
     @Environment(\.verticalSizeClass) private var verticalSizeClass

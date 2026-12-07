@@ -6,7 +6,7 @@ Spoken curve-speed warnings for iPhone drivers. Free, no account, no ads.
 
 RydAR listens to your location during a trip you start and speaks a suggested speed before a tight curve, for example "Slow to 25 mph for the curve ahead." The suggested speed is worked out from the curve's radius and the road surface. It is a guide, not a posted limit.
 
-**Launch coverage: nationwide.** Version 2.0.0 bundles road-curve coverage for all 50 states and DC. It uses the existing Arkansas store for Arkansas and the bundled US database elsewhere, with no pack downloads. Not every road has data.
+**Launch coverage: nationwide.** Version 2 warns across the United States, 50 states and DC, offline: the curve data is built into the app, with no download and no account. Arkansas is read from its original bundled store. Warnings play where RydAR has curve data for the road. The website at [rydar.org](https://rydar.org) has a public curve map with a page for each state.
 
 ## How it works
 

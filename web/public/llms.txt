@@ -1,6 +1,6 @@
 # RydAR
 
-> RydAR (rydar.org) is a free map of 6,810,279 curves on roads across the United States, in every state and DC, and an iPhone app that speaks a suggested speed before tight curves ("Slow to 25 mph for the curve ahead."). The suggested speed comes from V = √(15 · R · (e + f)) and is separate from posted speed limits. The app works across the United States.
+> RydAR (rydar.org) is a free map of 6,810,279 curves on roads across the United States, in every state and DC, and an iPhone app that speaks a suggested speed before tight curves ("Slow to 25 mph for the curve ahead."). The suggested speed comes from V = √(15 · R · (e + f)) and is separate from posted speed limits. The app works across the United States (50 states and DC) offline, with the curve data built in.
 
 - Map: works in any browser, no account. Pick a state for its curve count; the Arkansas map shows every curve with its radius, turn angle, and suggested speed.
 - iPhone app: free on the App Store (https://apps.apple.com/us/app/rydar-safe-driving/id6827042655). The curve data is stored on the phone. Driver mode and Teen driver mode.
@@ -9,10 +9,10 @@
 ## Pages
 
 - [RydAR: Curve Map & Curve Warning App for iPhone](https://rydar.org/): RydAR maps 6,810,279 curves on roads across the United States, each with a suggested speed. Find curvy roads by state, or get spoken curve warnings on iPhone.
-- [RydAR for iPhone: Curve Warning App for Drivers](https://rydar.org/iphone-app): RydAR is a free iPhone app that speaks a suggested speed before tight curves. Curve data stays on the phone, plus a Teen driver mode. Built in Arkansas.
+- [RydAR for iPhone: Curve Warning App for Drivers](https://rydar.org/iphone-app): RydAR is a free iPhone app that speaks a suggested speed before tight curves. Works across the US with the curve data on the phone, plus a Teen driver mode.
 - [How RydAR Calculates a Safe Curve Speed | RydAR](https://rydar.org/how-it-works): How RydAR finds curves in public road data, calculates a suggested curve speed from radius, banking, and friction, and times each warning.
 - [Curve Speed Calculator: Safe Speed from Radius | RydAR](https://rydar.org/curve-speed-calculator): Free curve speed calculator. Enter a curve’s radius to get a suggested safe speed in mph for paved or unpaved roads, from V = √(15R(e + f)).
-- [RydAR Privacy Policy | Camera, Location & Anonymous Sharing](https://rydar.org/data-and-privacy): RydAR’s privacy policy: what the iPhone app and Arkansas curve map collect, how anonymous curve passes are signed and kept, and how to turn sharing off.
+- [RydAR Privacy Policy | Camera, Location & Anonymous Sharing](https://rydar.org/data-and-privacy): RydAR’s privacy policy: what the iPhone app and curve map collect, how anonymous curve passes are signed and kept, and how to turn sharing off.
 - [Curves in Every State: Curvy Road Counts | RydAR](https://rydar.org/states): RydAR has mapped 6,810,279 curves on roads in every state and DC. Compare counts by state and see how each was built.
 - [Arkansas Curve Map: Every Curve by County | RydAR](https://rydar.org/map/arkansas): A free interactive map of 153,309 curves on Arkansas roads in all 75 counties, with a suggested speed for each. Search a road or pick a county.
 

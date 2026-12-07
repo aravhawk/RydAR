@@ -30,6 +30,10 @@ final class DriveAccessibilityTests: XCTestCase {
         XCTAssertTrue(bold.secondaryUsesPrimary)
     }
 
+    func testDriveHighContrastIsOnByDefault() {
+        XCTAssertTrue(DriveContrast.defaultEnabled)
+    }
+
     func testHighContrastColorsMeetSevenToOne() {
         XCTAssertGreaterThanOrEqual(DrivePalette.lightWarning.contrast(with: DrivePalette.lightBackground), 7)
         XCTAssertGreaterThanOrEqual(DrivePalette.darkWarning.contrast(with: DrivePalette.darkBackground), 7)
