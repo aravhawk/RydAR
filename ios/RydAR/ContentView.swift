@@ -8,9 +8,16 @@ struct ContentView: View {
     @AppStorage("rydar.appearance") private var appearance = AppearancePreference.system.rawValue
     @AppStorage(UploadConsent.optInKey) private var uploadOptIn = false
     @AppStorage(UploadConsent.reconsentPendingKey) private var reconsentPending = false
+    @AppStorage(UploadConsent.firstAskPendingKey) private var firstAskPending = false
     @AppStorage(TreadStore.choiceKey) private var treadRaw = ""
     @State private var phase = ScreenPhase.home
     @State private var showDriverGate = false
+
+    /// The Help map curves step, for a new install after setup and once for an upgraded v1 install.
+    private var sharingAsk: UploadConsent.Ask? {
+        UploadConsent.pendingAsk(onboarded: onboarded, firstAskPending: firstAskPending,
+                                 reconsentPending: reconsentPending, teenLockOn: TeenLock().isOn)
+    }
 
     init(store: any CurveStore, trip: TripScreenBridge) {
         self.store = store
@@ -20,7 +27,15 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             if !onboarded {
-                OnboardingScreen { onboarded = true }
+                OnboardingScreen {
+                    UploadConsent.beginFirstAsk()
+                    onboarded = true
+                }
+            } else if sharingAsk != nil {
+                HelpMapCurvesScreen { share in
+                    UploadConsent.answer(share: share)
+                    trip.onUploadPreference?(share)
+                }
             } else if treadRaw.isEmpty && phase == .home {
                 TreadCheckScreen { }
             } else {
@@ -41,21 +56,6 @@ struct ContentView: View {
         .tint(RydarTheme.accent)
         .uiTestOverlay()
         .preferredColorScheme(AppearancePreference(rawValue: appearance)?.scheme)
-        .alert("Sharing is your choice", isPresented: Binding(
-            get: { onboarded && reconsentPending },
-            set: { _ in }
-        )) {
-            Button("Keep sharing off", role: .cancel) {
-                UploadConsent.answerReconsent(share: false)
-                trip.onUploadPreference?(false)
-            }
-            Button("Turn sharing on") {
-                UploadConsent.answerReconsent(share: true)
-                trip.onUploadPreference?(true)
-            }
-        } message: {
-            Text("Earlier versions of RydAR had sharing anonymous curve data turned on for you. It is now off until you choose. Trips in teen driver mode are never shared. You can change this anytime in Settings.")
-        }
         .sheet(isPresented: $showDriverGate) {
             DriverGateScreen { mode in
                 trip.start(mode: mode, uploadOptIn: uploadOptIn)

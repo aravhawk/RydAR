@@ -75,14 +75,23 @@ export async function checkReleaseDefaults(rootDir = root) {
     ['CompactCurveStore', /static var isEnabled: Bool \{\s*UserDefaults\.standard\.bool\(forKey: defaultsKey\)\s*\}/, 'must require an explicit opt-in'],
     ['CrossingGuard', /static let defaultEnabled = false\b/, 'must keep CrossingGuard off'],
     ['Personalization', /static let defaultEnabled = false\b/, 'must keep PersonalizationFlag off'],
-    ['OnboardingScreen', /@State private var shareCurves = false\b/, 'must not preselect sharing'],
+    ['HelpMapCurvesScreen', /onAnswer\(true\)[\s\S]*onAnswer\(false\)/, 'must offer both Share and Not now, with nothing preselected'],
+    ['UploadConsent', /guard mode != \.under18 else \{ return false \}/, 'must never let a teen trip upload'],
     ...['ContentView', 'SettingsScreen'].map((name) => [
       name, /@AppStorage\(UploadConsent\.optInKey\) private var uploadOptIn = false\b/, 'must keep sharing off without consent',
     ]),
   ];
-  return expected.flatMap(([file, pattern, requirement]) =>
-    pattern.test(readFileSync(`${rootDir}ios/RydAR/${file}.swift`, 'utf8'))
-      ? [] : [`${file}.swift ${requirement}`]);
+  const forbidden = [
+    ['OnboardingScreen', /optInKey|UploadConsent\.answer|shareCurves/, 'must not record or preselect a sharing choice; only the Help map curves step may'],
+  ];
+  return [
+    ...expected.flatMap(([file, pattern, requirement]) =>
+      pattern.test(readFileSync(`${rootDir}ios/RydAR/${file}.swift`, 'utf8'))
+        ? [] : [`${file}.swift ${requirement}`]),
+    ...forbidden.flatMap(([file, pattern, requirement]) =>
+      pattern.test(readFileSync(`${rootDir}ios/RydAR/${file}.swift`, 'utf8'))
+        ? [`${file}.swift ${requirement}`] : []),
+  ];
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

@@ -39,6 +39,9 @@ final class ScreenshotTourUITests: RydARUITestCase {
         allowLocationInOnboarding(language: variant.language)
         tap("tread-Not sure")
         snap("\(variant.name)/02-onboarding-bottom")
+        tap("finishOnboarding")
+        require("helpMapCurvesShare", timeout: 30)
+        snap("\(variant.name)/02b-help-map-curves")
         app.terminate()
 
         launch(onboarded: true, language: variant.language)
