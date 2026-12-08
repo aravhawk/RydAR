@@ -2,7 +2,7 @@
 
 ## Build 7 submission taps
 
-1. Verify the go verdict and exact archive SHA on [RydAR#41](https://github.com/aravhawk/RydAR/pull/41), then follow the [release runbook](release-runbook-v2.md#3-sign-and-submit-arav-only) to fetch the verified offline bundle and archive **2.0.0 / 7**. Do not select build 6.
+1. Verify **GO with caveats** and the exact archive SHA on [RydAR#41](https://github.com/aravhawk/RydAR/pull/41), then follow the [release runbook](release-runbook-v2.md#3-sign-and-submit-arav-only) to fetch and verify the offline bundle and archive **2.0.0 / 7**. Do not select build 6. Review the [readiness caveats](release-readiness-v2.md#gono-go-conditions): intermittent SE iOS 17.0 setup, passing Pro Max iOS 17.5 setup, no exact iOS 17.0 oldest-drive pass, simulator-only memory evidence, and source provenance only for the data license.
 2. Regenerate [all eight screenshots](app-store-screenshots/README.md) on the nationwide build. Use the hosted screens tour as a starting point and get a native review of the Spanish strings and images.
 3. In App Store Connect, select build 7, paste the [listing and review notes](release-copy-v2.md), confirm privacy answers and review contact, and attach the locale screenshots. Do not submit until the release owner has verified the live privacy policy and cleared the open release gates.
 
