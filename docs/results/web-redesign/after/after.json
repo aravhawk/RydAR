@@ -1,0 +1,252 @@
+[
+  {
+    "path": "/",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 1658.0439,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 114116,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 45,
+        "incomplete": 1
+      },
+      "dark": {
+        "violations": [],
+        "passes": 45,
+        "incomplete": 1
+      }
+    }
+  },
+  {
+    "path": "/states",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 1651.3533,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 114356,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 47,
+        "incomplete": 1
+      },
+      "dark": {
+        "violations": [],
+        "passes": 47,
+        "incomplete": 1
+      }
+    }
+  },
+  {
+    "path": "/states/arkansas",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 1504.09965,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 93238,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 38,
+        "incomplete": 1
+      },
+      "dark": {
+        "violations": [],
+        "passes": 38,
+        "incomplete": 1
+      }
+    }
+  },
+  {
+    "path": "/states/arkansas/benton-county",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 1501.56555,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 93116,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 51,
+        "incomplete": 1
+      },
+      "dark": {
+        "violations": [],
+        "passes": 51,
+        "incomplete": 1
+      }
+    }
+  },
+  {
+    "path": "/states/texas",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 1502.7096,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 91979,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 38,
+        "incomplete": 1
+      },
+      "dark": {
+        "violations": [],
+        "passes": 38,
+        "incomplete": 1
+      }
+    }
+  },
+  {
+    "path": "/map/arkansas",
+    "score": {
+      "performance": 65,
+      "accessibility": 100,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "lcp": 1385.5192499999998,
+    "tbt": 26158.16025,
+    "cls": 0.02636019463487413,
+    "bytes": 13402592,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 44,
+        "incomplete": 1
+      },
+      "dark": {
+        "violations": [],
+        "passes": 44,
+        "incomplete": 1
+      }
+    }
+  },
+  {
+    "path": "/how-it-works",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 1502.0886,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 93315,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 46,
+        "incomplete": 2
+      },
+      "dark": {
+        "violations": [],
+        "passes": 46,
+        "incomplete": 2
+      }
+    }
+  },
+  {
+    "path": "/curve-speed-calculator",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 1426.17105,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 94449,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 50,
+        "incomplete": 1
+      },
+      "dark": {
+        "violations": [],
+        "passes": 50,
+        "incomplete": 1
+      }
+    }
+  },
+  {
+    "path": "/iphone-app",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 1503.5217,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 93299,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 44,
+        "incomplete": 1
+      },
+      "dark": {
+        "violations": [],
+        "passes": 44,
+        "incomplete": 1
+      }
+    }
+  },
+  {
+    "path": "/data-and-privacy",
+    "score": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "lcp": 1427.64495,
+    "tbt": 0,
+    "cls": 0,
+    "bytes": 78607,
+    "axe": {
+      "light": {
+        "violations": [],
+        "passes": 37,
+        "incomplete": 1
+      },
+      "dark": {
+        "violations": [],
+        "passes": 37,
+        "incomplete": 1
+      }
+    }
+  }
+]

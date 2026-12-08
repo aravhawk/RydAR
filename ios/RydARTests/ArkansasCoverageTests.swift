@@ -7,6 +7,17 @@ final class ArkansasCoverageTests: XCTestCase {
 
     override func setUpWithError() throws {
         coverage = try XCTUnwrap(ArkansasCoverage.bundled, "ArkansasCounties.json ships in the app")
+        for key in [MultiStateFlag.defaultsKey, OfflineUSFlag.defaultsKey] {
+            let previous = UserDefaults.standard.object(forKey: key)
+            UserDefaults.standard.set(false, forKey: key)
+            addTeardownBlock {
+                if let previous {
+                    UserDefaults.standard.set(previous, forKey: key)
+                } else {
+                    UserDefaults.standard.removeObject(forKey: key)
+                }
+            }
+        }
     }
 
     func testBundledOutlineHasEveryCounty() {
@@ -44,6 +55,19 @@ final class ArkansasCoverageTests: XCTestCase {
         XCTAssertFalse(coverage.covers(latitude: 34.74, longitude: .infinity, marginMeters: 5_000))
     }
 
+    func testDisjointRingBoundsKeepExactContainmentAndEdgeMargins() throws {
+        let region = try XCTUnwrap(CoverageRegion.from(flatRings: [
+            [-94, 34, -93, 34, -94, 35],
+            [-92, 34, -91, 34, -91, 35, -92, 35],
+        ]))
+        XCTAssertTrue(region.covers(latitude: 34.2, longitude: -93.8))
+        XCTAssertTrue(region.covers(latitude: 34.2, longitude: -91.8))
+        XCTAssertFalse(region.covers(latitude: 34.8, longitude: -93.2))
+        XCTAssertFalse(region.covers(latitude: 34.2, longitude: -92.5, marginMeters: 1_000))
+        XCTAssertFalse(region.covers(latitude: 34.2, longitude: -92.005))
+        XCTAssertTrue(region.covers(latitude: 34.2, longitude: -92.005, marginMeters: 1_000))
+    }
+
     func testReadinessNeedsLocationThenPreciseThenArkansas() {
         func check(_ status: CLAuthorizationStatus, _ accuracy: CLAccuracyAuthorization,
                    _ fix: (Double, Double)?) -> TripReadiness {
@@ -61,7 +85,7 @@ final class ArkansasCoverageTests: XCTestCase {
         XCTAssertTrue(TripReadiness.ready.canStart)
         XCTAssertFalse(TripReadiness.outsideArkansas.canStart)
         XCTAssertEqual(TripReadiness.outsideArkansas.explanation,
-                       "RydAR covers Arkansas roads. More states are coming soon.")
+                       "RydAR only has curve data for Arkansas right now. No warnings will play here.")
     }
 
     func testDriveReadoutSaysOutsideArkansasWithoutACurve() {

@@ -1,0 +1,41 @@
+import XCTest
+@testable import RydAR
+
+/// The in-app Privacy screen and the teen screen make promises. These tests pin the words the
+/// promises depend on, and pin the data they describe to code that exists.
+final class PrivacyCopyTests: XCTestCase {
+    func testPrivacyScreenSaysWhatDeletionDoesAndDoesNot() {
+        XCTAssertTrue(PrivacyCopy.resetRemoves.contains("Reset all data deletes"))
+        XCTAssertTrue(PrivacyCopy.resetRemoves.contains("signs shared passes"))
+        XCTAssertTrue(PrivacyCopy.resetRemoves.contains("road reports"))
+        XCTAssertTrue(PrivacyCopy.resetRemoves.contains("teen lock"))
+        XCTAssertTrue(PrivacyCopy.alreadyShared.contains("cannot delete them one by one"))
+        XCTAssertTrue(PrivacyCopy.serverKeys.contains("180 days"))
+        XCTAssertTrue(PrivacyCopy.teenTrips.contains("never shared"))
+        XCTAssertTrue(PrivacyCopy.whatSharingSends.contains("No name, no route, no GPS points"))
+    }
+
+    func testTeenScreenMakesNoSurveillancePromiseItCannotKeep() {
+        XCTAssertTrue(TeenCopy.neverDoes.contains("does not track where anyone drives"))
+        XCTAssertTrue(TeenCopy.neverDoes.contains("live location"))
+        XCTAssertTrue(TeenCopy.neverDoes.contains("does not upload teen trips"))
+        XCTAssertTrue(TeenCopy.lockLimits.contains("speed bump"))
+        XCTAssertTrue(TeenCopy.lockLimits.contains("Screen Time"))
+        XCTAssertTrue(TeenCopy.lockConsent.contains("stay on this iPhone"))
+    }
+
+    func testLockMessagesTellTheTruthAboutTries() {
+        XCTAssertNil(TeenLockMessages.problem(.accepted))
+        XCTAssertEqual(TeenLockMessages.problem(.wrong(attemptsLeft: 1)), "Wrong passcode. 1 try left.")
+        XCTAssertEqual(TeenLockMessages.problem(.wrong(attemptsLeft: 3)), "Wrong passcode. 3 tries left.")
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertEqual(TeenLockMessages.problem(.lockedOut(until: now.addingTimeInterval(61)), now: now), "Too many wrong tries. Try again in 2 minutes.")
+        XCTAssertEqual(TeenLockMessages.problem(.lockedOut(until: now.addingTimeInterval(5)), now: now), "Too many wrong tries. Try again in 1 minute.")
+    }
+
+    func testConsentAndLockKeysAreSeparateFromEachOther() {
+        let keys = [UploadConsent.optInKey, UploadConsent.versionKey, UploadConsent.reconsentPendingKey,
+                    TeenLock.enabledKey, TeenLock.hashKey, TeenLock.saltKey, TeenLock.failuresKey, TeenLock.lockedUntilKey]
+        XCTAssertEqual(Set(keys).count, keys.count)
+    }
+}

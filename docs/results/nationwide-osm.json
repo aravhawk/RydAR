@@ -1,0 +1,5748 @@
+{
+ "generated_utc": "2026-11-29T05:21:26Z",
+ "reproduce": {
+  "download": "python3 tools/osm/download.py --boundaries && python3 tools/osm/download.py AR",
+  "build_state": "python3 tools/osm/build_state.py <ST>",
+  "build_all": "python3 tools/osm/run_all.py",
+  "validation": "python3 tools/osm/build_state.py AR && python3 tools/osm/validate_arkansas.py",
+  "packs": "python3 tools/osm/make_packs.py",
+  "manifest": "python3 tools/osm/make_manifest.py",
+  "report": "python3 tools/osm/report.py",
+  "swift_tests_linux": "see docs/results/nationwide-osm.md, section Swift verification"
+ },
+ "totals": {
+  "states_built": 51,
+  "states_missing": [],
+  "extract_bytes": 12094732989,
+  "ways": 16539373,
+  "way_km": 10517648.2,
+  "curves_detected": 15729175,
+  "curves_in_state": 15593043,
+  "curves_app_eligible": 6734114,
+  "rydc_packed_states": 51,
+  "rydc_curves_packed": 6734114,
+  "rydc_bytes_packed": 246911237,
+  "sqlite_pack_bytes": 3798220800,
+  "records_bytes": 10294894592,
+  "build_wall_s": 4709.8,
+  "max_peak_rss_mb": 6506
+ },
+ "states": [
+  {
+   "code": "AL",
+   "name": "Alabama",
+   "extract_bytes": 152689950,
+   "extract_sha256": "9d50d712a075700bb2a5d0ecbceee2ae0e73f19ce84f3af71090c781f0e583eb",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:10:12 GMT",
+   "ways": 338734,
+   "way_km": 215014.9,
+   "curves_detected": 362714,
+   "curves_in_state": 360205,
+   "curves_app_eligible": 163482,
+   "records_bytes": 237404160,
+   "rydc_curves": 163482,
+   "rydc_bytes": 6154423,
+   "rydc_sha256": "673a03fc6df9fbe4c0caf090795389ebe21db81f70c4e0939fac5ea5ff786ad3",
+   "rydc_fit_err_over_tol": 10972,
+   "sqlite_pack_bytes": 92434432,
+   "build_wall_s": 106.8,
+   "peak_rss_mb": 2258,
+   "app_eligible_per_100km": 76.03
+  },
+  {
+   "code": "AK",
+   "name": "Alaska",
+   "extract_bytes": 144362682,
+   "extract_sha256": "719208fe589f4a095dfca0330458fd77b9369d835102670531f1cc209e931215",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:09:50 GMT",
+   "ways": 53387,
+   "way_km": 47071.6,
+   "curves_detected": 65639,
+   "curves_in_state": 65536,
+   "curves_app_eligible": 19651,
+   "records_bytes": 43769856,
+   "rydc_curves": 19651,
+   "rydc_bytes": 733639,
+   "rydc_sha256": "8cec3337eb21ace9c7253e8cd34a8e9afce19550d8b37ee52e9ea97ac26e0ea2",
+   "rydc_fit_err_over_tol": 924,
+   "sqlite_pack_bytes": 11538432,
+   "build_wall_s": 20.8,
+   "peak_rss_mb": 478,
+   "app_eligible_per_100km": 41.75
+  },
+  {
+   "code": "AZ",
+   "name": "Arizona",
+   "extract_bytes": 306175210,
+   "extract_sha256": "6df17ed8ffc65d9734cea35a251fc555334f69edd3cbbe1862a5f713c261a3bb",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:33:49 GMT",
+   "ways": 489535,
+   "way_km": 299161.0,
+   "curves_detected": 476567,
+   "curves_in_state": 473187,
+   "curves_app_eligible": 145376,
+   "records_bytes": 304402432,
+   "rydc_curves": 145376,
+   "rydc_bytes": 4982017,
+   "rydc_sha256": "8ffcdaf92d4f6a966686ac21a7e2bf46d716feb01409b581dada43e3840c7737",
+   "rydc_fit_err_over_tol": 9624,
+   "sqlite_pack_bytes": 78766080,
+   "build_wall_s": 140.9,
+   "peak_rss_mb": 2851,
+   "app_eligible_per_100km": 48.59
+  },
+  {
+   "code": "AR",
+   "name": "Arkansas",
+   "extract_bytes": 100962965,
+   "extract_sha256": "fa534a7b8f51d267ab0377b06a95640c6078f7cb3fb307e16b7c586ca158100c",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:08:24 GMT",
+   "ways": 237737,
+   "way_km": 190058.5,
+   "curves_detected": 248125,
+   "curves_in_state": 244655,
+   "curves_app_eligible": 77144,
+   "records_bytes": 160731136,
+   "rydc_curves": 77144,
+   "rydc_bytes": 2979698,
+   "rydc_sha256": "45fabedd59ce8b9bc076d781036f8eadd1999ea992af85e4039076412d9898fb",
+   "rydc_fit_err_over_tol": 5501,
+   "sqlite_pack_bytes": 43253760,
+   "build_wall_s": 71.8,
+   "peak_rss_mb": 1555,
+   "app_eligible_per_100km": 40.59
+  },
+  {
+   "code": "CA",
+   "name": "California",
+   "extract_bytes": 1338179059,
+   "extract_sha256": "e5d18d230458a197b245292d8967eb2f1c1760edf0dcdfd17858009e5dfbff1f",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:31:15 GMT",
+   "ways": 1493798,
+   "way_km": 649390.3,
+   "curves_detected": 1677525,
+   "curves_in_state": 1672094,
+   "curves_app_eligible": 853576,
+   "records_bytes": 1113726976,
+   "rydc_curves": 853576,
+   "rydc_bytes": 29221636,
+   "rydc_sha256": "134e8c037640a4d1868ea4054d63d9dd2ab233352e95be728dea206fa120959e",
+   "rydc_fit_err_over_tol": 56681,
+   "sqlite_pack_bytes": 484372480,
+   "build_wall_s": 428.5,
+   "peak_rss_mb": 6506,
+   "app_eligible_per_100km": 131.44
+  },
+  {
+   "code": "CO",
+   "name": "Colorado",
+   "extract_bytes": 389573921,
+   "extract_sha256": "9718ef21d501452084c89b346f6b9a2be38f463e7c3a74f42cc7f56e7f331716",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:35:26 GMT",
+   "ways": 378007,
+   "way_km": 264408.3,
+   "curves_detected": 482571,
+   "curves_in_state": 477492,
+   "curves_app_eligible": 169566,
+   "records_bytes": 318230528,
+   "rydc_curves": 169566,
+   "rydc_bytes": 6209533,
+   "rydc_sha256": "5a645dd7328acbaa32cc9005b358217794345aee8b9ca78969f1ed7adb84ee3e",
+   "rydc_fit_err_over_tol": 11856,
+   "sqlite_pack_bytes": 97288192,
+   "build_wall_s": 140.5,
+   "peak_rss_mb": 2417,
+   "app_eligible_per_100km": 64.13
+  },
+  {
+   "code": "CT",
+   "name": "Connecticut",
+   "extract_bytes": 217732053,
+   "extract_sha256": "f3232f43154125e8bc35124b5ba7c6953f6ff9aaa89ec291ab7d89a5ecddcaab",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:34:13 GMT",
+   "ways": 118748,
+   "way_km": 43893.6,
+   "curves_detected": 85912,
+   "curves_in_state": 85052,
+   "curves_app_eligible": 46323,
+   "records_bytes": 58900480,
+   "rydc_curves": 46323,
+   "rydc_bytes": 1759482,
+   "rydc_sha256": "fdfee0fbddeefd52931188c160a25a0900fdf2ef7c662820aeeaab64fe2d8f33",
+   "rydc_fit_err_over_tol": 2652,
+   "sqlite_pack_bytes": 27099136,
+   "build_wall_s": 33.0,
+   "peak_rss_mb": 701,
+   "app_eligible_per_100km": 105.53
+  },
+  {
+   "code": "DE",
+   "name": "Delaware",
+   "extract_bytes": 22305908,
+   "extract_sha256": "54dc28a5d35426fd9774589708e2773041653746f0f1a8f0f7e23f20da72727c",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:08:45 GMT",
+   "ways": 46014,
+   "way_km": 15564.5,
+   "curves_detected": 23512,
+   "curves_in_state": 23019,
+   "curves_app_eligible": 13334,
+   "records_bytes": 15925248,
+   "rydc_curves": 13334,
+   "rydc_bytes": 576321,
+   "rydc_sha256": "2ebd3fe5084c0530554eb64a3af834ca4d99dca245158f20da6b49c7ab01a5f9",
+   "rydc_fit_err_over_tol": 950,
+   "sqlite_pack_bytes": 7913472,
+   "build_wall_s": 9.8,
+   "peak_rss_mb": 453,
+   "app_eligible_per_100km": 85.67
+  },
+  {
+   "code": "DC",
+   "name": "District of Columbia",
+   "extract_bytes": 21070417,
+   "extract_sha256": "8d14ea171902bdf5165253c48042f47d15378b321cc21d92de0c9918661aadeb",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:03:29 GMT",
+   "ways": 15604,
+   "way_km": 2175.8,
+   "curves_detected": 2112,
+   "curves_in_state": 2003,
+   "curves_app_eligible": 1360,
+   "records_bytes": 1466368,
+   "rydc_curves": 1360,
+   "rydc_bytes": 59145,
+   "rydc_sha256": "daae0c495510a69d1f062e642668daf263b7032b597beef64f76e7c15118703d",
+   "rydc_fit_err_over_tol": 52,
+   "sqlite_pack_bytes": 835584,
+   "build_wall_s": 2.8,
+   "peak_rss_mb": 383,
+   "app_eligible_per_100km": 62.51
+  },
+  {
+   "code": "FL",
+   "name": "Florida",
+   "extract_bytes": 662286342,
+   "extract_sha256": "5c1f5e163138478efd5fd34b08f5bd31b994311c116c30593238c3678d6c67e2",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:33:19 GMT",
+   "ways": 951551,
+   "way_km": 347771.8,
+   "curves_detected": 423354,
+   "curves_in_state": 421879,
+   "curves_app_eligible": 177989,
+   "records_bytes": 283779072,
+   "rydc_curves": 177989,
+   "rydc_bytes": 7303915,
+   "rydc_sha256": "522661f2575c87c12e9f776376183f104fb70d4810e3b6f637e47841d0821b1f",
+   "rydc_fit_err_over_tol": 13199,
+   "sqlite_pack_bytes": 101617664,
+   "build_wall_s": 194.1,
+   "peak_rss_mb": 3301,
+   "app_eligible_per_100km": 51.18
+  },
+  {
+   "code": "GA",
+   "name": "Georgia",
+   "extract_bytes": 359120612,
+   "extract_sha256": "dc9d07e72e6c75d5b9c5e40213a033da0e559fa9558822235bfca4893d31a6c4",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:11:45 GMT",
+   "ways": 531314,
+   "way_km": 284588.4,
+   "curves_detected": 451960,
+   "curves_in_state": 448489,
+   "curves_app_eligible": 175638,
+   "records_bytes": 298688512,
+   "rydc_curves": 175638,
+   "rydc_bytes": 7147343,
+   "rydc_sha256": "4922cc0234d833ffe852340ebf76e8f35908fb5d84a59e4a912d151e95b34d73",
+   "rydc_fit_err_over_tol": 14426,
+   "sqlite_pack_bytes": 100528128,
+   "build_wall_s": 147.9,
+   "peak_rss_mb": 1882,
+   "app_eligible_per_100km": 61.72
+  },
+  {
+   "code": "HI",
+   "name": "Hawaii",
+   "extract_bytes": 27741314,
+   "extract_sha256": "e902b9becd002974727a3caf3dcbe3aeb9f9e8bdae7118ecbb9f30d6f52e0394",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:34:34 GMT",
+   "ways": 40772,
+   "way_km": 16359.8,
+   "curves_detected": 35737,
+   "curves_in_state": 35720,
+   "curves_app_eligible": 16546,
+   "records_bytes": 23154688,
+   "rydc_curves": 16546,
+   "rydc_bytes": 629181,
+   "rydc_sha256": "45b717c7fefc38472dc506bccb5ef3ea2ebb9ce147ff17e6aa50667b6634f93f",
+   "rydc_fit_err_over_tol": 1435,
+   "sqlite_pack_bytes": 9408512,
+   "build_wall_s": 10.3,
+   "peak_rss_mb": 464,
+   "app_eligible_per_100km": 101.14
+  },
+  {
+   "code": "ID",
+   "name": "Idaho",
+   "extract_bytes": 130868632,
+   "extract_sha256": "4b0cae95468b4510d6ef362375b28b0111d1acbd942ca944078094608d6d3393",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:22:21 GMT",
+   "ways": 197299,
+   "way_km": 213378.8,
+   "curves_detected": 650473,
+   "curves_in_state": 643825,
+   "curves_app_eligible": 312104,
+   "records_bytes": 421748736,
+   "rydc_curves": 312104,
+   "rydc_bytes": 10380872,
+   "rydc_sha256": "afab174ad8b5483de1dd947e1aa1701449894558bc78e77be8305b545a8c9a3a",
+   "rydc_fit_err_over_tol": 20328,
+   "sqlite_pack_bytes": 174215168,
+   "build_wall_s": 114.5,
+   "peak_rss_mb": 2489,
+   "app_eligible_per_100km": 146.27
+  },
+  {
+   "code": "IL",
+   "name": "Illinois",
+   "extract_bytes": 364459396,
+   "extract_sha256": "791b8a1ec4bdf4ef77f8b8d70d63b753f05dceffdaedef2878edc2b2f4d04fe9",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:33:05 GMT",
+   "ways": 505982,
+   "way_km": 266553.9,
+   "curves_detected": 198696,
+   "curves_in_state": 197522,
+   "curves_app_eligible": 100109,
+   "records_bytes": 133541888,
+   "rydc_curves": 100109,
+   "rydc_bytes": 3992420,
+   "rydc_sha256": "ad12b7511e9c8b6c413ecc63a83e7b05d810d096f97a888207d944006d4b0c55",
+   "rydc_fit_err_over_tol": 6057,
+   "sqlite_pack_bytes": 57102336,
+   "build_wall_s": 108.3,
+   "peak_rss_mb": 1748,
+   "app_eligible_per_100km": 37.56
+  },
+  {
+   "code": "IN",
+   "name": "Indiana",
+   "extract_bytes": 202755972,
+   "extract_sha256": "a5226d0c96ae151f6e3e2a006d41c18517dc473a3cf28affb0d005618ef4e943",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:31:44 GMT",
+   "ways": 318362,
+   "way_km": 183650.8,
+   "curves_detected": 159678,
+   "curves_in_state": 158443,
+   "curves_app_eligible": 81242,
+   "records_bytes": 106512384,
+   "rydc_curves": 81242,
+   "rydc_bytes": 3221856,
+   "rydc_sha256": "9d7b447e11ace6f39992e51076105ec535e5a8291b1a80a1d2ce3671e89226b3",
+   "rydc_fit_err_over_tol": 4763,
+   "sqlite_pack_bytes": 45965312,
+   "build_wall_s": 69.2,
+   "peak_rss_mb": 1394,
+   "app_eligible_per_100km": 44.24
+  },
+  {
+   "code": "IA",
+   "name": "Iowa",
+   "extract_bytes": 134690522,
+   "extract_sha256": "b2ec73da0874b29ee7502bdbef6bf08628a19bbe6d5b9bf5972ad8c7c0f50a28",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:34:56 GMT",
+   "ways": 200630,
+   "way_km": 201857.0,
+   "curves_detected": 79072,
+   "curves_in_state": 78214,
+   "curves_app_eligible": 39154,
+   "records_bytes": 52658176,
+   "rydc_curves": 39154,
+   "rydc_bytes": 1601201,
+   "rydc_sha256": "807d0171f4e7fe1785605f1bd9f540ebd7b6583aa8d63b50d078d8758415f10f",
+   "rydc_fit_err_over_tol": 2433,
+   "sqlite_pack_bytes": 22491136,
+   "build_wall_s": 40.6,
+   "peak_rss_mb": 896,
+   "app_eligible_per_100km": 19.4
+  },
+  {
+   "code": "KS",
+   "name": "Kansas",
+   "extract_bytes": 118361413,
+   "extract_sha256": "dad40b7a54c9a0446ea356d75e9a11ae5967404869dbc04718ff5e47bb89d331",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:10:53 GMT",
+   "ways": 227789,
+   "way_km": 264541.3,
+   "curves_detected": 122272,
+   "curves_in_state": 121238,
+   "curves_app_eligible": 49740,
+   "records_bytes": 79601664,
+   "rydc_curves": 49740,
+   "rydc_bytes": 1932827,
+   "rydc_sha256": "6376ab93876493f555c8116d88102a165e63bca9295930195869857317232277",
+   "rydc_fit_err_over_tol": 3640,
+   "sqlite_pack_bytes": 27947008,
+   "build_wall_s": 48.8,
+   "peak_rss_mb": 868,
+   "app_eligible_per_100km": 18.8
+  },
+  {
+   "code": "KY",
+   "name": "Kentucky",
+   "extract_bytes": 156025064,
+   "extract_sha256": "8fb01de523e4a84ac6cb6d8610d757b0d6e4ac5749e15f7311c209359b759d46",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:31:51 GMT",
+   "ways": 249618,
+   "way_km": 160249.2,
+   "curves_detected": 341883,
+   "curves_in_state": 336976,
+   "curves_app_eligible": 220933,
+   "records_bytes": 222994432,
+   "rydc_curves": 220933,
+   "rydc_bytes": 7932189,
+   "rydc_sha256": "c36719a8c4e5023d7cc7a2b8127a6fee93f0dfdb3611b68eeca9af9eb97b875c",
+   "rydc_fit_err_over_tol": 11818,
+   "sqlite_pack_bytes": 124502016,
+   "build_wall_s": 94.7,
+   "peak_rss_mb": 1550,
+   "app_eligible_per_100km": 137.87
+  },
+  {
+   "code": "LA",
+   "name": "Louisiana",
+   "extract_bytes": 148058439,
+   "extract_sha256": "656697d9a67ff3c3a06fe847d970082ab932ad013157258731fed675e3fcd73b",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:34:41 GMT",
+   "ways": 238274,
+   "way_km": 157067.7,
+   "curves_detected": 151234,
+   "curves_in_state": 150107,
+   "curves_app_eligible": 51943,
+   "records_bytes": 98394112,
+   "rydc_curves": 51943,
+   "rydc_bytes": 2016996,
+   "rydc_sha256": "6cb3f0082214cfb8c18b7c9582d85275de68ae928f371f1da53c43d35b5fc344",
+   "rydc_fit_err_over_tol": 3478,
+   "sqlite_pack_bytes": 28782592,
+   "build_wall_s": 56.7,
+   "peak_rss_mb": 1170,
+   "app_eligible_per_100km": 33.07
+  },
+  {
+   "code": "ME",
+   "name": "Maine",
+   "extract_bytes": 91357712,
+   "extract_sha256": "bd75c45afbd822485b6ad67cbefd54f561d2803b82b5ce35310a4a201d2ccce6",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:16:25 GMT",
+   "ways": 121392,
+   "way_km": 97214.0,
+   "curves_detected": 158616,
+   "curves_in_state": 157935,
+   "curves_app_eligible": 48759,
+   "records_bytes": 102227968,
+   "rydc_curves": 48759,
+   "rydc_bytes": 1762223,
+   "rydc_sha256": "188b65e968348662af566b5e2b3dd0308addadf3e36929968f4222d9d23c500c",
+   "rydc_fit_err_over_tol": 2366,
+   "sqlite_pack_bytes": 26775552,
+   "build_wall_s": 40.0,
+   "peak_rss_mb": 994,
+   "app_eligible_per_100km": 50.16
+  },
+  {
+   "code": "MD",
+   "name": "Maryland",
+   "extract_bytes": 217599200,
+   "extract_sha256": "4873a57b780eb417da516ac51399d82f5ecfcb37fe35737a86a34f2100f862a2",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:04:51 GMT",
+   "ways": 224615,
+   "way_km": 74581.3,
+   "curves_detected": 140419,
+   "curves_in_state": 137543,
+   "curves_app_eligible": 85269,
+   "records_bytes": 93814784,
+   "rydc_curves": 85269,
+   "rydc_bytes": 3383269,
+   "rydc_sha256": "a0cc8c183167cfde0fb79ab6ec374b5dbb2bf5f8a7454b71d97ee06aa1b7af59",
+   "rydc_fit_err_over_tol": 5141,
+   "sqlite_pack_bytes": 49139712,
+   "build_wall_s": 55.0,
+   "peak_rss_mb": 1099,
+   "app_eligible_per_100km": 114.33
+  },
+  {
+   "code": "MA",
+   "name": "Massachusetts",
+   "extract_bytes": 312175957,
+   "extract_sha256": "238d41eca99b67cb5ff189173bf2b60912b6578a502a43ab3d570133b4294faa",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:13:24 GMT",
+   "ways": 248233,
+   "way_km": 75771.3,
+   "curves_detected": 151891,
+   "curves_in_state": 150617,
+   "curves_app_eligible": 99955,
+   "records_bytes": 100519936,
+   "rydc_curves": 99955,
+   "rydc_bytes": 3618457,
+   "rydc_sha256": "b7c79a2829bbefe83f4d6c28237e784eef6cff7150766c7662b00e03a34818de",
+   "rydc_fit_err_over_tol": 4752,
+   "sqlite_pack_bytes": 55869440,
+   "build_wall_s": 62.3,
+   "peak_rss_mb": 1160,
+   "app_eligible_per_100km": 131.92
+  },
+  {
+   "code": "MI",
+   "name": "Michigan",
+   "extract_bytes": 318968083,
+   "extract_sha256": "a7d4bdf311a1d5fcad8b87089ec14d0e818f279ad1d8ee0748a04d46971bda42",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:33:49 GMT",
+   "ways": 458366,
+   "way_km": 285111.8,
+   "curves_detected": 349887,
+   "curves_in_state": 348633,
+   "curves_app_eligible": 120396,
+   "records_bytes": 228098048,
+   "rydc_curves": 120396,
+   "rydc_bytes": 4754727,
+   "rydc_sha256": "550f684814f5ac2e4ba78662a3c6032c490d09e9ef2dd7b15643fd8a6529c6c7",
+   "rydc_fit_err_over_tol": 7381,
+   "sqlite_pack_bytes": 67989504,
+   "build_wall_s": 127.4,
+   "peak_rss_mb": 1887,
+   "app_eligible_per_100km": 42.23
+  },
+  {
+   "code": "MN",
+   "name": "Minnesota",
+   "extract_bytes": 291297980,
+   "extract_sha256": "d20595f98780fe1089c503dd58e3166f97e8780b2f06a99a0cc4e091da8aa4dc",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:35:30 GMT",
+   "ways": 309057,
+   "way_km": 257075.1,
+   "curves_detected": 178628,
+   "curves_in_state": 177208,
+   "curves_app_eligible": 71760,
+   "records_bytes": 119377920,
+   "rydc_curves": 71760,
+   "rydc_bytes": 2928607,
+   "rydc_sha256": "45630a5f75c35f3b3763d9f21d5f9febdbd4f3d3520f6964ccf22da025fa943e",
+   "rydc_fit_err_over_tol": 4251,
+   "sqlite_pack_bytes": 41693184,
+   "build_wall_s": 81.6,
+   "peak_rss_mb": 1445,
+   "app_eligible_per_100km": 27.91
+  },
+  {
+   "code": "MS",
+   "name": "Mississippi",
+   "extract_bytes": 95409794,
+   "extract_sha256": "cbce061183bf1eeb230193d6cd304e44a9ab738c01cf27b69f5b9e80f005a89a",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:33:59 GMT",
+   "ways": 210394,
+   "way_km": 175188.8,
+   "curves_detected": 192519,
+   "curves_in_state": 189333,
+   "curves_app_eligible": 49669,
+   "records_bytes": 122998784,
+   "rydc_curves": 49669,
+   "rydc_bytes": 1980734,
+   "rydc_sha256": "44759477020d2a3e47be9a1be0ab00a520b8a90e65a48c4f049d0b6766c74139",
+   "rydc_fit_err_over_tol": 3720,
+   "sqlite_pack_bytes": 27836416,
+   "build_wall_s": 55.2,
+   "peak_rss_mb": 1000,
+   "app_eligible_per_100km": 28.35
+  },
+  {
+   "code": "MO",
+   "name": "Missouri",
+   "extract_bytes": 201511664,
+   "extract_sha256": "665fbdc339f4b5d84425e8b3cdeedf2b1351d4fb73732a80373b6629193351e7",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:30:45 GMT",
+   "ways": 417342,
+   "way_km": 275068.2,
+   "curves_detected": 353543,
+   "curves_in_state": 351525,
+   "curves_app_eligible": 150073,
+   "records_bytes": 234258432,
+   "rydc_curves": 150073,
+   "rydc_bytes": 5858638,
+   "rydc_sha256": "4c7125f0f8463536fb1056cf038fed5be426c2d6cb60b514365497573ef0ecbf",
+   "rydc_fit_err_over_tol": 10954,
+   "sqlite_pack_bytes": 85094400,
+   "build_wall_s": 117.4,
+   "peak_rss_mb": 2299,
+   "app_eligible_per_100km": 54.56
+  },
+  {
+   "code": "MT",
+   "name": "Montana",
+   "extract_bytes": 101890238,
+   "extract_sha256": "d665e32f499dbb34ef020dad4261841c34c3e21c18a438a71949b11e398b94cd",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:08:40 GMT",
+   "ways": 171204,
+   "way_km": 265762.3,
+   "curves_detected": 426107,
+   "curves_in_state": 422345,
+   "curves_app_eligible": 85261,
+   "records_bytes": 276111360,
+   "rydc_curves": 85261,
+   "rydc_bytes": 3002897,
+   "rydc_sha256": "7df9e8801c83f988596181bdc05d56e6f0a270cd71b6cd35e1fdbd159f8ec920",
+   "rydc_fit_err_over_tol": 5714,
+   "sqlite_pack_bytes": 48713728,
+   "build_wall_s": 77.4,
+   "peak_rss_mb": 1303,
+   "app_eligible_per_100km": 32.08
+  },
+  {
+   "code": "NE",
+   "name": "Nebraska",
+   "extract_bytes": 101724474,
+   "extract_sha256": "828d82ffc5c2741b89fae0e9774d9cacc6db97cc97fe2273302c35992bd9c260",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:35:05 GMT",
+   "ways": 137013,
+   "way_km": 170540.5,
+   "curves_detected": 60132,
+   "curves_in_state": 59043,
+   "curves_app_eligible": 32240,
+   "records_bytes": 39133184,
+   "rydc_curves": 32240,
+   "rydc_bytes": 1221931,
+   "rydc_sha256": "3f0812235d1342db74204e6a2ef841b9a83ec8468749b58250c61829cb5553f4",
+   "rydc_fit_err_over_tol": 1841,
+   "sqlite_pack_bytes": 18104320,
+   "build_wall_s": 30.5,
+   "peak_rss_mb": 687,
+   "app_eligible_per_100km": 18.9
+  },
+  {
+   "code": "NV",
+   "name": "Nevada",
+   "extract_bytes": 124317952,
+   "extract_sha256": "3cad0cc8fee976d617fa20889ad57e94910a73c4a72a8d4adbc68af2436cc1e3",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:33:10 GMT",
+   "ways": 233510,
+   "way_km": 216179.9,
+   "curves_detected": 375670,
+   "curves_in_state": 370409,
+   "curves_app_eligible": 127960,
+   "records_bytes": 232333312,
+   "rydc_curves": 127960,
+   "rydc_bytes": 4085534,
+   "rydc_sha256": "63d766e7a944d6b76c3a91d7df5107afcac1bfd5d271b1170c9a228c6ac6368c",
+   "rydc_fit_err_over_tol": 6736,
+   "sqlite_pack_bytes": 68239360,
+   "build_wall_s": 82.3,
+   "peak_rss_mb": 2125,
+   "app_eligible_per_100km": 59.19
+  },
+  {
+   "code": "NH",
+   "name": "New Hampshire",
+   "extract_bytes": 72869430,
+   "extract_sha256": "6575b1a22361a4ce94bb7f846c234a91c3f9fc2e296c34e6cb2c71f9082c8511",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:15:36 GMT",
+   "ways": 86970,
+   "way_km": 42696.6,
+   "curves_detected": 96820,
+   "curves_in_state": 95887,
+   "curves_app_eligible": 54190,
+   "records_bytes": 63377408,
+   "rydc_curves": 54190,
+   "rydc_bytes": 2021009,
+   "rydc_sha256": "2e81e127eef874f9981378f58ba92a53212246439d26d7ef0af0ec8a0ae79be3",
+   "rydc_fit_err_over_tol": 2913,
+   "sqlite_pack_bytes": 30830592,
+   "build_wall_s": 25.9,
+   "peak_rss_mb": 659,
+   "app_eligible_per_100km": 126.92
+  },
+  {
+   "code": "NJ",
+   "name": "New Jersey",
+   "extract_bytes": 165802241,
+   "extract_sha256": "77de06cb254e7cbb6576ae16fe73beb418b1d0818aa890ec7eeab0079e38f480",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:07:11 GMT",
+   "ways": 262970,
+   "way_km": 79632.8,
+   "curves_detected": 117411,
+   "curves_in_state": 117202,
+   "curves_app_eligible": 68116,
+   "records_bytes": 80814080,
+   "rydc_curves": 68116,
+   "rydc_bytes": 2749772,
+   "rydc_sha256": "6506923125ef0472d99fa098b82199b7731a8c55098830610d422e51386a5851",
+   "rydc_fit_err_over_tol": 4239,
+   "sqlite_pack_bytes": 39751680,
+   "build_wall_s": 53.9,
+   "peak_rss_mb": 1108,
+   "app_eligible_per_100km": 85.54
+  },
+  {
+   "code": "NM",
+   "name": "New Mexico",
+   "extract_bytes": 137090856,
+   "extract_sha256": "a9d2bf2a662b6afa53d756dfa0d0f3612b8364da58504e3e18689d5175e579f6",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:06:41 GMT",
+   "ways": 216195,
+   "way_km": 270501.8,
+   "curves_detected": 323842,
+   "curves_in_state": 321361,
+   "curves_app_eligible": 90229,
+   "records_bytes": 206450688,
+   "rydc_curves": 90229,
+   "rydc_bytes": 3088983,
+   "rydc_sha256": "e4081c6634056539ea37f33cc525f9677716f38bc299974d67c822ac2760abfe",
+   "rydc_fit_err_over_tol": 5869,
+   "sqlite_pack_bytes": 49164288,
+   "build_wall_s": 78.5,
+   "peak_rss_mb": 1491,
+   "app_eligible_per_100km": 33.36
+  },
+  {
+   "code": "NY",
+   "name": "New York",
+   "extract_bytes": 499381197,
+   "extract_sha256": "4f826d9a6fdd60b6d45705ecd04019ce27553c490d9a7b5d195f6555cb30b46c",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:34:18 GMT",
+   "ways": 482130,
+   "way_km": 228229.6,
+   "curves_detected": 292281,
+   "curves_in_state": 290450,
+   "curves_app_eligible": 139953,
+   "records_bytes": 195567616,
+   "rydc_curves": 139953,
+   "rydc_bytes": 5511270,
+   "rydc_sha256": "b9335258fbe4a7c51a81bad785f90d230b2dc9f21ba8b004383fcb4a7fa311f8",
+   "rydc_fit_err_over_tol": 8280,
+   "sqlite_pack_bytes": 80281600,
+   "build_wall_s": 107.0,
+   "peak_rss_mb": 2169,
+   "app_eligible_per_100km": 61.32
+  },
+  {
+   "code": "NC",
+   "name": "North Carolina",
+   "extract_bytes": 431616051,
+   "extract_sha256": "023c703c9fef728ef34c69aa58cd661db0e66a7746788ab6091a9f7fe47190c9",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:20:48 GMT",
+   "ways": 549117,
+   "way_km": 264397.6,
+   "curves_detected": 512599,
+   "curves_in_state": 506730,
+   "curves_app_eligible": 293839,
+   "records_bytes": 343760896,
+   "rydc_curves": 293839,
+   "rydc_bytes": 11480491,
+   "rydc_sha256": "7fcd01e9325ebc42c3708ca1c9fc833ac7083ac3afeda22913561d29329b2b2a",
+   "rydc_fit_err_over_tol": 21300,
+   "sqlite_pack_bytes": 169447424,
+   "build_wall_s": 162.4,
+   "peak_rss_mb": 2975,
+   "app_eligible_per_100km": 111.14
+  },
+  {
+   "code": "ND",
+   "name": "North Dakota",
+   "extract_bytes": 128533648,
+   "extract_sha256": "e64cbeae05aeeb3eb20f76edb2824144d4322210d3f1f500beebce06b5f85143",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:14:57 GMT",
+   "ways": 147749,
+   "way_km": 208627.5,
+   "curves_detected": 153842,
+   "curves_in_state": 153404,
+   "curves_app_eligible": 76151,
+   "records_bytes": 96354304,
+   "rydc_curves": 76151,
+   "rydc_bytes": 2488146,
+   "rydc_sha256": "4d6c92e23a5f34c3b7f89482181a135345fac44d883b5dc7f361aa2c9663b234",
+   "rydc_fit_err_over_tol": 3946,
+   "sqlite_pack_bytes": 40734720,
+   "build_wall_s": 40.7,
+   "peak_rss_mb": 830,
+   "app_eligible_per_100km": 36.5
+  },
+  {
+   "code": "OH",
+   "name": "Ohio",
+   "extract_bytes": 328573764,
+   "extract_sha256": "3c62713e4874bca522fde880b803ba12e204e7eab95b7aa89b91878ee3fc5c2e",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:06:11 GMT",
+   "ways": 445335,
+   "way_km": 225556.7,
+   "curves_detected": 252853,
+   "curves_in_state": 251461,
+   "curves_app_eligible": 149639,
+   "records_bytes": 170332160,
+   "rydc_curves": 149639,
+   "rydc_bytes": 5807884,
+   "rydc_sha256": "69cfd31d3de9071ae1db400a8975bda3e34d9a1fb6e173b71aaeb1fad6db6754",
+   "rydc_fit_err_over_tol": 8676,
+   "sqlite_pack_bytes": 85643264,
+   "build_wall_s": 108.5,
+   "peak_rss_mb": 1826,
+   "app_eligible_per_100km": 66.34
+  },
+  {
+   "code": "OK",
+   "name": "Oklahoma",
+   "extract_bytes": 171090172,
+   "extract_sha256": "9689d8b678967432453ebaa32703f1317f42bca4e847ba45793bfc7366e73a1f",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:10:35 GMT",
+   "ways": 360937,
+   "way_km": 247237.7,
+   "curves_detected": 208120,
+   "curves_in_state": 205392,
+   "curves_app_eligible": 73795,
+   "records_bytes": 132603904,
+   "rydc_curves": 73795,
+   "rydc_bytes": 2675121,
+   "rydc_sha256": "227929268a601d605e57167cd90cc26be2566ff7144dc4b14995ea2633fefb00",
+   "rydc_fit_err_over_tol": 5253,
+   "sqlite_pack_bytes": 40075264,
+   "build_wall_s": 73.3,
+   "peak_rss_mb": 1277,
+   "app_eligible_per_100km": 29.85
+  },
+  {
+   "code": "OR",
+   "name": "Oregon",
+   "extract_bytes": 255978910,
+   "extract_sha256": "1e82d0341ab489f6a536405c21edcec21d5968d5241f6439baad431c38fdac4c",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:34:48 GMT",
+   "ways": 340672,
+   "way_km": 305624.8,
+   "curves_detected": 817413,
+   "curves_in_state": 808643,
+   "curves_app_eligible": 280154,
+   "records_bytes": 536477696,
+   "rydc_curves": 280154,
+   "rydc_bytes": 10057942,
+   "rydc_sha256": "1a5710d4ab477adfd7e2bf4faca48ce3210a5000863ce31657ced631a2c4c2d2",
+   "rydc_fit_err_over_tol": 19374,
+   "sqlite_pack_bytes": 160878592,
+   "build_wall_s": 183.5,
+   "peak_rss_mb": 3314,
+   "app_eligible_per_100km": 91.67
+  },
+  {
+   "code": "PA",
+   "name": "Pennsylvania",
+   "extract_bytes": 351360250,
+   "extract_sha256": "ae13dbde13aa6628ea0e5cfaccbf6ac3b8e651070718197e5b6a7cfb9ff624e3",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:08:01 GMT",
+   "ways": 551382,
+   "way_km": 265871.3,
+   "curves_detected": 421896,
+   "curves_in_state": 418924,
+   "curves_app_eligible": 216440,
+   "records_bytes": 279977984,
+   "rydc_curves": 216440,
+   "rydc_bytes": 8078519,
+   "rydc_sha256": "91765e4959af140f4769c8fd9ace54f639c87b4efd3455f9dd8b54d852b29abe",
+   "rydc_fit_err_over_tol": 12166,
+   "sqlite_pack_bytes": 123011072,
+   "build_wall_s": 137.3,
+   "peak_rss_mb": 2064,
+   "app_eligible_per_100km": 81.41
+  },
+  {
+   "code": "RI",
+   "name": "Rhode Island",
+   "extract_bytes": 52586369,
+   "extract_sha256": "4e8f27ffed7a79acf0957367c7bc4d29e97000bf6f4a6867a8880de60b064227",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:22:43 GMT",
+   "ways": 37687,
+   "way_km": 11479.3,
+   "curves_detected": 18741,
+   "curves_in_state": 18513,
+   "curves_app_eligible": 12088,
+   "records_bytes": 12238848,
+   "rydc_curves": 12088,
+   "rydc_bytes": 460300,
+   "rydc_sha256": "3fb082193451fdb7a5b315ab366fb5341fc24ced3522a7b15324fcb3f24f8fc2",
+   "rydc_fit_err_over_tol": 597,
+   "sqlite_pack_bytes": 6692864,
+   "build_wall_s": 8.9,
+   "peak_rss_mb": 520,
+   "app_eligible_per_100km": 105.3
+  },
+  {
+   "code": "SC",
+   "name": "South Carolina",
+   "extract_bytes": 166892868,
+   "extract_sha256": "3d1a9dade9f29c31ce9ad707b57b7ca9eb5b88e08a55c17a6f7967796d5f004c",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:17:41 GMT",
+   "ways": 284976,
+   "way_km": 160112.4,
+   "curves_detected": 223781,
+   "curves_in_state": 221412,
+   "curves_app_eligible": 104721,
+   "records_bytes": 148623360,
+   "rydc_curves": 104721,
+   "rydc_bytes": 4222575,
+   "rydc_sha256": "ebbeee73524d44ab62e3d478520965d7ee003683daace8f3dfa33b270f9a3220",
+   "rydc_fit_err_over_tol": 7341,
+   "sqlite_pack_bytes": 60043264,
+   "build_wall_s": 84.8,
+   "peak_rss_mb": 1582,
+   "app_eligible_per_100km": 65.4
+  },
+  {
+   "code": "SD",
+   "name": "South Dakota",
+   "extract_bytes": 50894541,
+   "extract_sha256": "6fb6dc3c0e2c13387a2963fbde57a5604c0f24d3edd2ff9ae5db3fc2807b1424",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:21:08 GMT",
+   "ways": 92067,
+   "way_km": 154872.2,
+   "curves_detected": 75832,
+   "curves_in_state": 74442,
+   "curves_app_eligible": 25825,
+   "records_bytes": 49090560,
+   "rydc_curves": 25825,
+   "rydc_bytes": 986530,
+   "rydc_sha256": "4fc91de801eaf7a5ed197daf2ca0d518a5e658872386a1cb0a42bd6bd91edf14",
+   "rydc_fit_err_over_tol": 1604,
+   "sqlite_pack_bytes": 14843904,
+   "build_wall_s": 25.0,
+   "peak_rss_mb": 587,
+   "app_eligible_per_100km": 16.68
+  },
+  {
+   "code": "TN",
+   "name": "Tennessee",
+   "extract_bytes": 191849410,
+   "extract_sha256": "1d89afb7311d393cb356f30f1850ae033d73f8dc9824f7b4381b249306b50f99",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:34:27 GMT",
+   "ways": 324218,
+   "way_km": 194071.0,
+   "curves_detected": 346903,
+   "curves_in_state": 341460,
+   "curves_app_eligible": 100989,
+   "records_bytes": 228208640,
+   "rydc_curves": 100989,
+   "rydc_bytes": 4110687,
+   "rydc_sha256": "29d108a4c33b7931ef10ffe4d42ce9b2dae0955d478dde3f1dfeeb9b706b513d",
+   "rydc_fit_err_over_tol": 8325,
+   "sqlite_pack_bytes": 57794560,
+   "build_wall_s": 90.7,
+   "peak_rss_mb": 1707,
+   "app_eligible_per_100km": 52.04
+  },
+  {
+   "code": "TX",
+   "name": "Texas",
+   "extract_bytes": 729221018,
+   "extract_sha256": "f26e490b00dad2a38540a26c9080f2db4ec99e15b77e63a603a73a4bcc5de60a",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:28:48 GMT",
+   "ways": 1436170,
+   "way_km": 932697.9,
+   "curves_detected": 956423,
+   "curves_in_state": 951059,
+   "curves_app_eligible": 295472,
+   "records_bytes": 618307584,
+   "rydc_curves": 295472,
+   "rydc_bytes": 11374255,
+   "rydc_sha256": "368dda954b34d94beb8cf0a27485c685ab1f5df55201316996383830d4b9b7f9",
+   "rydc_fit_err_over_tol": 20630,
+   "sqlite_pack_bytes": 165433344,
+   "build_wall_s": 356.4,
+   "peak_rss_mb": 5133,
+   "app_eligible_per_100km": 31.68
+  },
+  {
+   "code": "UT",
+   "name": "Utah",
+   "extract_bytes": 172404975,
+   "extract_sha256": "f3b9653181678602f5210d539e1627694d6fcce2def7a2456d8cb9aa6dd239cf",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:31:57 GMT",
+   "ways": 217282,
+   "way_km": 178105.8,
+   "curves_detected": 387602,
+   "curves_in_state": 382687,
+   "curves_app_eligible": 105808,
+   "records_bytes": 246939648,
+   "rydc_curves": 105808,
+   "rydc_bytes": 3605566,
+   "rydc_sha256": "dae15e7344fc2e758840a7a39d5c749c2ee3df75b4a78e58753f2c79e343c136",
+   "rydc_fit_err_over_tol": 6895,
+   "sqlite_pack_bytes": 57483264,
+   "build_wall_s": 79.5,
+   "peak_rss_mb": 2048,
+   "app_eligible_per_100km": 59.41
+  },
+  {
+   "code": "VT",
+   "name": "Vermont",
+   "extract_bytes": 46307166,
+   "extract_sha256": "749ce76cf88fac6498d3496976d224784fe21e143f527da4a741cd264e3c4b36",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:32:05 GMT",
+   "ways": 54116,
+   "way_km": 34228.5,
+   "curves_detected": 71127,
+   "curves_in_state": 69724,
+   "curves_app_eligible": 45099,
+   "records_bytes": 45309952,
+   "rydc_curves": 45099,
+   "rydc_bytes": 1591071,
+   "rydc_sha256": "d885ceab679984020f674edebb944c941dabdb936312570735feef040366ffd0",
+   "rydc_fit_err_over_tol": 2017,
+   "sqlite_pack_bytes": 24788992,
+   "build_wall_s": 17.4,
+   "peak_rss_mb": 553,
+   "app_eligible_per_100km": 131.76
+  },
+  {
+   "code": "VA",
+   "name": "Virginia",
+   "extract_bytes": 430126040,
+   "extract_sha256": "efa91beef6b1381a5aee1278bfdaad972175b86b14e3d50612fec2e0aad1778e",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:32:48 GMT",
+   "ways": 463592,
+   "way_km": 230385.9,
+   "curves_detected": 663877,
+   "curves_in_state": 658292,
+   "curves_app_eligible": 535382,
+   "records_bytes": 430944256,
+   "rydc_curves": 535382,
+   "rydc_bytes": 17791318,
+   "rydc_sha256": "2860acf485532741ad9c2836ee79b6e37f4d2c7371e251177c493e84a5bb5c8f",
+   "rydc_fit_err_over_tol": 26171,
+   "sqlite_pack_bytes": 294658048,
+   "build_wall_s": 160.4,
+   "peak_rss_mb": 2712,
+   "app_eligible_per_100km": 232.38
+  },
+  {
+   "code": "WA",
+   "name": "Washington",
+   "extract_bytes": 366558905,
+   "extract_sha256": "43d0945d544f4d6b012da921e84b5025401be164e72fa13cb5625c97d0ce363c",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:30:13 GMT",
+   "ways": 415559,
+   "way_km": 240845.5,
+   "curves_detected": 574992,
+   "curves_in_state": 572554,
+   "curves_app_eligible": 231143,
+   "records_bytes": 382803968,
+   "rydc_curves": 231143,
+   "rydc_bytes": 8312868,
+   "rydc_sha256": "8b549018983eaaf2d474f8005fe2faea35d72c32de5bf6ddf2f0b1caa96915b1",
+   "rydc_fit_err_over_tol": 13603,
+   "sqlite_pack_bytes": 132485120,
+   "build_wall_s": 141.8,
+   "peak_rss_mb": 2501,
+   "app_eligible_per_100km": 95.97
+  },
+  {
+   "code": "WV",
+   "name": "West Virginia",
+   "extract_bytes": 99490540,
+   "extract_sha256": "98ca66144341721165cd998912c4de224aae43e90630cf8ac23e1c94596774b7",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:29:19 GMT",
+   "ways": 140246,
+   "way_km": 97207.7,
+   "curves_detected": 252052,
+   "curves_in_state": 242895,
+   "curves_app_eligible": 74363,
+   "records_bytes": 159739904,
+   "rydc_curves": 74363,
+   "rydc_bytes": 2802455,
+   "rydc_sha256": "df3acb2ab6ca9fa4bf97b1bb00ecdca961455adc0bd9754c65a4ebfad86d6034",
+   "rydc_fit_err_over_tol": 5471,
+   "sqlite_pack_bytes": 42049536,
+   "build_wall_s": 56.7,
+   "peak_rss_mb": 1336,
+   "app_eligible_per_100km": 76.5
+  },
+  {
+   "code": "WI",
+   "name": "Wisconsin",
+   "extract_bytes": 296281222,
+   "extract_sha256": "11c062018e1e1c7e72f66e1016f57caeefca002562b07865f6c7e9b1096ab12a",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:09:24 GMT",
+   "ways": 338625,
+   "way_km": 223744.0,
+   "curves_detected": 237387,
+   "curves_in_state": 236252,
+   "curves_app_eligible": 91187,
+   "records_bytes": 157265920,
+   "rydc_curves": 91187,
+   "rydc_bytes": 3598545,
+   "rydc_sha256": "00eda16ed9d2eba470ade1035d9e8b85f8d3c8da2da6c74b16b4aec45047556e",
+   "rydc_fit_err_over_tol": 5343,
+   "sqlite_pack_bytes": 52027392,
+   "build_wall_s": 91.4,
+   "peak_rss_mb": 1340,
+   "app_eligible_per_100km": 40.76
+  },
+  {
+   "code": "WY",
+   "name": "Wyoming",
+   "extract_bytes": 96150491,
+   "extract_sha256": "bd4081abc2839b7972c9b04fc3db6af48b738f2ab4c47453fa07cdf6d3051b24",
+   "extract_last_modified": "Sat, 28 Nov 2026 01:31:13 GMT",
+   "ways": 127097,
+   "way_km": 206271.2,
+   "curves_detected": 296933,
+   "curves_in_state": 294052,
+   "curves_app_eligible": 82979,
+   "records_bytes": 185200640,
+   "rydc_curves": 82979,
+   "rydc_bytes": 2664219,
+   "rydc_sha256": "183acd72f5911496ba7e98a80533e49893206eefb6d991ce228c01f87c7219eb",
+   "rydc_fit_err_over_tol": 4251,
+   "sqlite_pack_bytes": 44584960,
+   "build_wall_s": 56.7,
+   "peak_rss_mb": 1191,
+   "app_eligible_per_100km": 40.23
+  }
+ ],
+ "pack_decision_inputs": {
+  "rydc_states_packed": 51,
+  "rydc_bytes_per_curve_measured": {
+   "min": 31.93,
+   "max": 43.49,
+   "overall": 36.67
+  },
+  "rydc_national_bytes": 246911237,
+  "rydc_national_complete": true,
+  "rydc_arkansas_bytes": 2979698,
+  "rydc_largest_packed_state": [
+   29221636,
+   "CA"
+  ],
+  "sqlite_national_bytes_measured": 3798220800,
+  "bundled_arkansas_gis_sqlite_bytes": 92467200
+ },
+ "arkansas_validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "seed": 20261128,
+  "counts": {
+   "acf_total": 168357,
+   "acf_eligible": 154823,
+   "osm_total": 244655,
+   "osm_eligible": 77144
+  },
+  "eligible": {
+   "acf_curves": 154823,
+   "osm_curves": 77144,
+   "acf_recall_by_osm": {
+    "matched": 41735,
+    "pct": 26.96
+   },
+   "osm_precision_by_acf": {
+    "matched": 41455,
+    "pct": 53.74
+   },
+   "radius_agreement_acf_to_best_osm": {
+    "pairs": 41735,
+    "median_abs_diff_ft": 8.09,
+    "mean_abs_diff_ft": 18.16,
+    "median_abs_diff_pct_of_acf": 5.73,
+    "within_10pct": 65.68,
+    "within_20pct": 85.83,
+    "median_signed_ratio_osm_over_acf": 0.9993
+   },
+   "acf_recall_radius_lt_300ft": {
+    "n": 129873,
+    "pct": 28.35
+   },
+   "acf_recall_radius_lt_150ft": {
+    "n": 64854,
+    "pct": 30.62
+   },
+   "acf_recall_by_class": [
+    {
+     "class_grp": "County",
+     "n": 81663,
+     "matched": 19943,
+     "match_pct": 24.42
+    },
+    {
+     "class_grp": "(blank)",
+     "n": 27700,
+     "matched": 5490,
+     "match_pct": 19.82
+    },
+    {
+     "class_grp": "Municipal",
+     "n": 24461,
+     "matched": 9787,
+     "match_pct": 40.01
+    },
+    {
+     "class_grp": "State",
+     "n": 7836,
+     "matched": 3090,
+     "match_pct": 39.43
+    },
+    {
+     "class_grp": "Federal",
+     "n": 6732,
+     "matched": 2303,
+     "match_pct": 34.21
+    },
+    {
+     "class_grp": "Local",
+     "n": 3461,
+     "matched": 292,
+     "match_pct": 8.44
+    },
+    {
+     "class_grp": "Private",
+     "n": 1495,
+     "matched": 312,
+     "match_pct": 20.87
+    },
+    {
+     "class_grp": "Public",
+     "n": 916,
+     "matched": 281,
+     "match_pct": 30.68
+    },
+    {
+     "class_grp": "Levee Road",
+     "n": 207,
+     "matched": 58,
+     "match_pct": 28.02
+    },
+    {
+     "class_grp": "Secondary",
+     "n": 125,
+     "matched": 55,
+     "match_pct": 44.0
+    },
+    {
+     "class_grp": "ST",
+     "n": 92,
+     "matched": 77,
+     "match_pct": 83.7
+    },
+    {
+     "class_grp": "FE",
+     "n": 55,
+     "matched": 23,
+     "match_pct": 41.82
+    },
+    {
+     "class_grp": "Ramp",
+     "n": 19,
+     "matched": 2,
+     "match_pct": 10.53
+    },
+    {
+     "class_grp": "Collector",
+     "n": 12,
+     "matched": 8,
+     "match_pct": 66.67
+    },
+    {
+     "class_grp": "Service",
+     "n": 12,
+     "matched": 7,
+     "match_pct": 58.33
+    },
+    {
+     "class_grp": "Levee road",
+     "n": 11,
+     "matched": 1,
+     "match_pct": 9.09
+    },
+    {
+     "class_grp": "MAIL",
+     "n": 10,
+     "matched": 1,
+     "match_pct": 10.0
+    },
+    {
+     "class_grp": "Minor Arterial",
+     "n": 9,
+     "matched": 4,
+     "match_pct": 44.44
+    },
+    {
+     "class_grp": "Highway",
+     "n": 4,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "class_grp": "Frontage Road",
+     "n": 3,
+     "matched": 1,
+     "match_pct": 33.33
+    }
+   ],
+   "acf_recall_by_surface": [
+    {
+     "surface_grp": "unpaved",
+     "n": 70660,
+     "matched": 18007,
+     "match_pct": 25.48
+    },
+    {
+     "surface_grp": "paved",
+     "n": 49175,
+     "matched": 17508,
+     "match_pct": 35.6
+    },
+    {
+     "surface_grp": "unknown",
+     "n": 34988,
+     "matched": 6220,
+     "match_pct": 17.78
+    }
+   ],
+   "acf_recall_by_class_surface": [
+    {
+     "cs": "County / unpaved",
+     "n": 57982,
+     "matched": 14444,
+     "match_pct": 24.91
+    },
+    {
+     "cs": "(blank) / unknown",
+     "n": 26089,
+     "matched": 5087,
+     "match_pct": 19.5
+    },
+    {
+     "cs": "Municipal / paved",
+     "n": 20723,
+     "matched": 8814,
+     "match_pct": 42.53
+    },
+    {
+     "cs": "County / paved",
+     "n": 19556,
+     "matched": 5126,
+     "match_pct": 26.21
+    },
+    {
+     "cs": "State / paved",
+     "n": 7351,
+     "matched": 2967,
+     "match_pct": 40.36
+    },
+    {
+     "cs": "Federal / unpaved",
+     "n": 6260,
+     "matched": 2114,
+     "match_pct": 33.77
+    },
+    {
+     "cs": "County / unknown",
+     "n": 4125,
+     "matched": 373,
+     "match_pct": 9.04
+    },
+    {
+     "cs": "Local / unknown",
+     "n": 3459,
+     "matched": 291,
+     "match_pct": 8.41
+    },
+    {
+     "cs": "Municipal / unpaved",
+     "n": 2876,
+     "matched": 697,
+     "match_pct": 24.24
+    },
+    {
+     "cs": "(blank) / unpaved",
+     "n": 1254,
+     "matched": 296,
+     "match_pct": 23.6
+    },
+    {
+     "cs": "Private / unpaved",
+     "n": 1041,
+     "matched": 153,
+     "match_pct": 14.7
+    },
+    {
+     "cs": "Municipal / unknown",
+     "n": 862,
+     "matched": 276,
+     "match_pct": 32.02
+    },
+    {
+     "cs": "Public / unpaved",
+     "n": 731,
+     "matched": 204,
+     "match_pct": 27.91
+    },
+    {
+     "cs": "Private / paved",
+     "n": 454,
+     "matched": 159,
+     "match_pct": 35.02
+    },
+    {
+     "cs": "Federal / paved",
+     "n": 447,
+     "matched": 172,
+     "match_pct": 38.48
+    },
+    {
+     "cs": "(blank) / paved",
+     "n": 357,
+     "matched": 107,
+     "match_pct": 29.97
+    },
+    {
+     "cs": "State / unpaved",
+     "n": 256,
+     "matched": 24,
+     "match_pct": 9.38
+    },
+    {
+     "cs": "State / unknown",
+     "n": 229,
+     "matched": 99,
+     "match_pct": 43.23
+    },
+    {
+     "cs": "Levee Road / unpaved",
+     "n": 193,
+     "matched": 53,
+     "match_pct": 27.46
+    },
+    {
+     "cs": "Public / paved",
+     "n": 170,
+     "matched": 77,
+     "match_pct": 45.29
+    },
+    {
+     "cs": "Secondary / unknown",
+     "n": 125,
+     "matched": 55,
+     "match_pct": 44.0
+    },
+    {
+     "cs": "ST / paved",
+     "n": 92,
+     "matched": 77,
+     "match_pct": 83.7
+    },
+    {
+     "cs": "FE / unpaved",
+     "n": 50,
+     "matched": 21,
+     "match_pct": 42.0
+    },
+    {
+     "cs": "Federal / unknown",
+     "n": 25,
+     "matched": 17,
+     "match_pct": 68.0
+    },
+    {
+     "cs": "Ramp / unknown",
+     "n": 19,
+     "matched": 2,
+     "match_pct": 10.53
+    },
+    {
+     "cs": "Public / unknown",
+     "n": 15,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "cs": "Levee Road / paved",
+     "n": 14,
+     "matched": 5,
+     "match_pct": 35.71
+    },
+    {
+     "cs": "Collector / unknown",
+     "n": 12,
+     "matched": 8,
+     "match_pct": 66.67
+    },
+    {
+     "cs": "Service / unknown",
+     "n": 12,
+     "matched": 7,
+     "match_pct": 58.33
+    },
+    {
+     "cs": "Levee road / unpaved",
+     "n": 11,
+     "matched": 1,
+     "match_pct": 9.09
+    },
+    {
+     "cs": "Minor Arterial / unknown",
+     "n": 9,
+     "matched": 4,
+     "match_pct": 44.44
+    },
+    {
+     "cs": "MAIL / unpaved",
+     "n": 6,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "cs": "FE / paved",
+     "n": 5,
+     "matched": 2,
+     "match_pct": 40.0
+    },
+    {
+     "cs": "Highway / unknown",
+     "n": 4,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "cs": "MAIL / paved",
+     "n": 4,
+     "matched": 1,
+     "match_pct": 25.0
+    },
+    {
+     "cs": "Frontage Road / unknown",
+     "n": 3,
+     "matched": 1,
+     "match_pct": 33.33
+    },
+    {
+     "cs": "Local / paved",
+     "n": 2,
+     "matched": 1,
+     "match_pct": 50.0
+    }
+   ],
+   "osm_precision_by_highway": [
+    {
+     "osm_class": "residential",
+     "n": 49318,
+     "matched": 30285,
+     "match_pct": 61.41
+    },
+    {
+     "osm_class": "track",
+     "n": 13807,
+     "matched": 1373,
+     "match_pct": 9.94
+    },
+    {
+     "osm_class": "unclassified",
+     "n": 5921,
+     "matched": 3486,
+     "match_pct": 58.88
+    },
+    {
+     "osm_class": "tertiary",
+     "n": 4844,
+     "matched": 3707,
+     "match_pct": 76.53
+    },
+    {
+     "osm_class": "secondary",
+     "n": 2709,
+     "matched": 2201,
+     "match_pct": 81.25
+    },
+    {
+     "osm_class": "primary",
+     "n": 383,
+     "matched": 304,
+     "match_pct": 79.37
+    },
+    {
+     "osm_class": "trunk",
+     "n": 137,
+     "matched": 96,
+     "match_pct": 70.07
+    },
+    {
+     "osm_class": "living_street",
+     "n": 25,
+     "matched": 3,
+     "match_pct": 12.0
+    }
+   ],
+   "osm_precision_by_quality_flags": [
+    {
+     "qf": "(clean)",
+     "n": 77144,
+     "matched": 41455,
+     "match_pct": 53.74
+    }
+   ],
+   "osm_precision_by_surface": [
+    {
+     "surface": "unknown",
+     "n": 47435,
+     "matched": 29185,
+     "match_pct": 61.53
+    },
+    {
+     "surface": "unpaved",
+     "n": 20882,
+     "matched": 5725,
+     "match_pct": 27.42
+    },
+    {
+     "surface": "paved",
+     "n": 8827,
+     "matched": 6545,
+     "match_pct": 74.15
+    }
+   ],
+   "osm_precision_by_surface_source": [
+    {
+     "surface_source": "none",
+     "n": 47435,
+     "matched": 29185,
+     "match_pct": 61.53
+    },
+    {
+     "surface_source": "tag",
+     "n": 16736,
+     "matched": 9182,
+     "match_pct": 54.86
+    },
+    {
+     "surface_source": "class",
+     "n": 12973,
+     "matched": 3088,
+     "match_pct": 23.8
+    }
+   ],
+   "radius_agreement_by_acf_class": {
+    "(blank)": {
+     "pairs": 5490,
+     "median_abs_diff_ft": 6.19,
+     "mean_abs_diff_ft": 16.59,
+     "median_abs_diff_pct_of_acf": 4.72,
+     "within_10pct": 68.93,
+     "within_20pct": 87.12,
+     "median_signed_ratio_osm_over_acf": 0.9967
+    },
+    "Collector": {
+     "pairs": 8,
+     "median_abs_diff_ft": 11.44,
+     "mean_abs_diff_ft": 31.75,
+     "median_abs_diff_pct_of_acf": 4.61,
+     "within_10pct": 62.5,
+     "within_20pct": 75.0,
+     "median_signed_ratio_osm_over_acf": 0.9553
+    },
+    "County": {
+     "pairs": 19943,
+     "median_abs_diff_ft": 8.93,
+     "mean_abs_diff_ft": 18.78,
+     "median_abs_diff_pct_of_acf": 6.63,
+     "within_10pct": 62.28,
+     "within_20pct": 83.89,
+     "median_signed_ratio_osm_over_acf": 1.0011
+    },
+    "FE": {
+     "pairs": 23,
+     "median_abs_diff_ft": 1.21,
+     "mean_abs_diff_ft": 3.25,
+     "median_abs_diff_pct_of_acf": 0.72,
+     "within_10pct": 95.65,
+     "within_20pct": 100.0,
+     "median_signed_ratio_osm_over_acf": 0.9986
+    },
+    "Federal": {
+     "pairs": 2303,
+     "median_abs_diff_ft": 7.85,
+     "mean_abs_diff_ft": 19.57,
+     "median_abs_diff_pct_of_acf": 4.63,
+     "within_10pct": 64.18,
+     "within_20pct": 81.37,
+     "median_signed_ratio_osm_over_acf": 1.0014
+    },
+    "Frontage Road": {
+     "pairs": 1,
+     "median_abs_diff_ft": 16.7,
+     "mean_abs_diff_ft": 16.7,
+     "median_abs_diff_pct_of_acf": 12.4,
+     "within_10pct": 0.0,
+     "within_20pct": 100.0,
+     "median_signed_ratio_osm_over_acf": 1.124
+    },
+    "Levee Road": {
+     "pairs": 58,
+     "median_abs_diff_ft": 12.75,
+     "mean_abs_diff_ft": 26.41,
+     "median_abs_diff_pct_of_acf": 10.26,
+     "within_10pct": 50.0,
+     "within_20pct": 81.03,
+     "median_signed_ratio_osm_over_acf": 1.0224
+    },
+    "Levee road": {
+     "pairs": 1,
+     "median_abs_diff_ft": 5.12,
+     "mean_abs_diff_ft": 5.12,
+     "median_abs_diff_pct_of_acf": 5.36,
+     "within_10pct": 100.0,
+     "within_20pct": 100.0,
+     "median_signed_ratio_osm_over_acf": 1.0536
+    },
+    "Local": {
+     "pairs": 292,
+     "median_abs_diff_ft": 8.56,
+     "mean_abs_diff_ft": 19.38,
+     "median_abs_diff_pct_of_acf": 6.98,
+     "within_10pct": 61.3,
+     "within_20pct": 81.85,
+     "median_signed_ratio_osm_over_acf": 0.9993
+    },
+    "MAIL": {
+     "pairs": 1,
+     "median_abs_diff_ft": 20.51,
+     "mean_abs_diff_ft": 20.51,
+     "median_abs_diff_pct_of_acf": 26.94,
+     "within_10pct": 0.0,
+     "within_20pct": 0.0,
+     "median_signed_ratio_osm_over_acf": 1.2694
+    },
+    "Minor Arterial": {
+     "pairs": 4,
+     "median_abs_diff_ft": 11.56,
+     "mean_abs_diff_ft": 12.2,
+     "median_abs_diff_pct_of_acf": 5.87,
+     "within_10pct": 75.0,
+     "within_20pct": 100.0,
+     "median_signed_ratio_osm_over_acf": 1.0501
+    },
+    "Municipal": {
+     "pairs": 9787,
+     "median_abs_diff_ft": 6.1,
+     "mean_abs_diff_ft": 15.04,
+     "median_abs_diff_pct_of_acf": 4.38,
+     "within_10pct": 72.14,
+     "within_20pct": 89.42,
+     "median_signed_ratio_osm_over_acf": 0.9972
+    },
+    "Private": {
+     "pairs": 312,
+     "median_abs_diff_ft": 6.94,
+     "mean_abs_diff_ft": 13.68,
+     "median_abs_diff_pct_of_acf": 6.49,
+     "within_10pct": 64.42,
+     "within_20pct": 89.1,
+     "median_signed_ratio_osm_over_acf": 0.9986
+    },
+    "Public": {
+     "pairs": 281,
+     "median_abs_diff_ft": 4.9,
+     "mean_abs_diff_ft": 13.77,
+     "median_abs_diff_pct_of_acf": 3.89,
+     "within_10pct": 72.24,
+     "within_20pct": 86.83,
+     "median_signed_ratio_osm_over_acf": 1.0009
+    },
+    "Ramp": {
+     "pairs": 2,
+     "median_abs_diff_ft": 83.42,
+     "mean_abs_diff_ft": 83.42,
+     "median_abs_diff_pct_of_acf": 65.35,
+     "within_10pct": 0.0,
+     "within_20pct": 50.0,
+     "median_signed_ratio_osm_over_acf": 1.5208
+    },
+    "ST": {
+     "pairs": 77,
+     "median_abs_diff_ft": 8.36,
+     "mean_abs_diff_ft": 22.72,
+     "median_abs_diff_pct_of_acf": 2.44,
+     "within_10pct": 70.13,
+     "within_20pct": 83.12,
+     "median_signed_ratio_osm_over_acf": 1.0022
+    },
+    "Secondary": {
+     "pairs": 55,
+     "median_abs_diff_ft": 17.68,
+     "mean_abs_diff_ft": 28.47,
+     "median_abs_diff_pct_of_acf": 9.71,
+     "within_10pct": 50.91,
+     "within_20pct": 81.82,
+     "median_signed_ratio_osm_over_acf": 0.9587
+    },
+    "Service": {
+     "pairs": 7,
+     "median_abs_diff_ft": 32.76,
+     "mean_abs_diff_ft": 46.03,
+     "median_abs_diff_pct_of_acf": 10.05,
+     "within_10pct": 42.86,
+     "within_20pct": 71.43,
+     "median_signed_ratio_osm_over_acf": 0.9645
+    },
+    "State": {
+     "pairs": 3090,
+     "median_abs_diff_ft": 17.01,
+     "mean_abs_diff_ft": 26.07,
+     "median_abs_diff_pct_of_acf": 7.02,
+     "within_10pct": 62.82,
+     "within_20pct": 88.16,
+     "median_signed_ratio_osm_over_acf": 0.9882
+    }
+   },
+   "surface_confusion_acf_rows_osm_cols_matched_pairs": {
+    "paved": {
+     "paved": 5201,
+     "unknown": 12003,
+     "unpaved": 304
+    },
+    "unknown": {
+     "paved": 1122,
+     "unknown": 4186,
+     "unpaved": 912
+    },
+    "unpaved": {
+     "paved": 253,
+     "unknown": 13191,
+     "unpaved": 4563
+    }
+   },
+   "class_inferred_paved_osm_highway_vs_acf_surface": {
+    "primary": {
+     "paved": 169,
+     "unknown": 54,
+     "unpaved": 0
+    },
+    "secondary": {
+     "paved": 1468,
+     "unknown": 157,
+     "unpaved": 5
+    },
+    "track": {
+     "paved": 37,
+     "unknown": 219,
+     "unpaved": 932
+    },
+    "trunk": {
+     "paved": 43,
+     "unknown": 14,
+     "unpaved": 0
+    }
+   },
+   "surface_agreement_osm_tagged_vs_acf_known": {
+    "pairs": 7667,
+    "agree_pct": 93.28
+   },
+   "surface_agreement_osm_tag_or_class_vs_acf_known": {
+    "pairs": 10321,
+    "agree_pct": 94.6
+   },
+   "radius_agreement_by_acf_surface": {
+    "paved": {
+     "pairs": 17508,
+     "median_abs_diff_ft": 8.16,
+     "mean_abs_diff_ft": 18.05,
+     "median_abs_diff_pct_of_acf": 5.27,
+     "within_10pct": 68.76,
+     "within_20pct": 88.51,
+     "median_signed_ratio_osm_over_acf": 0.9969
+    },
+    "unknown": {
+     "pairs": 6220,
+     "median_abs_diff_ft": 6.7,
+     "mean_abs_diff_ft": 17.09,
+     "median_abs_diff_pct_of_acf": 5.46,
+     "within_10pct": 66.54,
+     "within_20pct": 85.88,
+     "median_signed_ratio_osm_over_acf": 0.9968
+    },
+    "unpaved": {
+     "pairs": 18007,
+     "median_abs_diff_ft": 8.53,
+     "mean_abs_diff_ft": 18.64,
+     "median_abs_diff_pct_of_acf": 6.4,
+     "within_10pct": 62.39,
+     "within_20pct": 83.21,
+     "median_signed_ratio_osm_over_acf": 1.0017
+    }
+   },
+   "acf_missing_total": 113088,
+   "acf_missing_reason": {
+    "osm_road_present_no_matching_curve": 88639,
+    "no_osm_road_within_15m": 15497,
+    "only_excluded_service_or_road_class_nearby": 8952
+   },
+   "acf_missing_by_class_surface_reason": [
+    {
+     "k": "County / unpaved / osm_road_present_no_matching_curve",
+     "n": 33828,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unknown / osm_road_present_no_matching_curve",
+     "n": 15324,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / paved / osm_road_present_no_matching_curve",
+     "n": 13237,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / paved / osm_road_present_no_matching_curve",
+     "n": 10977,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / unpaved / no_osm_road_within_15m",
+     "n": 6151,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / paved / osm_road_present_no_matching_curve",
+     "n": 4118,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unknown / no_osm_road_within_15m",
+     "n": 3649,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 3559,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / unknown / osm_road_present_no_matching_curve",
+     "n": 2618,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / unpaved / osm_road_present_no_matching_curve",
+     "n": 2446,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 2029,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unpaved / osm_road_present_no_matching_curve",
+     "n": 1712,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Local / unknown / no_osm_road_within_15m",
+     "n": 1540,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Local / unknown / osm_road_present_no_matching_curve",
+     "n": 1500,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / unpaved / no_osm_road_within_15m",
+     "n": 1422,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / paved / no_osm_road_within_15m",
+     "n": 843,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 624,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / paved / only_excluded_service_or_road_class_nearby",
+     "n": 564,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unknown / osm_road_present_no_matching_curve",
+     "n": 525,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / unknown / no_osm_road_within_15m",
+     "n": 510,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unpaved / osm_road_present_no_matching_curve",
+     "n": 494,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / unpaved / osm_road_present_no_matching_curve",
+     "n": 446,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / paved / no_osm_road_within_15m",
+     "n": 368,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / paved / only_excluded_service_or_road_class_nearby",
+     "n": 350,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 325,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 278,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unpaved / no_osm_road_within_15m",
+     "n": 275,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unpaved / osm_road_present_no_matching_curve",
+     "n": 270,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unpaved / no_osm_road_within_15m",
+     "n": 267,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / paved / osm_road_present_no_matching_curve",
+     "n": 214,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 200,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / paved / only_excluded_service_or_road_class_nearby",
+     "n": 199,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 189,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / unpaved / osm_road_present_no_matching_curve",
+     "n": 173,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / paved / only_excluded_service_or_road_class_nearby",
+     "n": 165,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / paved / osm_road_present_no_matching_curve",
+     "n": 161,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 153,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / unknown / osm_road_present_no_matching_curve",
+     "n": 129,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Local / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 128,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / unpaved / osm_road_present_no_matching_curve",
+     "n": 120,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / unpaved / no_osm_road_within_15m",
+     "n": 117,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / paved / osm_road_present_no_matching_curve",
+     "n": 112,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unpaved / no_osm_road_within_15m",
+     "n": 104,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / paved / only_excluded_service_or_road_class_nearby",
+     "n": 78,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Secondary / unknown / osm_road_present_no_matching_curve",
+     "n": 69,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / paved / osm_road_present_no_matching_curve",
+     "n": 68,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / paved / no_osm_road_within_15m",
+     "n": 67,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / unpaved / no_osm_road_within_15m",
+     "n": 43,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 41,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / paved / no_osm_road_within_15m",
+     "n": 36,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / paved / only_excluded_service_or_road_class_nearby",
+     "n": 23,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "FE / unpaved / no_osm_road_within_15m",
+     "n": 21,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unknown / no_osm_road_within_15m",
+     "n": 20,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / paved / no_osm_road_within_15m",
+     "n": 18,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Ramp / unknown / osm_road_present_no_matching_curve",
+     "n": 17,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 16,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / unpaved / no_osm_road_within_15m",
+     "n": 15,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / paved / only_excluded_service_or_road_class_nearby",
+     "n": 15,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "ST / paved / osm_road_present_no_matching_curve",
+     "n": 15,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / paved / no_osm_road_within_15m",
+     "n": 13,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee road / unpaved / osm_road_present_no_matching_curve",
+     "n": 10,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / paved / no_osm_road_within_15m",
+     "n": 10,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / unknown / osm_road_present_no_matching_curve",
+     "n": 8,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "FE / unpaved / osm_road_present_no_matching_curve",
+     "n": 7,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / paved / osm_road_present_no_matching_curve",
+     "n": 6,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "MAIL / unpaved / osm_road_present_no_matching_curve",
+     "n": 6,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 6,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unknown / osm_road_present_no_matching_curve",
+     "n": 6,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 5,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Minor Arterial / unknown / osm_road_present_no_matching_curve",
+     "n": 5,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Collector / unknown / osm_road_present_no_matching_curve",
+     "n": 4,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Highway / unknown / osm_road_present_no_matching_curve",
+     "n": 4,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "FE / paved / osm_road_present_no_matching_curve",
+     "n": 3,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "MAIL / paved / osm_road_present_no_matching_curve",
+     "n": 3,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unknown / no_osm_road_within_15m",
+     "n": 3,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Service / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 3,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Frontage Road / unknown / osm_road_present_no_matching_curve",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / paved / no_osm_road_within_15m",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "FE / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / paved / only_excluded_service_or_road_class_nearby",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Local / paved / osm_road_present_no_matching_curve",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Secondary / unknown / no_osm_road_within_15m",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Service / unknown / no_osm_road_within_15m",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Service / unknown / osm_road_present_no_matching_curve",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / unknown / no_osm_road_within_15m",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    }
+   ],
+   "osm_extra_total": 35689,
+   "examples": {
+    "matched_acf_to_osm": [
+     {
+      "id": "007-1281-3213",
+      "road_name": "Arrowhead Dr",
+      "rd_class": "County",
+      "surface": "paved",
+      "radius_ft": 172.1,
+      "lat": 36.34445,
+      "lon": -94.05444,
+      "osm_radius_ft": 174.54427,
+      "overlap": 1.0
+     },
+     {
+      "id": "127-170881-233729",
+      "road_name": "Cold Spring Rd",
+      "rd_class": "County",
+      "surface": "unpaved",
+      "radius_ft": 103.10747,
+      "lat": 35.0082,
+      "lon": -93.86165,
+      "osm_radius_ft": 98.88375,
+      "overlap": 1.0
+     },
+     {
+      "id": "089-108561-154468",
+      "road_name": "Sailor Hollow Ter",
+      "rd_class": null,
+      "surface": "unpaved",
+      "radius_ft": 199.14242,
+      "lat": 36.36528,
+      "lon": -92.79789,
+      "osm_radius_ft": 209.75273,
+      "overlap": 1.0
+     },
+     {
+      "id": "119-157224-215091",
+      "road_name": "Health Care DR",
+      "rd_class": null,
+      "surface": "unknown",
+      "radius_ft": 239.47055,
+      "lat": 34.78135,
+      "lon": -92.21871,
+      "osm_radius_ft": 230.03381,
+      "overlap": 1.0
+     },
+     {
+      "id": "127-170813-233385",
+      "road_name": "Boles Motor Way",
+      "rd_class": "Federal",
+      "surface": "unpaved",
+      "radius_ft": 293.31504,
+      "lat": 34.80989,
+      "lon": -94.15947,
+      "osm_radius_ft": 355.43861,
+      "overlap": 1.0
+     },
+     {
+      "id": "097-117229-164140",
+      "road_name": "Rd 77 Rd",
+      "rd_class": "Federal",
+      "surface": "unpaved",
+      "radius_ft": 171.82409,
+      "lat": 34.69041,
+      "lon": -93.73042,
+      "osm_radius_ft": 151.21667,
+      "overlap": 1.0
+     },
+     {
+      "id": "097-116680-163022",
+      "road_name": "Crooked Creek Rd",
+      "rd_class": "Federal",
+      "surface": "unpaved",
+      "radius_ft": 83.94937,
+      "lat": 34.43952,
+      "lon": -93.89274,
+      "osm_radius_ft": 90.43992,
+      "overlap": 1.0
+     },
+     {
+      "id": "131-174062-244289",
+      "road_name": "Tennessee Ridge Rd",
+      "rd_class": "CO",
+      "surface": "p",
+      "radius_ft": 377.79245,
+      "lat": 35.25242,
+      "lon": -94.39951,
+      "osm_radius_ft": 380.42204,
+      "overlap": 1.0
+     },
+     {
+      "id": "123-162866-221473",
+      "road_name": "Fernwood St",
+      "rd_class": "Municipal",
+      "surface": "paved",
+      "radius_ft": 258.5497,
+      "lat": 34.98342,
+      "lon": -90.78048,
+      "osm_radius_ft": 186.88269,
+      "overlap": 1.0
+     },
+     {
+      "id": "127-171254-235899",
+      "road_name": "Redbud Rd",
+      "rd_class": "County",
+      "surface": "unpaved",
+      "radius_ft": 97.52289,
+      "lat": 34.94846,
+      "lon": -94.14787,
+      "osm_radius_ft": 92.88984,
+      "overlap": 1.0
+     }
+    ],
+    "acf_missing_in_osm": [
+     {
+      "id": "057-77948-103539",
+      "road_name": "Highway 355 S",
+      "rd_class": "State",
+      "surface": "paved asphalt",
+      "radius_ft": 405.18724,
+      "lat": 33.69786,
+      "lon": -93.85297,
+      "why": "osm_road_present_no_matching_curve"
+     },
+     {
+      "id": "045-57876-74114",
+      "road_name": "Shoemaker Cir",
+      "rd_class": "County",
+      "surface": "paved: asphalt",
+      "radius_ft": 136.31238,
+      "lat": 35.08806,
+      "lon": -92.32244,
+      "why": "osm_road_present_no_matching_curve"
+     },
+     {
+      "id": "093-113209-158267",
+      "road_name": "County Rd 17",
+      "rd_class": "County",
+      "surface": "unpaved",
+      "radius_ft": 95.88139,
+      "lat": 35.73583,
+      "lon": -90.27733,
+      "why": "osm_road_present_no_matching_curve"
+     },
+     {
+      "id": "111-129853-195651",
+      "road_name": "Deckleman Rd",
+      "rd_class": "County",
+      "surface": "unpaved",
+      "radius_ft": 155.84727,
+      "lat": 35.53431,
+      "lon": -90.68107,
+      "why": "osm_road_present_no_matching_curve"
+     },
+     {
+      "id": "065-85192-119030",
+      "road_name": "Wideman Rd",
+      "rd_class": null,
+      "surface": "unknown",
+      "radius_ft": 376.05955,
+      "lat": 36.14626,
+      "lon": -92.03428,
+      "why": "osm_road_present_no_matching_curve"
+     },
+     {
+      "id": "149-204153-287880",
+      "road_name": "FS 11",
+      "rd_class": "Local",
+      "surface": "unknown",
+      "radius_ft": 201.49077,
+      "lat": 34.76139,
+      "lon": -93.49008,
+      "why": "osm_road_present_no_matching_curve"
+     },
+     {
+      "id": "051-70199-90321",
+      "road_name": "Mountain Pine Rd",
+      "rd_class": null,
+      "surface": "unknown",
+      "radius_ft": 54.98463,
+      "lat": 34.62397,
+      "lon": -93.16882,
+      "why": "no_osm_road_within_15m"
+     },
+     {
+      "id": "005-6887-8445",
+      "road_name": "Baxter County 492 Rd",
+      "rd_class": "County",
+      "surface": "unpaved",
+      "radius_ft": 54.87822,
+      "lat": 36.35905,
+      "lon": -92.42462,
+      "why": "osm_road_present_no_matching_curve"
+     },
+     {
+      "id": "147-202600-282793",
+      "road_name": "Woodruff 131 Rd",
+      "rd_class": "County",
+      "surface": "unpaved",
+      "radius_ft": 154.92176,
+      "lat": 35.4282,
+      "lon": -91.34549,
+      "why": "osm_road_present_no_matching_curve"
+     },
+     {
+      "id": "051-70642-91826",
+      "road_name": "Rogers Rd",
+      "rd_class": null,
+      "surface": "unknown",
+      "radius_ft": 106.1559,
+      "lat": 34.45946,
+      "lon": -93.15752,
+      "why": "osm_road_present_no_matching_curve"
+     }
+    ],
+    "osm_extra_not_in_acf": [
+     {
+      "id": "AR-15-63487-80603",
+      "road_name": "Riverview Drive",
+      "rd_class": "residential",
+      "surface": "unknown",
+      "radius_ft": 313.13757,
+      "lat": 34.41032,
+      "lon": -92.84791,
+      "surface_source": "none"
+     },
+     {
+      "id": "AR-15-146257-187352",
+      "road_name": "Utopia Lane",
+      "rd_class": "residential",
+      "surface": "unknown",
+      "radius_ft": 97.14966,
+      "lat": 35.72057,
+      "lon": -92.81913,
+      "surface_source": "none"
+     },
+     {
+      "id": "AR-15-180888-235630",
+      "road_name": "Good Samaritan Drive",
+      "rd_class": "unclassified",
+      "surface": "unknown",
+      "radius_ft": 133.6779,
+      "lat": 36.31506,
+      "lon": -92.35337,
+      "surface_source": "none"
+     },
+     {
+      "id": "AR-15-143416-184035",
+      "road_name": "Turtle Trail",
+      "rd_class": "residential",
+      "surface": "unknown",
+      "radius_ft": 73.53294,
+      "lat": 34.52803,
+      "lon": -93.42193,
+      "surface_source": "none"
+     },
+     {
+      "id": "AR-15-181413-236018",
+      "road_name": "Wanda Lane",
+      "rd_class": "unclassified",
+      "surface": "unpaved",
+      "radius_ft": 247.03464,
+      "lat": 34.89769,
+      "lon": -91.24369,
+      "surface_source": "tag"
+     },
+     {
+      "id": "AR-15-146185-187097",
+      "road_name": "C R 92",
+      "rd_class": "residential",
+      "surface": "unknown",
+      "radius_ft": 237.60595,
+      "lat": 34.24767,
+      "lon": -93.86372,
+      "surface_source": "none"
+     },
+     {
+      "id": "AR-15-71903-89619",
+      "road_name": "Handa Place",
+      "rd_class": "residential",
+      "surface": "unknown",
+      "radius_ft": 58.73083,
+      "lat": 36.45003,
+      "lon": -94.35699,
+      "surface_source": "none"
+     },
+     {
+      "id": "AR-15-138020-173324",
+      "road_name": "Remington Lane",
+      "rd_class": "residential",
+      "surface": "unknown",
+      "radius_ft": 91.69183,
+      "lat": 36.29301,
+      "lon": -92.8298,
+      "surface_source": "none"
+     },
+     {
+      "id": "AR-15-149795-193982",
+      "road_name": "Polk Road 301",
+      "rd_class": "track",
+      "surface": "unpaved",
+      "radius_ft": 311.91533,
+      "lat": 34.61091,
+      "lon": -93.9526,
+      "surface_source": "class"
+     },
+     {
+      "id": "AR-15-12595-13488",
+      "road_name": null,
+      "rd_class": "residential",
+      "surface": "unknown",
+      "radius_ft": 74.12905,
+      "lat": 36.3514,
+      "lon": -92.45367,
+      "surface_source": "none"
+     }
+    ]
+   },
+   "radius_agreement_pairs_csv_rows": 41735
+  },
+  "acf_eligible_recall_by_osm_all_sensitivity_pct": {
+   "buffer_10m_overlap_50pct": 60.0,
+   "buffer_15m_overlap_50pct": 61.58,
+   "buffer_30m_overlap_50pct": 64.48,
+   "buffer_15m_overlap_25pct": 63.0,
+   "buffer_15m_overlap_75pct": 58.83,
+   "buffer_30m_overlap_25pct": 65.98
+  },
+  "acf_eligible_vs_osm_all": {
+   "acf_curves": 154823,
+   "osm_curves": 244655,
+   "acf_recall_by_osm": {
+    "matched": 95340,
+    "pct": 61.58
+   },
+   "osm_precision_by_acf": {
+    "matched": 96716,
+    "pct": 39.53
+   },
+   "radius_agreement_acf_to_best_osm": {
+    "pairs": 95340,
+    "median_abs_diff_ft": 13.79,
+    "mean_abs_diff_ft": 25.98,
+    "median_abs_diff_pct_of_acf": 9.49,
+    "within_10pct": 51.68,
+    "within_20pct": 75.46,
+    "median_signed_ratio_osm_over_acf": 0.9854
+   },
+   "acf_recall_radius_lt_300ft": {
+    "n": 129873,
+    "pct": 65.01
+   },
+   "acf_recall_radius_lt_150ft": {
+    "n": 64854,
+    "pct": 68.73
+   },
+   "acf_recall_by_class": [
+    {
+     "class_grp": "County",
+     "n": 81663,
+     "matched": 49553,
+     "match_pct": 60.68
+    },
+    {
+     "class_grp": "(blank)",
+     "n": 27700,
+     "matched": 14962,
+     "match_pct": 54.01
+    },
+    {
+     "class_grp": "Municipal",
+     "n": 24461,
+     "matched": 18760,
+     "match_pct": 76.69
+    },
+    {
+     "class_grp": "State",
+     "n": 7836,
+     "matched": 5696,
+     "match_pct": 72.69
+    },
+    {
+     "class_grp": "Federal",
+     "n": 6732,
+     "matched": 3762,
+     "match_pct": 55.88
+    },
+    {
+     "class_grp": "Local",
+     "n": 3461,
+     "matched": 1046,
+     "match_pct": 30.22
+    },
+    {
+     "class_grp": "Private",
+     "n": 1495,
+     "matched": 664,
+     "match_pct": 44.41
+    },
+    {
+     "class_grp": "Public",
+     "n": 916,
+     "matched": 485,
+     "match_pct": 52.95
+    },
+    {
+     "class_grp": "Levee Road",
+     "n": 207,
+     "matched": 140,
+     "match_pct": 67.63
+    },
+    {
+     "class_grp": "Secondary",
+     "n": 125,
+     "matched": 92,
+     "match_pct": 73.6
+    },
+    {
+     "class_grp": "ST",
+     "n": 92,
+     "matched": 87,
+     "match_pct": 94.57
+    },
+    {
+     "class_grp": "FE",
+     "n": 55,
+     "matched": 31,
+     "match_pct": 56.36
+    },
+    {
+     "class_grp": "Ramp",
+     "n": 19,
+     "matched": 17,
+     "match_pct": 89.47
+    },
+    {
+     "class_grp": "Collector",
+     "n": 12,
+     "matched": 10,
+     "match_pct": 83.33
+    },
+    {
+     "class_grp": "Service",
+     "n": 12,
+     "matched": 7,
+     "match_pct": 58.33
+    },
+    {
+     "class_grp": "Levee road",
+     "n": 11,
+     "matched": 8,
+     "match_pct": 72.73
+    },
+    {
+     "class_grp": "MAIL",
+     "n": 10,
+     "matched": 8,
+     "match_pct": 80.0
+    },
+    {
+     "class_grp": "Minor Arterial",
+     "n": 9,
+     "matched": 7,
+     "match_pct": 77.78
+    },
+    {
+     "class_grp": "Highway",
+     "n": 4,
+     "matched": 3,
+     "match_pct": 75.0
+    },
+    {
+     "class_grp": "Frontage Road",
+     "n": 3,
+     "matched": 2,
+     "match_pct": 66.67
+    }
+   ],
+   "acf_recall_by_surface": [
+    {
+     "surface_grp": "unpaved",
+     "n": 70660,
+     "matched": 41098,
+     "match_pct": 58.16
+    },
+    {
+     "surface_grp": "paved",
+     "n": 49175,
+     "matched": 36093,
+     "match_pct": 73.4
+    },
+    {
+     "surface_grp": "unknown",
+     "n": 34988,
+     "matched": 18149,
+     "match_pct": 51.87
+    }
+   ],
+   "acf_recall_by_class_surface": [
+    {
+     "cs": "County / unpaved",
+     "n": 57982,
+     "matched": 34215,
+     "match_pct": 59.01
+    },
+    {
+     "cs": "(blank) / unknown",
+     "n": 26089,
+     "matched": 14154,
+     "match_pct": 54.25
+    },
+    {
+     "cs": "Municipal / paved",
+     "n": 20723,
+     "matched": 16352,
+     "match_pct": 78.91
+    },
+    {
+     "cs": "County / paved",
+     "n": 19556,
+     "matched": 13351,
+     "match_pct": 68.27
+    },
+    {
+     "cs": "State / paved",
+     "n": 7351,
+     "matched": 5410,
+     "match_pct": 73.6
+    },
+    {
+     "cs": "Federal / unpaved",
+     "n": 6260,
+     "matched": 3461,
+     "match_pct": 55.29
+    },
+    {
+     "cs": "County / unknown",
+     "n": 4125,
+     "matched": 1987,
+     "match_pct": 48.17
+    },
+    {
+     "cs": "Local / unknown",
+     "n": 3459,
+     "matched": 1044,
+     "match_pct": 30.18
+    },
+    {
+     "cs": "Municipal / unpaved",
+     "n": 2876,
+     "matched": 1775,
+     "match_pct": 61.72
+    },
+    {
+     "cs": "(blank) / unpaved",
+     "n": 1254,
+     "matched": 579,
+     "match_pct": 46.17
+    },
+    {
+     "cs": "Private / unpaved",
+     "n": 1041,
+     "matched": 422,
+     "match_pct": 40.54
+    },
+    {
+     "cs": "Municipal / unknown",
+     "n": 862,
+     "matched": 633,
+     "match_pct": 73.43
+    },
+    {
+     "cs": "Public / unpaved",
+     "n": 731,
+     "matched": 356,
+     "match_pct": 48.7
+    },
+    {
+     "cs": "Private / paved",
+     "n": 454,
+     "matched": 242,
+     "match_pct": 53.3
+    },
+    {
+     "cs": "Federal / paved",
+     "n": 447,
+     "matched": 277,
+     "match_pct": 61.97
+    },
+    {
+     "cs": "(blank) / paved",
+     "n": 357,
+     "matched": 229,
+     "match_pct": 64.15
+    },
+    {
+     "cs": "State / unpaved",
+     "n": 256,
+     "matched": 121,
+     "match_pct": 47.27
+    },
+    {
+     "cs": "State / unknown",
+     "n": 229,
+     "matched": 165,
+     "match_pct": 72.05
+    },
+    {
+     "cs": "Levee Road / unpaved",
+     "n": 193,
+     "matched": 131,
+     "match_pct": 67.88
+    },
+    {
+     "cs": "Public / paved",
+     "n": 170,
+     "matched": 125,
+     "match_pct": 73.53
+    },
+    {
+     "cs": "Secondary / unknown",
+     "n": 125,
+     "matched": 92,
+     "match_pct": 73.6
+    },
+    {
+     "cs": "ST / paved",
+     "n": 92,
+     "matched": 87,
+     "match_pct": 94.57
+    },
+    {
+     "cs": "FE / unpaved",
+     "n": 50,
+     "matched": 26,
+     "match_pct": 52.0
+    },
+    {
+     "cs": "Federal / unknown",
+     "n": 25,
+     "matched": 24,
+     "match_pct": 96.0
+    },
+    {
+     "cs": "Ramp / unknown",
+     "n": 19,
+     "matched": 17,
+     "match_pct": 89.47
+    },
+    {
+     "cs": "Public / unknown",
+     "n": 15,
+     "matched": 4,
+     "match_pct": 26.67
+    },
+    {
+     "cs": "Levee Road / paved",
+     "n": 14,
+     "matched": 9,
+     "match_pct": 64.29
+    },
+    {
+     "cs": "Collector / unknown",
+     "n": 12,
+     "matched": 10,
+     "match_pct": 83.33
+    },
+    {
+     "cs": "Service / unknown",
+     "n": 12,
+     "matched": 7,
+     "match_pct": 58.33
+    },
+    {
+     "cs": "Levee road / unpaved",
+     "n": 11,
+     "matched": 8,
+     "match_pct": 72.73
+    },
+    {
+     "cs": "Minor Arterial / unknown",
+     "n": 9,
+     "matched": 7,
+     "match_pct": 77.78
+    },
+    {
+     "cs": "MAIL / unpaved",
+     "n": 6,
+     "matched": 4,
+     "match_pct": 66.67
+    },
+    {
+     "cs": "FE / paved",
+     "n": 5,
+     "matched": 5,
+     "match_pct": 100.0
+    },
+    {
+     "cs": "Highway / unknown",
+     "n": 4,
+     "matched": 3,
+     "match_pct": 75.0
+    },
+    {
+     "cs": "MAIL / paved",
+     "n": 4,
+     "matched": 4,
+     "match_pct": 100.0
+    },
+    {
+     "cs": "Frontage Road / unknown",
+     "n": 3,
+     "matched": 2,
+     "match_pct": 66.67
+    },
+    {
+     "cs": "Local / paved",
+     "n": 2,
+     "matched": 2,
+     "match_pct": 100.0
+    }
+   ],
+   "osm_precision_by_highway": [
+    {
+     "osm_class": "residential",
+     "n": 156379,
+     "matched": 70937,
+     "match_pct": 45.36
+    },
+    {
+     "osm_class": "track",
+     "n": 49475,
+     "matched": 4002,
+     "match_pct": 8.09
+    },
+    {
+     "osm_class": "unclassified",
+     "n": 18951,
+     "matched": 8921,
+     "match_pct": 47.07
+    },
+    {
+     "osm_class": "tertiary",
+     "n": 11687,
+     "matched": 7732,
+     "match_pct": 66.16
+    },
+    {
+     "osm_class": "secondary",
+     "n": 5465,
+     "matched": 4067,
+     "match_pct": 74.42
+    },
+    {
+     "osm_class": "primary",
+     "n": 886,
+     "matched": 601,
+     "match_pct": 67.83
+    },
+    {
+     "osm_class": "motorway_link",
+     "n": 827,
+     "matched": 200,
+     "match_pct": 24.18
+    },
+    {
+     "osm_class": "trunk",
+     "n": 300,
+     "matched": 156,
+     "match_pct": 52.0
+    },
+    {
+     "osm_class": "secondary_link",
+     "n": 223,
+     "matched": 47,
+     "match_pct": 21.08
+    },
+    {
+     "osm_class": "trunk_link",
+     "n": 219,
+     "matched": 10,
+     "match_pct": 4.57
+    },
+    {
+     "osm_class": "primary_link",
+     "n": 125,
+     "matched": 30,
+     "match_pct": 24.0
+    },
+    {
+     "osm_class": "tertiary_link",
+     "n": 61,
+     "matched": 8,
+     "match_pct": 13.11
+    },
+    {
+     "osm_class": "living_street",
+     "n": 54,
+     "matched": 5,
+     "match_pct": 9.26
+    },
+    {
+     "osm_class": "motorway",
+     "n": 3,
+     "matched": 0,
+     "match_pct": 0.0
+    }
+   ],
+   "osm_precision_by_quality_flags": [
+    {
+     "qf": "sparse_vertices_gt25m",
+     "n": 152453,
+     "matched": 53543,
+     "match_pct": 35.12
+    },
+    {
+     "qf": "(clean)",
+     "n": 77144,
+     "matched": 41455,
+     "match_pct": 53.74
+    },
+    {
+     "qf": "lt50ft_corner_or_hairpin;sparse_vertices_gt25m",
+     "n": 5140,
+     "matched": 861,
+     "match_pct": 16.75
+    },
+    {
+     "qf": "lt50ft_corner_or_hairpin",
+     "n": 3870,
+     "matched": 203,
+     "match_pct": 5.25
+    },
+    {
+     "qf": "closed_loop;sparse_vertices_gt25m",
+     "n": 1596,
+     "matched": 123,
+     "match_pct": 7.71
+    },
+    {
+     "qf": "closed_loop;lt50ft_corner_or_hairpin",
+     "n": 1081,
+     "matched": 52,
+     "match_pct": 4.81
+    },
+    {
+     "qf": "closed_loop",
+     "n": 1031,
+     "matched": 149,
+     "match_pct": 14.45
+    },
+    {
+     "qf": "ramp_circle_connector",
+     "n": 839,
+     "matched": 206,
+     "match_pct": 24.55
+    }
+   ],
+   "osm_precision_by_surface": [
+    {
+     "surface": "unknown",
+     "n": 151590,
+     "matched": 67795,
+     "match_pct": 44.72
+    },
+    {
+     "surface": "unpaved",
+     "n": 73476,
+     "matched": 16880,
+     "match_pct": 22.97
+    },
+    {
+     "surface": "paved",
+     "n": 19589,
+     "matched": 12041,
+     "match_pct": 61.47
+    }
+   ],
+   "osm_precision_by_surface_source": [
+    {
+     "surface_source": "none",
+     "n": 151594,
+     "matched": 67795,
+     "match_pct": 44.72
+    },
+    {
+     "surface_source": "tag",
+     "n": 47012,
+     "matched": 21595,
+     "match_pct": 45.94
+    },
+    {
+     "surface_source": "class",
+     "n": 46049,
+     "matched": 7326,
+     "match_pct": 15.91
+    }
+   ],
+   "radius_agreement_by_acf_class": {
+    "(blank)": {
+     "pairs": 14962,
+     "median_abs_diff_ft": 13.05,
+     "mean_abs_diff_ft": 26.17,
+     "median_abs_diff_pct_of_acf": 9.13,
+     "within_10pct": 52.79,
+     "within_20pct": 75.72,
+     "median_signed_ratio_osm_over_acf": 0.9756
+    },
+    "Collector": {
+     "pairs": 10,
+     "median_abs_diff_ft": 11.55,
+     "mean_abs_diff_ft": 27.77,
+     "median_abs_diff_pct_of_acf": 4.61,
+     "within_10pct": 60.0,
+     "within_20pct": 70.0,
+     "median_signed_ratio_osm_over_acf": 0.9549
+    },
+    "County": {
+     "pairs": 49553,
+     "median_abs_diff_ft": 15.18,
+     "mean_abs_diff_ft": 26.94,
+     "median_abs_diff_pct_of_acf": 10.71,
+     "within_10pct": 47.77,
+     "within_20pct": 72.48,
+     "median_signed_ratio_osm_over_acf": 0.9864
+    },
+    "FE": {
+     "pairs": 31,
+     "median_abs_diff_ft": 1.56,
+     "mean_abs_diff_ft": 5.88,
+     "median_abs_diff_pct_of_acf": 0.96,
+     "within_10pct": 90.32,
+     "within_20pct": 100.0,
+     "median_signed_ratio_osm_over_acf": 0.9986
+    },
+    "Federal": {
+     "pairs": 3762,
+     "median_abs_diff_ft": 13.09,
+     "mean_abs_diff_ft": 26.18,
+     "median_abs_diff_pct_of_acf": 8.46,
+     "within_10pct": 53.72,
+     "within_20pct": 73.1,
+     "median_signed_ratio_osm_over_acf": 0.997
+    },
+    "Frontage Road": {
+     "pairs": 2,
+     "median_abs_diff_ft": 40.39,
+     "mean_abs_diff_ft": 40.39,
+     "median_abs_diff_pct_of_acf": 28.99,
+     "within_10pct": 0.0,
+     "within_20pct": 50.0,
+     "median_signed_ratio_osm_over_acf": 0.8341
+    },
+    "Highway": {
+     "pairs": 3,
+     "median_abs_diff_ft": 37.53,
+     "mean_abs_diff_ft": 46.76,
+     "median_abs_diff_pct_of_acf": 12.76,
+     "within_10pct": 33.33,
+     "within_20pct": 66.67,
+     "median_signed_ratio_osm_over_acf": 0.8724
+    },
+    "Levee Road": {
+     "pairs": 140,
+     "median_abs_diff_ft": 20.27,
+     "mean_abs_diff_ft": 33.54,
+     "median_abs_diff_pct_of_acf": 12.86,
+     "within_10pct": 40.71,
+     "within_20pct": 72.14,
+     "median_signed_ratio_osm_over_acf": 1.0547
+    },
+    "Levee road": {
+     "pairs": 8,
+     "median_abs_diff_ft": 67.85,
+     "mean_abs_diff_ft": 54.19,
+     "median_abs_diff_pct_of_acf": 27.49,
+     "within_10pct": 37.5,
+     "within_20pct": 37.5,
+     "median_signed_ratio_osm_over_acf": 1.027
+    },
+    "Local": {
+     "pairs": 1046,
+     "median_abs_diff_ft": 16.64,
+     "mean_abs_diff_ft": 31.78,
+     "median_abs_diff_pct_of_acf": 13.09,
+     "within_10pct": 41.11,
+     "within_20pct": 65.11,
+     "median_signed_ratio_osm_over_acf": 0.9468
+    },
+    "MAIL": {
+     "pairs": 8,
+     "median_abs_diff_ft": 22.96,
+     "mean_abs_diff_ft": 29.66,
+     "median_abs_diff_pct_of_acf": 13.5,
+     "within_10pct": 37.5,
+     "within_20pct": 62.5,
+     "median_signed_ratio_osm_over_acf": 1.0591
+    },
+    "Minor Arterial": {
+     "pairs": 7,
+     "median_abs_diff_ft": 17.02,
+     "mean_abs_diff_ft": 51.7,
+     "median_abs_diff_pct_of_acf": 11.25,
+     "within_10pct": 42.86,
+     "within_20pct": 85.71,
+     "median_signed_ratio_osm_over_acf": 1.0357
+    },
+    "Municipal": {
+     "pairs": 18760,
+     "median_abs_diff_ft": 9.32,
+     "mean_abs_diff_ft": 20.35,
+     "median_abs_diff_pct_of_acf": 7.06,
+     "within_10pct": 60.53,
+     "within_20pct": 82.11,
+     "median_signed_ratio_osm_over_acf": 0.9901
+    },
+    "Private": {
+     "pairs": 664,
+     "median_abs_diff_ft": 11.0,
+     "mean_abs_diff_ft": 19.53,
+     "median_abs_diff_pct_of_acf": 9.28,
+     "within_10pct": 52.26,
+     "within_20pct": 78.01,
+     "median_signed_ratio_osm_over_acf": 0.9937
+    },
+    "Public": {
+     "pairs": 485,
+     "median_abs_diff_ft": 8.89,
+     "mean_abs_diff_ft": 19.81,
+     "median_abs_diff_pct_of_acf": 7.59,
+     "within_10pct": 58.97,
+     "within_20pct": 78.76,
+     "median_signed_ratio_osm_over_acf": 1.0006
+    },
+    "Ramp": {
+     "pairs": 17,
+     "median_abs_diff_ft": 26.84,
+     "mean_abs_diff_ft": 51.9,
+     "median_abs_diff_pct_of_acf": 13.27,
+     "within_10pct": 47.06,
+     "within_20pct": 76.47,
+     "median_signed_ratio_osm_over_acf": 0.9305
+    },
+    "ST": {
+     "pairs": 87,
+     "median_abs_diff_ft": 8.38,
+     "mean_abs_diff_ft": 22.65,
+     "median_abs_diff_pct_of_acf": 2.53,
+     "within_10pct": 67.82,
+     "within_20pct": 81.61,
+     "median_signed_ratio_osm_over_acf": 1.0022
+    },
+    "Secondary": {
+     "pairs": 92,
+     "median_abs_diff_ft": 24.97,
+     "mean_abs_diff_ft": 34.08,
+     "median_abs_diff_pct_of_acf": 10.27,
+     "within_10pct": 48.91,
+     "within_20pct": 80.43,
+     "median_signed_ratio_osm_over_acf": 0.9397
+    },
+    "Service": {
+     "pairs": 7,
+     "median_abs_diff_ft": 32.76,
+     "mean_abs_diff_ft": 46.03,
+     "median_abs_diff_pct_of_acf": 10.05,
+     "within_10pct": 42.86,
+     "within_20pct": 71.43,
+     "median_signed_ratio_osm_over_acf": 0.9645
+    },
+    "State": {
+     "pairs": 5696,
+     "median_abs_diff_ft": 23.86,
+     "mean_abs_diff_ft": 35.36,
+     "median_abs_diff_pct_of_acf": 9.03,
+     "within_10pct": 53.46,
+     "within_20pct": 81.55,
+     "median_signed_ratio_osm_over_acf": 0.9634
+    }
+   },
+   "surface_confusion_acf_rows_osm_cols_matched_pairs": {
+    "paved": {
+     "paved": 9107,
+     "unknown": 26174,
+     "unpaved": 812
+    },
+    "unknown": {
+     "paved": 2281,
+     "unknown": 12521,
+     "unpaved": 3347
+    },
+    "unpaved": {
+     "paved": 453,
+     "unknown": 28172,
+     "unpaved": 12473
+    }
+   },
+   "class_inferred_paved_osm_highway_vs_acf_surface": {
+    "motorway_link": {
+     "paved": 53,
+     "unknown": 106,
+     "unpaved": 8
+    },
+    "primary": {
+     "paved": 332,
+     "unknown": 122,
+     "unpaved": 0
+    },
+    "primary_link": {
+     "paved": 5,
+     "unknown": 7,
+     "unpaved": 0
+    },
+    "secondary": {
+     "paved": 2710,
+     "unknown": 282,
+     "unpaved": 7
+    },
+    "secondary_link": {
+     "paved": 17,
+     "unknown": 10,
+     "unpaved": 1
+    },
+    "tertiary_link": {
+     "paved": 2,
+     "unknown": 1,
+     "unpaved": 0
+    },
+    "track": {
+     "paved": 119,
+     "unknown": 795,
+     "unpaved": 2389
+    },
+    "trunk": {
+     "paved": 79,
+     "unknown": 14,
+     "unpaved": 0
+    },
+    "trunk_link": {
+     "paved": 4,
+     "unknown": 3,
+     "unpaved": 1
+    }
+   },
+   "surface_agreement_osm_tagged_vs_acf_known": {
+    "pairs": 17118,
+    "agree_pct": 93.4
+   },
+   "surface_agreement_osm_tag_or_class_vs_acf_known": {
+    "pairs": 22845,
+    "agree_pct": 94.46
+   },
+   "radius_agreement_by_acf_surface": {
+    "paved": {
+     "pairs": 36093,
+     "median_abs_diff_ft": 13.06,
+     "mean_abs_diff_ft": 25.52,
+     "median_abs_diff_pct_of_acf": 8.37,
+     "within_10pct": 55.73,
+     "within_20pct": 79.47,
+     "median_signed_ratio_osm_over_acf": 0.9834
+    },
+    "unknown": {
+     "pairs": 18149,
+     "median_abs_diff_ft": 13.84,
+     "mean_abs_diff_ft": 26.8,
+     "median_abs_diff_pct_of_acf": 9.92,
+     "within_10pct": 50.23,
+     "within_20pct": 73.83,
+     "median_signed_ratio_osm_over_acf": 0.9735
+    },
+    "unpaved": {
+     "pairs": 41098,
+     "median_abs_diff_ft": 14.39,
+     "mean_abs_diff_ft": 26.02,
+     "median_abs_diff_pct_of_acf": 10.4,
+     "within_10pct": 48.77,
+     "within_20pct": 72.66,
+     "median_signed_ratio_osm_over_acf": 0.992
+    }
+   },
+   "acf_missing_total": 59483,
+   "acf_missing_reason": {
+    "osm_road_present_no_matching_curve": 35245,
+    "no_osm_road_within_15m": 15291,
+    "only_excluded_service_or_road_class_nearby": 8947
+   },
+   "acf_missing_by_class_surface_reason": [
+    {
+     "k": "County / unpaved / osm_road_present_no_matching_curve",
+     "n": 14158,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unknown / osm_road_present_no_matching_curve",
+     "n": 6286,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / unpaved / no_osm_road_within_15m",
+     "n": 6053,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / paved / osm_road_present_no_matching_curve",
+     "n": 5045,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unknown / no_osm_road_within_15m",
+     "n": 3620,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 3556,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / paved / osm_road_present_no_matching_curve",
+     "n": 3456,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 2029,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / paved / osm_road_present_no_matching_curve",
+     "n": 1675,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Local / unknown / no_osm_road_within_15m",
+     "n": 1528,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / unpaved / no_osm_road_within_15m",
+     "n": 1419,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / unpaved / osm_road_present_no_matching_curve",
+     "n": 1102,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / unknown / osm_road_present_no_matching_curve",
+     "n": 1012,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / paved / no_osm_road_within_15m",
+     "n": 811,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Local / unknown / osm_road_present_no_matching_curve",
+     "n": 759,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unpaved / osm_road_present_no_matching_curve",
+     "n": 635,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 623,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / paved / only_excluded_service_or_road_class_nearby",
+     "n": 564,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / unknown / no_osm_road_within_15m",
+     "n": 503,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / paved / no_osm_road_within_15m",
+     "n": 351,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / paved / only_excluded_service_or_road_class_nearby",
+     "n": 349,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 325,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 278,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unpaved / no_osm_road_within_15m",
+     "n": 274,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unpaved / no_osm_road_within_15m",
+     "n": 266,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unpaved / osm_road_present_no_matching_curve",
+     "n": 212,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 200,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / paved / only_excluded_service_or_road_class_nearby",
+     "n": 199,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 189,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / unpaved / osm_road_present_no_matching_curve",
+     "n": 177,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unknown / osm_road_present_no_matching_curve",
+     "n": 168,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / paved / only_excluded_service_or_road_class_nearby",
+     "n": 165,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 153,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Local / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 128,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unpaved / osm_road_present_no_matching_curve",
+     "n": 120,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / unpaved / no_osm_road_within_15m",
+     "n": 117,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unpaved / no_osm_road_within_15m",
+     "n": 102,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / paved / osm_road_present_no_matching_curve",
+     "n": 92,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / paved / only_excluded_service_or_road_class_nearby",
+     "n": 78,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / unpaved / osm_road_present_no_matching_curve",
+     "n": 77,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / paved / no_osm_road_within_15m",
+     "n": 67,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / unknown / osm_road_present_no_matching_curve",
+     "n": 63,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / paved / osm_road_present_no_matching_curve",
+     "n": 57,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / unpaved / osm_road_present_no_matching_curve",
+     "n": 44,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / unpaved / no_osm_road_within_15m",
+     "n": 42,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 41,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / paved / no_osm_road_within_15m",
+     "n": 35,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Secondary / unknown / osm_road_present_no_matching_curve",
+     "n": 32,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / paved / osm_road_present_no_matching_curve",
+     "n": 29,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / paved / only_excluded_service_or_road_class_nearby",
+     "n": 23,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "FE / unpaved / no_osm_road_within_15m",
+     "n": 21,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unknown / no_osm_road_within_15m",
+     "n": 20,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / paved / osm_road_present_no_matching_curve",
+     "n": 20,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / paved / no_osm_road_within_15m",
+     "n": 18,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 16,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / paved / only_excluded_service_or_road_class_nearby",
+     "n": 15,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / paved / no_osm_road_within_15m",
+     "n": 13,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / unpaved / no_osm_road_within_15m",
+     "n": 13,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / paved / no_osm_road_within_15m",
+     "n": 10,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 6,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 5,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "ST / paved / osm_road_present_no_matching_curve",
+     "n": 5,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee road / unpaved / osm_road_present_no_matching_curve",
+     "n": 3,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unknown / no_osm_road_within_15m",
+     "n": 3,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Service / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 3,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Collector / unknown / osm_road_present_no_matching_curve",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "FE / unpaved / osm_road_present_no_matching_curve",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / paved / no_osm_road_within_15m",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / paved / osm_road_present_no_matching_curve",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "MAIL / unpaved / osm_road_present_no_matching_curve",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Minor Arterial / unknown / osm_road_present_no_matching_curve",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unknown / osm_road_present_no_matching_curve",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Ramp / unknown / osm_road_present_no_matching_curve",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "FE / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / unknown / osm_road_present_no_matching_curve",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Frontage Road / unknown / osm_road_present_no_matching_curve",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Highway / unknown / osm_road_present_no_matching_curve",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / paved / only_excluded_service_or_road_class_nearby",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Secondary / unknown / no_osm_road_within_15m",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Service / unknown / no_osm_road_within_15m",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Service / unknown / osm_road_present_no_matching_curve",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / unknown / no_osm_road_within_15m",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    }
+   ],
+   "osm_extra_total": 147939,
+   "examples": {
+    "matched_acf_to_osm": [
+     {
+      "id": "103-122722-178767",
+      "road_name": "Ouachita 11 Rd",
+      "rd_class": "County",
+      "surface": "paved",
+      "radius_ft": 91.77244,
+      "lat": 33.5801,
+      "lon": -92.97063,
+      "osm_radius_ft": 129.53344,
+      "overlap": 0.57013
+     },
+     {
+      "id": "105-124826-182913",
+      "road_name": "Taylor Loop",
+      "rd_class": "Municipal",
+      "surface": "unpaved",
+      "radius_ft": 69.39198,
+      "lat": 34.99364,
+      "lon": -92.64017,
+      "osm_radius_ft": 69.30345,
+      "overlap": 1.0
+     },
+     {
+      "id": "007-6143-6777",
+      "road_name": "Blue Jay Rd",
+      "rd_class": "Municipal",
+      "surface": "unpaved",
+      "radius_ft": 67.9,
+      "lat": 36.43398,
+      "lon": -94.13434,
+      "osm_radius_ft": 67.98863,
+      "overlap": 1.0
+     },
+     {
+      "id": "125-169943-232273",
+      "road_name": "W Lake Dr",
+      "rd_class": "County",
+      "surface": "paved",
+      "radius_ft": 96.4829,
+      "lat": 34.71745,
+      "lon": -92.64705,
+      "osm_radius_ft": 70.01595,
+      "overlap": 0.91316
+     },
+     {
+      "id": "125-164538-223678",
+      "road_name": "Jubileo Ln",
+      "rd_class": "Municipal",
+      "surface": "paved",
+      "radius_ft": 126.84924,
+      "lat": 34.64498,
+      "lon": -92.92497,
+      "osm_radius_ft": 71.82235,
+      "overlap": 0.70971
+     },
+     {
+      "id": "063-83163-115395",
+      "road_name": "Dylan Dr",
+      "rd_class": "Municipal",
+      "surface": "paved",
+      "radius_ft": 117.53754,
+      "lat": 35.76212,
+      "lon": -91.62498,
+      "osm_radius_ft": 116.98015,
+      "overlap": 1.0
+     },
+     {
+      "id": "149-203452-284711",
+      "road_name": "FS 254",
+      "rd_class": "Local",
+      "surface": "unknown",
+      "radius_ft": 192.45157,
+      "lat": 35.03309,
+      "lon": -93.60074,
+      "osm_radius_ft": 185.32075,
+      "overlap": 1.0
+     },
+     {
+      "id": "049-65939-84731",
+      "road_name": "Catoosa Dr",
+      "rd_class": "Municipal",
+      "surface": "unpaved",
+      "radius_ft": 283.61802,
+      "lat": 36.31304,
+      "lon": -91.60238,
+      "osm_radius_ft": 149.31314,
+      "overlap": 1.0
+     },
+     {
+      "id": "127-171469-236818",
+      "road_name": "Highway 378",
+      "rd_class": "State",
+      "surface": "paved",
+      "radius_ft": 347.98495,
+      "lat": 35.01904,
+      "lon": -94.1341,
+      "osm_radius_ft": 255.68207,
+      "overlap": 0.9867
+     },
+     {
+      "id": "097-116692-163091",
+      "road_name": "EDR Rd",
+      "rd_class": "County",
+      "surface": "unpaved",
+      "radius_ft": 185.14361,
+      "lat": 34.67182,
+      "lon": -93.55397,
+      "osm_radius_ft": 152.32825,
+      "overlap": 1.0
+     }
+    ],
+    "acf_missing_in_osm": [
+     {
+      "id": "023-37391-49544",
+      "road_name": "Castle Ridge Hts",
+      "rd_class": "Municipal",
+      "surface": "unpaved",
+      "radius_ft": 383.20127,
+      "lat": 35.61312,
+      "lon": -92.23434,
+      "why": "no_osm_road_within_15m"
+     },
+     {
+      "id": "059-79454-106647",
+      "road_name": "Plum Dr",
+      "rd_class": "County",
+      "surface": "paved",
+      "radius_ft": 143.08601,
+      "lat": 34.26475,
+      "lon": -93.12392,
+      "why": "osm_road_present_no_matching_curve"
+     },
+     {
+      "id": "059-78192-103835",
+      "road_name": "Gourdneck Valley Rd",
+      "rd_class": "County",
+      "surface": "unpaved",
+      "radius_ft": 325.3592,
+      "lat": 34.49809,
+      "lon": -92.75032,
+      "why": "osm_road_present_no_matching_curve"
+     },
+     {
+      "id": "051-73275-98184",
+      "road_name": "Safari Way",
+      "rd_class": null,
+      "surface": "unknown",
+      "radius_ft": 135.48081,
+      "lat": 34.54662,
+      "lon": -93.35947,
+      "why": "no_osm_road_within_15m"
+     },
+     {
+      "id": "145-201100-281672",
+      "road_name": "Sonic Dr",
+      "rd_class": "County",
+      "surface": "unpaved",
+      "radius_ft": 70.13594,
+      "lat": 35.30146,
+      "lon": -91.76941,
+      "why": "only_excluded_service_or_road_class_nearby"
+     },
+     {
+      "id": "041-54218-69904",
+      "road_name": "Appleberry Ln",
+      "rd_class": "County",
+      "surface": "u",
+      "radius_ft": 74.88131,
+      "lat": 33.84318,
+      "lon": -91.44012,
+      "why": "no_osm_road_within_15m"
+     },
+     {
+      "id": "103-122743-178856",
+      "road_name": "Ouachita 138 Rd",
+      "rd_class": "County",
+      "surface": "unpaved",
+      "radius_ft": 149.71172,
+      "lat": 33.40372,
+      "lon": -93.00127,
+      "why": "no_osm_road_within_15m"
+     },
+     {
+      "id": "135-180489-252762",
+      "road_name": "Jupiter Dr",
+      "rd_class": "County",
+      "surface": "unpaved",
+      "radius_ft": 282.31498,
+      "lat": 36.21551,
+      "lon": -91.68015,
+      "why": "osm_road_present_no_matching_curve"
+     },
+     {
+      "id": "063-84045-116860",
+      "road_name": "Sherrill Dr",
+      "rd_class": "County",
+      "surface": "paved",
+      "radius_ft": 206.6503,
+      "lat": 35.71146,
+      "lon": -91.60739,
+      "why": "osm_road_present_no_matching_curve"
+     },
+     {
+      "id": "005-6358-7045",
+      "road_name": "Unnamed Pvt",
+      "rd_class": "Federal",
+      "surface": "paved",
+      "radius_ft": 263.29465,
+      "lat": 36.36912,
+      "lon": -92.27305,
+      "why": "only_excluded_service_or_road_class_nearby"
+     }
+    ],
+    "osm_extra_not_in_acf": [
+     {
+      "id": "AR-15-67881-84904",
+      "road_name": "Paddock Lane East",
+      "rd_class": "track",
+      "surface": "unpaved",
+      "radius_ft": 42.25077,
+      "lat": 36.3862,
+      "lon": -93.02228,
+      "surface_source": "class"
+     },
+     {
+      "id": "AR-15-26041-27272",
+      "road_name": null,
+      "rd_class": "track",
+      "surface": "unpaved",
+      "radius_ft": 92.1555,
+      "lat": 34.52368,
+      "lon": -93.91209,
+      "surface_source": "class"
+     },
+     {
+      "id": "AR-15-29434-36921",
+      "road_name": null,
+      "rd_class": "track",
+      "surface": "unpaved",
+      "radius_ft": 96.27761,
+      "lat": 35.24764,
+      "lon": -93.12093,
+      "surface_source": "class"
+     },
+     {
+      "id": "AR-15-145462-186029",
+      "road_name": "C R 59",
+      "rd_class": "residential",
+      "surface": "unknown",
+      "radius_ft": 151.55169,
+      "lat": 34.20216,
+      "lon": -93.86237,
+      "surface_source": "none"
+     },
+     {
+      "id": "AR-15-32559-45613",
+      "road_name": null,
+      "rd_class": "track",
+      "surface": "unpaved",
+      "radius_ft": 88.73378,
+      "lat": 34.32327,
+      "lon": -92.62741,
+      "surface_source": "class"
+     },
+     {
+      "id": "AR-15-7817-7879",
+      "road_name": null,
+      "rd_class": "residential",
+      "surface": "unknown",
+      "radius_ft": 93.14445,
+      "lat": 34.13709,
+      "lon": -93.1169,
+      "surface_source": "none"
+     },
+     {
+      "id": "AR-15-888-797",
+      "road_name": null,
+      "rd_class": "residential",
+      "surface": "unknown",
+      "radius_ft": 74.85457,
+      "lat": 34.61195,
+      "lon": -94.29835,
+      "surface_source": "none"
+     },
+     {
+      "id": "AR-15-48965-67122",
+      "road_name": null,
+      "rd_class": "residential",
+      "surface": "unpaved",
+      "radius_ft": 101.61447,
+      "lat": 36.04011,
+      "lon": -92.05553,
+      "surface_source": "tag"
+     },
+     {
+      "id": "AR-15-10283-11005",
+      "road_name": null,
+      "rd_class": "residential",
+      "surface": "unknown",
+      "radius_ft": 67.55151,
+      "lat": 34.78694,
+      "lon": -92.75201,
+      "surface_source": "none"
+     },
+     {
+      "id": "AR-15-22775-22452",
+      "road_name": null,
+      "rd_class": "residential",
+      "surface": "unknown",
+      "radius_ft": 124.21825,
+      "lat": 34.79011,
+      "lon": -90.71848,
+      "surface_source": "none"
+     }
+    ]
+   },
+   "radius_agreement_pairs_csv_rows": 95340
+  },
+  "all": {
+   "acf_curves": 168357,
+   "osm_curves": 244655,
+   "acf_recall_by_osm": {
+    "matched": 103766,
+    "pct": 61.63
+   },
+   "osm_precision_by_acf": {
+    "matched": 104996,
+    "pct": 42.92
+   },
+   "radius_agreement_acf_to_best_osm": {
+    "pairs": 103766,
+    "median_abs_diff_ft": 13.92,
+    "mean_abs_diff_ft": 26.2,
+    "median_abs_diff_pct_of_acf": 9.6,
+    "within_10pct": 51.33,
+    "within_20pct": 75.14,
+    "median_signed_ratio_osm_over_acf": 0.9875
+   },
+   "acf_recall_radius_lt_300ft": {
+    "n": 141529,
+    "pct": 65.02
+   },
+   "acf_recall_radius_lt_150ft": {
+    "n": 71338,
+    "pct": 68.45
+   },
+   "acf_recall_by_class": [
+    {
+     "class_grp": "County",
+     "n": 84419,
+     "matched": 51346,
+     "match_pct": 60.82
+    },
+    {
+     "class_grp": "(blank)",
+     "n": 32376,
+     "matched": 17123,
+     "match_pct": 52.89
+    },
+    {
+     "class_grp": "Municipal",
+     "n": 29259,
+     "matched": 22544,
+     "match_pct": 77.05
+    },
+    {
+     "class_grp": "State",
+     "n": 8266,
+     "matched": 5977,
+     "match_pct": 72.31
+    },
+    {
+     "class_grp": "Federal",
+     "n": 6853,
+     "matched": 3836,
+     "match_pct": 55.98
+    },
+    {
+     "class_grp": "Local",
+     "n": 3461,
+     "matched": 1046,
+     "match_pct": 30.22
+    },
+    {
+     "class_grp": "Private",
+     "n": 2248,
+     "matched": 997,
+     "match_pct": 44.35
+    },
+    {
+     "class_grp": "Public",
+     "n": 916,
+     "matched": 485,
+     "match_pct": 52.95
+    },
+    {
+     "class_grp": "Levee Road",
+     "n": 207,
+     "matched": 140,
+     "match_pct": 67.63
+    },
+    {
+     "class_grp": "Secondary",
+     "n": 125,
+     "matched": 92,
+     "match_pct": 73.6
+    },
+    {
+     "class_grp": "ST",
+     "n": 92,
+     "matched": 87,
+     "match_pct": 94.57
+    },
+    {
+     "class_grp": "FE",
+     "n": 55,
+     "matched": 31,
+     "match_pct": 56.36
+    },
+    {
+     "class_grp": "Ramp",
+     "n": 19,
+     "matched": 17,
+     "match_pct": 89.47
+    },
+    {
+     "class_grp": "Collector",
+     "n": 12,
+     "matched": 10,
+     "match_pct": 83.33
+    },
+    {
+     "class_grp": "Service",
+     "n": 12,
+     "matched": 7,
+     "match_pct": 58.33
+    },
+    {
+     "class_grp": "Levee road",
+     "n": 11,
+     "matched": 8,
+     "match_pct": 72.73
+    },
+    {
+     "class_grp": "MAIL",
+     "n": 10,
+     "matched": 8,
+     "match_pct": 80.0
+    },
+    {
+     "class_grp": "Minor Arterial",
+     "n": 9,
+     "matched": 7,
+     "match_pct": 77.78
+    },
+    {
+     "class_grp": "Highway",
+     "n": 4,
+     "matched": 3,
+     "match_pct": 75.0
+    },
+    {
+     "class_grp": "Frontage Road",
+     "n": 3,
+     "matched": 2,
+     "match_pct": 66.67
+    }
+   ],
+   "acf_recall_by_surface": [
+    {
+     "surface_grp": "unpaved",
+     "n": 73047,
+     "matched": 42629,
+     "match_pct": 58.36
+    },
+    {
+     "surface_grp": "paved",
+     "n": 55408,
+     "matched": 40746,
+     "match_pct": 73.54
+    },
+    {
+     "surface_grp": "unknown",
+     "n": 39902,
+     "matched": 20391,
+     "match_pct": 51.1
+    }
+   ],
+   "acf_recall_by_class_surface": [
+    {
+     "cs": "County / unpaved",
+     "n": 59522,
+     "matched": 35222,
+     "match_pct": 59.17
+    },
+    {
+     "cs": "(blank) / unknown",
+     "n": 30734,
+     "matched": 16298,
+     "match_pct": 53.03
+    },
+    {
+     "cs": "Municipal / paved",
+     "n": 25201,
+     "matched": 19875,
+     "match_pct": 78.87
+    },
+    {
+     "cs": "County / paved",
+     "n": 20557,
+     "matched": 14078,
+     "match_pct": 68.48
+    },
+    {
+     "cs": "State / paved",
+     "n": 7678,
+     "matched": 5627,
+     "match_pct": 73.29
+    },
+    {
+     "cs": "Federal / unpaved",
+     "n": 6268,
+     "matched": 3468,
+     "match_pct": 55.33
+    },
+    {
+     "cs": "County / unknown",
+     "n": 4340,
+     "matched": 2046,
+     "match_pct": 47.14
+    },
+    {
+     "cs": "Local / unknown",
+     "n": 3459,
+     "matched": 1044,
+     "match_pct": 30.18
+    },
+    {
+     "cs": "Municipal / unpaved",
+     "n": 3151,
+     "matched": 2000,
+     "match_pct": 63.47
+    },
+    {
+     "cs": "Private / unpaved",
+     "n": 1495,
+     "matched": 645,
+     "match_pct": 43.14
+    },
+    {
+     "cs": "(blank) / unpaved",
+     "n": 1270,
+     "matched": 587,
+     "match_pct": 46.22
+    },
+    {
+     "cs": "Municipal / unknown",
+     "n": 907,
+     "matched": 669,
+     "match_pct": 73.76
+    },
+    {
+     "cs": "Private / paved",
+     "n": 753,
+     "matched": 352,
+     "match_pct": 46.75
+    },
+    {
+     "cs": "Public / unpaved",
+     "n": 731,
+     "matched": 356,
+     "match_pct": 48.7
+    },
+    {
+     "cs": "Federal / paved",
+     "n": 560,
+     "matched": 344,
+     "match_pct": 61.43
+    },
+    {
+     "cs": "(blank) / paved",
+     "n": 372,
+     "matched": 238,
+     "match_pct": 63.98
+    },
+    {
+     "cs": "State / unpaved",
+     "n": 350,
+     "matched": 182,
+     "match_pct": 52.0
+    },
+    {
+     "cs": "State / unknown",
+     "n": 238,
+     "matched": 168,
+     "match_pct": 70.59
+    },
+    {
+     "cs": "Levee Road / unpaved",
+     "n": 193,
+     "matched": 131,
+     "match_pct": 67.88
+    },
+    {
+     "cs": "Public / paved",
+     "n": 170,
+     "matched": 125,
+     "match_pct": 73.53
+    },
+    {
+     "cs": "Secondary / unknown",
+     "n": 125,
+     "matched": 92,
+     "match_pct": 73.6
+    },
+    {
+     "cs": "ST / paved",
+     "n": 92,
+     "matched": 87,
+     "match_pct": 94.57
+    },
+    {
+     "cs": "FE / unpaved",
+     "n": 50,
+     "matched": 26,
+     "match_pct": 52.0
+    },
+    {
+     "cs": "Federal / unknown",
+     "n": 25,
+     "matched": 24,
+     "match_pct": 96.0
+    },
+    {
+     "cs": "Ramp / unknown",
+     "n": 19,
+     "matched": 17,
+     "match_pct": 89.47
+    },
+    {
+     "cs": "Public / unknown",
+     "n": 15,
+     "matched": 4,
+     "match_pct": 26.67
+    },
+    {
+     "cs": "Levee Road / paved",
+     "n": 14,
+     "matched": 9,
+     "match_pct": 64.29
+    },
+    {
+     "cs": "Collector / unknown",
+     "n": 12,
+     "matched": 10,
+     "match_pct": 83.33
+    },
+    {
+     "cs": "Service / unknown",
+     "n": 12,
+     "matched": 7,
+     "match_pct": 58.33
+    },
+    {
+     "cs": "Levee road / unpaved",
+     "n": 11,
+     "matched": 8,
+     "match_pct": 72.73
+    },
+    {
+     "cs": "Minor Arterial / unknown",
+     "n": 9,
+     "matched": 7,
+     "match_pct": 77.78
+    },
+    {
+     "cs": "MAIL / unpaved",
+     "n": 6,
+     "matched": 4,
+     "match_pct": 66.67
+    },
+    {
+     "cs": "FE / paved",
+     "n": 5,
+     "matched": 5,
+     "match_pct": 100.0
+    },
+    {
+     "cs": "Highway / unknown",
+     "n": 4,
+     "matched": 3,
+     "match_pct": 75.0
+    },
+    {
+     "cs": "MAIL / paved",
+     "n": 4,
+     "matched": 4,
+     "match_pct": 100.0
+    },
+    {
+     "cs": "Frontage Road / unknown",
+     "n": 3,
+     "matched": 2,
+     "match_pct": 66.67
+    },
+    {
+     "cs": "Local / paved",
+     "n": 2,
+     "matched": 2,
+     "match_pct": 100.0
+    }
+   ],
+   "osm_precision_by_highway": [
+    {
+     "osm_class": "residential",
+     "n": 156379,
+     "matched": 77369,
+     "match_pct": 49.48
+    },
+    {
+     "osm_class": "track",
+     "n": 49475,
+     "matched": 4270,
+     "match_pct": 8.63
+    },
+    {
+     "osm_class": "unclassified",
+     "n": 18951,
+     "matched": 9398,
+     "match_pct": 49.59
+    },
+    {
+     "osm_class": "tertiary",
+     "n": 11687,
+     "matched": 8508,
+     "match_pct": 72.8
+    },
+    {
+     "osm_class": "secondary",
+     "n": 5465,
+     "matched": 4283,
+     "match_pct": 78.37
+    },
+    {
+     "osm_class": "primary",
+     "n": 886,
+     "matched": 618,
+     "match_pct": 69.75
+    },
+    {
+     "osm_class": "motorway_link",
+     "n": 827,
+     "matched": 259,
+     "match_pct": 31.32
+    },
+    {
+     "osm_class": "trunk",
+     "n": 300,
+     "matched": 163,
+     "match_pct": 54.33
+    },
+    {
+     "osm_class": "secondary_link",
+     "n": 223,
+     "matched": 54,
+     "match_pct": 24.22
+    },
+    {
+     "osm_class": "trunk_link",
+     "n": 219,
+     "matched": 18,
+     "match_pct": 8.22
+    },
+    {
+     "osm_class": "primary_link",
+     "n": 125,
+     "matched": 38,
+     "match_pct": 30.4
+    },
+    {
+     "osm_class": "tertiary_link",
+     "n": 61,
+     "matched": 13,
+     "match_pct": 21.31
+    },
+    {
+     "osm_class": "living_street",
+     "n": 54,
+     "matched": 5,
+     "match_pct": 9.26
+    },
+    {
+     "osm_class": "motorway",
+     "n": 3,
+     "matched": 0,
+     "match_pct": 0.0
+    }
+   ],
+   "osm_precision_by_quality_flags": [
+    {
+     "qf": "sparse_vertices_gt25m",
+     "n": 152453,
+     "matched": 58697,
+     "match_pct": 38.5
+    },
+    {
+     "qf": "(clean)",
+     "n": 77144,
+     "matched": 43687,
+     "match_pct": 56.63
+    },
+    {
+     "qf": "lt50ft_corner_or_hairpin;sparse_vertices_gt25m",
+     "n": 5140,
+     "matched": 1059,
+     "match_pct": 20.6
+    },
+    {
+     "qf": "lt50ft_corner_or_hairpin",
+     "n": 3870,
+     "matched": 380,
+     "match_pct": 9.82
+    },
+    {
+     "qf": "closed_loop;sparse_vertices_gt25m",
+     "n": 1596,
+     "matched": 241,
+     "match_pct": 15.1
+    },
+    {
+     "qf": "closed_loop;lt50ft_corner_or_hairpin",
+     "n": 1081,
+     "matched": 107,
+     "match_pct": 9.9
+    },
+    {
+     "qf": "closed_loop",
+     "n": 1031,
+     "matched": 339,
+     "match_pct": 32.88
+    },
+    {
+     "qf": "ramp_circle_connector",
+     "n": 839,
+     "matched": 271,
+     "match_pct": 32.3
+    }
+   ],
+   "osm_precision_by_surface": [
+    {
+     "surface": "unknown",
+     "n": 151590,
+     "matched": 73313,
+     "match_pct": 48.36
+    },
+    {
+     "surface": "unpaved",
+     "n": 73476,
+     "matched": 18101,
+     "match_pct": 24.64
+    },
+    {
+     "surface": "paved",
+     "n": 19589,
+     "matched": 13582,
+     "match_pct": 69.33
+    }
+   ],
+   "osm_precision_by_surface_source": [
+    {
+     "surface_source": "none",
+     "n": 151594,
+     "matched": 73313,
+     "match_pct": 48.36
+    },
+    {
+     "surface_source": "tag",
+     "n": 47012,
+     "matched": 24050,
+     "match_pct": 51.16
+    },
+    {
+     "surface_source": "class",
+     "n": 46049,
+     "matched": 7633,
+     "match_pct": 16.58
+    }
+   ],
+   "radius_agreement_by_acf_class": {
+    "(blank)": {
+     "pairs": 17123,
+     "median_abs_diff_ft": 14.02,
+     "mean_abs_diff_ft": 27.13,
+     "median_abs_diff_pct_of_acf": 9.87,
+     "within_10pct": 50.37,
+     "within_20pct": 73.23,
+     "median_signed_ratio_osm_over_acf": 0.9806
+    },
+    "Collector": {
+     "pairs": 10,
+     "median_abs_diff_ft": 11.55,
+     "mean_abs_diff_ft": 27.77,
+     "median_abs_diff_pct_of_acf": 4.61,
+     "within_10pct": 60.0,
+     "within_20pct": 70.0,
+     "median_signed_ratio_osm_over_acf": 0.9549
+    },
+    "County": {
+     "pairs": 51346,
+     "median_abs_diff_ft": 15.26,
+     "mean_abs_diff_ft": 27.05,
+     "median_abs_diff_pct_of_acf": 10.69,
+     "within_10pct": 47.81,
+     "within_20pct": 72.54,
+     "median_signed_ratio_osm_over_acf": 0.9874
+    },
+    "FE": {
+     "pairs": 31,
+     "median_abs_diff_ft": 1.56,
+     "mean_abs_diff_ft": 5.88,
+     "median_abs_diff_pct_of_acf": 0.96,
+     "within_10pct": 90.32,
+     "within_20pct": 100.0,
+     "median_signed_ratio_osm_over_acf": 0.9986
+    },
+    "Federal": {
+     "pairs": 3836,
+     "median_abs_diff_ft": 13.29,
+     "mean_abs_diff_ft": 26.33,
+     "median_abs_diff_pct_of_acf": 8.55,
+     "within_10pct": 53.57,
+     "within_20pct": 73.02,
+     "median_signed_ratio_osm_over_acf": 0.997
+    },
+    "Frontage Road": {
+     "pairs": 2,
+     "median_abs_diff_ft": 40.39,
+     "mean_abs_diff_ft": 40.39,
+     "median_abs_diff_pct_of_acf": 28.99,
+     "within_10pct": 0.0,
+     "within_20pct": 50.0,
+     "median_signed_ratio_osm_over_acf": 0.8341
+    },
+    "Highway": {
+     "pairs": 3,
+     "median_abs_diff_ft": 37.53,
+     "mean_abs_diff_ft": 46.76,
+     "median_abs_diff_pct_of_acf": 12.76,
+     "within_10pct": 33.33,
+     "within_20pct": 66.67,
+     "median_signed_ratio_osm_over_acf": 0.8724
+    },
+    "Levee Road": {
+     "pairs": 140,
+     "median_abs_diff_ft": 20.27,
+     "mean_abs_diff_ft": 33.54,
+     "median_abs_diff_pct_of_acf": 12.86,
+     "within_10pct": 40.71,
+     "within_20pct": 72.14,
+     "median_signed_ratio_osm_over_acf": 1.0547
+    },
+    "Levee road": {
+     "pairs": 8,
+     "median_abs_diff_ft": 67.85,
+     "mean_abs_diff_ft": 54.19,
+     "median_abs_diff_pct_of_acf": 27.49,
+     "within_10pct": 37.5,
+     "within_20pct": 37.5,
+     "median_signed_ratio_osm_over_acf": 1.027
+    },
+    "Local": {
+     "pairs": 1046,
+     "median_abs_diff_ft": 16.64,
+     "mean_abs_diff_ft": 31.78,
+     "median_abs_diff_pct_of_acf": 13.09,
+     "within_10pct": 41.11,
+     "within_20pct": 65.11,
+     "median_signed_ratio_osm_over_acf": 0.9468
+    },
+    "MAIL": {
+     "pairs": 8,
+     "median_abs_diff_ft": 22.96,
+     "mean_abs_diff_ft": 29.66,
+     "median_abs_diff_pct_of_acf": 13.5,
+     "within_10pct": 37.5,
+     "within_20pct": 62.5,
+     "median_signed_ratio_osm_over_acf": 1.0591
+    },
+    "Minor Arterial": {
+     "pairs": 7,
+     "median_abs_diff_ft": 17.02,
+     "mean_abs_diff_ft": 51.7,
+     "median_abs_diff_pct_of_acf": 11.25,
+     "within_10pct": 42.86,
+     "within_20pct": 85.71,
+     "median_signed_ratio_osm_over_acf": 1.0357
+    },
+    "Municipal": {
+     "pairs": 22544,
+     "median_abs_diff_ft": 9.7,
+     "mean_abs_diff_ft": 21.16,
+     "median_abs_diff_pct_of_acf": 7.38,
+     "within_10pct": 59.37,
+     "within_20pct": 81.44,
+     "median_signed_ratio_osm_over_acf": 0.9921
+    },
+    "Private": {
+     "pairs": 997,
+     "median_abs_diff_ft": 11.31,
+     "mean_abs_diff_ft": 20.71,
+     "median_abs_diff_pct_of_acf": 9.16,
+     "within_10pct": 52.76,
+     "within_20pct": 78.44,
+     "median_signed_ratio_osm_over_acf": 0.9936
+    },
+    "Public": {
+     "pairs": 485,
+     "median_abs_diff_ft": 8.89,
+     "mean_abs_diff_ft": 19.81,
+     "median_abs_diff_pct_of_acf": 7.59,
+     "within_10pct": 58.97,
+     "within_20pct": 78.76,
+     "median_signed_ratio_osm_over_acf": 1.0006
+    },
+    "Ramp": {
+     "pairs": 17,
+     "median_abs_diff_ft": 26.84,
+     "mean_abs_diff_ft": 51.9,
+     "median_abs_diff_pct_of_acf": 13.27,
+     "within_10pct": 47.06,
+     "within_20pct": 76.47,
+     "median_signed_ratio_osm_over_acf": 0.9305
+    },
+    "ST": {
+     "pairs": 87,
+     "median_abs_diff_ft": 8.38,
+     "mean_abs_diff_ft": 22.65,
+     "median_abs_diff_pct_of_acf": 2.53,
+     "within_10pct": 67.82,
+     "within_20pct": 81.61,
+     "median_signed_ratio_osm_over_acf": 1.0022
+    },
+    "Secondary": {
+     "pairs": 92,
+     "median_abs_diff_ft": 24.97,
+     "mean_abs_diff_ft": 34.08,
+     "median_abs_diff_pct_of_acf": 10.27,
+     "within_10pct": 48.91,
+     "within_20pct": 80.43,
+     "median_signed_ratio_osm_over_acf": 0.9397
+    },
+    "Service": {
+     "pairs": 7,
+     "median_abs_diff_ft": 32.76,
+     "mean_abs_diff_ft": 46.03,
+     "median_abs_diff_pct_of_acf": 10.05,
+     "within_10pct": 42.86,
+     "within_20pct": 71.43,
+     "median_signed_ratio_osm_over_acf": 0.9645
+    },
+    "State": {
+     "pairs": 5977,
+     "median_abs_diff_ft": 23.86,
+     "mean_abs_diff_ft": 35.39,
+     "median_abs_diff_pct_of_acf": 9.08,
+     "within_10pct": 53.27,
+     "within_20pct": 81.29,
+     "median_signed_ratio_osm_over_acf": 0.9655
+    }
+   },
+   "surface_confusion_acf_rows_osm_cols_matched_pairs": {
+    "paved": {
+     "paved": 10378,
+     "unknown": 29478,
+     "unpaved": 890
+    },
+    "unknown": {
+     "paved": 2568,
+     "unknown": 14065,
+     "unpaved": 3758
+    },
+    "unpaved": {
+     "paved": 489,
+     "unknown": 28921,
+     "unpaved": 13219
+    }
+   },
+   "class_inferred_paved_osm_highway_vs_acf_surface": {
+    "motorway_link": {
+     "paved": 64,
+     "unknown": 115,
+     "unpaved": 8
+    },
+    "primary": {
+     "paved": 337,
+     "unknown": 123,
+     "unpaved": 0
+    },
+    "primary_link": {
+     "paved": 7,
+     "unknown": 7,
+     "unpaved": 0
+    },
+    "secondary": {
+     "paved": 2745,
+     "unknown": 286,
+     "unpaved": 7
+    },
+    "secondary_link": {
+     "paved": 21,
+     "unknown": 10,
+     "unpaved": 1
+    },
+    "tertiary_link": {
+     "paved": 5,
+     "unknown": 1,
+     "unpaved": 0
+    },
+    "track": {
+     "paved": 145,
+     "unknown": 886,
+     "unpaved": 2503
+    },
+    "trunk": {
+     "paved": 79,
+     "unknown": 14,
+     "unpaved": 0
+    },
+    "trunk_link": {
+     "paved": 7,
+     "unknown": 3,
+     "unpaved": 1
+    }
+   },
+   "surface_agreement_osm_tagged_vs_acf_known": {
+    "pairs": 19047,
+    "agree_pct": 93.61
+   },
+   "surface_agreement_osm_tag_or_class_vs_acf_known": {
+    "pairs": 24976,
+    "agree_pct": 94.48
+   },
+   "radius_agreement_by_acf_surface": {
+    "paved": {
+     "pairs": 40746,
+     "median_abs_diff_ft": 13.09,
+     "mean_abs_diff_ft": 25.66,
+     "median_abs_diff_pct_of_acf": 8.44,
+     "within_10pct": 55.44,
+     "within_20pct": 79.3,
+     "median_signed_ratio_osm_over_acf": 0.9859
+    },
+    "unknown": {
+     "pairs": 20391,
+     "median_abs_diff_ft": 14.64,
+     "mean_abs_diff_ft": 27.61,
+     "median_abs_diff_pct_of_acf": 10.57,
+     "within_10pct": 48.36,
+     "within_20pct": 71.83,
+     "median_signed_ratio_osm_over_acf": 0.9789
+    },
+    "unpaved": {
+     "pairs": 42629,
+     "median_abs_diff_ft": 14.44,
+     "mean_abs_diff_ft": 26.05,
+     "median_abs_diff_pct_of_acf": 10.39,
+     "within_10pct": 48.81,
+     "within_20pct": 72.74,
+     "median_signed_ratio_osm_over_acf": 0.9924
+    }
+   },
+   "acf_missing_total": 64591,
+   "acf_missing_reason": {
+    "osm_road_present_no_matching_curve": 38364,
+    "no_osm_road_within_15m": 16601,
+    "only_excluded_service_or_road_class_nearby": 9626
+   },
+   "acf_missing_by_class_surface_reason": [
+    {
+     "k": "County / unpaved / osm_road_present_no_matching_curve",
+     "n": 14572,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unknown / osm_road_present_no_matching_curve",
+     "n": 7506,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / unpaved / no_osm_road_within_15m",
+     "n": 6071,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / paved / osm_road_present_no_matching_curve",
+     "n": 5292,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unknown / no_osm_road_within_15m",
+     "n": 4738,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / paved / osm_road_present_no_matching_curve",
+     "n": 4273,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 3657,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 2192,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / paved / osm_road_present_no_matching_curve",
+     "n": 1765,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Local / unknown / no_osm_road_within_15m",
+     "n": 1528,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / unpaved / no_osm_road_within_15m",
+     "n": 1420,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / unknown / osm_road_present_no_matching_curve",
+     "n": 1120,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / unpaved / osm_road_present_no_matching_curve",
+     "n": 1102,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / paved / no_osm_road_within_15m",
+     "n": 812,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Local / unknown / osm_road_present_no_matching_curve",
+     "n": 759,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unpaved / osm_road_present_no_matching_curve",
+     "n": 676,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / paved / only_excluded_service_or_road_class_nearby",
+     "n": 642,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 625,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / unknown / no_osm_road_within_15m",
+     "n": 549,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 440,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / paved / no_osm_road_within_15m",
+     "n": 411,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "County / paved / only_excluded_service_or_road_class_nearby",
+     "n": 375,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / paved / only_excluded_service_or_road_class_nearby",
+     "n": 313,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 278,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unpaved / no_osm_road_within_15m",
+     "n": 275,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unpaved / no_osm_road_within_15m",
+     "n": 267,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / unpaved / osm_road_present_no_matching_curve",
+     "n": 252,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / paved / only_excluded_service_or_road_class_nearby",
+     "n": 217,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unpaved / osm_road_present_no_matching_curve",
+     "n": 214,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 208,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 194,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unknown / osm_road_present_no_matching_curve",
+     "n": 176,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / unpaved / no_osm_road_within_15m",
+     "n": 158,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 153,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Local / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 128,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unpaved / osm_road_present_no_matching_curve",
+     "n": 120,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unpaved / no_osm_road_within_15m",
+     "n": 102,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / paved / osm_road_present_no_matching_curve",
+     "n": 98,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / unpaved / osm_road_present_no_matching_curve",
+     "n": 97,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / paved / osm_road_present_no_matching_curve",
+     "n": 95,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / paved / only_excluded_service_or_road_class_nearby",
+     "n": 85,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / paved / no_osm_road_within_15m",
+     "n": 69,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / unknown / osm_road_present_no_matching_curve",
+     "n": 69,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / paved / osm_road_present_no_matching_curve",
+     "n": 56,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / unpaved / no_osm_road_within_15m",
+     "n": 47,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / unpaved / osm_road_present_no_matching_curve",
+     "n": 44,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 41,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / paved / no_osm_road_within_15m",
+     "n": 36,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Private / paved / no_osm_road_within_15m",
+     "n": 32,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Secondary / unknown / osm_road_present_no_matching_curve",
+     "n": 32,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 24,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / paved / only_excluded_service_or_road_class_nearby",
+     "n": 23,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "FE / unpaved / no_osm_road_within_15m",
+     "n": 21,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Municipal / unknown / no_osm_road_within_15m",
+     "n": 21,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / paved / osm_road_present_no_matching_curve",
+     "n": 20,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / paved / only_excluded_service_or_road_class_nearby",
+     "n": 15,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "(blank) / paved / no_osm_road_within_15m",
+     "n": 13,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / unpaved / no_osm_road_within_15m",
+     "n": 13,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / paved / no_osm_road_within_15m",
+     "n": 10,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 6,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 5,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "ST / paved / osm_road_present_no_matching_curve",
+     "n": 5,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee road / unpaved / osm_road_present_no_matching_curve",
+     "n": 3,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unknown / no_osm_road_within_15m",
+     "n": 3,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Service / unknown / only_excluded_service_or_road_class_nearby",
+     "n": 3,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Collector / unknown / osm_road_present_no_matching_curve",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "FE / unpaved / osm_road_present_no_matching_curve",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / paved / no_osm_road_within_15m",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / paved / osm_road_present_no_matching_curve",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "MAIL / unpaved / osm_road_present_no_matching_curve",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Minor Arterial / unknown / osm_road_present_no_matching_curve",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Public / unknown / osm_road_present_no_matching_curve",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Ramp / unknown / osm_road_present_no_matching_curve",
+     "n": 2,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "FE / unpaved / only_excluded_service_or_road_class_nearby",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Federal / unknown / osm_road_present_no_matching_curve",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Frontage Road / unknown / osm_road_present_no_matching_curve",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Highway / unknown / osm_road_present_no_matching_curve",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Levee Road / paved / only_excluded_service_or_road_class_nearby",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Secondary / unknown / no_osm_road_within_15m",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Service / unknown / no_osm_road_within_15m",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "Service / unknown / osm_road_present_no_matching_curve",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    },
+    {
+     "k": "State / unknown / no_osm_road_within_15m",
+     "n": 1,
+     "matched": 0,
+     "match_pct": 0.0
+    }
+   ],
+   "osm_extra_total": 139659
+  },
+  "runtime_s": 207.8
+ }
+}

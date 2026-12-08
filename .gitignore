@@ -1,19 +1,30 @@
 .DS_Store
-xcuserdata/
-DerivedData/
-.swiftpm/
-*.xcuserstate
-
-web/node_modules/
 .env
 .env.*
 
+# Local builds and dependencies
+build/
+.build/
+DerivedData/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+node_modules/
+
+# Python
 __pycache__/
+.pytest_cache/
 .venv/
 *.pyc
 
-ml/data/
-ml/runs/
+# Local model training and road data outputs
+/ml/data/
+/ml/runs/
 *.pt
-
-data/raw/
+/data/raw/
+**/records/
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite-journal
+*.generated.md
+/ios/RydAR/us.rydu

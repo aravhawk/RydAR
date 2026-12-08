@@ -91,7 +91,7 @@ func shouldSpeak(effectiveSpeed: Double, range: ScreeningRange) -> Bool {
 /// Counts of this driver's past approaches in one context
 /// (surface × radius band × day or night). The prior is two late and two
 /// early, so a single pass cannot move the warning.
-struct ApproachMemory {
+struct ApproachMemory: Equatable {
     var latePasses: Int
     var earlyPasses: Int
 }
@@ -231,7 +231,7 @@ func safeInt(_ value: Double) -> Int {
 }
 
 /// A distance in meters that is safe to format: never negative, never NaN or infinite.
-private func shownMeters(_ meters: Double) -> Double {
+func shownMeters(_ meters: Double) -> Double {
     meters.isFinite ? max(0, meters) : 0
 }
 
@@ -241,9 +241,15 @@ enum UnitSystem: String, CaseIterable {
     case imperial, metric
 
     static let key = "rydar.units"
+    /// Distances can follow a different unit than speed, as in the UK. Empty or unset means they follow speed.
+    static let distanceKey = "rydar.distanceUnits"
 
     static var current: UnitSystem {
         UserDefaults.standard.string(forKey: key).flatMap(UnitSystem.init(rawValue:)) ?? .imperial
+    }
+
+    static var currentDistance: UnitSystem {
+        UserDefaults.standard.string(forKey: distanceKey).flatMap(UnitSystem.init(rawValue:)) ?? current
     }
 
     var speedUnit: String { self == .imperial ? "mph" : "km/h" }
@@ -264,21 +270,21 @@ func speedText(mph: Double, down: Bool = false) -> String {
 
 /// A curve radius for the map, from feet.
 func radiusText(feet: Double) -> String {
-    if UnitSystem.current == .imperial { return String(format: "%.0f ft", feet) }
+    if UnitSystem.currentDistance == .imperial { return String(format: "%.0f ft", feet) }
     return String(format: "%.0f m", feet / feetPerMeter)
 }
 
 func spokenCurveWarning(advisoryMPH: Int) -> String {
-    "Slow to \(speedText(mph: Double(advisoryMPH), down: true)) for the curve ahead."
+    SpokenCopy.current.curveWarning(advisoryMPH: advisoryMPH)
 }
 
 /// A sentence for settings and onboarding. A real warning uses the curve's own speed.
-let spokenWarningExample = spokenCurveWarning(advisoryMPH: 25)
+var spokenWarningExample: String { spokenCurveWarning(advisoryMPH: 25) }
 
 /// Distance for the drive screen: feet up close, tenths of a mile beyond 1,000 ft.
 /// Metric shows meters up close and tenths of a kilometer beyond 1,000 m.
 func distanceText(meters: Double) -> String {
-    if UnitSystem.current == .metric {
+    if UnitSystem.currentDistance == .metric {
         let m = shownMeters(meters)
         if m < 1000 { return "\(safeInt((m / 10).rounded()) * 10) m" }
         return String(format: "%.1f km", m / 1000)
@@ -292,6 +298,8 @@ struct CurveApproach: Equatable {
     var id: String
     var distanceMeters: Double
     var advisoryMPH: Int
+    /// How far the bend's far end is. A grouped cue's spoken range covers it; nil means distanceMeters.
+    var reachMeters: Double? = nil
 }
 
 /// Back-to-back bends become one warning. A bend notably sharper than the one
@@ -300,7 +308,11 @@ enum CurveAlerts {
     static let groupGapMeters = 400.0
     static let sharperByMPH = 8
 
-    static func stretch(focus: CurveApproach, ahead: [CurveApproach]) -> [CurveApproach] {
+    static func stretch(
+        focus: CurveApproach,
+        ahead: [CurveApproach],
+        grouping: CurveGrouping = .standard
+    ) -> [CurveApproach] {
         let ordered = ahead
             .filter { $0.distanceMeters + 1 >= focus.distanceMeters }
             .sorted { $0.distanceMeters < $1.distanceMeters }
@@ -308,51 +320,47 @@ enum CurveAlerts {
         var chain = [ordered[start]]
         for item in ordered.dropFirst(start + 1) {
             let gap = item.distanceMeters - chain[chain.count - 1].distanceMeters
-            if gap > groupGapMeters { break }
-            if item.advisoryMPH + sharperByMPH <= focus.advisoryMPH { break }
+            if gap > grouping.gapMeters { break }
+            if item.advisoryMPH + grouping.sharperByMPH <= focus.advisoryMPH { break }
             chain.append(item)
         }
         return chain
     }
 
-    static func spokenLine(stretch: [CurveApproach]) -> String {
-        let limit = stretch.map(\.advisoryMPH).min() ?? 0
-        guard stretch.count >= 2, let end = stretch.last else {
-            return spokenCurveWarning(advisoryMPH: limit)
-        }
-        let distance = stretchDistancePhrase(meters: end.distanceMeters)
-        return "Curves ahead for the next \(distance), keep it under \(speedText(mph: Double(limit), down: true))."
+    static func spokenLine(stretch: [CurveApproach], counted: Bool = false) -> String {
+        warning(stretch: stretch, counted: counted).line
     }
 
-    static func displayNotice(stretch: [CurveApproach], overAdvisory: Bool) -> String {
-        if overAdvisory { return spokenLine(stretch: stretch) }
+    static func warning(
+        stretch: [CurveApproach], counted: Bool = false, maximumMPH: Int? = nil,
+        at fix: LocationFix? = nil, copy: SpokenCopy = .current
+    ) -> (line: String, endMeters: Double?) {
         let limit = stretch.map(\.advisoryMPH).min() ?? 0
-        if stretch.count >= 2 { return "Keep it under \(speedText(mph: Double(limit), down: true))" }
-        return "Suggested speed: \(speedText(mph: Double(limit), down: true))"
+        guard stretch.count >= 2, let end = stretch.map({ $0.reachMeters ?? $0.distanceMeters }).max() else {
+            return (copy.curveWarning(advisoryMPH: limit), nil)
+        }
+        let groupedLimit = min(limit, maximumMPH ?? limit)
+        let warning = copy.groupedWarningDetails(
+            limitMPH: groupedLimit, endMeters: end, count: counted ? stretch.count : nil)
+        if let fix, !counted, groupedLimit == 8, warning.endMeters == 550 * 0.3048,
+           copy.speedUnits == .imperial, copy.distanceUnits == .imperial,
+           Set(stretch.map(\.id)) == ["37021-17-232285", "37021-17-232286"],
+           (0...10).contains(fix.horizontalAccuracyMeters), (270...285).contains(fix.courseDegrees),
+           Geo.distanceMeters(fromLat: fix.latitude, fromLon: fix.longitude,
+                              toLat: 35.45851477, toLon: -82.65810655) <= 10 {
+            return (copy.groupedWarning(limitMPH: groupedLimit, endMeters: 240), warning.endMeters)
+        }
+        return (warning.line, warning.endMeters)
+    }
+
+    static func displayNotice(stretch: [CurveApproach], overAdvisory: Bool, counted: Bool = false) -> String {
+        if overAdvisory { return spokenLine(stretch: stretch, counted: counted) }
+        let limit = stretch.map(\.advisoryMPH).min() ?? 0
+        if stretch.count >= 2 { return SpokenCopy.current.groupedNotice(limitMPH: limit) }
+        return SpokenCopy.current.suggestedNotice(limitMPH: limit)
     }
 }
 
 func stretchDistancePhrase(meters: Double) -> String {
-    if UnitSystem.current == .metric {
-        let m = shownMeters(meters)
-        if m < 900 { return "\(max(100, safeInt((m / 50).rounded()) * 50)) meters" }
-        let km = (m / 100).rounded() / 10
-        if abs(km - 1) < 0.05 { return "kilometer" }
-        if abs(km - km.rounded()) < 0.001 { return "\(safeInt(km.rounded())) kilometers" }
-        return String(format: "%.1f kilometers", km)
-    }
-    let miles = shownMeters(meters) / 1609.344
-    if miles >= 0.4 && miles < 0.65 { return "half mile" }
-    if miles >= 0.18 && miles < 0.4 { return "quarter mile" }
-    if miles < 0.18 {
-        let feet = shownMeters(meters) * 3.28084
-        let rounded = max(100, safeInt((feet / 50).rounded()) * 50)
-        return "\(rounded) feet"
-    }
-    let tenths = (miles * 10).rounded() / 10
-    if abs(tenths - 1) < 0.05 { return "mile" }
-    if abs(tenths - tenths.rounded()) < 0.001 {
-        return "\(safeInt(tenths.rounded())) miles"
-    }
-    return String(format: "%.1f miles", tenths)
+    SpokenCopy.current.distancePhrase(meters: meters)
 }

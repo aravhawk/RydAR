@@ -9,22 +9,32 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
-  <header class="top"><a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a></header>
-  <main>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <nav aria-label="Main"><a href="/">Home</a><a href="/states">States</a><a href="/map/arkansas">Arkansas map</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
+  </header>
+  <main id="main">
     <header class="hero">
+      <div class="hero-text">
 
-      <h1>Page not found.</h1>
-      <p class="lede">That address doesn’t lead anywhere.</p>
-      <a class="action" href="/">Open the map<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        <h1>Page not found.</h1>
+        <p class="lede">That address doesn’t lead anywhere.</p>
+        <a class="action" href="/">Open the map<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+
     </header>
 
   </main>
   <footer>
-    <nav aria-label="Footer"><a href="/">Map</a><a href="/arkansas-curve-map">Arkansas curve map</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>
-    <p class="brandline"><strong>RydAR</strong> · Curve warnings for Arkansas roads</p>
+    <nav aria-label="Footer"><a href="/">Home</a><a href="/states">States</a><a href="/map/arkansas">Arkansas map</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>
+    <p class="brandline"><strong>RydAR</strong> Curve warnings and a curve map for U.S. roads.</p>
+    <p class="brandline">A guide, not a posted limit.</p>
   </footer>
 </body>
 </html>

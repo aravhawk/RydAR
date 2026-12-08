@@ -1,0 +1,249 @@
+{
+  "balance": {
+    "advisory_mph": {
+      "muted_mean": 29.926694329183956,
+      "muted_n": 723,
+      "on_mean": 29.474053295932677,
+      "on_n": 713
+    },
+    "radius_ft": {
+      "muted_mean": 242.98893499308437,
+      "muted_n": 723,
+      "on_mean": 241.1584852734923,
+      "on_n": 713
+    },
+    "warning_distance_m": {
+      "muted_mean": 127.17316735822962,
+      "muted_n": 723,
+      "on_mean": 131.16816269284712,
+      "on_n": 713
+    },
+    "warning_speed_mph": {
+      "muted_mean": 37.00688796680498,
+      "muted_n": 723,
+      "on_mean": 36.52255259467041,
+      "on_n": 713
+    },
+    "warning_trigger_rate": {
+      "muted": 0.8368055555555556,
+      "on": 0.8252314814814815
+    }
+  },
+  "results": {
+    "entry_over_advisory_all": {
+      "description": "entry speed minus advisory (mph), all passes with an entry speed (intent to treat)",
+      "effect_size_unadjusted_cohens_d": -0.51606236412506,
+      "effect_size_within_curve_sd": -0.735612153799138,
+      "informative_curves": 71,
+      "mean_muted": 0.2057175925925924,
+      "mean_on": -2.484409722222222,
+      "n_curves": 60,
+      "n_drivers": 12,
+      "n_muted": 864,
+      "n_on": 864,
+      "n_passes": 1728,
+      "n_trips": 288,
+      "paired_curve_bootstrap": {
+        "cluster": "driver",
+        "hi": -2.208489235500041,
+        "lo": -3.6041746525368654
+      },
+      "paired_curve_effect": -2.875386487992522,
+      "paired_curves": 60,
+      "permutation_p": 0.000999000999000999,
+      "unadjusted_bootstrap": {
+        "hi": -2.084092881944444,
+        "lo": -3.2949907407407406
+      },
+      "unadjusted_diff": -2.690127314814814,
+      "within_curve_bootstrap": {
+        "cluster": "driver",
+        "draws": 1000,
+        "hi": -2.2326949450722866,
+        "lo": -3.4003858678545025
+      },
+      "within_curve_cr1_driver": {
+        "clusters": 12,
+        "hi": -2.0739677241472534,
+        "lo": -3.517374013129158,
+        "se": 0.32790005020339186
+      },
+      "within_curve_cr1_trip": {
+        "clusters": 288,
+        "hi": -2.3789554207547203,
+        "lo": -3.212386316521691,
+        "se": 0.21171724118168073
+      },
+      "within_curve_effect": -2.7956708686382057
+    },
+    "entry_over_advisory_warned": {
+      "description": "entry speed minus advisory (mph), passes where a warning was triggered (played or muted)",
+      "effect_size_unadjusted_cohens_d": -0.7114612125432179,
+      "effect_size_within_curve_sd": -0.9302272805140323,
+      "informative_curves": 71,
+      "mean_muted": 1.6252558782849238,
+      "mean_on": -1.636774193548387,
+      "n_curves": 60,
+      "n_drivers": 12,
+      "n_muted": 723,
+      "n_on": 713,
+      "n_passes": 1436,
+      "n_trips": 285,
+      "paired_curve_bootstrap": {
+        "cluster": "driver",
+        "hi": -2.8179823614312243,
+        "lo": -4.255597370292919
+      },
+      "paired_curve_effect": -3.5338235142071164,
+      "paired_curves": 60,
+      "permutation_p": 0.000999000999000999,
+      "unadjusted_bootstrap": {
+        "hi": -2.6710626195314062,
+        "lo": -3.7764016527357493
+      },
+      "unadjusted_diff": -3.262030071833311,
+      "within_curve_bootstrap": {
+        "cluster": "driver",
+        "draws": 1000,
+        "hi": -2.843402259910413,
+        "lo": -3.940725662660564
+      },
+      "within_curve_cr1_driver": {
+        "clusters": 12,
+        "hi": -2.7572421223960792,
+        "lo": -4.056032346972189,
+        "se": 0.2950474742233301
+      },
+      "within_curve_cr1_trip": {
+        "clusters": 285,
+        "hi": -2.9794856725488263,
+        "lo": -3.833788796819442,
+        "se": 0.21700972578622565
+      },
+      "within_curve_effect": -3.4066372346841343
+    },
+    "min_over_advisory_warned": {
+      "description": "slowest speed in the curve minus advisory (mph), warned passes",
+      "effect_size_unadjusted_cohens_d": -0.6798507182404865,
+      "effect_size_within_curve_sd": -0.8700896418663466,
+      "informative_curves": 71,
+      "mean_muted": -1.4152697095435685,
+      "mean_on": -4.622468443197755,
+      "n_curves": 60,
+      "n_drivers": 12,
+      "n_muted": 723,
+      "n_on": 713,
+      "n_passes": 1436,
+      "n_trips": 285,
+      "paired_curve_bootstrap": {
+        "cluster": "driver",
+        "hi": -2.673298335571875,
+        "lo": -4.26940501865302
+      },
+      "paired_curve_effect": -3.47832854285695,
+      "paired_curves": 60,
+      "permutation_p": 0.000999000999000999,
+      "unadjusted_bootstrap": {
+        "hi": -2.5827349364767413,
+        "lo": -3.7579918086918935
+      },
+      "unadjusted_diff": -3.207198733654187,
+      "within_curve_bootstrap": {
+        "cluster": "driver",
+        "draws": 1000,
+        "hi": -2.722142461686529,
+        "lo": -3.918888189020031
+      },
+      "within_curve_cr1_driver": {
+        "clusters": 12,
+        "hi": -2.6040031244341195,
+        "lo": -4.028579593311753,
+        "se": 0.32362246113880067
+      },
+      "within_curve_cr1_trip": {
+        "clusters": 285,
+        "hi": -2.8706363826681396,
+        "lo": -3.761946335077733,
+        "se": 0.22641018494235254
+      },
+      "within_curve_effect": -3.3162913588729364
+    },
+    "warning_to_entry_reduction": {
+      "description": "speed at warning point minus entry speed (mph); larger is more slowing",
+      "effect_size_unadjusted_cohens_d": 0.9814103448886494,
+      "effect_size_within_curve_sd": 1.059626049044489,
+      "informative_curves": 71,
+      "mean_muted": 5.4549377593361,
+      "mean_on": 8.685273492286116,
+      "n_curves": 60,
+      "n_drivers": 12,
+      "n_muted": 723,
+      "n_on": 713,
+      "n_passes": 1436,
+      "n_trips": 285,
+      "paired_curve_bootstrap": {
+        "cluster": "driver",
+        "hi": 3.979909418420546,
+        "lo": 2.465524042662949
+      },
+      "paired_curve_effect": 3.2255165980155733,
+      "paired_curves": 60,
+      "permutation_p": 0.000999000999000999,
+      "unadjusted_bootstrap": {
+        "hi": 3.8335226944692655,
+        "lo": 2.4839018003701643
+      },
+      "unadjusted_diff": 3.2303357329500164,
+      "within_curve_bootstrap": {
+        "cluster": "driver",
+        "draws": 1000,
+        "hi": 3.7975972284203703,
+        "lo": 2.3126957767299605
+      },
+      "within_curve_cr1_driver": {
+        "clusters": 12,
+        "hi": 4.017709519549622,
+        "lo": 2.3090842385548997,
+        "se": 0.38815011386165416
+      },
+      "within_curve_cr1_trip": {
+        "clusters": 285,
+        "hi": 3.501961428669233,
+        "lo": 2.8248323294352886,
+        "se": 0.17200405332953614
+      },
+      "within_curve_effect": 3.163396879052261
+    }
+  },
+  "summary": {
+    "bootstrap_draws": 1000,
+    "cluster_by": "driver",
+    "curves": 60,
+    "driver_modes": [
+      "adult"
+    ],
+    "drivers": 12,
+    "inputs": [
+      "driver_00.csv",
+      "driver_01.csv",
+      "driver_02.csv",
+      "driver_03.csv",
+      "driver_04.csv",
+      "driver_05.csv",
+      "driver_06.csv",
+      "driver_07.csv",
+      "driver_08.csv",
+      "driver_09.csv",
+      "driver_10.csv",
+      "driver_11.csv"
+    ],
+    "label": "SYNTHETIC DATA: analysis validation only, not study results",
+    "passes": 1728,
+    "passes_muted": 864,
+    "passes_on": 864,
+    "passes_with_warning": 1436,
+    "permutations": 1000,
+    "seed": 1,
+    "trips": 288
+  }
+}

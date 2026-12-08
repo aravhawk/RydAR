@@ -191,7 +191,7 @@ func driveReadout(
     } else if let title {
         headline = title
     } else if outsideArkansas {
-        headline = "Outside Arkansas"
+        headline = CoverageCopy.outsideHeadline()
     } else if gpsStatus == "GPS ready" {
         headline = "No curve ahead"
     } else {

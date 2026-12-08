@@ -1,0 +1,88 @@
+{
+ "state": "KY",
+ "name": "Kentucky",
+ "tier": "A",
+ "status": "verified",
+ "primary": {
+  "name": "All Roads in Kentucky (KYTC LRS centerline)",
+  "publisher": "Kentucky Transportation Cabinet (KYTC), Division of Planning",
+  "landing_url": "https://www.arcgis.com/home/item.html?id=7817cde8fd6b4a6a85021989df760737",
+  "endpoint_url": "https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/KYTC_All_Roads/FeatureServer/0",
+  "format": "ArcGIS FeatureServer layer (hosted); file download via KYTC Box share",
+  "endpoint_check": {
+   "http_status": 200,
+   "checked": "2026-11-29",
+   "method": "arcgis_probe.py (GET ?f=json, returnCountOnly) plus groupByFieldsForStatistics on SURFTYPE and GOV_LEVEL"
+  },
+  "license": {
+   "stated": true,
+   "text": "\"KYTC publishes this data under the Creative Commons Zero (CC0) license. The data is public domain, and KYTC does not warrant the data. It is the users' responsibility to determine if it is appropriate for their purposes.\"",
+   "source_url": "https://www.arcgis.com/sharing/rest/content/items/7817cde8fd6b4a6a85021989df760737?f=json"
+  },
+  "bulk_download": "maxRecordCount 2000 with resultOffset pagination; 399,394 features, so about 200 requests. Item description links a file download at https://ky.app.box.com/s/ipd2ss1vob3o6w8kzx6uudc0p5kdzgyd (HTTP 200, Box share page; size not exposed).",
+  "feature_count": 399394,
+  "coverage": {
+   "all_public_roads": true,
+   "evidence": "Item description: 'The dataset includes publicly owned and some privately owned roadway centerlines with a positional accuracy of 2 to 4 meters', maintained 'in collaboration with local and county agencies'. GOV_LEVEL (count / miles): 01 state 97,945 / 31,184; 02 county 132,292 / 40,407; 04 city 120,846 / 10,768; 26 41,181 / 5,836 (code meaning not decoded); federal and other codes the rest; total 89,857 DMI miles."
+  },
+  "vertex_density": {
+   "median_spacing_m": 20.5,
+   "vertices_per_km": 28.6,
+   "sample_km": 82.8,
+   "method": "arcgis_probe.py, 300 features at offsets 0, n/2, n-100"
+  },
+  "surface": {
+   "field": "SURFTYPE",
+   "values": "HIS codes (decoded via KY_All_Roads_Assets_Flattened.Surface_Type): 52 asphalt 347,604 records / 76,531 mi; 40 soil, gravel or stone 46,447 / 12,516 mi; 70 concrete 5,170 / 801 mi; 80 brick/block 173 / 9 mi; populated on every record."
+  },
+  "fields": {
+   "name": "RD_NAME",
+   "class": "GOV_LEVEL (ownership), ROUTE_TYPE, RT_PREFIX",
+   "speed_limit": null,
+   "oneway": "TYPE_OP (type of operation)",
+   "other": "RT_UNIQUE, LRS_ID, BEGIN_MP, END_MP, DMI_LEN_MI, CO_NUMBER, ROUTE_LBL, STATUS, LAST_UPDT"
+  },
+  "updated": "lastEditDate 1795350435521 (2026-11-22); described as refreshed weekly."
+ },
+ "fallback": {
+  "name": "HPMS 2024 (ARNOLD geometry) + OSM",
+  "endpoint_url": "https://www.arcgis.com/sharing/rest/content/items/5e6a977c2d7c4ec1bdc82e684d3384f2/data",
+  "reason": "Public-domain federal copy of the KYTC LRS, but HPMS carries surface_type on only 8.1% of Kentucky local miles, so it is a geometry-only fallback; OSM for private roads."
+ },
+ "curve_inventory": {
+  "available": true,
+  "name": "Curved Roadway Segments in Kentucky (KYTC HIS Horizontal Curves, CC0)",
+  "url": "https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/Horizontal_Curves_Public/FeatureServer/85",
+  "fields": "RT_UNIQUE, BEGIN_MP, END_MP, MILES, GOV_LEVEL, CURVECLS/D_CURVECLS (HPMS degree classes A-F), CURVEDEG (degree of curve), CURVEDIR, CURVEWID; superelevation appears as Horizontal_Curve_SuperElev_C/_NC in KY_All_Roads_Assets_Flattened",
+  "coverage": "231,889 curve segments (HTTP 200, 2026-11-29); by D_GOV_LEVEL: state-maintained 221,831 (28,740 mi), city 6,478 (842 mi), county 3,106 (417 mi), others <250. Essentially the state-maintained system only. File download: https://ky.app.box.com/s/0gxku0lqrisbdrui9vnc1zq6an7abxti",
+  "where_looked": "ArcGIS Online search 'Kentucky curves KYTC' (owner KYTCGIS)."
+ },
+ "recommendation": "Use KYTC All Roads (CC0, all public roads, SURFTYPE on every record) as primary with the KYTC Horizontal Curves layer for state routes; HPMS/OSM only for gap fill and private roads.",
+ "extra_sources": [
+  {
+   "name": "KY All Roads Assets Flattened (KYTC, CC0)",
+   "url": "https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/KY_All_Roads_Assets_Flattened/FeatureServer/0",
+   "http_status": 200,
+   "note": "829,794 dynamically segmented records with decoded Surface_Type, Speed_Limit_Posted_MPH, Functional_Class, lanes, Horizontal_Curve_Degree/Class/SuperElev, Grade_Percent; richer but heavier alternative to All Roads."
+  },
+  {
+   "name": "KYTC Road Surface Type - HIS",
+   "url": "https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/Surface_Type_Public/FeatureServer/0",
+   "http_status": 200,
+   "note": "166,276 surface events (SURFTYPE, GOV_LEVEL)."
+  },
+  {
+   "name": "All Roads (Measured) in Kentucky",
+   "url": "https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/All_Roads_M/FeatureServer",
+   "http_status": null,
+   "note": "M-enabled copy listed on ArcGIS Online (item ad62e1545fb74753bf49c4da4539350f); not probed."
+  },
+  {
+   "name": "Kentucky CARS Curve Database 2024 Updates (University of Kentucky)",
+   "url": "https://services.arcgis.com/vQ8kO5zdqETeirEL/arcgis/rest/services/Kentucky_CARS_Curve_Database_2024_Updates_WFL1/FeatureServer",
+   "http_status": null,
+   "note": "Research curve database by a UKY account; not probed, no license on the search result."
+  }
+ ],
+ "notes": "Surface code meanings were inferred by matching counts against the decoded Surface_Type in KY_All_Roads_Assets_Flattened (Asphalt 770,134 / Soil Gravel or Stone 50,591 / Concrete 8,883 / Brick 186), which map one-to-one to 52/40/70/80. All Roads includes 'some privately owned roadway centerlines' per the description; the GOV_LEVEL code list was not decoded here (curve layer's D_GOV_LEVEL labels include 'Private Roads'), so decode it before filtering to public roads. No posted speed on All Roads; use the flattened layer for speed."
+}

@@ -22,6 +22,7 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
     private var session: AVCaptureSession?
     private var request: VNCoreMLRequest?
     private var windows = DashWindows()
+    private var abstain = DashAbstain.off
     private var clock = DashClock()
     private var running = false
     private var surface: RoadSurface?
@@ -43,15 +44,17 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
     }
 
     init(
-        loader: @escaping () throws -> VNCoreMLModel = DashCamera.loadBundled,
+        loader: @escaping () throws -> VNCoreMLModel = { try DashCamera.loadBundled() },
         thermal: @escaping () -> Bool = DashThermal.isSerious
     ) {
         self.loader = loader
         self.thermal = thermal
     }
 
-    static func loadBundled() throws -> VNCoreMLModel {
-        guard let url = Bundle.main.url(forResource: "RoadSurface", withExtension: "mlmodelc") else {
+    /// The shipped model, or `RoadSurfaceV2` when `rydar.dashModelV2` is on and that package is in the bundle.
+    static func loadBundled(useV2: Bool = DashModelPreference.isOn, bundle: Bundle = .main) throws -> VNCoreMLModel {
+        let name = useV2 && DashModelPreference.isBundled(bundle) ? DashModelPreference.resource : "RoadSurface"
+        guard let url = bundle.url(forResource: name, withExtension: "mlmodelc") else {
             throw DashModelError.missingPackage
         }
         let model = try MLModel(contentsOf: url)
@@ -60,6 +63,12 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
             throw DashModelError.unreadable
         }
         return try VNCoreMLModel(for: model)
+    }
+
+    static func makeRequest(for model: VNCoreMLModel) -> VNCoreMLRequest {
+        let request = VNCoreMLRequest(model: model)
+        request.imageCropAndScaleOption = .scaleFill
+        return request
     }
 
     func noteMatchedSurface(_ surface: RoadSurface?) {
@@ -84,6 +93,7 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
     }
 
     func start() {
+        DashOrientationTracker.shared.begin()
         if thermal() {
             publish(.unconfirmed, material: nil, friction: nil, uneven: nil)
             return
@@ -94,6 +104,7 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
     }
 
     func stop() {
+        DashOrientationTracker.shared.end()
         queue.async { [weak self] in
             guard let self else { return }
             self.running = false
@@ -101,7 +112,7 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
             self.session = nil
             self.setPreview(nil)
             self.request = nil
-            self.windows = DashWindows()
+            self.windows = DashWindows(abstain: self.abstain)
             self.clock = DashClock()
             self.didLoadModel = false
         }
@@ -113,7 +124,7 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
             self.running = false
             self.session?.stopRunning()
             // A reading from before the stop says nothing about the road after it.
-            self.windows = DashWindows()
+            self.windows = DashWindows(abstain: self.abstain)
         }
     }
 
@@ -124,7 +135,7 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
     ) {
         if thermal() {
             running = false
-            windows = DashWindows()
+            windows = DashWindows(abstain: abstain)
             let capture = session
             DispatchQueue.global(qos: .userInitiated).async {
                 capture?.stopRunning()
@@ -133,21 +144,26 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
             return
         }
         guard running, clock.allow(Date()), let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-        guard let request, let patch = roadBuffer(from: pixelBuffer) else { return }
+        guard let request, let heads = predict(pixelBuffer, request: request) else { return }
+        let votes = windows.observe(material: heads.material, friction: heads.friction, uneven: heads.uneven)
+        publish(.running, material: votes.0, friction: votes.1, uneven: votes.2)
+    }
+
+    func predict(_ pixelBuffer: CVPixelBuffer, request: VNCoreMLRequest) -> (material: [Float], friction: [Float], uneven: [Float])? {
+        guard let patch = roadBuffer(from: pixelBuffer) else { return nil }
         let handler = VNImageRequestHandler(cvPixelBuffer: patch, orientation: .up, options: [:])
         do {
             try handler.perform([request])
         } catch {
-            return
+            return nil
         }
-        guard let observations = request.results as? [VNCoreMLFeatureValueObservation] else { return }
+        guard let observations = request.results as? [VNCoreMLFeatureValueObservation] else { return nil }
         var heads: [String: [Float]] = [:]
         for observation in observations {
             heads[observation.featureName] = probabilities(observation)
         }
-        guard let material = heads["material"], let friction = heads["friction"], let uneven = heads["uneven"] else { return }
-        let votes = windows.observe(material: material, friction: friction, uneven: uneven)
-        publish(.running, material: votes.0, friction: votes.1, uneven: votes.2)
+        guard let material = heads["material"], let friction = heads["friction"], let uneven = heads["uneven"] else { return nil }
+        return (material, friction, uneven)
     }
 
     private func startOnQueue() {
@@ -162,14 +178,14 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
         do {
             model = try loader()
             didLoadModel = true
+            abstain = DashModelPreference.abstain()
+            windows = DashWindows(abstain: abstain)
         } catch {
             didLoadModel = false
             publish(.unconfirmed, material: nil, friction: nil, uneven: nil)
             return
         }
-        let visionRequest = VNCoreMLRequest(model: model)
-        visionRequest.imageCropAndScaleOption = .scaleFill
-        request = visionRequest
+        request = Self.makeRequest(for: model)
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
             configureSession()
@@ -234,9 +250,10 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
     }
 
     private func roadBuffer(from pixelBuffer: CVPixelBuffer) -> CVPixelBuffer? {
-        // Buffers arrive in the sensor's landscape orientation. `.right` makes them upright portrait,
-        // so the lower-center crop is the road under the car. Do not also rotate the capture connection.
-        let oriented = CIImage(cvPixelBuffer: pixelBuffer).oriented(.right)
+        // Buffers arrive in the sensor's landscape orientation. The tracked pose turns them upright
+        // (`.right` in portrait), so the lower-center crop is the road under the car.
+        // Do not also rotate the capture connection.
+        let oriented = CIImage(cvPixelBuffer: pixelBuffer).oriented(DashOrientationTracker.shared.orientation)
         let crop = DashCrop.road(in: oriented.extent)
         let image = oriented.cropped(to: crop).transformed(by: CGAffineTransform(translationX: -crop.minX, y: -crop.minY))
         let width = Int(crop.width.rounded())

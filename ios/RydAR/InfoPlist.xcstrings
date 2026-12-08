@@ -1,0 +1,92 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleDisplayName": {
+      "extractionState": "manual",
+      "shouldTranslate": false,
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR uses the camera during a trip to check the road surface ahead for gravel, water, or snow. Frames are checked on this iPhone and never saved or uploaded."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR usa la cámara durante un viaje para revisar si hay grava, agua o nieve en la superficie de la carretera. Las imágenes se revisan en este iPhone y nunca se guardan ni se suben."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR uses your precise location to check that you are on roads it has curve data for in the United States, then during a trip to know which curve is coming up and warn you before it, including while Maps or another app is open. On the map, it centers the view on you."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR usa tu ubicación precisa para comprobar que estás en carreteras de las que tiene datos de curvas en Estados Unidos y, durante un viaje, saber qué curva viene y avisarte antes, incluso mientras Mapas u otra app está abierta. En el mapa, centra la vista en ti."
+          }
+        }
+      }
+    },
+    "NSMotionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR uses motion data during a trip to notice when you brake before a curve, so later warnings can come at the right time. It stays on this iPhone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR usa datos de movimiento durante un viaje para notar cuándo frenas antes de una curva, de modo que las advertencias futuras lleguen en el momento adecuado. Se queda en este iPhone."
+          }
+        }
+      }
+    },
+    "PreciseCurve": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR needs your precise location to match the curve you are approaching and time its warning."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR necesita tu ubicación precisa para identificar la curva a la que te acercas y calcular cuándo avisarte."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -1,0 +1,1 @@
+../../../../../ios/RydAR/SpokenCopy.swift

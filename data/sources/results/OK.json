@@ -1,0 +1,370 @@
+{
+ "state": "OK",
+ "build": {
+  "state": "OK",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 436057,
+    "filled": 41821
+   },
+   "surface_from_hpms_tags": {
+    "unknown_before": 491338,
+    "filled": 35965
+   },
+   "surface_by_class": {
+    "paved_by_class": 4721
+   }
+  },
+  "primary_features": 546176,
+  "primary_duplicates_dropped": 34,
+  "primary_km": 197050.8,
+  "surface_pct_km_primary": {
+   "paved": 5.93,
+   "unpaved": 0.04,
+   "unknown": 94.03
+  },
+  "hpms_local_share": 0.679,
+  "osm_features": 360978,
+  "conflation": [
+   {
+    "layer": "osm",
+    "km_in": 247232.7,
+    "km_dense": 14055.4,
+    "km_kept": 240582.17,
+    "km_covered": 7107.84,
+    "km_slivers_dropped": 904.15,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "hpms",
+    "km_in": 197050.8,
+    "km_dense": 5319.6,
+    "km_kept": 10452.42,
+    "km_covered": 185732.03,
+    "km_slivers_dropped": 1044.6299999999999,
+    "union_covers_pct": 99.56
+   }
+  ],
+  "layer_order": {
+   "vertices_per_km": {
+    "osm": 15.05,
+    "hpms": 11.95
+   },
+   "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+  },
+  "surface_pct_km_final": {
+   "paved": 18.04,
+   "unpaved": 19.62,
+   "unknown": 62.34
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [
+   {
+    "name": "ODOT Local Roadways + Roadways",
+    "url": "https://services6.arcgis.com/RBtoEUQ2lmN0K3GY/arcgis/rest/services/Local_Roadways/FeatureServer/0",
+    "license_class": "restricted",
+    "reason": "for authorized reference purposes only, official use needs an Open Records Request"
+   }
+  ],
+  "redistribution": "allowed",
+  "extract_last_modified": "Mon, 30 Nov 2026 00:21:01 GMT",
+  "extract_sha256": "0db39fc24f1061a2cb78546115e6b5e23d4a1d2ca90a9d1f7e2eb1fca16f612d",
+  "download_s": 1905.2,
+  "ways": 543784,
+  "way_km": 251034.59070879442,
+  "vertices": 4176297,
+  "vertices_per_km": 16.64,
+  "t_read_s": 1906.6,
+  "curves_detected": 209567,
+  "curves_dropped_other_state_or_offshore": 2700,
+  "curves": 206867,
+  "curves_clean": 78759,
+  "records_bytes": 134217728,
+  "t_total_s": 1989.3,
+  "t_detect_and_write_s": 82.7,
+  "curves_by_source": {
+   "hpms": {
+    "curves": 17360,
+    "app_eligible": 9774
+   },
+   "osm": {
+    "curves": 189507,
+    "app_eligible": 68985
+   }
+  }
+ },
+ "flags": {
+  "curves": 206867,
+  "closed_loop": 7719,
+  "sparse_vertices": 116921,
+  "lt50ft": 14288,
+  "ramp_like": 1745,
+  "private_class": 6
+ },
+ "pack": null,
+ "validation": {
+  "state": "OK",
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 32.16,
+   "surface_known_share_b_pct": 31.15,
+   "app_eligible_both": {
+    "osm_curves": 73795,
+    "union_curves": 78759,
+    "osm_recalled_by_union_pct": 92.3,
+    "union_confirmed_by_osm_pct": 86.56,
+    "radius_agreement": {
+     "pairs": 68114,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 98.91,
+     "within_20pct": 99.41,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 23225,
+     "agree_pct": 99.97
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 73795,
+    "union_curves": 206867,
+    "osm_recalled_by_union_pct": 94.04,
+    "union_confirmed_by_osm_pct": 33.65,
+    "radius_agreement": {
+     "pairs": 69394,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 98.56,
+     "within_20pct": 99.16,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 23580,
+     "agree_pct": 99.97
+    }
+   },
+   "seconds": 33.3
+  },
+  "osm_curves_total": 205392
+ },
+ "single_source": {
+  "state": "OK",
+  "build": {
+   "state": "OK",
+   "primary": "hpms",
+   "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 444953,
+     "filled": 109382
+    },
+    "surface_by_class": {
+     "paved_by_class": 22665
+    },
+    "gap_geometry_decision": "auto: hpms local share 0.679 >= 0.25"
+   },
+   "primary_features": 546176,
+   "primary_duplicates_dropped": 34,
+   "primary_km": 197050.8,
+   "surface_pct_km_primary": {
+    "paved": 5.93,
+    "unpaved": 0.04,
+    "unknown": 94.03
+   },
+   "osm_km": 247232.7,
+   "hpms_local_share": 0.679,
+   "surface_pct_km_final": {
+    "paved": 20.4,
+    "unpaved": 12.8,
+    "unknown": 66.8
+   },
+   "sources": [
+    {
+     "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+     "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+     "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+     "license_class": "pd",
+     "role": "geometry"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    }
+   ],
+   "withheld_sources": [
+    {
+     "name": "ODOT Local Roadways + Roadways",
+     "url": "https://services6.arcgis.com/RBtoEUQ2lmN0K3GY/arcgis/rest/services/Local_Roadways/FeatureServer/0",
+     "license_class": "restricted",
+     "reason": "for authorized reference purposes only, official use needs an Open Records Request"
+    }
+   ],
+   "redistribution": "allowed",
+   "extract_last_modified": "Sun, 29 Nov 2026 13:36:32 GMT",
+   "extract_sha256": "cc3cbec4b7ba0b6e2990a2bcc83c6a09203894fca916631ce024acbab06b5544",
+   "download_s": 40.9,
+   "ways": 546176,
+   "way_km": 197050.78096762043,
+   "vertices": 2355362,
+   "vertices_per_km": 11.95,
+   "t_read_s": 42.2,
+   "curves_detected": 82519,
+   "curves_dropped_other_state_or_offshore": 22,
+   "curves": 82497,
+   "curves_clean": 31033,
+   "records_bytes": 53596160,
+   "t_total_s": 93.7,
+   "t_detect_and_write_s": 51.5
+  },
+  "pack": {
+   "code": "OK",
+   "format": "rydc",
+   "curves": 31031,
+   "build_stats": {
+    "records_in": 82497,
+    "records_kept": 31031,
+    "dropped_unwarnable": 51466,
+    "tiles": 9499,
+    "names": 14208,
+    "groups": 77,
+    "radius_signature_not_preservable": 0,
+    "bytes_total": 1231722,
+    "bytes_header": 64,
+    "bytes_groups": 2597,
+    "bytes_names": 179018,
+    "bytes_dir": 58695,
+    "bytes_tiles": 991348,
+    "fit_err_over_tol": 0
+   },
+   "bytes": 1231722,
+   "sha256": "b9f9bcbbeefdec983b7531d895aa676090a3ffdf0f7680d969c6246a203b9906",
+   "extract_sha256": "cc3cbec4b7ba0b6e2990a2bcc83c6a09203894fca916631ce024acbab06b5544",
+   "extract_last_modified": "Sun, 29 Nov 2026 13:36:32 GMT",
+   "records_curves": 82497,
+   "pack_seconds": 298.1
+  },
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "hpms",
+   "b": "osm",
+   "surface_known_share_a_pct": 18.85,
+   "surface_known_share_b_pct": 32.17,
+   "app_eligible_both": {
+    "hpms_curves": 31033,
+    "osm_curves": 73790,
+    "hpms_recalled_by_osm_pct": 30.25,
+    "osm_confirmed_by_hpms_pct": 12.73,
+    "radius_agreement": {
+     "pairs": 9386,
+     "median_abs_diff_ft": 12.87,
+     "median_abs_diff_pct": 9.39,
+     "within_10pct": 52.44,
+     "within_20pct": 78.96,
+     "median_ratio_b_over_a": 1.0118
+    },
+    "surface_agreement_known_both": {
+     "pairs": 2363,
+     "agree_pct": 99.87
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "hpms_curves": 31033,
+    "osm_curves": 205377,
+    "hpms_recalled_by_osm_pct": 62.97,
+    "osm_confirmed_by_hpms_pct": 9.7,
+    "radius_agreement": {
+     "pairs": 19543,
+     "median_abs_diff_ft": 16.25,
+     "median_abs_diff_pct": 11.52,
+     "within_10pct": 45.02,
+     "within_20pct": 71.7,
+     "median_ratio_b_over_a": 0.984
+    },
+    "surface_agreement_known_both": {
+     "pairs": 4010,
+     "agree_pct": 99.85
+    }
+   },
+   "seconds": 17.4,
+   "state": "OK",
+   "osm_curves_total": 205377
+  },
+  "osm_baseline": {
+   "state": "OK",
+   "source": "osm",
+   "extract": "oklahoma-latest.osm.pbf",
+   "extract_bytes": 171124918,
+   "extract_sha256": "020ae7535d476c4fdbc085e05668ad14674ccbe45c62dff2bfa60c0fc701163d",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:00:59 GMT",
+   "ways": 360978,
+   "way_km": 247232.6772620167,
+   "vertices": 3721535,
+   "vertices_per_km": 15.05,
+   "t_read_s": 60.2,
+   "curves_detected": 208105,
+   "curves_dropped_other_state_or_offshore": 2728,
+   "curves": 205377,
+   "curves_clean": 73790,
+   "records_bytes": 133398528,
+   "t_total_s": 130.0,
+   "t_detect_and_write_s": 69.8
+  },
+  "stages": {
+   "osm": {
+    "seconds": 130.9,
+    "finished": "2026-11-29T13:35:50Z"
+   },
+   "build": {
+    "seconds": 95.3,
+    "finished": "2026-11-29T13:37:25Z"
+   },
+   "validate": {
+    "seconds": 17.5,
+    "finished": "2026-11-29T13:37:43Z"
+   }
+  }
+ },
+ "stages": {
+  "build": {
+   "seconds": 1990.8,
+   "finished": "2026-11-30T00:22:26Z"
+  },
+  "validate": {
+   "seconds": 33.5,
+   "finished": "2026-11-30T00:23:00Z"
+  }
+ }
+}

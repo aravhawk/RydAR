@@ -1,0 +1,387 @@
+{
+ "state": "OR",
+ "build": {
+  "state": "OR",
+  "primary": "hpms",
+  "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+  "fallbacks": {
+   "surface_from_hpms_tags": {
+    "unknown_before": 615342,
+    "filled": 26953
+   },
+   "surface_from_osm_tags": {
+    "unknown_before": 527341,
+    "filled": 20376
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 506965,
+    "filled": 0
+   },
+   "surface_by_class": {
+    "paved_by_class": 1594
+   }
+  },
+  "primary_features": 116416,
+  "primary_duplicates_dropped": 0,
+  "primary_km": 45658.2,
+  "surface_pct_km_primary": {
+   "paved": 81.42,
+   "unpaved": 13.17,
+   "unknown": 5.41
+  },
+  "hpms_local_share": 0.005,
+  "osm_features": 340680,
+  "tiger_county_vintage_exceptions": {},
+  "tiger_features": 387458,
+  "conflation": [
+   {
+    "layer": "hpms",
+    "km_in": 45658.2,
+    "km_dense": 10293.1,
+    "km_kept": 40205.05,
+    "km_covered": 5414.5,
+    "km_slivers_dropped": 321.41,
+    "union_covers_pct": 99.92
+   },
+   {
+    "layer": "osm",
+    "km_in": 305629.3,
+    "km_dense": 52391.2,
+    "km_kept": 227070.98,
+    "km_covered": 77206.77,
+    "km_slivers_dropped": 1647.48,
+    "union_covers_pct": 99.56
+   },
+   {
+    "layer": "tiger",
+    "km_in": 359562.3,
+    "km_dense": 97835.4,
+    "km_kept": 159154.71000000002,
+    "km_covered": 196731.01,
+    "km_slivers_dropped": 3753.87,
+    "union_covers_pct": 98.98
+   }
+  ],
+  "layer_order": {
+   "vertices_per_km": {
+    "osm": 25.44,
+    "hpms": 32.07
+   },
+   "rule": "HPMS-primary states: the denser of the HPMS and OSM layers is conflated first (ties: OSM)"
+  },
+  "surface_pct_km_final": {
+   "paved": 12.08,
+   "unpaved": 46.2,
+   "unknown": 41.72
+  },
+  "sources": [
+   {
+    "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+    "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+    "license_class": "pd",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Mon, 30 Nov 2026 03:56:21 GMT",
+  "extract_sha256": "2fdf6d7224a1c380130fceba6f6f68274bdd3c4b169c7c545655464a7e6823b1",
+  "download_s": 1921.3,
+  "ways": 714860,
+  "way_km": 426430.74720594555,
+  "vertices": 14211410,
+  "vertices_per_km": 33.33,
+  "t_read_s": 1923.9,
+  "curves_detected": 1242576,
+  "curves_dropped_other_state_or_offshore": 8700,
+  "curves": 1233876,
+  "curves_clean": 602059,
+  "records_bytes": 825446400,
+  "t_total_s": 2137.8,
+  "t_detect_and_write_s": 213.9,
+  "curves_by_source": {
+   "hpms": {
+    "curves": 45547,
+    "warnable": 33885
+   },
+   "osm": {
+    "curves": 649352,
+    "warnable": 244281
+   },
+   "tiger": {
+    "curves": 538977,
+    "warnable": 319154
+   }
+  },
+  "curves_warnable": 597320,
+  "peak_rss_mib": 5569.4
+ },
+ "flags": {
+  "warnable": 597320,
+  "warnable_by_source": {
+   "hpms": {
+    "curves": 45547,
+    "warnable": 33885
+   },
+   "osm": {
+    "curves": 649352,
+    "warnable": 244281
+   },
+   "tiger": {
+    "curves": 538977,
+    "warnable": 319154
+   }
+  },
+  "curves": 1233876,
+  "closed_loop": 12085,
+  "sparse_vertices": 601494,
+  "lt50ft": 45554,
+  "ramp_like": 1289,
+  "private_class": 11180,
+  "surface_known_share_pct": 55.08,
+  "single_source_warnable": null
+ },
+ "pack": null,
+ "validation": {
+  "state": "OR",
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 87.93,
+   "surface_known_share_b_pct": 55.08,
+   "app_eligible_both": {
+    "osm_curves": 280154,
+    "union_curves": 597320,
+    "osm_recalled_by_union_pct": 94.71,
+    "union_confirmed_by_osm_pct": 44.59,
+    "radius_agreement": {
+     "pairs": 265320,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 94.6,
+     "within_20pct": 97.3,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 223858,
+     "agree_pct": 99.26
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 280154,
+    "union_curves": 1233876,
+    "osm_recalled_by_union_pct": 96.82,
+    "union_confirmed_by_osm_pct": 22.19,
+    "radius_agreement": {
+     "pairs": 271242,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 93.8,
+     "within_20pct": 96.78,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 228187,
+     "agree_pct": 99.15
+    }
+   },
+   "seconds": 162.3
+  },
+  "osm_curves_total": 808643
+ },
+ "single_source": {
+  "state": "OR",
+  "build": {
+   "state": "OR",
+   "primary": "hpms",
+   "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 6027,
+     "filled": 3609
+    },
+    "surface_by_class": {
+     "paved_by_class": 1767
+    },
+    "gap_geometry_decision": "auto: hpms local share 0.005 < 0.25",
+    "gap_geometry_osm": {
+     "ways_added": 276097,
+     "km_added": 261976.3
+    }
+   },
+   "primary_features": 116416,
+   "primary_duplicates_dropped": 0,
+   "primary_km": 45658.2,
+   "surface_pct_km_primary": {
+    "paved": 81.42,
+    "unpaved": 13.17,
+    "unknown": 5.41
+   },
+   "osm_km": 305628.0,
+   "hpms_local_share": 0.005,
+   "surface_pct_km_final": {
+    "paved": 16.96,
+    "unpaved": 69.83,
+    "unknown": 13.21
+   },
+   "sources": [
+    {
+     "name": "FHWA HPMS 2024 (ARNOLD geometry)",
+     "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/HPMS_National_Current/FeatureServer/0",
+     "license": "Public domain (U.S. federal government work, FHWA HPMS Public Release)",
+     "license_class": "pd",
+     "role": "geometry"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "gap_geometry"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "allowed",
+   "extract_last_modified": "Sun, 29 Nov 2026 12:29:15 GMT",
+   "extract_sha256": "54cf3f0036e3aeb20fe06c828ec1b2bc33dc85ad3e6560c4b645c54df916f9ad",
+   "download_s": 876.7,
+   "ways": 392513,
+   "way_km": 307634.4530139099,
+   "vertices": 8278383,
+   "vertices_per_km": 26.91,
+   "t_read_s": 878.5,
+   "curves_detected": 830010,
+   "curves_dropped_other_state_or_offshore": 8770,
+   "curves": 821240,
+   "curves_clean": 299316,
+   "records_bytes": 548192256,
+   "t_total_s": 1081.7,
+   "t_detect_and_write_s": 203.2
+  },
+  "pack": null,
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "hpms",
+   "b": "osm",
+   "surface_known_share_a_pct": 89.29,
+   "surface_known_share_b_pct": 87.93,
+   "app_eligible_both": {
+    "hpms_curves": 299316,
+    "osm_curves": 280158,
+    "hpms_recalled_by_osm_pct": 91.97,
+    "osm_confirmed_by_hpms_pct": 97.94,
+    "radius_agreement": {
+     "pairs": 275283,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 97.24,
+     "within_20pct": 98.68,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 236695,
+     "agree_pct": 99.43
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "hpms_curves": 299316,
+    "osm_curves": 808665,
+    "hpms_recalled_by_osm_pct": 96.43,
+    "osm_confirmed_by_hpms_pct": 35.71,
+    "radius_agreement": {
+     "pairs": 288621,
+     "median_abs_diff_ft": 0.0,
+     "median_abs_diff_pct": 0.0,
+     "within_10pct": 94.32,
+     "within_20pct": 96.95,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 246929,
+     "agree_pct": 98.49
+    }
+   },
+   "seconds": 211.3,
+   "state": "OR",
+   "osm_curves_total": 808665
+  },
+  "osm_baseline": {
+   "state": "OR",
+   "source": "osm",
+   "extract": "oregon-latest.osm.pbf",
+   "extract_bytes": 255991471,
+   "extract_sha256": "4287fc9d5b76a97b8d3b4f39198ee6483ea8fded1c9b8de5e2d48224e0aebd42",
+   "extract_last_modified": "Sun, 29 Nov 2026 08:59:54 GMT",
+   "ways": 340680,
+   "way_km": 305627.9970843403,
+   "vertices": 7775354,
+   "vertices_per_km": 25.44,
+   "t_read_s": 239.2,
+   "curves_detected": 817435,
+   "curves_dropped_other_state_or_offshore": 8770,
+   "curves": 808665,
+   "curves_clean": 280158,
+   "records_bytes": 539721728,
+   "t_total_s": 415.2,
+   "t_detect_and_write_s": 176.0
+  },
+  "stages": {
+   "osm": {
+    "seconds": 416.1,
+    "finished": "2026-11-29T12:14:37Z"
+   },
+   "build": {
+    "seconds": 1083.6,
+    "finished": "2026-11-29T12:32:41Z"
+   },
+   "validate": {
+    "seconds": 212.3,
+    "finished": "2026-11-29T12:36:13Z"
+   }
+  }
+ },
+ "stages": {
+  "build": {
+   "seconds": 2140.6,
+   "finished": "2026-11-30T04:00:00Z"
+  },
+  "validate": {
+   "seconds": 163.3,
+   "finished": "2026-11-30T04:02:44Z"
+  }
+ }
+}

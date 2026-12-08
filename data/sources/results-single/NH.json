@@ -1,0 +1,141 @@
+{
+ "state": "NH",
+ "build": {
+  "state": "NH",
+  "primary": "nhdot_roads",
+  "license": "NH GRANIT: available for public use (Access_Constraints)",
+  "fallbacks": {},
+  "primary_features": 112826,
+  "primary_km": 36462.0,
+  "surface_pct_km_primary": {
+   "paved": 65.63,
+   "unpaved": 34.37,
+   "unknown": 0.0
+  },
+  "surface_pct_km_final": {
+   "paved": 65.63,
+   "unpaved": 34.37,
+   "unknown": 0.0
+  },
+  "download_s": 31.4,
+  "ways": 112826,
+  "way_km": 36462.0442361235,
+  "vertices": 1696482,
+  "vertices_per_km": 46.53,
+  "t_read_s": 31.7,
+  "curves_detected": 75682,
+  "curves_dropped_other_state_or_offshore": 18,
+  "curves": 75664,
+  "curves_clean": 53613,
+  "records_bytes": 50147328,
+  "t_total_s": 51.6,
+  "t_detect_and_write_s": 19.9
+ },
+ "pack": {
+  "code": "NH",
+  "format": "rydc",
+  "curves": 34507,
+  "build_stats": {
+   "records_in": 75664,
+   "records_kept": 34507,
+   "dropped_unwarnable": 41157,
+   "tiles": 4540,
+   "names": 10478,
+   "groups": 10,
+   "radius_signature_not_preservable": 0,
+   "bytes_total": 1297942,
+   "bytes_header": 64,
+   "bytes_groups": 351,
+   "bytes_names": 143320,
+   "bytes_dir": 28551,
+   "bytes_tiles": 1125656,
+   "fit_err_over_tol": 0
+  },
+  "bytes": 1297942,
+  "sha256": "3ce6fc6d2696f74df088fa537c09c1998c256d4e5b6dd16266c5f5e29105e19e",
+  "extract_sha256": null,
+  "extract_last_modified": null,
+  "records_curves": 75664,
+  "pack_seconds": 694.5
+ },
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "authoritative",
+  "b": "osm",
+  "surface_known_share_a_pct": 100.0,
+  "surface_known_share_b_pct": 73.38,
+  "app_eligible_both": {
+   "authoritative_curves": 53613,
+   "osm_curves": 54190,
+   "authoritative_recalled_by_osm_pct": 51.99,
+   "osm_confirmed_by_authoritative_pct": 51.36,
+   "radius_agreement": {
+    "pairs": 27875,
+    "median_abs_diff_ft": 14.77,
+    "median_abs_diff_pct": 8.6,
+    "within_10pct": 55.69,
+    "within_20pct": 81.03,
+    "median_ratio_b_over_a": 1.0139
+   },
+   "surface_agreement_known_both": {
+    "pairs": 17556,
+    "agree_pct": 92.26
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "authoritative_curves": 53613,
+   "osm_curves": 95887,
+   "authoritative_recalled_by_osm_pct": 72.06,
+   "osm_confirmed_by_authoritative_pct": 40.46,
+   "radius_agreement": {
+    "pairs": 38634,
+    "median_abs_diff_ft": 16.87,
+    "median_abs_diff_pct": 9.56,
+    "within_10pct": 51.66,
+    "within_20pct": 77.4,
+    "median_ratio_b_over_a": 1.0058
+   },
+   "surface_agreement_known_both": {
+    "pairs": 24763,
+    "agree_pct": 92.18
+   }
+  },
+  "seconds": 18.2,
+  "state": "NH",
+  "osm_curves_total": 95887
+ },
+ "osm_baseline": {
+  "state": "NH",
+  "source": "osm",
+  "extract": "new-hampshire-latest.osm.pbf",
+  "extract_bytes": 72869430,
+  "extract_sha256": "6575b1a22361a4ce94bb7f846c234a91c3f9fc2e296c34e6cb2c71f9082c8511",
+  "extract_last_modified": "Sat, 28 Nov 2026 01:15:36 GMT",
+  "ways": 86970,
+  "way_km": 42696.597466146384,
+  "vertices": 1658244,
+  "vertices_per_km": 38.84,
+  "t_read_s": 29.5,
+  "curves_detected": 96820,
+  "curves_dropped_other_state_or_offshore": 933,
+  "curves": 95887,
+  "curves_clean": 54190,
+  "records_bytes": 63766528,
+  "t_total_s": 52.2,
+  "t_detect_and_write_s": 22.7
+ },
+ "stages": {
+  "osm": {
+   "seconds": 52.8,
+   "finished": "2026-11-29T09:00:18Z"
+  },
+  "build": {
+   "seconds": 52.0,
+   "finished": "2026-11-29T09:01:10Z"
+  },
+  "validate": {
+   "seconds": 18.3,
+   "finished": "2026-11-29T09:01:29Z"
+  }
+ }
+}

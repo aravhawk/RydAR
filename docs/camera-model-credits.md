@@ -1,0 +1,17 @@
+# Dash camera model credits text
+
+Credits for Settings → About → Camera model credits on integration, which bundles the RSCD-trained model.
+
+- Road Surface Classification Dataset (RSCD): see the [canonical English and Spanish credits](CREDITS_TEXT.md) for the paper citation, the CC BY-NC weights license, and the written permission dated 2026-12-01 for the free app only.
+- Road Traversing Knowledge (RTK), Universidade Federal de Santa Catarina, [CC BY 4.0](https://data.mendeley.com/datasets/hssswvmjwf).
+- Road Traversing Knowledge for Quality Classification (RTK-Q), Universidade Federal de Santa Catarina, [CC BY 4.0](https://data.mendeley.com/datasets/ffwgjdfn86).
+- Unpaved and Paved Road Surface with Seasons, Bhutad and Patil, [CC BY 4.0](https://data.mendeley.com/datasets/tj2m7zz4rg).
+- Gravel Roads of Loudoun County, Virginia, Kroeker, [MIT](https://www.kaggle.com/datasets/goldfinch/cycling-images).
+- Weather Adverse Road Defect, Pareja Prieto, [Apache 2.0](https://www.kaggle.com/datasets/lauraparejaprieto/weather-adverse-road-defect-semantic-segmentation).
+
+- RepViT-M0.9 (the model in use on the main path), Wang et al., RepViT: Revisiting Mobile CNN From ViT Perspective, CVPR 2024; timm weights, Apache 2.0.
+- MobileNetV4-Conv-Small (the cleared-only model), Qin et al., MobileNetV4: Universal Models for the Mobile Ecosystem, ECCV 2024; timm weights, Apache 2.0.
+
+The Settings, About, Camera model credits screen (`DashCreditsScreen`) already shows these from `DashCredits`; the RSCD entry appears only when `DashModelChoice.bundled` is `.best`.
+
+The app shows the RSCD notice in English and Spanish, and the website's How It Works page shows it in English. See the [model notice](../ios/RydAR/MODEL_NOTICE.md) for the license terms and [dataset provenance](results/datasets.md) for the training sources.

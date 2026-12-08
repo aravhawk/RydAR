@@ -1,0 +1,154 @@
+{
+ "state": "OH",
+ "build": {
+  "state": "OH",
+  "primary": "odot_road_inventory",
+  "license": "TIMS available at no cost; no license text",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 14053,
+    "filled": 4090
+   },
+   "surface_by_class": {
+    "paved_by_class": 5459
+   }
+  },
+  "primary_features": 448089,
+  "primary_duplicates_dropped": 16720,
+  "primary_km": 218884.2,
+  "surface_pct_km_primary": {
+   "paved": 84.6,
+   "unpaved": 13.08,
+   "unknown": 2.32
+  },
+  "osm_km": 225557.7,
+  "surface_pct_km_final": {
+   "paved": 86.02,
+   "unpaved": 13.13,
+   "unknown": 0.86
+  },
+  "sources": [
+   {
+    "name": "odot_road_inventory",
+    "url": "https://tims.dot.state.oh.us/ags/rest/services/Roadway_Information/Road_Inventory/MapServer/0",
+    "license": "TIMS available at no cost; no license text",
+    "license_class": "unstated",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "unclear",
+  "extract_last_modified": "Sun, 29 Nov 2026 15:47:40 GMT",
+  "extract_sha256": "ff4a23c73a3ec4f3f84d82f32a1d973371055f9725cdc1b3fe0e96998422b433",
+  "download_s": 100.2,
+  "ways": 448089,
+  "way_km": 218884.23327285494,
+  "vertices": 6644463,
+  "vertices_per_km": 30.36,
+  "t_read_s": 101.9,
+  "curves_detected": 249085,
+  "curves_dropped_other_state_or_offshore": 3,
+  "curves": 249082,
+  "curves_clean": 230547,
+  "records_bytes": 171372544,
+  "t_total_s": 175.5,
+  "t_detect_and_write_s": 73.6
+ },
+ "flags": {
+  "curves": 249082,
+  "closed_loop": 3796,
+  "sparse_vertices": 4884,
+  "lt50ft": 12311,
+  "ramp_like": 0,
+  "private_class": 0
+ },
+ "pack": null,
+ "validation": {
+  "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+  "a": "authoritative",
+  "b": "osm",
+  "surface_known_share_a_pct": 98.13,
+  "surface_known_share_b_pct": 28.69,
+  "app_eligible_both": {
+   "authoritative_curves": 230547,
+   "osm_curves": 149642,
+   "authoritative_recalled_by_osm_pct": 51.62,
+   "osm_confirmed_by_authoritative_pct": 79.65,
+   "radius_agreement": {
+    "pairs": 118999,
+    "median_abs_diff_ft": 10.99,
+    "median_abs_diff_pct": 6.15,
+    "within_10pct": 67.1,
+    "within_20pct": 88.87,
+    "median_ratio_b_over_a": 0.9942
+   },
+   "surface_agreement_known_both": {
+    "pairs": 29227,
+    "agree_pct": 92.86
+   }
+  },
+  "a_eligible_vs_b_all": {
+   "authoritative_curves": 230547,
+   "osm_curves": 251462,
+   "authoritative_recalled_by_osm_pct": 76.55,
+   "osm_confirmed_by_authoritative_pct": 70.79,
+   "radius_agreement": {
+    "pairs": 176478,
+    "median_abs_diff_ft": 13.79,
+    "median_abs_diff_pct": 7.6,
+    "within_10pct": 59.53,
+    "within_20pct": 83.49,
+    "median_ratio_b_over_a": 0.981
+   },
+   "surface_agreement_known_both": {
+    "pairs": 43475,
+    "agree_pct": 93.18
+   }
+  },
+  "seconds": 74.2,
+  "state": "OH",
+  "osm_curves_total": 251462
+ },
+ "osm_baseline": {
+  "state": "OH",
+  "source": "osm",
+  "extract": "ohio-latest.osm.pbf",
+  "extract_bytes": 328619342,
+  "extract_sha256": "c42e32f7429db518cce7426107e9bbb038af4b446c2d449065a92d6466afea34",
+  "extract_last_modified": "Sun, 29 Nov 2026 09:04:30 GMT",
+  "ways": 445338,
+  "way_km": 225557.70366757945,
+  "vertices": 5982923,
+  "vertices_per_km": 26.53,
+  "t_read_s": 61.5,
+  "curves_detected": 252854,
+  "curves_dropped_other_state_or_offshore": 1392,
+  "curves": 251462,
+  "curves_clean": 149642,
+  "records_bytes": 171307008,
+  "t_total_s": 141.2,
+  "t_detect_and_write_s": 79.7
+ },
+ "stages": {
+  "osm": {
+   "seconds": 142.5,
+   "finished": "2026-11-29T15:45:59Z"
+  },
+  "build": {
+   "seconds": 176.6,
+   "finished": "2026-11-29T15:48:56Z"
+  },
+  "validate": {
+   "seconds": 74.5,
+   "finished": "2026-11-29T15:50:10Z"
+  }
+ }
+}

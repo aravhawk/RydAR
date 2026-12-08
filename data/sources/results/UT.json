@@ -1,0 +1,357 @@
+{
+ "state": "UT",
+ "build": {
+  "state": "UT",
+  "primary": "ugrc_utah_roads",
+  "license": "CC BY 4.0",
+  "fallbacks": {
+   "surface_from_osm_tags": {
+    "unknown_before": 240726,
+    "filled": 25546
+   },
+   "surface_from_tiger_tags": {
+    "unknown_before": 215180,
+    "filled": 0
+   }
+  },
+  "primary_features": 413521,
+  "primary_duplicates_dropped": 146,
+  "primary_km": 190616.0,
+  "surface_pct_km_primary": {
+   "paved": 36.81,
+   "unpaved": 26.91,
+   "unknown": 36.28
+  },
+  "osm_features": 217330,
+  "tiger_county_vintage_exceptions": {},
+  "tiger_features": 249460,
+  "conflation": [
+   {
+    "layer": "official",
+    "km_in": 190616.0,
+    "km_dense": 52867.0,
+    "km_kept": 190616.0,
+    "km_covered": 0.0,
+    "km_slivers_dropped": 0.0,
+    "union_covers_pct": 100.0
+   },
+   {
+    "layer": "osm",
+    "km_in": 178105.8,
+    "km_dense": 22088.8,
+    "km_kept": 44032.43,
+    "km_covered": 132439.34,
+    "km_slivers_dropped": 1537.8,
+    "union_covers_pct": 99.08
+   },
+   {
+    "layer": "tiger",
+    "km_in": 203794.3,
+    "km_dense": 61827.7,
+    "km_kept": 28754.85,
+    "km_covered": 174289.43,
+    "km_slivers_dropped": 775.2900000000001,
+    "union_covers_pct": 99.63
+   }
+  ],
+  "layer_order": null,
+  "surface_pct_km_final": {
+   "paved": 27.42,
+   "unpaved": 40.11,
+   "unknown": 32.47
+  },
+  "sources": [
+   {
+    "name": "ugrc_utah_roads",
+    "url": "https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahRoads/FeatureServer/0",
+    "license": "CC BY 4.0",
+    "license_class": "cc-by",
+    "attribution": "Utah Geospatial Resource Center (UGRC)",
+    "role": "geometry"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "surface_tags"
+   },
+   {
+    "name": "OpenStreetMap via Geofabrik",
+    "url": "https://download.geofabrik.de/north-america/us/",
+    "license": "ODbL 1.0, attribution required",
+    "license_class": "odbl",
+    "attribution": "(c) OpenStreetMap contributors",
+    "role": "gap_geometry"
+   },
+   {
+    "name": "Census TIGER/Line roads 2025",
+    "url": "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/",
+    "license": "Public domain (U.S. federal government work)",
+    "license_class": "pd",
+    "role": "gap_geometry"
+   }
+  ],
+  "withheld_sources": [],
+  "redistribution": "allowed",
+  "extract_last_modified": "Mon, 30 Nov 2026 07:25:08 GMT",
+  "extract_sha256": "4e35d4db5e2c38215b749a6b6bba3e2761f0b380a42b8c2cdb7830a326580551",
+  "download_s": 357.3,
+  "ways": 548487,
+  "way_km": 263403.27748412313,
+  "vertices": 8844636,
+  "vertices_per_km": 33.58,
+  "t_read_s": 358.9,
+  "curves_detected": 653110,
+  "curves_dropped_other_state_or_offshore": 5072,
+  "curves": 648038,
+  "curves_clean": 280011,
+  "records_bytes": 421449728,
+  "t_total_s": 479.6,
+  "t_detect_and_write_s": 120.7,
+  "curves_by_source": {
+   "official": {
+    "curves": 455922,
+    "warnable": 219266
+   },
+   "osm": {
+    "curves": 118357,
+    "warnable": 34149
+   },
+   "tiger": {
+    "curves": 73759,
+    "warnable": 26004
+   }
+  },
+  "curves_warnable": 279419,
+  "peak_rss_mib": 4434.9
+ },
+ "flags": {
+  "warnable": 279419,
+  "warnable_by_source": {
+   "official": {
+    "curves": 455922,
+    "warnable": 219266
+   },
+   "osm": {
+    "curves": 118357,
+    "warnable": 34149
+   },
+   "tiger": {
+    "curves": 73759,
+    "warnable": 26004
+   }
+  },
+  "curves": 648038,
+  "closed_loop": 7256,
+  "sparse_vertices": 344758,
+  "lt50ft": 31855,
+  "ramp_like": 187,
+  "private_class": 1788,
+  "surface_known_share_pct": 60.98,
+  "single_source_warnable": null
+ },
+ "pack": null,
+ "validation": {
+  "state": "UT",
+  "union_vs_osm": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "osm",
+   "b": "union",
+   "surface_known_share_a_pct": 92.51,
+   "surface_known_share_b_pct": 60.98,
+   "app_eligible_both": {
+    "osm_curves": 105868,
+    "union_curves": 279419,
+    "osm_recalled_by_union_pct": 60.29,
+    "union_confirmed_by_osm_pct": 22.84,
+    "radius_agreement": {
+     "pairs": 63831,
+     "median_abs_diff_ft": 1.07,
+     "median_abs_diff_pct": 1.0,
+     "within_10pct": 77.7,
+     "within_20pct": 90.01,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 51854,
+     "agree_pct": 94.26
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "osm_curves": 105868,
+    "union_curves": 648038,
+    "osm_recalled_by_union_pct": 83.54,
+    "union_confirmed_by_osm_pct": 13.76,
+    "radius_agreement": {
+     "pairs": 88437,
+     "median_abs_diff_ft": 3.93,
+     "median_abs_diff_pct": 3.56,
+     "within_10pct": 67.9,
+     "within_20pct": 83.93,
+     "median_ratio_b_over_a": 1.0
+    },
+    "surface_agreement_known_both": {
+     "pairs": 68357,
+     "agree_pct": 92.32
+    }
+   },
+   "seconds": 59.9
+  },
+  "osm_curves_total": 382723
+ },
+ "single_source": {
+  "state": "UT",
+  "build": {
+   "state": "UT",
+   "primary": "ugrc_utah_roads",
+   "license": "CC BY 4.0",
+   "fallbacks": {
+    "surface_from_osm_tags": {
+     "unknown_before": 122106,
+     "filled": 23067
+    }
+   },
+   "primary_features": 413667,
+   "primary_km": 190655.4,
+   "surface_pct_km_primary": {
+    "paved": 36.82,
+    "unpaved": 26.91,
+    "unknown": 36.27
+   },
+   "osm_km": 178109.2,
+   "surface_pct_km_final": {
+    "paved": 37.39,
+    "unpaved": 33.18,
+    "unknown": 29.43
+   },
+   "sources": [
+    {
+     "name": "ugrc_utah_roads",
+     "url": "https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahRoads/FeatureServer/0",
+     "license": "CC BY 4.0",
+     "license_class": "cc-by",
+     "attribution": "Utah Geospatial Resource Center (UGRC)",
+     "role": "geometry"
+    },
+    {
+     "name": "OpenStreetMap via Geofabrik",
+     "url": "https://download.geofabrik.de/north-america/us/",
+     "license": "ODbL 1.0, attribution required",
+     "license_class": "odbl",
+     "attribution": "(c) OpenStreetMap contributors",
+     "role": "surface_tags"
+    }
+   ],
+   "withheld_sources": [],
+   "redistribution": "allowed",
+   "extract_last_modified": "Sun, 29 Nov 2026 10:07:10 GMT",
+   "extract_sha256": "5ea30dfb53d5131bb323a5f3ff560d13cf7b15db72fd068e6dea1f9613529f1a",
+   "download_s": 136.0,
+   "ways": 413667,
+   "way_km": 190655.40170666188,
+   "vertices": 6712777,
+   "vertices_per_km": 35.21,
+   "t_read_s": 137.6,
+   "curves_detected": 456265,
+   "curves_dropped_other_state_or_offshore": 337,
+   "curves": 455928,
+   "curves_clean": 219275,
+   "records_bytes": 300826624,
+   "t_total_s": 239.2,
+   "t_detect_and_write_s": 101.6
+  },
+  "pack": null,
+  "validation": {
+   "match_rule": "at least 50% of a curve's length within 15 m of the other source's curves",
+   "a": "authoritative",
+   "b": "osm",
+   "surface_known_share_a_pct": 60.83,
+   "surface_known_share_b_pct": 92.51,
+   "app_eligible_both": {
+    "authoritative_curves": 219275,
+    "osm_curves": 105815,
+    "authoritative_recalled_by_osm_pct": 14.5,
+    "osm_confirmed_by_authoritative_pct": 30.1,
+    "radius_agreement": {
+     "pairs": 31794,
+     "median_abs_diff_ft": 9.55,
+     "median_abs_diff_pct": 8.25,
+     "within_10pct": 57.12,
+     "within_20pct": 81.88,
+     "median_ratio_b_over_a": 0.984
+    },
+    "surface_agreement_known_both": {
+     "pairs": 20778,
+     "agree_pct": 85.64
+    }
+   },
+   "a_eligible_vs_b_all": {
+    "authoritative_curves": 219275,
+    "osm_curves": 382683,
+    "authoritative_recalled_by_osm_pct": 44.05,
+    "osm_confirmed_by_authoritative_pct": 25.67,
+    "radius_agreement": {
+     "pairs": 96587,
+     "median_abs_diff_ft": 14.33,
+     "median_abs_diff_pct": 11.25,
+     "within_10pct": 45.72,
+     "within_20pct": 72.49,
+     "median_ratio_b_over_a": 0.9659
+    },
+    "surface_agreement_known_both": {
+     "pairs": 63336,
+     "agree_pct": 81.76
+    }
+   },
+   "seconds": 57.6,
+   "state": "UT",
+   "osm_curves_total": 382683
+  },
+  "osm_baseline": {
+   "state": "UT",
+   "source": "osm",
+   "extract": "utah-latest.osm.pbf",
+   "extract_bytes": 172455313,
+   "extract_sha256": "42c09fb5c3b4d9db1631314b1185817ed0948423d74b6876c7953206cf54e05c",
+   "extract_last_modified": "Sun, 29 Nov 2026 09:01:31 GMT",
+   "ways": 217312,
+   "way_km": 178109.18750584358,
+   "vertices": 4160608,
+   "vertices_per_km": 23.36,
+   "t_read_s": 120.3,
+   "curves_detected": 387629,
+   "curves_dropped_other_state_or_offshore": 4946,
+   "curves": 382683,
+   "curves_clean": 105815,
+   "records_bytes": 248627200,
+   "t_total_s": 202.7,
+   "t_detect_and_write_s": 82.4
+  },
+  "stages": {
+   "osm": {
+    "seconds": 203.4,
+    "finished": "2026-11-29T10:04:54Z"
+   },
+   "build": {
+    "seconds": 240.3,
+    "finished": "2026-11-29T10:08:54Z"
+   },
+   "validate": {
+    "seconds": 58.0,
+    "finished": "2026-11-29T10:09:52Z"
+   }
+  }
+ },
+ "stages": {
+  "build": {
+   "seconds": 481.7,
+   "finished": "2026-11-30T07:27:12Z"
+  },
+  "validate": {
+   "seconds": 141.5,
+   "finished": "2026-11-30T07:29:34Z"
+  }
+ }
+}

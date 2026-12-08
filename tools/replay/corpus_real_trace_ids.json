@@ -1,0 +1,121 @@
+[
+  {
+    "id": "real-ca-comma2k19-40",
+    "state": "CA",
+    "source": "comma2k19",
+    "fixes": 60,
+    "jsonl_row_sha256": "3f767ff34004a0684500f38d5f77da4b172e52a5e9cfbbf1f4851720762689f3"
+  },
+  {
+    "id": "real-ny-telematics-01",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 663,
+    "jsonl_row_sha256": "adb9ced892c6682a9acdf42412d1debcfa3fb87deccc8e60bd045dbd7c23a7e2"
+  },
+  {
+    "id": "real-ny-telematics-02",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 1082,
+    "jsonl_row_sha256": "02c35cc36d933d1ec3d88b1ff57b7c75cb9a46c7d60a5cd495684ea3c69fca10"
+  },
+  {
+    "id": "real-ny-telematics-03",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 1073,
+    "jsonl_row_sha256": "a4bfd66caaef5293445eaad935cd43aeb7d66a334c26a122ef6616ae1459c5ee"
+  },
+  {
+    "id": "real-ny-telematics-04",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 390,
+    "jsonl_row_sha256": "17c91a10474b00cf9274c76d843b237bff3537c1f644f5c864b21b69fa23a9a9"
+  },
+  {
+    "id": "real-ny-telematics-05",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 401,
+    "jsonl_row_sha256": "a7228d6314e5f7639d785d63614bf09763a69aea1e4dcae1dba49f9a168dc0d0"
+  },
+  {
+    "id": "real-ny-telematics-06",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 1602,
+    "jsonl_row_sha256": "c961d6617e5bfba9acf2e27c3b5fd9dbbfccd46f3c0a3b72fc0419265622fbd5"
+  },
+  {
+    "id": "real-ny-telematics-07",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 1169,
+    "jsonl_row_sha256": "5450e1f6993bb0b2961145f228c3f5aff58e166a0c12a84c7534a251f534d819"
+  },
+  {
+    "id": "real-ny-telematics-08",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 41,
+    "jsonl_row_sha256": "23a00b9ba87f2a3675de36f133bf031743f4acb6a455431870e20f611b9a9972"
+  },
+  {
+    "id": "real-ny-telematics-09",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 956,
+    "jsonl_row_sha256": "1d2bba9aac7451abd822027cd3d6db2ec14e969893f32c2b6043ef839779d609"
+  },
+  {
+    "id": "real-ny-telematics-10",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 912,
+    "jsonl_row_sha256": "5f79ab1150bb348a192f1621472b451ed3e5bea469382a5c5b7895f6903ef9d6"
+  },
+  {
+    "id": "real-ny-telematics-11",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 1283,
+    "jsonl_row_sha256": "9372faadb4e9c1704ea5e2cf5c78ed669d5fbf48cd24c7977d6a1a52947621ef"
+  },
+  {
+    "id": "real-ny-telematics-12",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 1047,
+    "jsonl_row_sha256": "48c15378d0753c68e0a4ade46ca2ac2f012604a2073f8cc4682d95766d9b24d9"
+  },
+  {
+    "id": "real-ny-telematics-13",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 1591,
+    "jsonl_row_sha256": "821fd4c40242dad696f3436b0b981a29a6427f41d7f13bb1ee5675e565514bde"
+  },
+  {
+    "id": "real-ny-telematics-14",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 1271,
+    "jsonl_row_sha256": "7360020d169ced414e2c559cc540fc348f5da233c0d167749cccc31602f670cb"
+  },
+  {
+    "id": "real-ny-telematics-15",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 821,
+    "jsonl_row_sha256": "b9379a7e5045857b5fb1ecff95201b7776250b2237738055619749cc51d6b7e8"
+  },
+  {
+    "id": "real-ny-telematics-16",
+    "state": "NY",
+    "source": "nyc",
+    "fixes": 1332,
+    "jsonl_row_sha256": "daeb7b066bff8b026c3b7e0d4bf0f3f1721e2fa39678c3daa7d21c3253611e0c"
+  }
+]

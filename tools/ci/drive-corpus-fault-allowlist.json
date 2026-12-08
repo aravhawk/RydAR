@@ -1,0 +1,13 @@
+[
+  {"case":["haden-rd-forward-22","launch","heading_flips","warning_after_pass","007-517-1491",0,88,null],"doc":"docs/results/fault-gate-triage.md#L161-L162"},
+  {"case":["haden-rd-forward-22","launch","background_distance_filtered","missing_curve_visit_coverage","007-517-1496",0,null,null],"doc":"docs/results/fault-gate-triage.md#L163"},
+  {"case":["haden-rd-forward-22","launch","background_distance_filtered","missing_curve_visit_coverage","007-517-1495",0,null,null],"doc":"docs/results/fault-gate-triage.md#L163"},
+  {"case":["haden-rd-reverse-15","launch","background_distance_filtered","missing_curve_visit_coverage","007-517-1491",0,null,null],"doc":"docs/results/fault-gate-triage.md#L163"},
+  {"case":["haden-rd-reverse-15","launch","background_distance_filtered","missing_curve_visit_coverage","007-517-1492",0,null,null],"doc":"docs/results/fault-gate-triage.md#L163"},
+  {"case":["haden-rd-reverse-22","launch","dropout_30s","missing_curve_visit_coverage","007-517-1495",0,null,null],"doc":"docs/results/fault-gate-triage.md#L164-L165"},
+  {"case":["haden-rd-reverse-22","launch","dropout_30s","missing_curve_visit_coverage","007-517-1496",0,null,null],"doc":"docs/results/fault-gate-triage.md#L164-L165"},
+  {"case":["haden-rd-reverse-22","launch","tunnel","missing_curve_visit_coverage","007-517-1496",0,null,null],"doc":"docs/results/fault-gate-triage.md#L164-L165"},
+  {"case":["haden-rd-reverse-22","launch","low_frequency_0_5hz","missing_curve_visit_coverage","007-517-1495",0,null,null],"doc":"docs/results/fault-gate-triage.md#L163"},
+  {"case":["haden-rd-reverse-22","launch","low_frequency_0_5hz","missing_curve_visit_coverage","007-517-1496",0,null,null],"doc":"docs/results/fault-gate-triage.md#L163"},
+  {"case":["haden-rd-reverse-22","launch","background_distance_filtered","missing_curve_visit_coverage","007-517-1496",0,null,null],"doc":"docs/results/fault-gate-triage.md#L163"}
+]
