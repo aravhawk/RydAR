@@ -54,7 +54,7 @@ The eight-hour linear scenario leaves roughly 285 MiB against the ~1.3 GiB commu
 
 ## Reproduce
 
-Use the unsigned [temporary memory workflow](https://github.com/aravhawk/RydAR/blob/conrad/integration/.github/workflows/conrad-temp-macos-memory.yml) on a `conrad/` branch. Use a dedicated hosted runner. The budget probe sets and reads back a fatal 64 MiB task limit on a throwaway child, touches 128 MiB, and checks for SIGKILL before claiming the app's native 400 MiB limit is effective. The fallback samples `proc_pid_rusage(RUSAGE_INFO_V4)` once per second and SIGKILLs the app if a sample reaches 400 MiB. It isn't a hard kernel cap or a simulation of device-wide pressure. Lifetime peak from the kernel is reported separately and includes app startup.
+Use the unsigned [temporary memory workflow](https://github.com/aravhawk/RydAR/blob/ee253adf282713cb294a37be9b44b5df0723e503/.github/workflows/conrad-temp-macos-memory.yml) on a `conrad/` branch. Use a dedicated hosted runner. The budget probe sets and reads back a fatal 64 MiB task limit on a throwaway child, touches 128 MiB, and checks for SIGKILL before claiming the app's native 400 MiB limit is effective. The fallback samples `proc_pid_rusage(RUSAGE_INFO_V4)` once per second and SIGKILLs the app if a sample reaches 400 MiB. It isn't a hard kernel cap or a simulation of device-wide pressure. Lifetime peak from the kernel is reported separately and includes app startup.
 
 ```sh
 # Set REF to the branch containing these workflows, e.g. conrad/integration after merge.
