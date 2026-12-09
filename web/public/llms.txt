@@ -2,69 +2,14 @@
 
 > RydAR (rydar.org) is a free map of 6,810,279 curves on roads across the United States, in every state and DC, and an iPhone app that speaks a suggested speed before tight curves ("Slow to 25 mph for the curve ahead."). The suggested speed comes from V = √(15 · R · (e + f)) and is separate from posted speed limits. The app works across the United States (50 states and DC) offline, with the curve data built in.
 
-- Map: works in any browser, no account. Pick a state for its curve count and how it was built.
+- Map: works in any browser, no account. Opens on the whole United States with a curve count for every county; zoom in for individual curves.
 - iPhone app: free on the App Store (https://apps.apple.com/us/app/rydar-safe-driving/id6827042655). The curve data is stored on the phone. Driver mode and Teen driver mode.
 - Source code: https://github.com/aravhawk/RydAR
 
 ## Pages
 
-- [RydAR: Curve Map & Curve Warning App for iPhone](https://rydar.org/): RydAR maps 6,810,279 curves on roads across the United States, each with a suggested speed. Find curvy roads by state, or get spoken curve warnings on iPhone.
+- [RydAR: Curve Map & Curve Warning App for iPhone](https://rydar.org/): RydAR maps 6,810,279 curves on roads across the United States, each with a suggested speed. Open the map, or get spoken curve warnings on iPhone.
 - [RydAR for iPhone: Curve Warning App for Drivers](https://rydar.org/iphone-app): RydAR is a free iPhone app that speaks a suggested speed before tight curves. Works across the US with the curve data on the phone, plus a Teen driver mode.
 - [How RydAR Calculates a Safe Curve Speed | RydAR](https://rydar.org/how-it-works): How RydAR finds curves in public road data, calculates a suggested curve speed from radius, banking, and friction, and times each warning.
 - [Curve Speed Calculator: Safe Speed from Radius | RydAR](https://rydar.org/curve-speed-calculator): Free curve speed calculator. Enter a curve’s radius to get a suggested safe speed in mph for paved or unpaved roads, from V = √(15R(e + f)).
 - [RydAR Privacy Policy | Camera, Location & Anonymous Sharing](https://rydar.org/data-and-privacy): RydAR’s privacy policy: what the iPhone app and curve map collect, how anonymous curve passes are signed and kept, and how to turn sharing off.
-- [Curves in Every State: Curvy Road Counts | RydAR](https://rydar.org/states): RydAR has mapped 6,810,279 curves on roads in every state and DC. Compare counts by state and see how each was built.
-
-## Curves by state
-
-- [Alabama](https://rydar.org/states/alabama): 163,482 curves
-- [Alaska](https://rydar.org/states/alaska): 19,651 curves
-- [Arizona](https://rydar.org/states/arizona): 145,376 curves
-- [Arkansas](https://rydar.org/states/arkansas): 153,309 curves
-- [California](https://rydar.org/states/california): 853,576 curves
-- [Colorado](https://rydar.org/states/colorado): 169,566 curves
-- [Connecticut](https://rydar.org/states/connecticut): 46,323 curves
-- [Delaware](https://rydar.org/states/delaware): 13,334 curves
-- [District of Columbia](https://rydar.org/states/district-of-columbia): 1,360 curves
-- [Florida](https://rydar.org/states/florida): 177,989 curves
-- [Georgia](https://rydar.org/states/georgia): 175,638 curves
-- [Hawaii](https://rydar.org/states/hawaii): 16,546 curves
-- [Idaho](https://rydar.org/states/idaho): 312,104 curves
-- [Illinois](https://rydar.org/states/illinois): 100,109 curves
-- [Indiana](https://rydar.org/states/indiana): 81,242 curves
-- [Iowa](https://rydar.org/states/iowa): 39,154 curves
-- [Kansas](https://rydar.org/states/kansas): 49,740 curves
-- [Kentucky](https://rydar.org/states/kentucky): 220,933 curves
-- [Louisiana](https://rydar.org/states/louisiana): 51,943 curves
-- [Maine](https://rydar.org/states/maine): 48,759 curves
-- [Maryland](https://rydar.org/states/maryland): 85,269 curves
-- [Massachusetts](https://rydar.org/states/massachusetts): 99,955 curves
-- [Michigan](https://rydar.org/states/michigan): 120,396 curves
-- [Minnesota](https://rydar.org/states/minnesota): 71,760 curves
-- [Mississippi](https://rydar.org/states/mississippi): 49,669 curves
-- [Missouri](https://rydar.org/states/missouri): 150,073 curves
-- [Montana](https://rydar.org/states/montana): 85,261 curves
-- [Nebraska](https://rydar.org/states/nebraska): 32,240 curves
-- [Nevada](https://rydar.org/states/nevada): 127,960 curves
-- [New Hampshire](https://rydar.org/states/new-hampshire): 54,190 curves
-- [New Jersey](https://rydar.org/states/new-jersey): 68,116 curves
-- [New Mexico](https://rydar.org/states/new-mexico): 90,229 curves
-- [New York](https://rydar.org/states/new-york): 139,953 curves
-- [North Carolina](https://rydar.org/states/north-carolina): 293,839 curves
-- [North Dakota](https://rydar.org/states/north-dakota): 76,151 curves
-- [Ohio](https://rydar.org/states/ohio): 149,639 curves
-- [Oklahoma](https://rydar.org/states/oklahoma): 73,795 curves
-- [Oregon](https://rydar.org/states/oregon): 280,154 curves
-- [Pennsylvania](https://rydar.org/states/pennsylvania): 216,440 curves
-- [Rhode Island](https://rydar.org/states/rhode-island): 12,088 curves
-- [South Carolina](https://rydar.org/states/south-carolina): 104,721 curves
-- [South Dakota](https://rydar.org/states/south-dakota): 25,825 curves
-- [Tennessee](https://rydar.org/states/tennessee): 100,989 curves
-- [Texas](https://rydar.org/states/texas): 295,472 curves
-- [Utah](https://rydar.org/states/utah): 105,808 curves
-- [Vermont](https://rydar.org/states/vermont): 45,099 curves
-- [Virginia](https://rydar.org/states/virginia): 535,382 curves
-- [Washington](https://rydar.org/states/washington): 231,143 curves
-- [West Virginia](https://rydar.org/states/west-virginia): 74,363 curves
-- [Wisconsin](https://rydar.org/states/wisconsin): 91,187 curves
-- [Wyoming](https://rydar.org/states/wyoming): 82,979 curves

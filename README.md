@@ -51,7 +51,7 @@ The warning engine can also be replayed without Xcode on Linux (see [tools/repla
 | Path | What it is |
 |---|---|
 | `ios/` | SwiftUI app, Live Activity, shared code, tests, and the bundled curve database and camera model |
-| `web/` | Public state pages and information pages, and the anonymous-pass API (Netlify project base) |
+| `web/` | The curve map home page, information pages, and the anonymous-pass API (Netlify project base) |
 | `ml/` | Camera model training, evaluation, labeling and Core ML conversion |
 | `tools/` | Road-data builders, the compact on-device formats, the Swift warning replay, and CI helpers |
 | `data/` | Published state and county counts and the state build configuration (not the raw sources) |

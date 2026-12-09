@@ -2,14 +2,11 @@ import assert from 'node:assert/strict';
 import { access, readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { home, pages, site } from '../content/pages.mjs';
-import { countyPages } from '../content/counties.mjs';
-import { statePages, statesIndexPage, countyRows } from '../content/states.mjs';
-import { stats, arkansas, states, fmt } from '../content/stats.mjs';
+import { stats, fmt } from '../content/stats.mjs';
 import { appStoreCopy } from '../content/app-store.mjs';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
-const generated = countyPages();
-const entries = [home, ...pages, statesIndexPage(), ...statePages(), ...generated];
+const entries = [home, ...pages];
 const isType = (node, type) => [].concat(node['@type']).includes(type);
 const knownPaths = new Set(entries.map((page) => page.path));
 const decode = (value) => value.replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>');
@@ -151,16 +148,34 @@ const robots = await readFile(`${publicDir}robots.txt`, 'utf8');
 assert(robots.includes(`Sitemap: ${site.origin}/sitemap.xml`));
 assert.doesNotMatch(robots, /^Disallow:\s*\/\s*$/m);
 const redirects = (await readFile(`${publicDir}_redirects`, 'utf8')).trim().split('\n');
-assert.deepEqual(redirects.slice(0, 3), ['/index / 301!', '/index.html / 301!', '/ county=:county /states/arkansas 301!']);
+assert.deepEqual(redirects.slice(0, 2), ['/index / 301!', '/index.html / 301!']);
 const canonicalPages = entries.filter(({ path }) => path !== '/');
-assert.equal(redirects.length, 3 + 2 * (canonicalPages.length + generated.length + 3));
+const countyFile = JSON.parse(await readFile(`${publicDir}data/us-counties.geojson`, 'utf8'));
+const arkansasCounties = countyFile.features.filter((feature) => feature.properties.state === 'AR').length;
+assert.equal(redirects.length, 2 + 2 * canonicalPages.length + 2 * (4 + Object.keys(stats.states).length + 2 * arkansasCounties), 'one redirect pair per page and per old address');
 for (const { path } of canonicalPages) {
   assert(redirects.includes(`${path}.html ${path} 301!`), `${path}: missing canonical redirect`);
   assert(redirects.includes(`${path} ${path}.html 200`), `${path}: missing extensionless route`);
   await access(`${publicDir}${path.slice(1)}.html`);
 }
-assert(!redirects.some((rule) => rule.startsWith('/states/arkansas/nowhere-county ') || rule.includes('*')), 'Unknown county pages must reach the 404');
-assert(!redirects.some((rule) => rule.startsWith('/states/atlantis ')), 'Unknown state pages must reach the 404');
+// Every address an earlier version of the site used still works and opens the map where it pointed.
+const oldAddresses = [['/states', '/'], ['/map', '/'], ['/states/texas', '/?state=TX'], ['/states/arkansas/benton-county', '/?county=05007'], ['/arkansas-curve-map/benton-county', '/?county=05007']];
+for (const [old, path] of oldAddresses) {
+  for (const source of [old, `${old}.html`]) assert(redirects.includes(`${source} ${path} 301!`), `${source}: missing permanent redirect to ${path}`);
+}
+for (const rule of redirects) {
+  const [, to, status] = rule.split(' ');
+  if (status !== '301!' || to === '/') continue;
+  const target = new URL(to, site.origin);
+  assert(knownPaths.has(target.pathname), `${rule}: redirect target is not a page`);
+  if (target.pathname === '/') {
+    const query = new URLSearchParams(target.search);
+    assert(query.has('state') || query.has('county'), `${rule}: unknown query`);
+    if (query.has('county')) assert(countyFile.features.some((feature) => feature.properties.fips === query.get('county')), `${rule}: unknown county`);
+    if (query.has('state')) assert(stats.states[query.get('state')], `${rule}: unknown state`);
+  }
+}
+assert(!redirects.some((rule) => rule.includes('*')), 'Unknown pages must reach the 404');
 assert((await readFile(`${publicDir}llms.txt`, 'utf8')).startsWith('# RydAR'));
 // The social cards on disk are exactly the ones pages point at; none are left over from removed pages.
 assert.deepEqual(
@@ -222,68 +237,31 @@ for (const [where, text] of quoted) {
     assert(everyNumber.has(Number(digits.replaceAll(',', ''))), `${where}: ${digits} matches no count in stats.json`);
   }
 }
-const statValue = (html, label) => html.match(new RegExp(`<dt>${label}</dt><dd>([^<]+)</dd>`))?.[1];
 const total = fmt(stats.total.curves);
-for (const page of [home, entries.find((item) => item.path === '/states')]) {
-  assert(page.description.includes(`${total} curves`), `${page.path}: description should quote ${total} curves`);
-  assert.equal(statValue(htmlByPath.get(page.path), 'mapped curves'), total, `${page.path}: mapped curves`);
-}
-assert(entries.find((item) => item.path === '/states').card.sub.includes(total), 'states page card should quote the national count');
+assert(home.description.includes(`${total} curves`), `/: description should quote ${total} curves`);
+assert(htmlByPath.get('/').includes(`Showing ${total} curves in the United States`), '/: the map page should state the national count before scripts run');
 const llms = quoted.get('llms.txt');
 assert(llms.includes(`${total} curves on roads across the United States`), 'llms.txt: national count');
-for (const state of states) {
-  const page = entries.find((item) => item.path === state.path);
-  assert(page, `no page for ${state.name}`);
-  const html = htmlByPath.get(state.path);
-  const label = state.curves === null ? 'not built yet' : `${fmt(state.curves)} curves`;
-  assert(llms.includes(`[${state.name}](${site.origin}${state.path}): ${label}`), `llms.txt: ${state.name} count`);
-  assert(htmlByPath.get('/').includes(`<title>${state.name}: ${state.curves === null ? 'not built yet' : label}</title>`), `home map: ${state.name} count`);
-  assert(htmlByPath.get('/states').includes(`<a href="${state.path}">${state.name}</a></th><td class="num">${fmt(state.curves)}</td>`) || state.curves === null, `/states: ${state.name} row`);
-  if (state.curves === null) continue;
-  assert.equal(statValue(html, 'mapped curves'), fmt(state.curves), `${state.path}: mapped curves`);
-  assert(page.description.startsWith(`${fmt(state.curves)} mapped curves`), `${state.path}: description should open with ${fmt(state.curves)} mapped curves`);
-  if (state.status !== 'database' && state.counties) {
-    for (const row of countyRows(state)) {
-      assert(html.includes(`<th scope="row">${row.label}</th><td class="num">${fmt(row.curves)}</td>`), `${state.path}: county row ${row.label}`);
-    }
-  }
-  if (state.paved !== null) {
-    assert.equal(statValue(html, 'on paved roads'), fmt(state.paved), `${state.path}: paved`);
-    assert.equal(statValue(html, 'unpaved or unrecorded'), fmt(state.unpaved), `${state.path}: unpaved`);
-  }
-}
-for (const page of generated) {
-  const stat = arkansas.counties[page.county];
-  assert(stat, `stats.json has no county ${page.county}`);
-  assert.equal(statValue(htmlByPath.get(page.path), 'mapped curves'), fmt(stat.curves), `${page.path}: mapped curves`);
-  assert(page.description.startsWith(`${fmt(stat.curves)} mapped curves`), `${page.path}: description should open with ${fmt(stat.curves)} mapped curves`);
-}
-assert.equal(generated.length, arkansas.county_count, 'one page per county in stats.json');
+// The map's county layer must agree with stats.json: one feature per county, and the counts add up.
+assert.equal(countyFile.features.length, stats.total.counties_with_counts, 'us-counties.geojson: one feature per county');
+assert.equal(countyFile.features.reduce((sum, feature) => sum + feature.properties.curves, 0), stats.total.curves, 'us-counties.geojson: county counts do not add up to stats.json');
+const stateFile = JSON.parse(await readFile(`${publicDir}data/us-states.geojson`, 'utf8'));
+assert.equal(stateFile.features.length, 51, 'us-states.geojson: 50 states and DC');
+for (const feature of stateFile.features) assert.equal(feature.properties.curves, stats.states[feature.properties.code].curves, `us-states.geojson: ${feature.properties.code}`);
 assert.equal(await readFile(new URL('../../docs/app-store-copy.md', import.meta.url), 'utf8'), appStoreCopy(), 'docs/app-store-copy.md is stale: run npm run build');
-for (const [old, path] of [['/map/arkansas', '/states/arkansas'], ['/map', '/states']]) {
-  for (const source of [old, `${old}.html`]) assert(redirects.includes(`${source} ${path} 301!`), `${source}: missing permanent redirect`);
-}
-for (const path of ['/states/arkansas', ...generated.map((page) => page.path)]) {
-  const old = path.replace('/states/arkansas', '/arkansas-curve-map');
-  for (const source of [old, `${old}.html`]) {
-    assert(redirects.includes(`${source} ${path} 301!`), `${source}: missing permanent redirect`);
-  }
-}
-// Every state is equal: no Arkansas nav or footer item, no state-specific geo tag, and Arkansas appears only
-// in the states directory, on its own state and county pages, and in the origin story.
+// Every state is equal: no Arkansas nav, footer item or geo tag. Arkansas appears only in the origin-story line and
+// in the Arkansas GIS Office data credit.
 for (const [path, html] of htmlByPath) {
   assert.doesNotMatch(html, /geo\.(region|placename)[^>]*US-AR|name="geo\.placename"/, `${path}: Arkansas geo tag`);
   assert(html.includes('<meta name="geo.region" content="US">'), `${path}: geo.region should be US`);
-  assert(!/\/map\/arkansas|arkansas-curve-map/.test(html), `${path}: links to a removed Arkansas page`);
+  assert(!/\/map\/arkansas|arkansas-curve-map|\/states\b/.test(html), `${path}: links to a removed page`);
   const navHtml = html.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/g)?.filter((nav) => !/Breadcrumb/.test(nav)).join('') || '';
   assert.doesNotMatch(navHtml, /arkansas/i, `${path}: Arkansas in site navigation`);
-  if (!path.startsWith('/states')) {
-    const body = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '').replace(/<a href="\/states\/arkansas" class="us-state"[\s\S]*?<\/a>/, '').replaceAll('Arkansas County', 'county');
-    const dataSource = path === '/how-it-works' ? body.replace(/Arkansas GIS Office <a[^>]*>road lines<\/a> for Arkansas/, '') : body;
-    assert(!/arkansas/i.test(dataSource), `${path}: Arkansas outside the state pages and the data-source line`);
-  }
+  let body = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '').replaceAll('Arkansas GIS Office', 'the state GIS office').replace(/href="[^"]*"/g, '');
+  if (path === '/how-it-works') body = body.replace('road lines</a> for Arkansas.', 'road lines</a>.').replace(/<details><summary>Where did RydAR start\?[\s\S]*?<\/details>/, '');
+  assert(!/arkansas/i.test(body), `${path}: Arkansas outside the origin-story line and the data credit`);
 }
 const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
 assert(!sitemapUrls.some((loc) => /\/map\/|arkansas-curve-map/.test(loc)), 'sitemap lists a removed page');
-assert(!/arkansas/i.test(llms.replace(/\[Arkansas\]\([^)]*\): [^\n]*/, '')), 'llms.txt mentions Arkansas outside its state list entry');
-console.log(`SEO checks passed: ${entries.length} crawlable pages (${states.length} state pages, ${generated.length} county pages), unique metadata, Open Graph and Twitter cards, social images, JSON-LD, FAQs, canonicals, icons, manifest, links, anchors, assets, routes and redirects, sitemap, robots.txt, llms.txt, and every curve count against stats.json (${total} curves).`);
+assert(!/arkansas/i.test(llms), 'llms.txt mentions Arkansas');
+console.log(`SEO checks passed: ${entries.length} crawlable pages, unique metadata, Open Graph and Twitter cards, social images, JSON-LD, FAQs, canonical URLs, sitemap, redirects (old state and county addresses included), counts that match stats.json, and a map layer that adds up.`);

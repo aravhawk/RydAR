@@ -21,7 +21,7 @@ const out = flag('out') || `audit-${label}`;
 const assert = args.includes('--assert');
 const root = flag('root') ? `${resolve(flag('root'))}/` : fileURLToPath(new URL('../public/', import.meta.url));
 const chrome = process.env.CHROME_PATH || '/usr/local/bin/chromium';
-const pages = (flag('pages') || '/,/states,/states/arkansas,/states/arkansas/benton-county,/states/texas,/how-it-works,/curve-speed-calculator,/iphone-app,/data-and-privacy').split(',');
+const pages = (flag('pages') || '/,/how-it-works,/curve-speed-calculator,/iphone-app,/data-and-privacy').split(',');
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.geojson': 'application/geo+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };

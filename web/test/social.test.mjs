@@ -3,12 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { pages } from '../content/pages.mjs';
-import { countyPages } from '../content/counties.mjs';
-import { statePages, statesIndexPage } from '../content/states.mjs';
 import { ICONS, renderIcon } from '../scripts/icons.mjs';
 import { HEIGHT, WIDTH, cardAlt, layoutCard, renderCard } from '../scripts/og-card.mjs';
 
-const cards = [...pages, statesIndexPage(), ...statePages(), ...countyPages()].filter((page) => page.card);
+const cards = pages.filter((page) => page.card);
 const size = (png) => [png.readUInt32BE(16), png.readUInt32BE(20)];
 
 test('the generator reproduces the layout measured from the existing og-image.png', () => {
@@ -18,7 +16,7 @@ test('the generator reproduces the layout measured from the existing og-image.pn
 });
 
 test('every page has a card, and every card fits above and below the road and the margins', () => {
-  assert.equal(cards.length, pages.filter((page) => page.card).length + 1 + statePages().filter((page) => page.card).length + countyPages().length);
+  assert.equal(cards.length, pages.length);
   for (const page of cards) {
     const { top, head, sub } = layoutCard(page.card);
     assert(head.lines.length <= 3 && head.size >= 72, `${page.path}: ${head.lines.length} lines at ${head.size}px`);
@@ -30,7 +28,7 @@ test('every page has a card, and every card fits above and below the road and th
 });
 
 test('a card renders as a 1200 by 630 PNG', () => {
-  for (const content of [pages[0].card, { title: 'Independence County.', sub: '2,692 mapped curves' }]) {
+  for (const content of [pages[0].card, { title: 'Curves across the United States.', sub: '6,810,279 mapped curves' }]) {
     const png = renderCard(content);
     assert.equal(png.subarray(1, 4).toString(), 'PNG');
     assert.deepEqual(size(png), [WIDTH, HEIGHT]);
@@ -47,7 +45,7 @@ test('card copy and alt text follow the copy rules', () => {
     assert.doesNotMatch(JSON.stringify(page.card) + alt, /\u2014/, `${page.path}: em dash`);
     assert(alt.startsWith('RydAR: ') && alt.length <= 420, `${page.path}: alt is ${alt.length} characters`);
   }
-  assert.equal(cardAlt({ title: 'Pulaski County.', sub: '7,553 mapped curves' }), 'RydAR: Pulaski County. 7,553 mapped curves. The RydAR logo beside a bending road.');
+  assert.equal(cardAlt({ title: 'Curves across the United States.', sub: '6,810,279 mapped curves' }), 'RydAR: Curves across the United States. 6,810,279 mapped curves. The RydAR logo beside a bending road.');
   assert.equal(cardAlt({ title: 'What your drive shares.', sub: ['Very little.', 'Here is exactly what.'] }), 'RydAR: What your drive shares. Very little. Here is exactly what. The RydAR logo beside a bending road.');
 });
 
