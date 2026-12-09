@@ -25,7 +25,7 @@ xcrun simctl shutdown "$UDID"
 rm -rf build/dd
 ```
 
-Hosted CI runs the same selection in **UI (system)** in [conrad-temp-macos-ui.yml](https://github.com/aravhawk/RydAR/blob/conrad/integration/.github/workflows/conrad-temp-macos-ui.yml). Download `ui-system` for the summary and per-route JSON, and `ui-system-xcresult` for test activities and attachments. The regular hosted workflow also runs unit tests on its OS/device matrix.
+Hosted CI runs the same selection in **UI (system)** in [conrad-temp-macos-ui.yml](https://github.com/aravhawk/RydAR/blob/ee253adf282713cb294a37be9b44b5df0723e503/.github/workflows/conrad-temp-macos-ui.yml). Download `ui-system` for the summary and per-route JSON, and `ui-system-xcresult` for test activities and attachments. The regular hosted workflow also runs unit tests on its OS/device matrix.
 
 The background tests read host-agent fix events **before** activating the app again. A curve event means RydAR asked its speech prompt to speak; it doesn't mean the simulator emitted audible sound. The teen case pulls down SpringBoard's Cover Sheet as a Lock Screen approximation; that doesn't put the simulator through a physical lock or sleep cycle. The ActivityKit unit test queries the simulator app's ActivityKit state, not how the card renders.
 

@@ -1,5 +1,7 @@
 # Release RydAR v2.0.1
 
+Historical handoff: **2.0.1 / 8** was submitted to App Review on December 9, 2026. `main` now contains **2.0.2 / 9** (RydAR#68), which has not been archived or submitted. Do not reuse the build 8 archive pin for build 9. Arav decides whether and when to ship it.
+
 Build **2.0.1 / 8** adds the Help map curves consent step. Nationwide offline warnings and the licensed asset are unchanged from 2.0.0 / 7. This is a handoff, not permission to sign, upload, or merge.
 
 ## 1. Verify the candidate (maintainer)
