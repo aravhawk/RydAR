@@ -22,7 +22,7 @@ final class OldestIOSSmokeUITests: RydARUITestCase {
         let start = app.buttons["startTrip"]
         for _ in 0..<10 {
             if start.exists && start.isEnabled { break }
-            let allow = app.buttons["allowTripLocation"]
+            let allow = app.buttons["tripLocationContinue"]
             if allow.exists && allow.isHittable {
                 allow.tap()
                 _ = allowLocationPrompt(timeout: 8)

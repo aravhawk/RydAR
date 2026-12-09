@@ -25,6 +25,8 @@ final class HelpMapCurvesUITests: RydARUITestCase {
         tap("helpMapCurvesShare")
         require("settings", timeout: 30)
         XCTAssertFalse(el("helpMapCurvesShare").exists)
+        XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists,
+                       "Share is about our anonymous data and must not chain a system permission prompt")
         XCTAssertEqual(sharingState(), "1", "Share must record the consent")
         app.terminate()
         launch(onboarded: false, reset: false)
@@ -38,6 +40,8 @@ final class HelpMapCurvesUITests: RydARUITestCase {
         tap("helpMapCurvesNotNow")
         require("settings", timeout: 30)
         XCTAssertFalse(el("helpMapCurvesShare").exists)
+        XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists,
+                       "Not now continues into the app with nothing blocked and no system prompt")
         XCTAssertEqual(sharingState(), "0", "Not now must leave sharing off")
         app.terminate()
         launch(onboarded: false, reset: false)

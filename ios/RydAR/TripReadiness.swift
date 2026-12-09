@@ -43,8 +43,10 @@ enum TripReadiness: Equatable {
     /// One line under the parked header. Empty when a trip can start.
     var explanation: String {
         switch self {
-        case .needsPermission, .locationOff:
+        case .needsPermission:
             return String(localized: "Trips need your location to find the curves ahead.")
+        case .locationOff:
+            return String(localized: "Location is off for RydAR, and trips need it to find the curves ahead. You can turn it on in Settings whenever you like.")
         case .needsPrecise:
             return String(localized: "Trips need Precise Location to match the curve you're approaching.")
         case .locating:

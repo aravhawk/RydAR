@@ -8,7 +8,7 @@ final class OfflineCoverageUITests: RydARUITestCase {
         let unavailablePack = ["-rydar.multiStateCoverage", "YES", "-rydar.offlineUS", "NO",
                                "-rydar.statePackManifestURL", "https://127.0.0.1:1/manifest.json"]
         launch(extra: unavailablePack)
-        let allow = app.buttons["allowTripLocation"]
+        let allow = app.buttons["tripLocationContinue"]
         if allow.waitForExistence(timeout: 6) {
             allow.tap()
             _ = allowLocationPrompt()

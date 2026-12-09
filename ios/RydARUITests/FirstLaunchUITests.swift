@@ -37,7 +37,7 @@ final class FirstLaunchUITests: RydARUITestCase {
         require("settings", timeout: 30)
         require("startTrip", timeout: 60)
         snap("first-launch-home")
-        XCTAssertFalse(el("allowLocation").exists, "Onboarding is still on screen")
+        XCTAssertFalse(el("locationContinue").exists, "Onboarding is still on screen")
         app.terminate()
         launch(onboarded: false, reset: false)
         let afterRelaunch = HostAgent.call("/preferences/units")
@@ -57,10 +57,54 @@ final class FirstLaunchUITests: RydARUITestCase {
         HostAgent.privacy("revoke")
         launch(onboarded: false)
         XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 45), "The app never drew onboarding")
-        scrollIntoView(app.buttons["Turn on location in Settings"])
-        XCTAssertTrue(app.buttons["Turn on location in Settings"].waitForExistence(timeout: 10), "A denied location grant should offer the Settings link")
+        scrollIntoView(el("locationDeniedNote"))
+        XCTAssertTrue(el("locationDeniedNote").waitForExistence(timeout: 10), "A denied location grant should show the calm note")
+        XCTAssertEqual(el("locationDeniedNote").label, "Location is off for RydAR. You can turn it on in Settings whenever you like.")
+        XCTAssertEqual(el("openLocationSettings").label, "Open Settings", "A denied location grant should offer the Settings link")
         snap("first-launch-location-denied")
-        XCTAssertFalse(el("allowLocation").exists)
+        XCTAssertFalse(el("locationContinue").exists)
+    }
+
+    /// App Review 5.1.1(iv): our button in front of the location request says Continue, the system alert follows
+    /// directly, and a refusal leaves a calm Settings note while onboarding still continues.
+    func testLocationStepSaysContinueThenTheSystemPromptAndARefusalShowsASettingsNote() throws {
+        HostAgent.privacy("reset", service: "all")
+        launch(onboarded: false)
+        XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 45), "The app never drew onboarding")
+
+        let next = el("locationContinue")
+        XCTAssertTrue(revealAboveOnboardingBar(next), "The location step did not clear the floating Continue bar")
+        XCTAssertEqual(next.label, "Continue")
+        let gating = NSPredicate(format: "label CONTAINS[c] 'Allow' OR label CONTAINS[c] 'Enable' OR label CONTAINS[c] 'Turn on' OR label CONTAINS[c] 'Grant'")
+        XCTAssertEqual(app.buttons.matching(gating).count, 0, "An onboarding button still reads like a permission gate")
+        snap("first-launch-location-continue")
+        next.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+
+        XCTAssertTrue(denyLocationPrompt(timeout: 20), "The system location alert did not follow Continue")
+        scrollIntoView(el("locationDeniedNote"))
+        XCTAssertTrue(el("locationDeniedNote").waitForExistence(timeout: 15), "A refused location did not show the calm note")
+        XCTAssertEqual(el("openLocationSettings").label, "Open Settings")
+        XCTAssertFalse(el("locationContinue").exists, "Onboarding asked again after a refusal")
+        snap("first-launch-location-denied-note")
+
+        let tread = el("tread-Not sure")
+        XCTAssertTrue(revealAboveOnboardingBar(tread), "The tire choice did not clear the floating Continue bar")
+        tread.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let finish = reveal("finishOnboarding")
+        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: finish)
+        waitForExpectations(timeout: 10)
+        finish.tap()
+        require("helpMapCurvesShare", timeout: 30)
+        XCTAssertEqual(app.alerts.count, 0)
+        XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists,
+                       "No system prompt follows the data-sharing step")
+        tap("helpMapCurvesNotNow")
+        require("settings", timeout: 30)
+        XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists,
+                       "Not now must lead straight into the app with no system prompt")
+        require("openLocationSettings", timeout: 30)
+        XCTAssertEqual(el("openLocationSettings").label, "Open Settings")
+        snap("first-launch-home-location-denied")
     }
 
     func testRelaunchKeepsOnboardingDone() throws {
