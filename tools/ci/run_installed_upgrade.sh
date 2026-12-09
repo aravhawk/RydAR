@@ -53,7 +53,7 @@ python3 tools/ci/upgrade/snapshot.py validate-seed "$OUT/before.json" "$VERSION"
 
 TEST_RUNNER_RYDAR_INSTALLED_UPGRADE=1 TAG=upgrade RYDAR_DERIVED_DATA="$SCRATCH/dd-v2" \
     bash tools/ci/run_ui_tests.sh "$UDID" upgrade-v2 -parallel-testing-enabled NO \
-    -only-testing:RydARUITests/InstalledUpgradeUITests MARKETING_VERSION=2.0.1 CURRENT_PROJECT_VERSION=8
+    -only-testing:RydARUITests/InstalledUpgradeUITests MARKETING_VERSION=2.0.2 CURRENT_PROJECT_VERSION=9
 grep -Eq 'testOpensV1DataWithoutReonboardingAndStartsATrip.*passed' build/upgrade-v2.log
 xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
 python3 tools/ci/upgrade/snapshot.py capture "$UDID" "$OUT/after.json"

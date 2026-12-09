@@ -347,17 +347,6 @@
         }
       }
     },
-    "All of Arkansas": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todo Arkansas"
-          }
-        }
-      }
-    },
     "Allow location": {
       "extractionState": "manual",
       "localizations": {
@@ -387,51 +376,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "La apariencia, las unidades, el estilo de advertencia y los neumáticos vuelven a sus valores predeterminados. Se conservan tus opciones de compartir y de cámara, y tus viajes."
-          }
-        }
-      }
-    },
-    "Arkansas": {
-      "extractionState": "manual",
-      "shouldTranslate": false,
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arkansas"
-          }
-        }
-      }
-    },
-    "Arkansas: built into RydAR on %@. The source's own date was not recorded.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arkansas: incluido en RydAR el %@. No se registró la fecha de la propia fuente."
-          }
-        }
-      }
-    },
-    "Arkansas: built into this version of RydAR.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arkansas: incluido en esta versión de RydAR."
-          }
-        }
-      }
-    },
-    "Arkansas: road data from %@, built into this version of RydAR.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arkansas: datos de carreteras del %@, incluidos en esta versión de RydAR."
           }
         }
       }
@@ -641,6 +585,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se pudo terminar de restablecer los datos"
+          }
+        }
+      }
+    },
+    "Counties": {
+      "comment": "Map: opens the counties of the chosen state. Spanish machine-drafted in 2.0.2, pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condados"
           }
         }
       }
@@ -975,6 +931,18 @@
         }
       }
     },
+    "FHWA HPMS and US Census TIGER/Line (public domain), OpenStreetMap contributors (ODbL), Arkansas GIS Office": {
+      "comment": "Settings > About > Road data credit. Spanish machine-drafted in 2.0.2, pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FHWA HPMS y US Census TIGER/Line (dominio público), colaboradores de OpenStreetMap (ODbL), Arkansas GIS Office"
+          }
+        }
+      }
+    },
     "Finding your location…": {
       "extractionState": "manual",
       "localizations": {
@@ -1114,17 +1082,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estoy estacionado · terminar viaje"
-          }
-        }
-      }
-    },
-    "Included": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incluido"
           }
         }
       }
@@ -1632,17 +1589,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un solo aviso para curvas seguidas. Todas las curvas siguen cubiertas."
-          }
-        }
-      }
-    },
-    "Outside Arkansas": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fuera de Arkansas"
           }
         }
       }
@@ -2275,17 +2221,6 @@
         }
       }
     },
-    "RydAR covers Arkansas roads. More states are coming soon.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RydAR cubre las carreteras de Arkansas. Pronto habrá más estados."
-          }
-        }
-      }
-    },
     "RydAR does not track where anyone drives, does not show a parent a map, a trip list, or live location, does not send anything to a parent, and does not upload teen trips. The summary below is made on this iPhone and leaves only if the teen taps Share.": {
       "extractionState": "manual",
       "localizations": {
@@ -2326,17 +2261,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "RydAR nunca los envía por sí solo. Envíalos por correo o compártelos solo si quieres."
-          }
-        }
-      }
-    },
-    "RydAR only has curve data for Arkansas right now. No warnings will play here.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Por ahora RydAR solo tiene datos de curvas de Arkansas. Aquí no sonarán advertencias."
           }
         }
       }

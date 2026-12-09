@@ -153,7 +153,7 @@ final class SQLiteCurveStoreTests: XCTestCase {
         XCTAssertGreaterThan(road, 3_000)
         XCTAssertLessThan(road, 6_000)
         let continent = MapFraming.cameraDistance(
-            latitudeDelta: 40, longitudeDelta: 60, latitude: 40,
+            latitudeDelta: 100, longitudeDelta: 200, latitude: 20,
             clamp: MapFraming.minimumDistance...MapFraming.maximumDistance)
         XCTAssertEqual(continent, MapFraming.maximumDistance)
         XCTAssertEqual(MapFraming.roadCameraDistance, 4_200)

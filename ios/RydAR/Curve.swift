@@ -33,7 +33,10 @@ struct CurveCounty: Equatable, Identifiable {
     var minLongitude: Double
     var maxLongitude: Double
     var count: Int
-    var id: String { name }
+    /// The state, when the store can tell. Counties of different states can share a name.
+    var state: String? = nil
+    var id: String { state.map { "\($0)/\(name)" } ?? name }
+    var label: String { state.map { "\(name), \($0)" } ?? name }
 }
 
 protocol CurveStore {
