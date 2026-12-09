@@ -154,12 +154,12 @@ export const pages = [
     blocks: [
       { type: 'tiles', items: [
         ['camera', 'Camera stays on the phone', 'Frames are checked on the phone. Never saved or uploaded.'],
-        ['share', 'Anonymous curve data, your choice', 'Off until you turn it on. After a trip: curve, direction, speed, and hour. Never from Teen driver mode. Change it anytime in Settings.'],
+        ['share', 'Anonymous curve data, your choice', 'Off until you tap Share on the Help map curves step in the app. After a trip: curve, direction, speed, and hour. Never from Teen driver mode. Change it anytime in Settings.'],
         ['pin', 'Map location is optional', 'Your browser may offer to center the map on you. It stays in your browser.'],
       ] },
       { type: 'policy', updated: 'November 29, 2026', sections: [
         ['What the app sends', [
-          'Only if <strong>Share anonymous curve data</strong> is on. It starts off. You choose during setup, and you can change it anytime in Settings. Trips in Teen driver mode are never sent, whatever this switch says.',
+          'Only after you tap <strong>Share</strong> on the <strong>Help map curves</strong> step that follows setup, or turn on <strong>Share anonymous curve data</strong> in Settings. It starts off, and nothing is sent until you agree. You can change it anytime in Settings. Trips in Teen driver mode are never sent, whatever this switch says.',
           'After each trip, for each curve you passed, the app sends:',
           { list: [
             'the curve’s ID in the road data',

@@ -19,7 +19,7 @@ RydAR listens to your location during a trip you start and speaks a suggested sp
 ## Privacy
 
 - No account and no ads. Location is used only while a trip is running, and only When In Use.
-- Sharing anonymous curve data after a trip is off until you turn it on. Trips in Teen driver mode are never shared.
+- Sharing anonymous curve data after a trip starts only after you tap Share on the Help map curves step. Trips in Teen driver mode are never shared.
 - Camera frames never leave the phone.
 - What the server keeps, and the controls around it, are written down in [SECURITY.md](SECURITY.md) and [docs/privacy/teen-and-release.md](docs/privacy/teen-and-release.md).
 

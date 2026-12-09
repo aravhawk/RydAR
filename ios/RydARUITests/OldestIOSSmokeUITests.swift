@@ -18,6 +18,7 @@ final class OldestIOSSmokeUITests: RydARUITestCase {
         tire.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(finish.isEnabled)
         finish.tap()
+        answerHelpMapCurves()
         let start = app.buttons["startTrip"]
         for _ in 0..<10 {
             if start.exists && start.isEnabled { break }

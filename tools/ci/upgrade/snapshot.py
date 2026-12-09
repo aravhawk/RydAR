@@ -71,7 +71,7 @@ def validate_seed(before):
 
 def compare(before, after):
     validate_seed(before)
-    validate(after, "2.0.0", "7")
+    validate(after, "2.0.1", "8")
     require(before["simulator"] == after["simulator"], "The before and after samples came from different simulators")
     require(set(KEYS) <= set(after["rows"]), "The updated app did not open all v2 history tables")
     for table, rows in before["rows"].items():
