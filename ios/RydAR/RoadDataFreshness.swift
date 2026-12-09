@@ -40,17 +40,6 @@ enum RoadDataFreshness {
         return out.string(from: date)
     }
 
-    static func arkansasLine(_ info: BundledRoadDataInfo?, locale: Locale = .current) -> String {
-        guard let region = info?.arkansas else { return String(localized: "Arkansas: built into this version of RydAR.") }
-        if let extract = displayDate(region.extractDate, locale: locale) {
-            return String(localized: "Arkansas: road data from \(extract), built into this version of RydAR.")
-        }
-        if let bundled = displayDate(region.bundledOn, locale: locale) {
-            return String(localized: "Arkansas: built into RydAR on \(bundled). The source's own date was not recorded.")
-        }
-        return String(localized: "Arkansas: built into this version of RydAR.")
-    }
-
     static func packLine(_ entry: StatePackEntry, locale: Locale = .current) -> String {
         if let extract = displayDate(entry.sourceExtractDate, locale: locale) {
             return String(localized: "\(entry.name): road data from \(extract).")
