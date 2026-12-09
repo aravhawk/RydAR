@@ -1,6 +1,12 @@
-# RydAR v2.0.0 release readiness
+# RydAR v2.0.1 release readiness
 
 ## Go/no-go conditions
+
+**Build 8 is pending the hosted candidate gates.** The draft PR from `conrad/release-v2-1` to `main` is the archive-SHA pin and gate ledger. Required: standard simulator and unsigned archive with the verified nationwide asset (260 MB internal IPA-like budget), readiness with iOS 17 results explicitly classified, installed upgrades from 1.0.0 and 2.0.0, and companion web/SEO/privacy checks. Do not sign or upload before those gates are dispositioned.
+
+The product diff leaves curve lookup, data, warning, speech, and trip-engine files unchanged from 2.0.0. National SQLite/RYDU parity and Arkansas replay carry forward from [RydAR#41](https://github.com/aravhawk/RydAR/pull/41); no new warning or accuracy claim is made. Simulator archive and soak evidence do not prove physical-device memory or signed/thinned download size. Data-license checks establish provenance only.
+
+## Historical 2.0.0 evidence
 
 **GO with caveats for nationwide 2.0.0 build 7.** Hosted and replay evidence is for `30806a3937a7147544ee77c1cc221dd596f57a6e`; the docs-only archive head pinned in [RydAR#41](https://github.com/aravhawk/RydAR/pull/41) has the same iOS tree. Build 6 is not for submission.
 

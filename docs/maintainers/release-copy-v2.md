@@ -6,6 +6,11 @@ These fields are for the nationwide build: the licensed US road file (50 states 
 
 TODO before pasting: the bundled-file curve count is stated in `docs/results/national-offline-validation.md` (10,339,070 warnable curves in the licensed app candidate). It is not quoted in the copy below; add it only if the final shipped file's count is confirmed there.
 
+## What’s New — 2.0.1
+
+A new Help map curves step asks adults whether they want to share anonymous curve data. Sharing stays off unless you choose Share or turn it on in Settings.
+Teen trips are never shared. You can turn sharing off anytime in Settings.
+
 ## English (U.S.)
 
 **Subtitle** (30 max)

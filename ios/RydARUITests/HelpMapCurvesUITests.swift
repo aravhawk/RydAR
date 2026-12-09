@@ -46,6 +46,20 @@ final class HelpMapCurvesUITests: RydARUITestCase {
         XCTAssertEqual(sharingState(), "0")
     }
 
+    func testSettingsWithdrawalPersistsAfterSharing() {
+        launchStep()
+        tap("helpMapCurvesShare")
+        XCTAssertEqual(sharingState(), "1")
+        tap("settings")
+        flip("settingsUpload")
+        XCTAssertEqual(reveal("settingsUpload").value as? String, "0")
+        app.terminate()
+        launch(onboarded: false, reset: false)
+        require("settings", timeout: 45)
+        XCTAssertEqual(sharingState(), "0")
+        XCTAssertFalse(el("helpMapCurvesShare").exists, "Withdrawing consent must not reopen the step")
+    }
+
     func testBothButtonsAreRealLabelledControlsAtDefaultAndLargestText() throws {
         for size in ["large", "accessibility-extra-extra-extra-large"] {
             HostAgent.call("/ui", ["content_size": size])

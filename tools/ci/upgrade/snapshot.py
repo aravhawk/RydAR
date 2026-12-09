@@ -60,8 +60,8 @@ def validate(snapshot, version, build):
     require(snapshot["preferences"] == PREFS, f"Unexpected preferences: {snapshot['preferences']}")
 
 
-def validate_seed(before):
-    validate(before, "1.0.0", "5")
+def validate_seed(before, version="1.0.0", build="5"):
+    validate(before, version, build)
     for table in ("trips", "trip_passes", "approach_memory", "curve_memory"):
         require(before["rows"].get(table), f"v1 fixture left {table} missing or empty")
     require(any(row["curve_id"] == "007-2-3" and row["spoke"] == 1
@@ -69,8 +69,8 @@ def validate_seed(before):
             "v1 fixture did not record the warned Old Wire pass")
 
 
-def compare(before, after):
-    validate_seed(before)
+def compare(before, after, version="1.0.0", build="5"):
+    validate_seed(before, version, build)
     validate(after, "2.0.1", "8")
     require(before["simulator"] == after["simulator"], "The before and after samples came from different simulators")
     require(set(KEYS) <= set(after["rows"]), "The updated app did not open all v2 history tables")
@@ -90,8 +90,8 @@ if __name__ == "__main__":
     if command == "capture":
         capture(args[0], Path(args[1]))
     elif command == "validate-seed":
-        validate_seed(json.loads(Path(args[0]).read_text()))
+        validate_seed(json.loads(Path(args[0]).read_text()), *args[1:])
     elif command == "compare":
-        compare(*(json.loads(Path(arg).read_text()) for arg in args))
+        compare(*(json.loads(Path(arg).read_text()) for arg in args[:2]), *args[2:])
     else:
         raise SystemExit(f"Unknown command: {command}")
