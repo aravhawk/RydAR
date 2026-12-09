@@ -2,7 +2,7 @@
 
 ## Build 8 submission taps
 
-1. Verify GO and the exact archive SHA in the draft release PR from `conrad/release-v2-1`. Follow the [runbook](release-runbook-v2.md#3-sign-and-submit-arav-only), fetch and verify the offline asset, and archive **2.0.1 / 8**.
+1. Verify [RydAR#65](https://github.com/aravhawk/RydAR/pull/65) and archive pin `49c76235dfe9e111131f08695f05ba47b9133c1d`. The [readiness ledger](release-readiness-v2.md#gono-go-conditions) records the approved SE iOS 17.0 bootstrap exception (no assertion ran) and the passing Pro Max iOS 17.5 setup. Follow the [runbook](release-runbook-v2.md#3-sign-and-submit-arav-only), fetch and verify the offline asset, and archive **2.0.1 / 8**.
 2. In App Store Connect, create **2.0.1** and select build **8**. Paste the [approved What’s New text](release-copy-v2.md#whats-new--201): “Updated data sharing preference screen: a clearer setup step lets you choose whether to help map curves with anonymous data. Plus fixes and polish.” Add review notes and confirm privacy answers, review contact, and screenshots/localizations before submitting.
 3. Only the release owner signs, uploads, merges to main, and submits. Verify the live Netlify privacy policy before App Review.
 

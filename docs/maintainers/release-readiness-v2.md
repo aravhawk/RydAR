@@ -2,7 +2,14 @@
 
 ## Go/no-go conditions
 
-**Build 8 is pending the hosted candidate gates.** The draft PR from `conrad/release-v2-1` to `main` is the archive-SHA pin and gate ledger. Required: standard simulator and unsigned archive with the verified nationwide asset (260 MB internal IPA-like budget), readiness with iOS 17 results explicitly classified, installed upgrades from 1.0.0 and 2.0.0, and companion web/SEO/privacy checks. Do not sign or upload before those gates are dispositioned.
+**GO for submission with the approved SE iOS 17.0 simulator bootstrap exception.** Archive pin: `49c76235dfe9e111131f08695f05ba47b9133c1d`. Hosted carrier `bc623e9` checked out that pin and has the identical `ios/` tree (`6452189354a17c475d7efdbe27dd3f21a7caa513`). [RydAR#65](https://github.com/aravhawk/RydAR/pull/65) stays draft until submission is confirmed. Submission approval does not authorize merging to main.
+
+| Gate | Run | Result |
+| --- | --- | --- |
+| Standard simulator and unsigned archive/launch/memory | [48231852014](https://github.com/aravhawk/RydAR/actions/runs/48231852014), attempt 2 | Pass. Archive verified the nationwide asset; 248.91 MB IPA-like proxy against 260 MB internal budget. |
+| Readiness | [48231856483](https://github.com/aravhawk/RydAR/actions/runs/48231856483), attempt 3 | Pro Max on iOS 17.5 and all other jobs passed. SE on iOS 17.0 failed before XCTest connected (SIGKILL; no assertion ran). Accepted bootstrap exception; SE iOS 17.0 is not verified for build 8. |
+| Installed upgrades from 1.0.0/5 and 2.0.0/7 | [48231860697](https://github.com/aravhawk/RydAR/actions/runs/48231860697), attempt 2 | Both passed with preferences and history preserved. |
+| Companion iOS, web/SEO/privacy and tools | [48231842199](https://github.com/aravhawk/RydAR/actions/runs/48231842199), attempt 1 | Pass; Mac web tests 97/97, launch guard, doc links and Teen privacy sentence also verified. |
 
 The product diff leaves curve lookup, data, warning, speech, and trip-engine files unchanged from 2.0.0. National SQLite/RYDU parity and Arkansas replay carry forward from [RydAR#41](https://github.com/aravhawk/RydAR/pull/41); no new warning or accuracy claim is made. Simulator archive and soak evidence do not prove physical-device memory or signed/thinned download size. Data-license checks establish provenance only.
 

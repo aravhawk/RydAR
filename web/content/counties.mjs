@@ -18,7 +18,6 @@ export const speedText = (radiusFeet, surface) => speedRange(radiusFeet, surface
 
 export const slug = (county) => `${county.toLowerCase().replaceAll('.', '').replaceAll(' ', '-')}-county`;
 export const countyPath = (county) => `/states/arkansas/${slug(county)}`;
-export const mapLink = (county) => `/map/arkansas?county=${encodeURIComponent(county)}`;
 const fmt = (n) => n.toLocaleString('en-US');
 
 // Driveways and placeholder names say nothing useful about a public road.
@@ -196,7 +195,7 @@ export function countyPages() {
       label: full,
       parents: [['/states', 'States'], ['/states/arkansas', 'Arkansas']],
       intro: `${fmt(county.total)} mapped bends on ${full}, Arkansas roads, each with a suggested speed.${surfaceKnown ? ` ${share}% are on unpaved roads.` : ''}`,
-      action: [`Open ${full} on the map`, mapLink(name)],
+      action: ['See every Arkansas county', '/states/arkansas'],
       blocks,
     };
   });

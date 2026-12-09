@@ -1,11 +1,10 @@
 import { readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { home, pages, mapPages, site } from '../content/pages.mjs';
-import { countyPages, counties, FRICTION } from '../content/counties.mjs';
+import { home, pages, site } from '../content/pages.mjs';
+import { countyPages, FRICTION } from '../content/counties.mjs';
 import { statePages, statesIndexPage } from '../content/states.mjs';
-import { stats, arkansas, national, states, countedStates, coverage, fmt } from '../content/stats.mjs';
-import { appCoverage, dataBase } from '../content/app.mjs';
+import { national, states, countedStates, coverage, fmt } from '../content/stats.mjs';
 import { appStoreCopy } from '../content/app-store.mjs';
 import { renderCard, cardAlt, WIDTH, HEIGHT } from './og-card.mjs';
 import { ICONS, renderIcon } from './icons.mjs';
@@ -61,22 +60,10 @@ function metadata(page) {
       itemListElement: trail.map(([path, name], index) => ({ '@type': 'ListItem', position: index + 1, name, item: url(path) })),
     });
   }
-  if (page.map) {
-    graph.push({
-      '@type': 'WebApplication', ...ref('map'), name: 'RydAR Arkansas Curve Map',
-      url: url(page.path), applicationCategory: 'TravelApplication', operatingSystem: 'Any',
-      browserRequirements: 'Requires JavaScript', isAccessibleForFree: true,
-      description: `Free map of ${fmt(arkansas.curves)} curves on Arkansas roads in all ${arkansas.county_count} counties, with road surfaces and a suggested speed for each.`,
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      image: ogImage, publisher: ref('org'), isPartOf: ref('website'), spatialCoverage: statePlace('Arkansas'),
-    });
-  }
   if (page.path === '/' || page.path === '/iphone-app') {
     graph.push({
       '@type': 'MobileApplication', ...ref('app'), name: site.name, alternateName: 'RydAR: Safe Driving',
-      url: url('/iphone-app'), description: appCoverage.nationwide
-        ? 'An iPhone app that speaks a suggested speed before tight curves on roads across the United States, available as a free download on the App Store.'
-        : 'An iPhone app that speaks a suggested speed before tight curves, with Arkansas curve data built in and other states being added, available as a free download on the App Store.',
+      url: url('/iphone-app'), description: 'An iPhone app that speaks a suggested speed before tight curves on roads across the United States, available as a free download on the App Store.',
       applicationCategory: 'TravelApplication', operatingSystem: 'iOS 17.0 or later', isAccessibleForFree: true,
       contentRating: '4+', datePublished: '2026-11-11', sameAs: site.appStore, countriesSupported: 'US',
       featureList: ['Spoken curve warnings', 'Suggested curve speeds', 'Curve data stored on the phone', 'Teen driver mode', 'Optional camera road-surface check'],
@@ -87,12 +74,11 @@ function metadata(page) {
   if (page.dataset) {
     graph.push({
       '@type': 'Dataset', '@id': url('/states#dataset'), name: 'U.S. road curves by state',
-      description: `Counts of bends tighter than 600 ft in radius on U.S. roads that the RydAR app can warn about, ${fmt(national.curves)} in all across ${coverage}. Arkansas is measured from Arkansas GIS Office road centerlines; other states from OpenStreetMap. Each curve has a radius in feet and a turn angle in degrees.`,
+      description: `Counts of bends tighter than 600 ft in radius on U.S. roads that the RydAR app can warn about, ${fmt(national.curves)} in all across ${coverage}. Most states are measured from OpenStreetMap; Arkansas from Arkansas GIS Office road centerlines. Each curve has a radius in feet and a turn angle in degrees.`,
       url: url('/states'), creator: ref('org'), publisher: ref('org'), isAccessibleForFree: true,
-      isBasedOn: ['https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18', 'https://www.openstreetmap.org/copyright'],
+      isBasedOn: ['https://www.openstreetmap.org/copyright', 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18'],
       spatialCoverage: unitedStates, keywords: ['road curves', 'horizontal curves', 'curve radius', 'road safety', 'United States'],
       variableMeasured: ['radius_ft', 'deflection_deg', 'surface'],
-      distribution: [1, 2, 3, 4].map((n) => ({ '@type': 'DataDownload', name: `Arkansas curves, part ${n}`, encodingFormat: 'application/geo+json', contentUrl: url(`/data/curves-arkansas-${n}.geojson`) })),
     });
   }
   if (page.path === '/curve-speed-calculator') {
@@ -111,7 +97,7 @@ function metadata(page) {
   <meta name="apple-mobile-web-app-title" content="RydAR">
   <meta name="theme-color" content="#062e38">
   <meta name="apple-itunes-app" content="app-id=${site.appStoreId}">
-  <meta name="geo.region" content="US-AR">
+  <meta name="geo.region" content="US">
   <link rel="canonical" href="${url(page.path)}">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta property="og:type" content="website">
@@ -140,7 +126,6 @@ const stateList = [statesIndexPage(), ...statePages()];
 const indexed = [...pages, ...stateList, ...generated];
 
 await mkdir(`${publicDir}states/arkansas`, { recursive: true });
-await mkdir(`${publicDir}map`, { recursive: true });
 await mkdir(`${publicDir}og`, { recursive: true });
 const art = await buildArt([home, ...indexed]);
 for (const page of [home, ...indexed]) {
@@ -167,26 +152,14 @@ await write('404.html', shell({
   action: ['Open the map', '/'], blocks: [],
 }));
 
-// Detailed map pages are hand-written applications; the build only rewrites their metadata block.
-for (const page of mapPages) {
-  const mapFile = `${publicDir}${page.path.slice(1)}.html`;
-  const original = await readFile(mapFile, 'utf8');
-  if (!original.includes('<!-- seo:head:start -->') || !original.includes('<!-- seo:head:end -->')) {
-    throw new Error(`${page.path} is missing its metadata generation markers`);
-  }
-  await writeFile(mapFile, original
-    .replace(/<!-- seo:head:start -->[\s\S]*?<!-- seo:head:end -->/, metadata(page))
-    .replace(/<meta name="rydar-data-base" content="[^"]*">/, `<meta name="rydar-data-base" content="${dataBase}">`));
-}
-
-const clean = [...pages, ...stateList, ...generated, ...mapPages].map(({ path }) => path);
-const legacy = [['/arkansas-curve-map', '/states/arkansas'], ...generated.map(({ path }) => [
+const clean = [...pages, ...stateList, ...generated].map(({ path }) => path);
+const legacy = [['/arkansas-curve-map', '/states/arkansas'], ['/map/arkansas', '/states/arkansas'], ['/map', '/states'], ...generated.map(({ path }) => [
   `/arkansas-curve-map/${path.split('/').pop()}`, path,
 ])];
 const redirects = [
   '/index / 301!',
   '/index.html / 301!',
-  '/ county=:county /map/arkansas?county=:county 301!',
+  '/ county=:county /states/arkansas 301!',
   ...legacy.flatMap(([old, path]) => [`${old} ${path} 301!`, `${old}.html ${path} 301!`]),
   ...clean.flatMap((path) => [`${path}.html ${path} 301!`, `${path} ${path}.html 200`]),
 ];
@@ -215,7 +188,7 @@ const lastmod = (page) => {
 const entry = (page) => { const date = lastmod(page); return `  <url><loc>${url(page.path)}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`; };
 await writeFile(`${publicDir}sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[home, ...indexed, ...mapPages].map(entry).join('\n')}
+${[home, ...indexed].map(entry).join('\n')}
 </urlset>
 `);
 
@@ -224,22 +197,18 @@ await writeFile(new URL('../../docs/app-store-copy.md', import.meta.url), appSto
 // A plain-text summary for AI search and answer engines (llmstxt.org).
 await writeFile(`${publicDir}llms.txt`, `# RydAR
 
-> RydAR (rydar.org) is a free map of ${fmt(national.curves)} curves on roads across the United States, in ${coverage}, and an iPhone app that speaks a suggested speed before tight curves ("Slow to 25 mph for the curve ahead."). The suggested speed comes from V = √(15 · R · (e + f)) and is separate from posted speed limits. ${appCoverage.nationwide ? 'The app works across the United States (50 states and DC) offline, with the curve data built in.' : 'The app warns on Arkansas roads today, and curve data for the other states is being added.'}
+> RydAR (rydar.org) is a free map of ${fmt(national.curves)} curves on roads across the United States, in ${coverage}, and an iPhone app that speaks a suggested speed before tight curves ("Slow to 25 mph for the curve ahead."). The suggested speed comes from V = √(15 · R · (e + f)) and is separate from posted speed limits. The app works across the United States (50 states and DC) offline, with the curve data built in.
 
-- Map: works in any browser, no account. Pick a state for its curve count; the Arkansas map shows every curve with its radius, turn angle, and suggested speed.
+- Map: works in any browser, no account. Pick a state for its curve count and how it was built.
 - iPhone app: free on the App Store (${site.appStore}). The curve data is stored on the phone. Driver mode and Teen driver mode.
 - Source code: ${site.source}
 
 ## Pages
 
-${[home, ...pages, ...stateList.slice(0, 1), ...mapPages].map((page) => `- [${page.title}](${url(page.path)}): ${page.description}`).join('\n')}
+${[home, ...pages, ...stateList.slice(0, 1)].map((page) => `- [${page.title}](${url(page.path)}): ${page.description}`).join('\n')}
 
 ## Curves by state
 
 ${states.map((state) => `- [${state.name}](${url(state.path)}): ${state.curves === null ? 'not built yet' : `${fmt(state.curves)} curves`}`).join('\n')}
-
-## Curvy roads by county in Arkansas
-
-${counties.map((county) => `- [${county.name} County](${url(county.path)}): ${fmt(county.total)} curves`).join('\n')}
 `);
-console.log(`Built ${pages.length + 1} information pages, ${stateList.length} state pages, ${generated.length} county pages, ${cards.length} social cards, ${mapPages.length} map page, sitemap, llms.txt, and routes.`);
+console.log(`Built ${pages.length + 1} information pages, ${stateList.length} state pages, ${generated.length} county pages, ${cards.length} social cards, sitemap, llms.txt, and routes.`);
