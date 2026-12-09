@@ -1,6 +1,6 @@
 // State pages (/states and /states/<state>), built from stats.json. Arkansas county pages live in counties.mjs.
 import { stats, national, states, countedStates, coverage, fmt } from './stats.mjs';
-import { appCoverage, webMaps } from './app.mjs';
+import { appCoverage } from './app.mjs';
 import { counties } from './counties.mjs';
 
 const ARKANSAS_GIS = 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18';
@@ -80,7 +80,7 @@ function statePage(state) {
     heading: `Curvy roads in ${name}`,
     card: { title: `${name}.`, sub: `${fmt(state.curves)} mapped curves` },
     intro: `${fmt(state.curves)} mapped curves on ${name} roads, each with a suggested speed.`,
-    action: webMaps.has(state.code) ? [`Open the ${name} map`, `/map/${state.slug}`] : ['See every state', '/states'],
+    action: ['See every state', '/states'],
     blocks,
   };
 }
@@ -96,18 +96,18 @@ export function statesIndexPage() {
     heading: 'Curves in every state.',
     card: { title: 'Curves in every state.', sub: `${fmt(national.curves)} mapped curves` },
     intro: `${fmt(national.curves)} mapped curves across ${coverage}, each with a suggested speed.`,
-    action: ['Open the Arkansas map', '/map/arkansas'],
+    action: ['Get the iPhone app', '/iphone-app'],
     dataset: true,
     blocks: [
       { type: 'stats', items: [[fmt(national.curves), 'mapped curves'], [String(counted), 'states and DC mapped'], [String(national.states_total), 'states and DC']] },
       { type: 'usmap' },
       { type: 'table', title: 'Curves by state',
-        text: 'Each state is counted from one road source. Counts compare between OpenStreetMap states, and Arkansas, counted from a state road file, finds different bends.',
+        text: 'Each state is counted from one road source. Counts compare best between states counted from the same source, because different sources find different bends.',
         head: ['State', 'Curves', 'Road data'], numeric: [1],
         rows: states.map((state) => [state.curves === null ? state.name : `<a href="${statePath(state)}">${state.name}</a>`, state.curves === null ? 'not built yet' : fmt(state.curves), state.source ? sourceLabel(state) : 'n/a']) },
       { type: 'faq', items: [
         ['What counts as a curve?', 'A bend tighter than 600 ft in radius that RydAR could warn about. Closed loops, corners under 50 ft, and bends on roads with too few mapped points are left out of every count, and ramps and private roads are left out too.'],
-        ['Where does the road data come from?', `Arkansas comes from the Arkansas GIS Office road lines. Other states come from <a href="${OSM}">OpenStreetMap</a>, through Geofabrik state extracts. The two sources find different bends, so compare states within the same source.`],
+        ['Where does the road data come from?', `Most states come from <a href="${OSM}">OpenStreetMap</a>, through Geofabrik state extracts. Arkansas comes from the Arkansas GIS Office road lines. The two sources find different bends, so compare states within the same source.`],
         ['Does a bigger count mean more dangerous roads?', 'No. A count is the number of bends found. It depends on how many roads a state has, how well they are mapped, and how the road data was drawn. RydAR’s suggested speeds are a guide, not a posted limit.'],
         ['Can I trust a count?', 'Every count is generated from the data itself, with the command that reproduces it, and the site build fails if a page quotes a different number. It is still a count of mapped bends, not a survey of the road.'],
       ] },

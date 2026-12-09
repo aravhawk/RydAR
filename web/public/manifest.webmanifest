@@ -2,7 +2,7 @@
   "id": "/",
   "name": "RydAR: Safe Driving",
   "short_name": "RydAR",
-  "description": "Suggested speeds for tight curves on Arkansas roads.",
+  "description": "Suggested speeds for tight curves on U.S. roads.",
   "lang": "en-US",
   "dir": "ltr",
   "start_url": "/",

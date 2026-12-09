@@ -178,11 +178,11 @@ const block = (item) => {
   return `<aside class="callout"><p>${item.text}</p></aside>`;
 };
 
-const nav = (current) => [['/', 'Home'], ['/states', 'States'], ['/map/arkansas', 'Arkansas map'], ...pages.map((page) => [page.path, page.nav || page.label])]
+const nav = (current) => [['/', 'Home'], ['/states', 'States'], ...pages.map((page) => [page.path, page.nav || page.label])]
   .map(([path, label]) => `<a href="${path}"${path === current ? ' aria-current="page"' : ''}>${label}</a>`)
   .join('');
 
-const footerLinks = (current) => [['/', 'Home'], ['/states', 'States'], ['/map/arkansas', 'Arkansas map'], ...pages.map((page) => [page.path, page.label])]
+const footerLinks = (current) => [['/', 'Home'], ['/states', 'States'], ...pages.map((page) => [page.path, page.label])]
   .filter(([path]) => path !== current)
   .map(([path, label]) => `<a href="${path}">${label}</a>`)
   .concat(`<a href="${site.appStore}" rel="noopener">RydAR on the App Store</a>`, `<a href="${site.source}">GitHub</a>`)

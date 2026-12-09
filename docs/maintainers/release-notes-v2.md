@@ -4,6 +4,6 @@
 - Teen Driver mode adds spoken warnings and haptics without a driving display or camera. An optional parent passcode keeps the app in Teen Driver mode.
 - The update adds Spanish support, clearer privacy controls and on-device road reports. Sharing starts off and never applies to teen trips.
 - Settings > About > Credits now lists the road data sources: OpenStreetMap contributors (ODbL), US Census TIGER/Line and FHWA HPMS (public domain).
-- The redesigned [RydAR website](https://rydar.org/) adds a state-by-state curve directory and a detailed Arkansas map. Website counts and in-app warning coverage are measured differently.
+- The redesigned [RydAR website](https://rydar.org/) adds a state-by-state curve directory. Website counts and in-app warning coverage are measured differently.
 
 Set up while parked. RydAR's advisories are not speed limits, and its road data does not show construction, closures, or detours.

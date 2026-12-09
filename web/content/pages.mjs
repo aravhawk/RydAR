@@ -1,6 +1,5 @@
-import { national, arkansas, countedStates, fmt } from './stats.mjs';
+import { national, countedStates, fmt } from './stats.mjs';
 import { speedText } from './counties.mjs';
-import { appCoverage } from './app.mjs';
 
 export const site = {
   origin: 'https://rydar.org',
@@ -33,30 +32,16 @@ export const home = {
     { type: 'usmap' },
     { type: 'steps', items: [
       ['Pick a state', 'Every state and DC has its own page with a count and how it was built.'],
-      ['Open a map', 'Arkansas has a detailed curve map. Tap a bend for its radius, turn angle, and suggested speed.'],
+      ['Compare the counts', 'Each state page shows how many curves were found and which road data they came from.'],
       ['Take it on the road', 'The iPhone app speaks the suggested speed about 12 seconds before a tight curve.'],
     ] },
     { type: 'faq', items: [
-      ['Where does RydAR work?', appCoverage.nationwide
-        ? 'The iPhone app warns across the United States: all 50 states and DC, with the curve data built into the app. There is nothing to download, no account, and warnings need no cell signal. They play where RydAR has curve data for the road.'
-        : 'The iPhone app warns on Arkansas roads today, with its curve data built in. Curve data for the other states is built and is being added to the app.'],
+      ['Where does RydAR work?', 'The iPhone app warns across the United States: all 50 states and DC, with the curve data built into the app. There is nothing to download, no account, and warnings need no cell signal. They play where RydAR has curve data for the road.'],
       ['Is a suggested speed a speed limit?', 'No. It is a computed range for the bend, separate from any posted sign. <a href="/how-it-works">How it works</a>.'],
       ['Is the map free?', 'Yes. It works in any browser, with no account.'],
     ] },
   ],
 };
-
-// Hand-written map applications. The build rewrites only the metadata block at the top of each file.
-export const mapPages = [
-  {
-    path: '/map/arkansas', map: true,
-    title: 'Arkansas Curve Map: Every Curve by County | RydAR',
-    description: `A free interactive map of ${fmt(arkansas.curves)} curves on Arkansas roads in all ${arkansas.county_count} counties, with a suggested speed for each. Search a road or pick a county.`,
-    heading: 'Arkansas curve map',
-    label: 'Arkansas curve map',
-    parents: [['/states', 'States'], ['/states/arkansas', 'Arkansas']],
-  },
-];
 
 export const pages = [
   {
@@ -68,21 +53,19 @@ export const pages = [
     nav: 'iPhone app',
     art: 'warning',
     card: { title: 'A heads-up for the next bend.', sub: 'Spoken curve warnings for iPhone' },
-    intro: appCoverage.nationwide
-      ? 'RydAR speaks a suggested speed before tight curves, on roads across the United States.'
-      : 'RydAR speaks a suggested speed before tight curves. It works on Arkansas roads today. Other states are not in the app yet.',
+    intro: 'RydAR speaks a suggested speed before tight curves, on roads across the United States.',
     action: ['Download on the App Store', site.appStore],
     blocks: [
       { type: 'tiles', items: [
         ['speaker', 'Spoken warnings', '“Slow to 25 mph for the curve ahead.”'],
-        ['database', 'Curves on the phone', appCoverage.nationwide ? 'The curve data for the whole US lives inside the app. Nothing to download.' : 'The Arkansas curve database lives inside the app. Other states install as state packs.'],
+        ['database', 'Curves on the phone', 'The curve data for the whole US lives inside the app. Nothing to download.'],
         ['wheel', 'Driver mode', 'Curve info on screen, plus an optional camera road check.'],
         ['person', 'Teen driver mode', 'Spoken warnings and two buzzes. No screen, no camera.'],
       ] },
       { type: 'faq', items: [
         ['Is RydAR free?', 'Yes. RydAR is a free download on the App Store, with no account and no ads.'],
         ['Does it need a cell signal?', 'No. The curve data lives on the phone, so warnings don’t wait on the network.'],
-        ['Where does it warn?', appCoverage.nationwide ? 'Across the United States, all 50 states and DC, offline, with no account. Warnings play where RydAR has curve data for the road; where it has none, the app says so instead of guessing. The curve data comes from public sources, and suggested speeds are estimates.' : 'On Arkansas roads today, with the data built in. Curve data for the other states is built and is being added; a trip outside Arkansas keeps running and says it has no curve data there.'],
+        ['Where does it warn?', 'Across the United States, all 50 states and DC, offline, with no account. Warnings play where RydAR has curve data for the road; where it has none, the app says so instead of guessing. The curve data comes from public sources, and suggested speeds are estimates.'],
         ['Is the suggested speed a speed limit?', 'No. It is a computed range for the bend, separate from any posted sign. <a href="/how-it-works">How it works</a>.'],
         ['Is it good for teen drivers?', 'Teen driver mode speaks the same curve warnings and buzzes twice before each one, with no screen to look at and no camera. Teen trips are never shared, and a parent can set a passcode on the phone that keeps it in Teen driver mode. RydAR does not track or report where a teen drives.'],
         ['What about construction, closures, or a wrong curve?', 'RydAR’s roads are a saved snapshot. It does not know about construction, closures, detours, or new or re-aligned roads, so a curve can differ from what the app says. Drive for what you see. If a warning is wrong or a curve is missing, use Report a wrong or missing curve in Settings. The report stays on your phone until you choose to email or share it.'],
@@ -103,7 +86,7 @@ export const pages = [
     action: ['Open the map', '/'],
     blocks: [
       { type: 'steps', items: [
-        ['Road data', `Bends are measured from public road lines: the Arkansas GIS Office <a href="https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18">road lines</a> for Arkansas and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> for other states. The iPhone app bundles curve data for the whole US from public sources, including OpenStreetMap, US Census TIGER/Line, and FHWA HPMS.`],
+        ['Road data', `Bends are measured from public road lines: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> for most states and the Arkansas GIS Office <a href="https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18">road lines</a> for Arkansas. The iPhone app bundles curve data for the whole US from public sources, including OpenStreetMap, US Census TIGER/Line, and FHWA HPMS.`],
         ['Suggested speed', 'Radius, banking, and friction give a range.'],
         ['Timing', 'The app speaks up about 12 seconds ahead. It stays quiet if the bend is behind you or too close.'],
       ] },
@@ -136,7 +119,7 @@ export const pages = [
         rows: [50, 75, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000].map((r) => [`${fmt(r)} ft`, speedText(r, 'paved'), speedText(r, 'unpaved')]) },
       { type: 'faq', items: [
         ['How is a safe curve speed calculated?', 'V = √(15 · R · (e + f)), with V in mph, R the radius in feet, e the banking, and f the side friction. Engineers use the same relation to design curves.'],
-        ['How do I find a curve’s radius?', 'Tap any curve on the <a href="/map/arkansas">Arkansas map</a> to see its radius. In the field, measure a chord C and the middle ordinate M; then R = C² ÷ 8M + M ÷ 2.'],
+        ['How do I find a curve’s radius?', 'Each curve in the RydAR data has a radius. In the field, measure a chord C and the middle ordinate M; then R = C² ÷ 8M + M ÷ 2.'],
         ['Why is unpaved slower?', 'Gravel and dirt grip less, so the formula uses 0.10 friction instead of 0.15.'],
         ['Is this the advisory speed on the yellow sign?', 'Not necessarily. Posted advisory speeds are set by the road agency. Use this as a guide, and drive slower in rain, on gravel, or with worn tires.'],
       ] },
@@ -195,7 +178,7 @@ export const pages = [
         ]],
         ['What stays on your iPhone', [
           'Your trips, the curves you passed, where you tend to brake (used to time later warnings), your tire answer, and your settings stay on the phone. They are not uploaded.',
-          'The camera check reads frames in memory and never saves them. Motion data is used during a trip only to notice braking. Location is used for the trip, for the map, and to check that you’re in Arkansas.',
+          'The camera check reads frames in memory and never saves them. Motion data is used during a trip only to notice braking. Location is used for the trip and for the map.',
           'If you tap Report a wrong or missing curve, the report (a curve ID, a kind of problem, a note you write, and the day) is saved on the phone only. The app never sends it. You can email or share the list yourself from Settings, or delete it.',
           'If a trip’s batch can’t be sent right away, it waits on the phone and is tried again later. It is deleted once sent, after five tries, or after 14 days, whichever comes first. It is never included in backups.',
         ]],

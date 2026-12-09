@@ -87,7 +87,7 @@ Budget **15–25 minutes hands-on** for these taps, plus unmeasured archive, pro
 
    Local checks do not imply a hosted green check. Don't deploy manually.
 2. **Arav only:** With the exact build selected in App Store Connect, open PR #41, check its base is **main** and its head is the archived SHA, then choose **Ready for review → Merge → Confirm merge** once gates pass. Estimate **2 minutes** hands-on. Merging to main triggers Netlify production. The release adds the redesigned homepage, state and D.C. directory, Arkansas county pages and map, and updated app/privacy copy. The site directory and the bundled app coverage are nationwide. Review the delta with `git diff --name-status origin/main...origin/conrad/release-v2 -- web/public netlify.toml`.
-3. **Maintainer:** Verify Netlify deployed the merged SHA, then run `tools/ci/check_release_site.sh` against production before App Review. The smoke checks the Teen privacy sentence, app/state/map pages, and permanent redirects from the legacy Arkansas URLs. Run it against a Netlify preview first if one exists.
+3. **Maintainer:** Verify Netlify deployed the merged SHA, then run `tools/ci/check_release_site.sh` against production before App Review. The smoke checks the Teen privacy sentence, app and state pages, that the main navigation and head single out no state, and permanent redirects from the removed Arkansas-only URLs. Run it against a Netlify preview first if one exists.
 4. **Maintainer:** After merge and successful post-deploy smoke, tag the merged **main** commit (not the old integration or draft HEAD). If an existing tag points elsewhere, stop; don't move it. Publishing a GitHub source release is separate from App Store distribution.
 
    ```sh
