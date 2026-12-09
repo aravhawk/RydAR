@@ -1,6 +1,6 @@
-# App Store Connect copy: RydAR 2.0.0 (build 7)
+# App Store Connect copy: RydAR 2.0.1 (build 8)
 
-Use only with the nationwide build 7 archive pinned in [RydAR#41](https://github.com/aravhawk/RydAR/pull/41). Regenerate all eight store screenshots on that build; the hosted screens tour can seed them. Have a native Spanish reviewer approve the Spanish strings and screenshots before submission.
+Use the 2.0.1 What’s New text below with the build 8 archive pinned in [RydAR#65](https://github.com/aravhawk/RydAR/pull/65). The rest of the nationwide listing remains in place. Have a native Spanish reviewer approve Spanish strings and screenshots before changing them.
 
 These fields are for the nationwide build: the licensed US road file (50 states and DC, offline; Arkansas through its original bundled store) with the offline US setting on by default. No account is required. The privacy label answers are unchanged. If coverage or report delivery changes, update the copy and review notes before pasting.
 
@@ -8,8 +8,7 @@ TODO before pasting: the bundled-file curve count is stated in `docs/results/nat
 
 ## What’s New — 2.0.1
 
-A new Help map curves step asks adults whether they want to share anonymous curve data. Sharing stays off unless you choose Share or turn it on in Settings.
-Teen trips are never shared. You can turn sharing off anytime in Settings.
+Updated data sharing preference screen: a clearer setup step lets you choose whether to help map curves with anonymous data. Plus fixes and polish.
 
 ## English (U.S.)
 
@@ -17,7 +16,7 @@ Teen trips are never shared. You can turn sharing off anytime in Settings.
 
 Curve warnings for U.S. roads
 
-**What's New**
+**What's New (historical 2.0.0; do not paste for 2.0.1)**
 
 RydAR now works across the United States, all 50 states and DC, offline. The curve data is built into the app: nothing to download, no account, and no network needed for warnings. Teen Driver mode adds spoken warnings and haptics with an optional parent passcode, plus Spanish support. You can save reports about wrong or missing curves. Sharing is off until you choose to turn it on, and teen trips are never shared.
 
@@ -47,7 +46,7 @@ Curve data comes from public sources: OpenStreetMap contributors (ODbL), US Cens
 
 Avisos de curvas en EE. UU.
 
-**Novedades**
+**Novedades (histórico: 2.0.0)**
 
 RydAR ahora funciona en todo Estados Unidos, los 50 estados y DC, sin conexión. Los datos de curvas vienen incluidos: no hay nada que descargar, no se necesita cuenta ni red para los avisos. El modo Conductor adolescente añade avisos de voz y vibración con un código parental opcional, y hay compatibilidad con español. Puedes guardar informes de curvas incorrectas o ausentes. El intercambio de datos está desactivado hasta que decidas activarlo y nunca se aplica a viajes de adolescentes.
 
