@@ -4,7 +4,7 @@ import SwiftUI
 /// facts are on rydar.org/data-and-privacy; this screen works offline.
 enum PrivacyCopy {
     static let staysOnThisPhone = "Your trips, the curves you passed and how fast, what RydAR learned about when you tend to brake, road reports you wrote, and the teen lock if you set one. None of it has your name, and none of it leaves this iPhone unless you share it."
-    static let whatSharingSends = "Only if you turn on Share anonymous curve data, and never from a Teen driver trip: after an adult trip, the curve ID, the direction, your speed, the hour of day, and the app version, signed by a key that Apple vouches for. No name, no route, no GPS points, no start or end time."
+    static let whatSharingSends = "Only after you tap Share on the Help map curves step or turn on Share anonymous curve data in Settings, and never from a Teen driver trip: after an adult trip, the curve ID, the direction, your speed, the hour of day, and the app version, signed by a key that Apple vouches for. No name, no route, no GPS points, no start or end time."
     static let teenTrips = "Trips in Teen driver mode are never shared, whatever the switch says. Their data stays on this iPhone."
     static let resetRemoves = "Reset all data deletes your trips and passes, what RydAR learned about your braking, passes waiting to be shared, the key that signs shared passes, your road reports, the teen lock, and your tire, sharing, and camera choices. RydAR then starts over. Road data stays, because it is not about you."
     static let alreadyShared = "Passes you already shared carry no name or device ID. They are counters on the server, so RydAR cannot find the ones that came from you and cannot delete them one by one. Turning sharing off stops all further collection."
@@ -21,7 +21,7 @@ struct PrivacyScreen: View {
                     .font(.headline)
                     .accessibilityIdentifier("privacySharingState")
             } footer: {
-                Text("You can change this in Settings at any time. It starts off.")
+                Text("You can change this in Settings at any time. It stays off until you tap Share.")
             }
             Section("What stays on this iPhone") {
                 Text(localizedText(PrivacyCopy.staysOnThisPhone))

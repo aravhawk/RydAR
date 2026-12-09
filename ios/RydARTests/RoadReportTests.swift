@@ -92,15 +92,6 @@ final class RoadReportTests: XCTestCase {
         XCTAssertNil(RoadDataFreshness.displayDate("2026-13-45", locale: us))
     }
 
-    func testArkansasLineAdmitsWhenTheSourceDateWasNotRecorded() {
-        let us = Locale(identifier: "en_US")
-        let unknown = BundledRoadDataInfo(arkansas: .init(source: "x", bundledOn: "2026-11-28", extractDate: nil))
-        XCTAssertEqual(RoadDataFreshness.arkansasLine(unknown, locale: us), "Arkansas: built into RydAR on Nov 28, 2026. The source's own date was not recorded.")
-        let known = BundledRoadDataInfo(arkansas: .init(source: "x", bundledOn: "2026-11-28", extractDate: "2026-10-01"))
-        XCTAssertEqual(RoadDataFreshness.arkansasLine(known, locale: us), "Arkansas: road data from Oct 1, 2026, built into this version of RydAR.")
-        XCTAssertEqual(RoadDataFreshness.arkansasLine(nil, locale: us), "Arkansas: built into this version of RydAR.")
-    }
-
     func testTheBundledInfoFileDecodesAndPackDatesComeFromTheManifest() throws {
         let info = try XCTUnwrap(RoadDataFreshness.bundled(), "RoadDataInfo.json ships in the app")
         XCTAssertEqual(info.arkansas.bundledOn.count, 10)

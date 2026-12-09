@@ -10,7 +10,7 @@ Use GitHub private vulnerability reporting: the **Security** tab of github.com/a
 
 | Asset | Why it matters |
 |---|---|
-| A driver's location and behaviour (curve driven, direction, speed, hour, day) | Sensitive. The app collects it only after an explicit opt-in (off by default) and never from teen-mode trips, and tries to make it unlinkable to the person. |
+| A driver's location and behaviour (curve driven, direction, speed, hour, day) | Sensitive. The app collects it only after the person taps Share on the Help map curves step or turns sharing on in Settings (never on by default) and never from teen-mode trips, and tries to make it unlinkable to the person. |
 | Integrity of the per-curve statistics | The public export and any later speed statistics are only useful if a stranger cannot skew them. |
 | Availability of `/api/*` | The app never waits on it, but a database bill or outage is a real cost. |
 | `PASS_CHALLENGE_SECRET`, `DATABASE_URL` | Anyone holding the first can mint challenges and recompute rate-limit bucket names. Anyone holding the second can read or write everything. |

@@ -1,7 +1,11 @@
 # Branches and CI
 
-`conrad/integration` is the review branch. Keep `main` unchanged during review. Make changes on a topic branch, open a pull request against integration, and use the check results for that exact commit.
+`main` is the canonical branch. Open a pull request from a topic branch and use the checks for its exact head. The [CI workflow](../../.github/workflows/ci.yml) runs web, Python, ML, privacy and doc checks on Ubuntu. Only PRs to `main` that touch iOS build inputs use one macOS job on one simulator for the complete iOS unit suite. Pushes to `main` use no macOS runner.
 
-Temporary workflows stay on integration during review. At the main-merge step remove every `conrad-temp-*.yml` and `conrad-temp-*.yaml`, including [conrad-temp-macos.yml](https://github.com/aravhawk/RydAR/blob/conrad/integration/.github/workflows/conrad-temp-macos.yml) and [conrad-temp-macos-ui.yml](https://github.com/aravhawk/RydAR/blob/conrad/integration/.github/workflows/conrad-temp-macos-ui.yml). The first runs unsigned iOS tests, the study round trip, Python and docs checks, the web build and tests, and the web audit. The second runs the simulator matrix, UI scenarios, unsigned archive, and Core ML checks. It does not replace the [on-device checklist](mac-checklist.md).
+Run heavy checks from the shell on Arav’s Mac first. Use hosted macOS only on request, never automatically for the full simulator matrix, readiness, upgrades, archives or soak. For equivalent selectors and artifacts, use the archived [build 8 hosted definitions](https://github.com/aravhawk/RydAR/tree/bc623e909595282ab4df42a1a880c8decb7ff676/.github/workflows) as a reference, not as the current checkout pin.
 
-The tag `backup/cleared-model` preserves the tested cleared-only dash model snapshot as a fallback; integration defaults to the RSCD-trained RepViT. [tools/make_cleared_branch.sh](../../tools/make_cleared_branch.sh) regenerates the variant from integration. Check publisher terms independently before distributing models or road data.
+- UI, readiness and older-runtime checks: use the [system simulator commands](ios-system-simulator.md#reproduce) and `tools/ci/run_ui_tests.sh` against the exact candidate.
+- Installed upgrades: on separate fresh simulators, run `bash tools/ci/run_installed_upgrade.sh "$UDID" v1` or `v2`. For unsigned archive and device review, follow the [release runbook](release-runbook-v2.md) and [on-device checklist](mac-checklist.md).
+- Soak: follow the [release soak guide](release-soak-v2.md). On Linux, run `bash tools/ci/drive_corpus.sh build/drive-corpus` for Arkansas warning and fault checks. Use the [drive corpus](drive-corpus.md) and [replay tool](../../tools/replay/README.md) for national parity and fault reproduction.
+
+The tag `backup/cleared-model` preserves the tested cleared-only dash model snapshot. Check publisher terms independently before distributing models or road data.

@@ -33,31 +33,24 @@ enum AppCoverage {
     }
 }
 
-/// Words for the "outside coverage" path, one place so the flag switches all of them together.
+/// Words for the "outside coverage" path. They name no state, so the flag does not change them.
 enum CoverageCopy {
-    /// US-wide wording applies with state packs on, or with the offline US file on and present.
-    private static func usWide(_ defaults: UserDefaults) -> Bool {
-        MultiStateFlag.isEnabled(defaults) || OfflineUSFlag.isActive(defaults)
-    }
-
     /// Map label for "every county we have".
     static func allRegions(_ defaults: UserDefaults = .standard) -> String {
-        usWide(defaults) ? String(localized: "All coverage") : String(localized: "All of Arkansas")
+        String(localized: "All coverage")
     }
 
-    /// Settings > About > Road data.
+    /// Settings > About > Road data. One credit line, the sources in no particular order of importance.
     static func roadDataSource(_ defaults: UserDefaults = .standard) -> String {
-        usWide(defaults) ? "Arkansas GIS Office, OpenStreetMap, US Census TIGER/Line, FHWA HPMS" : "Arkansas GIS Office"
+        String(localized: "FHWA HPMS and US Census TIGER/Line (public domain), OpenStreetMap contributors (ODbL), Arkansas GIS Office")
     }
 
     static func outsideHeadline(_ defaults: UserDefaults = .standard) -> String {
-        usWide(defaults) ? String(localized: "Outside coverage") : String(localized: "Outside Arkansas")
+        String(localized: "Outside coverage")
     }
 
     static func homeExplanation(_ defaults: UserDefaults = .standard) -> String {
-        usWide(defaults)
-            ? String(localized: "RydAR doesn't have curve data for this area. No warnings will play here.")
-            : String(localized: "RydAR only has curve data for Arkansas right now. No warnings will play here.")
+        String(localized: "RydAR doesn't have curve data for this area. No warnings will play here.")
     }
 }
 

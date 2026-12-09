@@ -347,17 +347,6 @@
         }
       }
     },
-    "All of Arkansas": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todo Arkansas"
-          }
-        }
-      }
-    },
     "Allow location": {
       "extractionState": "manual",
       "localizations": {
@@ -387,51 +376,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "La apariencia, las unidades, el estilo de advertencia y los neumáticos vuelven a sus valores predeterminados. Se conservan tus opciones de compartir y de cámara, y tus viajes."
-          }
-        }
-      }
-    },
-    "Arkansas": {
-      "extractionState": "manual",
-      "shouldTranslate": false,
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arkansas"
-          }
-        }
-      }
-    },
-    "Arkansas: built into RydAR on %@. The source's own date was not recorded.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arkansas: incluido en RydAR el %@. No se registró la fecha de la propia fuente."
-          }
-        }
-      }
-    },
-    "Arkansas: built into this version of RydAR.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arkansas: incluido en esta versión de RydAR."
-          }
-        }
-      }
-    },
-    "Arkansas: road data from %@, built into this version of RydAR.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arkansas: datos de carreteras del %@, incluidos en esta versión de RydAR."
           }
         }
       }
@@ -641,6 +585,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se pudo terminar de restablecer los datos"
+          }
+        }
+      }
+    },
+    "Counties": {
+      "comment": "Map: opens the counties of the chosen state. Spanish machine-drafted in 2.0.2, pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condados"
           }
         }
       }
@@ -876,17 +832,6 @@
         }
       }
     },
-    "Earlier versions of RydAR had sharing anonymous curve data turned on for you. It is now off until you choose. Trips in teen driver mode are never shared. You can change this anytime in Settings.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las versiones anteriores de RydAR tenían activado por ti el compartir datos anónimos de curvas. Ahora está desactivado hasta que elijas. Los viajes en modo conductor adolescente nunca se comparten. Puedes cambiarlo cuando quieras en Ajustes."
-          }
-        }
-      }
-    },
     "Early": {
       "extractionState": "manual",
       "localizations": {
@@ -982,6 +927,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pies y millas"
+          }
+        }
+      }
+    },
+    "FHWA HPMS and US Census TIGER/Line (public domain), OpenStreetMap contributors (ODbL), Arkansas GIS Office": {
+      "comment": "Settings > About > Road data credit. Spanish machine-drafted in 2.0.2, pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FHWA HPMS y US Census TIGER/Line (dominio público), colaboradores de OpenStreetMap (ODbL), Arkansas GIS Office"
           }
         }
       }
@@ -1129,17 +1086,6 @@
         }
       }
     },
-    "Included": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incluido"
-          }
-        }
-      }
-    },
     "It's been about 1,000 miles. How do your tires look?": {
       "extractionState": "manual",
       "localizations": {
@@ -1158,17 +1104,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mantén RydAR abierto mientras conduces. Vibra dos veces y luego habla por encima de Mapas y la música."
-          }
-        }
-      }
-    },
-    "Keep sharing off": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mantener desactivado"
           }
         }
       }
@@ -1625,28 +1560,6 @@
         }
       }
     },
-    "Off unless you turn it on. After a trip, sends the curve, direction, speed, and hour. Never your name or route. Trips in teen driver mode are never shared.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desactivado salvo que lo actives. Después de un viaje, envía la curva, la dirección, la velocidad y la hora. Nunca tu nombre ni tu ruta. Los viajes en modo conductor adolescente nunca se comparten."
-          }
-        }
-      }
-    },
-    "Off unless you turn it on. If you do, a trip sends the curve, direction, speed, and hour after it ends. Never your name or route. Trips in teen driver mode are never shared. Change it anytime in Settings.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desactivado salvo que lo actives. Si lo activas, un viaje envía la curva, la dirección, la velocidad y la hora cuando termina. Nunca tu nombre ni tu ruta. Los viajes en modo conductor adolescente nunca se comparten. Puedes cambiarlo cuando quieras en Ajustes."
-          }
-        }
-      }
-    },
     "On": {
       "extractionState": "manual",
       "localizations": {
@@ -1676,28 +1589,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un solo aviso para curvas seguidas. Todas las curvas siguen cubiertas."
-          }
-        }
-      }
-    },
-    "Only if you turn on Share anonymous curve data, and never from a Teen driver trip: after an adult trip, the curve ID, the direction, your speed, the hour of day, and the app version, signed by a key that Apple vouches for. No name, no route, no GPS points, no start or end time.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo si activas Compartir datos anónimos de curvas, y nunca desde un viaje de Conductor adolescente: después de un viaje de adulto, el ID de la curva, la dirección, tu velocidad, la hora del día y la versión de la app, firmados con una clave que Apple respalda. Sin nombre, sin ruta, sin puntos GPS, sin hora de inicio ni de fin."
-          }
-        }
-      }
-    },
-    "Outside Arkansas": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fuera de Arkansas"
           }
         }
       }
@@ -2330,17 +2221,6 @@
         }
       }
     },
-    "RydAR covers Arkansas roads. More states are coming soon.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RydAR cubre las carreteras de Arkansas. Pronto habrá más estados."
-          }
-        }
-      }
-    },
     "RydAR does not track where anyone drives, does not show a parent a map, a trip list, or live location, does not send anything to a parent, and does not upload teen trips. The summary below is made on this iPhone and leaves only if the teen taps Share.": {
       "extractionState": "manual",
       "localizations": {
@@ -2381,17 +2261,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "RydAR nunca los envía por sí solo. Envíalos por correo o compártelos solo si quieres."
-          }
-        }
-      }
-    },
-    "RydAR only has curve data for Arkansas right now. No warnings will play here.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Por ahora RydAR solo tiene datos de curvas de Arkansas. Aquí no sonarán advertencias."
           }
         }
       }
@@ -2561,17 +2430,6 @@
         }
       }
     },
-    "Sharing anonymous curve data": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compartir datos anónimos de curvas"
-          }
-        }
-      }
-    },
     "Sharing anonymous curve data is off.": {
       "extractionState": "manual",
       "localizations": {
@@ -2590,17 +2448,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Compartir datos anónimos de curvas está activado."
-          }
-        }
-      }
-    },
-    "Sharing is your choice": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compartir es tu decisión"
           }
         }
       }
@@ -3339,17 +3186,6 @@
         }
       }
     },
-    "Turn sharing on": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activar compartir"
-          }
-        }
-      }
-    },
     "Two vibrations and a banner, no voice. For a loud cabin or a helmet.": {
       "extractionState": "manual",
       "localizations": {
@@ -3912,17 +3748,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tú"
-          }
-        }
-      }
-    },
-    "You can change this in Settings at any time. It starts off.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Puedes cambiarlo en Ajustes en cualquier momento. Empieza desactivado."
           }
         }
       }
@@ -4862,6 +4687,182 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modelo de cámara"
+          }
+        }
+      }
+    },
+    "Help map curves": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda a mapear curvas"
+          }
+        }
+      }
+    },
+    "After an adult trip, RydAR can send a small anonymous note about the curves you drove. It helps map the curves that surprise drivers.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de un viaje de adulto, RydAR puede enviar una pequeña nota anónima sobre las curvas que recorriste. Ayuda a mapear las curvas que sorprenden a los conductores."
+          }
+        }
+      }
+    },
+    "What is sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué se envía"
+          }
+        }
+      }
+    },
+    "The curve ID, the direction, your speed, the hour of day, and the app version.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ID de la curva, la dirección, tu velocidad, la hora del día y la versión de la app."
+          }
+        }
+      }
+    },
+    "Never sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca se envía"
+          }
+        }
+      }
+    },
+    "Your name, your route, or GPS points. Trips in Teen driver mode are never shared.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ni tu nombre, ni tu ruta, ni puntos GPS. Los viajes en modo Conductor adolescente nunca se comparten."
+          }
+        }
+      }
+    },
+    "Your choice": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu decisión"
+          }
+        }
+      }
+    },
+    "Nothing is shared unless you tap Share. You can turn it off anytime in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se comparte nada a menos que toques Compartir. Puedes desactivarlo cuando quieras en Ajustes."
+          }
+        }
+      }
+    },
+    "Share": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir"
+          }
+        }
+      }
+    },
+    "Not now": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no"
+          }
+        }
+      }
+    },
+    "Turns sharing on. You can turn it off anytime in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa compartir. Puedes desactivarlo cuando quieras en Ajustes."
+          }
+        }
+      }
+    },
+    "Not now, keep sharing off": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no, mantener desactivado"
+          }
+        }
+      }
+    },
+    "Leaves sharing off. You can turn it on later in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja compartir desactivado. Puedes activarlo después en Ajustes."
+          }
+        }
+      }
+    },
+    "Sharing starts only after you tap Share on the Help map curves step or turn this on here. After a trip, sends the curve, direction, speed, and hour. Never your name or route. Trips in teen driver mode are never shared.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir empieza solo después de que toques Compartir en el paso Ayuda a mapear curvas o lo actives aquí. Después de un viaje, envía la curva, la dirección, la velocidad y la hora. Nunca tu nombre ni tu ruta. Los viajes en modo conductor adolescente nunca se comparten."
+          }
+        }
+      }
+    },
+    "You can change this in Settings at any time. It stays off until you tap Share.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes cambiarlo en Ajustes en cualquier momento. Sigue desactivado hasta que toques Compartir."
+          }
+        }
+      }
+    },
+    "Only after you tap Share on the Help map curves step or turn on Share anonymous curve data in Settings, and never from a Teen driver trip: after an adult trip, the curve ID, the direction, your speed, the hour of day, and the app version, signed by a key that Apple vouches for. No name, no route, no GPS points, no start or end time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo después de que toques Compartir en el paso Ayuda a mapear curvas o actives Compartir datos anónimos de curvas en Ajustes, y nunca desde un viaje de Conductor adolescente: después de un viaje de adulto, el ID de la curva, la dirección, tu velocidad, la hora del día y la versión de la app, firmados con una clave que Apple respalda. Sin nombre, sin ruta, sin puntos GPS, sin hora de inicio ni de fin."
           }
         }
       }

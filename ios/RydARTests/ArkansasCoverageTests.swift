@@ -85,14 +85,14 @@ final class ArkansasCoverageTests: XCTestCase {
         XCTAssertTrue(TripReadiness.ready.canStart)
         XCTAssertFalse(TripReadiness.outsideArkansas.canStart)
         XCTAssertEqual(TripReadiness.outsideArkansas.explanation,
-                       "RydAR only has curve data for Arkansas right now. No warnings will play here.")
+                       "RydAR doesn't have curve data for this area. No warnings will play here.")
     }
 
     func testDriveReadoutSaysOutsideArkansasWithoutACurve() {
         let readout = driveReadout(hasCurve: false, roadName: nil, gpsStatus: "GPS ready",
                                    measuredSpeedMPH: 55, placeTitle: nil, placeDetail: nil,
                                    outsideArkansas: true)
-        XCTAssertEqual(readout.headline, "Outside Arkansas")
+        XCTAssertEqual(readout.headline, "Outside coverage")
         XCTAssertEqual(readout.locationPin, "No curve data")
         let inside = driveReadout(hasCurve: false, roadName: nil, gpsStatus: "GPS ready",
                                   measuredSpeedMPH: 55, placeTitle: nil, placeDetail: nil)

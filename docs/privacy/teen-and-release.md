@@ -18,6 +18,14 @@ Verification: the only Swift compile and test run is the temporary macOS CI (`.g
 
 **Limits**: the one-time alert is not covered by a UI test (see below). A parent cannot read from the app whether sharing is on for their teen; that is by design.
 
+## H2 update (2.0.1): the Help map curves step
+
+The onboarding toggle is replaced by one dedicated screen, **Help map curves**, shown once after setup. It says what is sent (curve ID, direction, speed, hour of day, app version), what never is (name, route, GPS points; teen trips are never shared), and has two buttons of equal standing: **Share** (primary) and **Not now** (a labelled, 44 pt, full-contrast button). Nothing is pre-selected, there is no timer, and nothing is shared until the person taps Share. Either tap ends the step; the answer is not asked again. The one-time v1 re-consent prompt now uses the same screen and copy instead of an alert. The step is never shown while the teen lock is on, `UploadConsent.mayUpload` still gates every upload and still returns false for teen trips whatever the answer, and the Settings toggle still withdraws consent at any time. Existing 2.0.0 installs are not asked again.
+
+**Privacy label**: unchanged. Sharing already existed. The data types (Precise Location, Device ID, Other Usage Data), their purposes, "not linked" and "no tracking" are the same, and `PrivacyInfo.xcprivacy` declarations are untouched (only a comment changed).
+
+**Tests**: `UploadConsentTests` (Share records consent, Not now leaves it off, either answer ends the step, same step for the upgrade prompt, teen lock never asks), `HelpMapCurvesUITests`.
+
 ## E4: one launch state (Arkansas only)
 
 **Decision**: the launch is **Arkansas only**. No state-pack host exists, so nationwide would show a download button that cannot work. `MultiStateFlag.defaultEnabled` is `false` (it was `true`, against the README).

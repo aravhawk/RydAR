@@ -9,7 +9,9 @@ import SwiftUI
 /// Launch arguments (all read from UserDefaults, so `-rydar.uiTest YES` works):
 ///   rydar.uiTest               switches the hooks on
 ///   rydar.uiTestReset          clears this app's defaults and installed state packs before anything reads them
-///   rydar.uiTestSeed           "onboarded" marks onboarding and the tire question as answered
+///   rydar.uiTestSeed           "onboarded" marks onboarding and the tire question as answered. "helpMapCurves" does that and
+///                              leaves the Help map curves step to answer, "reconsent" leaves the upgraded-install prompt to
+///                              answer, and "helpMapCurvesTeenLock" is the first one with the teen lock set (passcode 2468)
 ///   rydar.uiTestAgent          http://127.0.0.1:PORT of tools/ci/sim_host_agent.py; each fix and warning is posted there
 ///   rydar.uiTestInterruptOnWarning   posts an audio interruption 0.4 s after the next spoken warning
 enum UITestHook {
@@ -92,9 +94,19 @@ enum UITestSupport {
                 for entry in store.installed() { try? store.remove(entry.code) }
             }
         }
-        if defaults.string(forKey: "rydar.uiTestSeed") == "onboarded" {
+        let seed = defaults.string(forKey: "rydar.uiTestSeed")
+        if let seed, ["onboarded", "helpMapCurves", "reconsent", "helpMapCurvesTeenLock"].contains(seed) {
             defaults.set(true, forKey: "rydar.onboardingComplete")
             TreadStore.save(.unsure)
+        }
+        if seed == "helpMapCurves" || seed == "helpMapCurvesTeenLock" {
+            UploadConsent.beginFirstAsk(defaults)
+        }
+        if seed == "reconsent" {
+            defaults.set(true, forKey: UploadConsent.reconsentPendingKey)
+        }
+        if seed == "helpMapCurvesTeenLock" {
+            try? TeenLock(defaults: defaults).setPasscode("2468")
         }
     }
 

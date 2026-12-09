@@ -90,4 +90,72 @@ final class UploadConsentTests: XCTestCase {
         UploadConsent.migrate(defaults)
         XCTAssertTrue(defaults.bool(forKey: UploadConsent.optInKey))
     }
+
+    func testTappingShareTurnsSharingOnAndEndsTheStep() throws {
+        let defaults = try freshDefaults()
+        UploadConsent.migrate(defaults)
+        UploadConsent.beginFirstAsk(defaults)
+        XCTAssertFalse(defaults.bool(forKey: UploadConsent.optInKey), "finishing setup shares nothing")
+        XCTAssertEqual(UploadConsent.pendingAsk(onboarded: true, firstAskPending: defaults.bool(forKey: UploadConsent.firstAskPendingKey),
+                                                reconsentPending: false, teenLockOn: false), .firstRun)
+        UploadConsent.answer(share: true, defaults)
+        XCTAssertTrue(defaults.bool(forKey: UploadConsent.optInKey), "Share records the consent")
+        XCTAssertFalse(defaults.bool(forKey: UploadConsent.firstAskPendingKey))
+        XCTAssertNil(UploadConsent.pendingAsk(onboarded: true, firstAskPending: defaults.bool(forKey: UploadConsent.firstAskPendingKey),
+                                              reconsentPending: UploadConsent.needsReconsent(defaults), teenLockOn: false))
+        XCTAssertTrue(UploadConsent.mayUpload(mode: .adult, optIn: defaults.bool(forKey: UploadConsent.optInKey)))
+    }
+
+    func testNotNowLeavesSharingOffAndEndsTheStep() throws {
+        let defaults = try freshDefaults()
+        UploadConsent.migrate(defaults)
+        UploadConsent.beginFirstAsk(defaults)
+        UploadConsent.answer(share: false, defaults)
+        XCTAssertFalse(defaults.bool(forKey: UploadConsent.optInKey))
+        XCTAssertFalse(defaults.bool(forKey: UploadConsent.firstAskPendingKey))
+        XCTAssertFalse(UploadConsent.mayUpload(mode: .adult, optIn: defaults.bool(forKey: UploadConsent.optInKey)))
+        XCTAssertFalse(UploadConsent.migrate(defaults), "a later launch does not ask again")
+        XCTAssertNil(UploadConsent.pendingAsk(onboarded: true, firstAskPending: defaults.bool(forKey: UploadConsent.firstAskPendingKey),
+                                              reconsentPending: UploadConsent.needsReconsent(defaults), teenLockOn: false))
+    }
+
+    func testNothingIsAskedBeforeSetupIsDoneAndAnInstallThatAnsweredIsNotAskedAgain() {
+        XCTAssertNil(UploadConsent.pendingAsk(onboarded: false, firstAskPending: true, reconsentPending: false, teenLockOn: false))
+        XCTAssertNil(UploadConsent.pendingAsk(onboarded: false, firstAskPending: false, reconsentPending: true, teenLockOn: false))
+        XCTAssertNil(UploadConsent.pendingAsk(onboarded: true, firstAskPending: false, reconsentPending: false, teenLockOn: false))
+    }
+
+    func testTheUpgradePromptIsTheSameStepAndEitherAnswerEndsIt() throws {
+        let defaults = try freshDefaults()
+        defaults.set(true, forKey: UploadConsent.optInKey)
+        UploadConsent.migrate(defaults)
+        XCTAssertEqual(UploadConsent.pendingAsk(onboarded: true, firstAskPending: false,
+                                                reconsentPending: UploadConsent.needsReconsent(defaults), teenLockOn: false), .reconsent)
+        UploadConsent.answer(share: true, defaults)
+        XCTAssertTrue(defaults.bool(forKey: UploadConsent.optInKey))
+        XCTAssertFalse(UploadConsent.needsReconsent(defaults))
+
+        let declined = try freshDefaults()
+        declined.set(true, forKey: UploadConsent.optInKey)
+        UploadConsent.migrate(declined)
+        UploadConsent.answer(share: false, declined)
+        XCTAssertFalse(declined.bool(forKey: UploadConsent.optInKey))
+        XCTAssertFalse(UploadConsent.needsReconsent(declined))
+    }
+
+    func testTheTeenLockNeverSeesTheStepAndTeenTripsStillNeverUpload() {
+        XCTAssertNil(UploadConsent.pendingAsk(onboarded: true, firstAskPending: true, reconsentPending: false, teenLockOn: true))
+        XCTAssertNil(UploadConsent.pendingAsk(onboarded: true, firstAskPending: false, reconsentPending: true, teenLockOn: true))
+        XCTAssertFalse(UploadConsent.mayUpload(mode: .under18, optIn: true), "no answer can make a teen trip upload")
+        XCTAssertFalse(UploadConsent.mayUpload(mode: .under18, optIn: false))
+    }
+
+    func testNoPathTurnsSharingOnWithoutAnAnswer() throws {
+        let defaults = try freshDefaults()
+        UploadConsent.migrate(defaults)
+        UploadConsent.beginFirstAsk(defaults)
+        XCTAssertFalse(defaults.bool(forKey: UploadConsent.optInKey))
+        XCTAssertFalse(UploadConsent.mayUpload(mode: .adult, optIn: defaults.bool(forKey: UploadConsent.optInKey)))
+        XCTAssertEqual(defaults.object(forKey: UploadConsent.optInKey) as? Bool, nil, "the sharing key is not even written until the person answers")
+    }
 }

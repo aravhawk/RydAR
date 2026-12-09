@@ -43,7 +43,6 @@ struct StatePacksSettingsSection: View {
 
     var body: some View {
         Section {
-            LabeledContent("Arkansas", value: String(localized: "Included"))
             ForEach(controller.installed) { entry in
                 LabeledContent(entry.name, value: StatePackController.sizeText(entry.bytes))
                     .swipeActions {
