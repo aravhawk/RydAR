@@ -36,58 +36,41 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
-    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a>
     <nav aria-label="Main"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
   </header>
   <main id="main">
-    <header class="hero has-plate">
-      <div class="hero-text">
-        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Drew County</span></nav>
-        <h1>Curvy roads in Drew County</h1>
-        <p class="lede">511 mapped bends on Drew County, Arkansas roads, each with a suggested speed. 42% are on unpaved roads.</p>
-        <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <figure class="plate"><svg class="plate-svg" viewBox="0 0 640 420" role="img" aria-labelledby="plate-043-55973-71815-t" focusable="false">
-  <title id="plate-043-55973-71815-t">Tara Grv, Drew County: a unpaved curve with a 51 ft radius and a 107 degree turn, drawn to scale</title>
-  <path class="p-grid" d="M-93.4 0V420M16.6 0V420M126.6 0V420M236.6 0V420M346.6 0V420M456.6 0V420M566.6 0V420M0 463.8H640M0 353.8H640M0 243.8H640M0 133.8H640M0 23.8H640"/>
-  <path class="p-edge gravel" d="M236.6 133.8L243.3 173.9L249.9 206L256.6 246.1L269.9 270.2L303.3 286.2L343.4 286.2L376.7 278.2L403.4 262.1" stroke-width="52.8"/>
-  <path class="p-road gravel" d="M236.6 133.8L243.3 173.9L249.9 206L256.6 246.1L269.9 270.2L303.3 286.2L343.4 286.2L376.7 278.2L403.4 262.1" stroke-width="52.8"/>
-
-  <path class="p-radius" d="M303.3 286.2L346.7 182.7"/>
-  <circle class="p-dot" cx="303.3" cy="286.2" r="3.5"/>
-  <path class="p-hub" d="M340.7 182.7h12M346.7 176.7v12"/>
-  <text class="p-label" x="333" y="226.4">R 51 ft</text>
-  <g class="p-scale" transform="translate(16 404)"><path d="M0 0v-8M0 0H110m0 0v-8"/><text x="0" y="-14">50 ft</text></g>
-  <g class="p-north" transform="translate(612 36)"><path d="M0 14V-10M-5 -3 0 -12 5 -3"/><text x="0" y="30" text-anchor="middle">N</text></g>
-</svg><figcaption><p class="facts">R 51 ft · turn 107° · unpaved · 7–9 mph suggested</p>Sharpest bend on a named road in Drew County. Drawn to scale from the curve’s own road line. The road is shown at a nominal 24 ft wide.</figcaption></figure>
+    <header class="hero">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Drew County</span></nav>
+      <h1>Curvy roads in Drew County</h1>
+      <p class="lede">511 mapped bends on Drew County, Arkansas roads, each with a suggested speed. 42% are on unpaved roads.</p>
+      <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </header>
-    <dl class="readout" data-count="4"><div><dt>mapped curves</dt><dd>511</dd></div><div><dt>on paved roads</dt><dd>298</dd></div><div><dt>on unpaved roads</dt><dd>213</dd></div><div class="text"><dt>of 75 counties</dt><dd>#63</dd></div></dl>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Curviest roads in Drew County</h2><p>Named roads with the most mapped bends. Selma Collins Rd leads with 17.</p></div>
+    <dl class="stats"><div class="card stat"><dt>mapped curves</dt><dd>511</dd></div><div class="card stat"><dt>on paved roads</dt><dd>298</dd></div><div class="card stat"><dt>on unpaved roads</dt><dd>213</dd></div><div class="card stat"><dt>of 75 counties</dt><dd>#63</dd></div></dl>
+    <section class="card data">
+      <h2>Curviest roads in Drew County</h2><p>Named roads with the most mapped bends. Selma Collins Rd leads with 17.</p>
       <div class="scroll" role="region" aria-label="Curviest roads in Drew County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Curves</th><th scope="col" class="num">Tightest</th></tr></thead>
         <tbody><tr><th scope="row">Selma Collins Rd<span class="sub">Paved</span></th><td class="num">17</td><td class="num">74 ft</td></tr><tr><th scope="row">Florence Rd<span class="sub">Paved and unpaved</span></th><td class="num">13</td><td class="num">84 ft</td></tr><tr><th scope="row">Pleasant Springs Rd<span class="sub">Paved and unpaved</span></th><td class="num">13</td><td class="num">142 ft</td></tr><tr><th scope="row">Gees Landing Rd<span class="sub">Unpaved</span></th><td class="num">13</td><td class="num">151 ft</td></tr><tr><th scope="row">N Grace Rd<span class="sub">Unpaved</span></th><td class="num">11</td><td class="num">114 ft</td></tr><tr><th scope="row">N 16th Section Rd<span class="sub">Paved and unpaved</span></th><td class="num">10</td><td class="num">70 ft</td></tr><tr><th scope="row">Silver Mount Church Rd<span class="sub">Unpaved</span></th><td class="num">10</td><td class="num">97 ft</td></tr><tr><th scope="row">Lake Wallace Rd<span class="sub">Paved and unpaved</span></th><td class="num">10</td><td class="num">110 ft</td></tr><tr><th scope="row">E Mount Zion Rd<span class="sub">Paved</span></th><td class="num">10</td><td class="num">116 ft</td></tr><tr><th scope="row">Vincent Ln<span class="sub">Paved</span></th><td class="num">8</td><td class="num">132 ft</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Sharpest bends in Drew County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p></div>
+    <section class="card data">
+      <h2>Sharpest bends in Drew County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p>
       <div class="scroll" role="region" aria-label="Sharpest bends in Drew County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Radius</th><th scope="col" class="num">Suggested speed</th></tr></thead>
         <tbody><tr><th scope="row">Tara Grv<span class="sub">Unpaved · 107° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Daniel Ave<span class="sub">Paved · 96° turn</span></th><td class="num">53 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Southern Oaks St<span class="sub">Paved · 94° turn</span></th><td class="num">54 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Bain Ln<span class="sub">Paved · 98° turn</span></th><td class="num">56 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Ray St<span class="sub">Paved · 93° turn</span></th><td class="num">56 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">W Mississippi Ave<span class="sub">Paved · 130° turn</span></th><td class="num">57 ft</td><td class="num">10–12 mph</td></tr><tr><th scope="row">Fine Arts Center St<span class="sub">Paved · 133° turn</span></th><td class="num">60 ft</td><td class="num">10–12 mph</td></tr><tr><th scope="row">Harvey St<span class="sub">Paved · 90° turn</span></th><td class="num">60 ft</td><td class="num">10–12 mph</td></tr><tr><th scope="row">E Jackson St<span class="sub">Paved · 85° turn</span></th><td class="num">60 ft</td><td class="num">10–12 mph</td></tr><tr><th scope="row">Avery Rd E<span class="sub">Paved · 100° turn</span></th><td class="num">61 ft</td><td class="num">10–12 mph</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet index">
-      <div class="sheet-head"><h2>Nearby counties</h2></div>
-      <ul class="gazetteer"><li><a href="/states/arkansas/ashley-county"><span>Ashley County</span><small>1,420 curves</small></a></li><li><a href="/states/arkansas/bradley-county"><span>Bradley County</span><small>753 curves</small></a></li><li><a href="/states/arkansas/chicot-county"><span>Chicot County</span><small>303 curves</small></a></li><li><a href="/states/arkansas/cleveland-county"><span>Cleveland County</span><small>253 curves</small></a></li><li><a href="/states/arkansas/desha-county"><span>Desha County</span><small>436 curves</small></a></li><li><a href="/states/arkansas/lincoln-county"><span>Lincoln County</span><small>276 curves</small></a></li></ul>
+    <section class="card links">
+      <h2>Nearby counties</h2>
+      <ul class="link-grid"><li><a href="/states/arkansas/ashley-county"><span>Ashley County</span><small>1,420 curves</small></a></li><li><a href="/states/arkansas/bradley-county"><span>Bradley County</span><small>753 curves</small></a></li><li><a href="/states/arkansas/chicot-county"><span>Chicot County</span><small>303 curves</small></a></li><li><a href="/states/arkansas/cleveland-county"><span>Cleveland County</span><small>253 curves</small></a></li><li><a href="/states/arkansas/desha-county"><span>Desha County</span><small>436 curves</small></a></li><li><a href="/states/arkansas/lincoln-county"><span>Lincoln County</span><small>276 curves</small></a></li></ul>
     </section>
-    <aside class="callout"><p>Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p></aside>
+    <p class="note">Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>

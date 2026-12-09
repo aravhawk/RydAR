@@ -36,36 +36,31 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
-    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a>
     <nav aria-label="Main"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
   </header>
   <main id="main">
     <header class="hero">
-      <div class="hero-text">
-        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><span aria-current="page">Washington</span></nav>
-        <h1>Curvy roads in Washington</h1>
-        <p class="lede">231,143 mapped curves on Washington roads, each with a suggested speed.</p>
-        <a class="action" href="/states">See every state<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><span aria-current="page">Washington</span></nav>
+      <h1>Curvy roads in Washington</h1>
+      <p class="lede">231,143 mapped curves on Washington roads, each with a suggested speed.</p>
+      <a class="action" href="/states">See every state<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </header>
-    <dl class="readout" data-count="4"><div><dt>mapped curves</dt><dd>231,143</dd></div><div><dt>counties with curves</dt><dd>39</dd></div><div class="text"><dt>road data</dt><dd>OpenStreetMap</dd></div><div class="text"><dt>data from</dt><dd>November 28, 2026</dd></div></dl>
-    <ol class="route"><li><h2>Road data</h2><p>Bends are measured from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> roads, from the Geofabrik extract of November 28, 2026.</p></li><li><h2>What counts as a curve</h2><p>A bend tighter than 600 ft in radius at its sharpest point. Closed loops, ramps and private roads, corners under 50 ft, and bends on roads with too few mapped points are left out.</p></li><li><h2>Suggested speed</h2><p>Radius, banking, and friction give a range for each curve. See <a href="/how-it-works">how it works</a>.</p></li></ol>
-    <section class="sheet data" id="counties">
-      <div class="sheet-head"><h2>Curves by county in Washington</h2><p>Counties and county equivalents (parishes, boroughs, independent cities), by 2023 Census boundaries. Counties with no curve are not listed.</p></div>
+    <dl class="stats"><div class="card stat"><dt>mapped curves</dt><dd>231,143</dd></div><div class="card stat"><dt>counties with curves</dt><dd>39</dd></div><div class="card stat"><dt>road data</dt><dd>OpenStreetMap</dd></div><div class="card stat"><dt>data from</dt><dd>November 28, 2026</dd></div></dl>
+    <ol class="card steps"><li><div><h2>Road data</h2><p>Bends are measured from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> roads, from the Geofabrik extract of November 28, 2026.</p></div></li><li><div><h2>What counts as a curve</h2><p>A bend tighter than 600 ft in radius at its sharpest point. Closed loops, ramps and private roads, corners under 50 ft, and bends on roads with too few mapped points are left out.</p></div></li><li><div><h2>Suggested speed</h2><p>Radius, banking, and friction give a range for each curve. See <a href="/how-it-works">how it works</a>.</p></div></li></ol>
+    <section class="card data">
+      <h2>Curves by county in Washington</h2><p>Counties and county equivalents (parishes, boroughs, independent cities), by 2023 Census boundaries. Counties with no curve are not listed.</p>
       <div class="scroll" role="region" aria-label="Curves by county in Washington" tabindex="0"><table>
         <thead><tr><th scope="col">County</th><th scope="col" class="num">Curves</th></tr></thead>
         <tbody><tr><th scope="row">Adams</th><td class="num">322</td></tr><tr><th scope="row">Asotin</th><td class="num">1,328</td></tr><tr><th scope="row">Benton</th><td class="num">3,942</td></tr><tr><th scope="row">Chelan</th><td class="num">14,991</td></tr><tr><th scope="row">Clallam</th><td class="num">3,373</td></tr><tr><th scope="row">Clark</th><td class="num">4,451</td></tr><tr><th scope="row">Columbia</th><td class="num">409</td></tr><tr><th scope="row">Cowlitz</th><td class="num">4,616</td></tr><tr><th scope="row">Douglas</th><td class="num">3,172</td></tr><tr><th scope="row">Ferry</th><td class="num">4,771</td></tr><tr><th scope="row">Franklin</th><td class="num">1,521</td></tr><tr><th scope="row">Garfield</th><td class="num">489</td></tr><tr><th scope="row">Grant</th><td class="num">2,260</td></tr><tr><th scope="row">Grays Harbor</th><td class="num">11,503</td></tr><tr><th scope="row">Island</th><td class="num">1,473</td></tr><tr><th scope="row">Jefferson</th><td class="num">6,116</td></tr><tr><th scope="row">King</th><td class="num">18,041</td></tr><tr><th scope="row">Kitsap</th><td class="num">4,440</td></tr><tr><th scope="row">Kittitas</th><td class="num">11,434</td></tr><tr><th scope="row">Klickitat</th><td class="num">4,513</td></tr><tr><th scope="row">Lewis</th><td class="num">19,416</td></tr><tr><th scope="row">Lincoln</th><td class="num">1,395</td></tr><tr><th scope="row">Mason</th><td class="num">9,101</td></tr><tr><th scope="row">Okanogan</th><td class="num">13,049</td></tr><tr><th scope="row">Pacific</th><td class="num">5,054</td></tr><tr><th scope="row">Pend Oreille</th><td class="num">11,527</td></tr><tr><th scope="row">Pierce</th><td class="num">11,517</td></tr><tr><th scope="row">San Juan</th><td class="num">2,903</td></tr><tr><th scope="row">Skagit</th><td class="num">5,808</td></tr><tr><th scope="row">Skamania</th><td class="num">4,652</td></tr><tr><th scope="row">Snohomish</th><td class="num">8,708</td></tr><tr><th scope="row">Spokane</th><td class="num">4,389</td></tr><tr><th scope="row">Stevens</th><td class="num">4,139</td></tr><tr><th scope="row">Thurston</th><td class="num">8,369</td></tr><tr><th scope="row">Wahkiakum</th><td class="num">2,755</td></tr><tr><th scope="row">Walla Walla</th><td class="num">1,560</td></tr><tr><th scope="row">Whatcom</th><td class="num">4,312</td></tr><tr><th scope="row">Whitman</th><td class="num">971</td></tr><tr><th scope="row">Yakima</th><td class="num">8,353</td></tr></tbody>
       </table></div>
     </section>
-    <aside class="callout"><p>The RydAR iPhone app has curve data for Washington built in and works offline. Warnings play where the app has curve data for the road. A count is the number of bends found, not a measure of how dangerous a road is. OpenStreetMap is edited by volunteers, so road coverage varies from place to place. Suggested speeds are a guide, not a posted limit.</p></aside>
+    <p class="note">The RydAR iPhone app has curve data for Washington built in and works offline. Warnings play where the app has curve data for the road. A count is the number of bends found, not a measure of how dangerous a road is. OpenStreetMap is edited by volunteers, so road coverage varies from place to place. Suggested speeds are a guide, not a posted limit.</p>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>

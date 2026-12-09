@@ -36,58 +36,41 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
-    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a>
     <nav aria-label="Main"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
   </header>
   <main id="main">
-    <header class="hero has-plate">
-      <div class="hero-text">
-        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Hot Spring County</span></nav>
-        <h1>Curvy roads in Hot Spring County</h1>
-        <p class="lede">1,885 mapped bends on Hot Spring County, Arkansas roads, each with a suggested speed. 50% are on unpaved roads.</p>
-        <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <figure class="plate"><svg class="plate-svg" viewBox="0 0 640 420" role="img" aria-labelledby="plate-059-78230-103948-t" focusable="false">
-  <title id="plate-059-78230-103948-t">Midway Rd, Hot Spring County: a paved curve with a 52 ft radius and a 112 degree turn, drawn to scale</title>
-  <path class="p-grid" d="M-96.8 0V420M13.2 0V420M123.2 0V420M233.2 0V420M343.2 0V420M453.2 0V420M563.2 0V420M0 436.3H640M0 326.3H640M0 216.3H640M0 106.3H640"/>
-  <path class="p-edge" d="M343.2 326.3L363.1 294.2L382.9 262.1L396.2 230.1L409.4 198L389.5 165.9L369.7 133.8L336.6 117.8L303.4 109.7L270.3 101.7L230.6 93.7" stroke-width="55.8"/>
-  <path class="p-road" d="M343.2 326.3L363.1 294.2L382.9 262.1L396.2 230.1L409.4 198L389.5 165.9L369.7 133.8L336.6 117.8L303.4 109.7L270.3 101.7L230.6 93.7" stroke-width="51.8"/>
-  <path class="p-center" d="M343.2 326.3L363.1 294.2L382.9 262.1L396.2 230.1L409.4 198L389.5 165.9L369.7 133.8L336.6 117.8L303.4 109.7L270.3 101.7L230.6 93.7" stroke-width="2.2" stroke-dasharray="26.4 26.4"/>
-  <path class="p-radius" d="M409.4 198L296.1 213.9"/>
-  <circle class="p-dot" cx="409.4" cy="198" r="3.5"/>
-  <path class="p-hub" d="M290.1 213.9h12M296.1 207.9v12"/>
-  <text class="p-label" x="360.8" y="197.9">R 52 ft</text>
-  <g class="p-scale" transform="translate(16 404)"><path d="M0 0v-8M0 0H110m0 0v-8"/><text x="0" y="-14">50 ft</text></g>
-  <g class="p-north" transform="translate(612 36)"><path d="M0 14V-10M-5 -3 0 -12 5 -3"/><text x="0" y="30" text-anchor="middle">N</text></g>
-</svg><figcaption><p class="facts">R 52 ft · turn 112° · paved · 10–11 mph suggested</p>Sharpest bend on a named road in Hot Spring County. Drawn to scale from the curve’s own road line. The road is shown at a nominal 24 ft wide.</figcaption></figure>
+    <header class="hero">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Hot Spring County</span></nav>
+      <h1>Curvy roads in Hot Spring County</h1>
+      <p class="lede">1,885 mapped bends on Hot Spring County, Arkansas roads, each with a suggested speed. 50% are on unpaved roads.</p>
+      <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </header>
-    <dl class="readout" data-count="4"><div><dt>mapped curves</dt><dd>1,885</dd></div><div><dt>on paved roads</dt><dd>945</dd></div><div><dt>on unpaved roads</dt><dd>940</dd></div><div class="text"><dt>of 75 counties</dt><dd>#31</dd></div></dl>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Curviest roads in Hot Spring County</h2><p>Named roads with the most mapped bends. Gourdneck Valley Rd leads with 30.</p></div>
+    <dl class="stats"><div class="card stat"><dt>mapped curves</dt><dd>1,885</dd></div><div class="card stat"><dt>on paved roads</dt><dd>945</dd></div><div class="card stat"><dt>on unpaved roads</dt><dd>940</dd></div><div class="card stat"><dt>of 75 counties</dt><dd>#31</dd></div></dl>
+    <section class="card data">
+      <h2>Curviest roads in Hot Spring County</h2><p>Named roads with the most mapped bends. Gourdneck Valley Rd leads with 30.</p>
       <div class="scroll" role="region" aria-label="Curviest roads in Hot Spring County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Curves</th><th scope="col" class="num">Tightest</th></tr></thead>
         <tbody><tr><th scope="row">Gourdneck Valley Rd<span class="sub">Paved and unpaved</span></th><td class="num">30</td><td class="num">66 ft</td></tr><tr><th scope="row">Sulphur Springs Rd<span class="sub">Paved and unpaved</span></th><td class="num">24</td><td class="num">60 ft</td></tr><tr><th scope="row">Pump Station Rd<span class="sub">Unpaved</span></th><td class="num">24</td><td class="num">69 ft</td></tr><tr><th scope="row">Possum Trot Rd<span class="sub">Paved and unpaved</span></th><td class="num">20</td><td class="num">74 ft</td></tr><tr><th scope="row">Highway 128<span class="sub">Paved</span></th><td class="num">20</td><td class="num">179 ft</td></tr><tr><th scope="row">Antioch Cemetery Rd<span class="sub">Paved and unpaved</span></th><td class="num">19</td><td class="num">66 ft</td></tr><tr><th scope="row">Parsons Rd<span class="sub">Unpaved</span></th><td class="num">19</td><td class="num">80 ft</td></tr><tr><th scope="row">Darby Ln<span class="sub">Unpaved</span></th><td class="num">18</td><td class="num">83 ft</td></tr><tr><th scope="row">Highway 84<span class="sub">Paved</span></th><td class="num">17</td><td class="num">61 ft</td></tr><tr><th scope="row">Birch Dr<span class="sub">Unpaved</span></th><td class="num">17</td><td class="num">94 ft</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Sharpest bends in Hot Spring County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p></div>
+    <section class="card data">
+      <h2>Sharpest bends in Hot Spring County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p>
       <div class="scroll" role="region" aria-label="Sharpest bends in Hot Spring County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Radius</th><th scope="col" class="num">Suggested speed</th></tr></thead>
         <tbody><tr><th scope="row">Midway Rd<span class="sub">Paved · 112° turn</span></th><td class="num">52 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Wildflower Dr<span class="sub">Unpaved · 122° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Biggers Ln<span class="sub">Unpaved · 106° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Hughes Dr<span class="sub">Unpaved · 99° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Regency Dr<span class="sub">Paved · 92° turn</span></th><td class="num">53 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Ware Rd<span class="sub">Paved · 90° turn</span></th><td class="num">54 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Green Rd<span class="sub">Unpaved · 146° turn</span></th><td class="num">55 ft</td><td class="num">8–9 mph</td></tr><tr><th scope="row">Savannah Ln<span class="sub">Unpaved · 116° turn</span></th><td class="num">55 ft</td><td class="num">8–9 mph</td></tr><tr><th scope="row">Stringtown Rd<span class="sub">Paved · 105° turn</span></th><td class="num">55 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Cuffman Mill Rd<span class="sub">Paved · 91° turn</span></th><td class="num">55 ft</td><td class="num">10–11 mph</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet index">
-      <div class="sheet-head"><h2>Nearby counties</h2></div>
-      <ul class="gazetteer"><li><a href="/states/arkansas/clark-county"><span>Clark County</span><small>1,947 curves</small></a></li><li><a href="/states/arkansas/dallas-county"><span>Dallas County</span><small>179 curves</small></a></li><li><a href="/states/arkansas/garland-county"><span>Garland County</span><small>9,443 curves</small></a></li><li><a href="/states/arkansas/grant-county"><span>Grant County</span><small>703 curves</small></a></li><li><a href="/states/arkansas/montgomery-county"><span>Montgomery County</span><small>4,540 curves</small></a></li><li><a href="/states/arkansas/saline-county"><span>Saline County</span><small>5,203 curves</small></a></li></ul>
+    <section class="card links">
+      <h2>Nearby counties</h2>
+      <ul class="link-grid"><li><a href="/states/arkansas/clark-county"><span>Clark County</span><small>1,947 curves</small></a></li><li><a href="/states/arkansas/dallas-county"><span>Dallas County</span><small>179 curves</small></a></li><li><a href="/states/arkansas/garland-county"><span>Garland County</span><small>9,443 curves</small></a></li><li><a href="/states/arkansas/grant-county"><span>Grant County</span><small>703 curves</small></a></li><li><a href="/states/arkansas/montgomery-county"><span>Montgomery County</span><small>4,540 curves</small></a></li><li><a href="/states/arkansas/saline-county"><span>Saline County</span><small>5,203 curves</small></a></li></ul>
     </section>
-    <aside class="callout"><p>Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p></aside>
+    <p class="note">Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>

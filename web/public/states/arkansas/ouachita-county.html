@@ -36,58 +36,41 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
-    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a>
     <nav aria-label="Main"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
   </header>
   <main id="main">
-    <header class="hero has-plate">
-      <div class="hero-text">
-        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Ouachita County</span></nav>
-        <h1>Curvy roads in Ouachita County</h1>
-        <p class="lede">1,025 mapped bends on Ouachita County, Arkansas roads, each with a suggested speed. 42% are on unpaved roads.</p>
-        <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <figure class="plate"><svg class="plate-svg" viewBox="0 0 640 420" role="img" aria-labelledby="plate-103-122744-178870-t" focusable="false">
-  <title id="plate-103-122744-178870-t">Ouachita 15 Rd, Ouachita County: a paved curve with a 51 ft radius and a 123 degree turn, drawn to scale</title>
-  <path class="p-grid" d="M-70.1 0V420M39.9 0V420M149.9 0V420M259.9 0V420M369.9 0V420M479.9 0V420M589.9 0V420M0 525.7H640M0 415.7H640M0 305.7H640M0 195.7H640M0 85.7H640"/>
-  <path class="p-edge" d="M259.9 85.7L286.6 101.7L320 125.8L346.7 149.8L373.4 173.9L380.1 206L380.1 238.1L366.7 270.2L340 294.2L306.7 318.3L280 334.3" stroke-width="55.8"/>
-  <path class="p-road" d="M259.9 85.7L286.6 101.7L320 125.8L346.7 149.8L373.4 173.9L380.1 206L380.1 238.1L366.7 270.2L340 294.2L306.7 318.3L280 334.3" stroke-width="51.8"/>
-  <path class="p-center" d="M259.9 85.7L286.6 101.7L320 125.8L346.7 149.8L373.4 173.9L380.1 206L380.1 238.1L366.7 270.2L340 294.2L306.7 318.3L280 334.3" stroke-width="2.2" stroke-dasharray="26.4 26.4"/>
-  <path class="p-radius" d="M380.1 206L268.4 217"/>
-  <circle class="p-dot" cx="380.1" cy="206" r="3.5"/>
-  <path class="p-hub" d="M262.4 217h12M268.4 211v12"/>
-  <text class="p-label" x="332.3" y="203.5">R 51 ft</text>
-  <g class="p-scale" transform="translate(16 404)"><path d="M0 0v-8M0 0H110m0 0v-8"/><text x="0" y="-14">50 ft</text></g>
-  <g class="p-north" transform="translate(612 36)"><path d="M0 14V-10M-5 -3 0 -12 5 -3"/><text x="0" y="30" text-anchor="middle">N</text></g>
-</svg><figcaption><p class="facts">R 51 ft · turn 123° · paved · 9–11 mph suggested</p>Sharpest bend on a named road in Ouachita County. Drawn to scale from the curve’s own road line. The road is shown at a nominal 24 ft wide.</figcaption></figure>
+    <header class="hero">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Ouachita County</span></nav>
+      <h1>Curvy roads in Ouachita County</h1>
+      <p class="lede">1,025 mapped bends on Ouachita County, Arkansas roads, each with a suggested speed. 42% are on unpaved roads.</p>
+      <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </header>
-    <dl class="readout" data-count="4"><div><dt>mapped curves</dt><dd>1,025</dd></div><div><dt>on paved roads</dt><dd>594</dd></div><div><dt>on unpaved roads</dt><dd>431</dd></div><div class="text"><dt>of 75 counties</dt><dd>#45</dd></div></dl>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Curviest roads in Ouachita County</h2><p>Named roads with the most mapped bends. Highway 57 leads with 24.</p></div>
+    <dl class="stats"><div class="card stat"><dt>mapped curves</dt><dd>1,025</dd></div><div class="card stat"><dt>on paved roads</dt><dd>594</dd></div><div class="card stat"><dt>on unpaved roads</dt><dd>431</dd></div><div class="card stat"><dt>of 75 counties</dt><dd>#45</dd></div></dl>
+    <section class="card data">
+      <h2>Curviest roads in Ouachita County</h2><p>Named roads with the most mapped bends. Highway 57 leads with 24.</p>
       <div class="scroll" role="region" aria-label="Curviest roads in Ouachita County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Curves</th><th scope="col" class="num">Tightest</th></tr></thead>
         <tbody><tr><th scope="row">Highway 57<span class="sub">Paved</span></th><td class="num">24</td><td class="num">255 ft</td></tr><tr><th scope="row">Ouachita 440 Rd<span class="sub">Unpaved</span></th><td class="num">17</td><td class="num">99 ft</td></tr><tr><th scope="row">Ouachita 441 Rd<span class="sub">Unpaved</span></th><td class="num">15</td><td class="num">72 ft</td></tr><tr><th scope="row">Ouachita 437 Rd<span class="sub">Unpaved</span></th><td class="num">15</td><td class="num">92 ft</td></tr><tr><th scope="row">Ouachita 349 Rd<span class="sub">Unpaved</span></th><td class="num">14</td><td class="num">59 ft</td></tr><tr><th scope="row">Highway 368<span class="sub">Paved</span></th><td class="num">13</td><td class="num">323 ft</td></tr><tr><th scope="row">Ridgeview Rd NW<span class="sub">Paved</span></th><td class="num">11</td><td class="num">78 ft</td></tr><tr><th scope="row">Ouachita 396 Rd<span class="sub">Unpaved</span></th><td class="num">11</td><td class="num">107 ft</td></tr><tr><th scope="row">Indian Hill Trl<span class="sub">Unpaved</span></th><td class="num">10</td><td class="num">107 ft</td></tr><tr><th scope="row">Ouachita 25 Rd<span class="sub">Paved</span></th><td class="num">10</td><td class="num">161 ft</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Sharpest bends in Ouachita County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p></div>
+    <section class="card data">
+      <h2>Sharpest bends in Ouachita County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p>
       <div class="scroll" role="region" aria-label="Sharpest bends in Ouachita County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Radius</th><th scope="col" class="num">Suggested speed</th></tr></thead>
         <tbody><tr><th scope="row">Ouachita 15 Rd<span class="sub">Paved · 123° turn</span></th><td class="num">51 ft</td><td class="num">9–11 mph</td></tr><tr><th scope="row">Ouachita 106 Rd<span class="sub">Unpaved · 97° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Highway 278  E<span class="sub">Paved · 89° turn</span></th><td class="num">51 ft</td><td class="num">9–11 mph</td></tr><tr><th scope="row">Jones Rd<span class="sub">Unpaved · 93° turn</span></th><td class="num">52 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Ouachita 563 Rd<span class="sub">Unpaved · 145° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">W Washington St<span class="sub">Paved · 86° turn</span></th><td class="num">53 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Gum St SW<span class="sub">Paved · 106° turn</span></th><td class="num">54 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Stadium  SW<span class="sub">Paved · 98° turn</span></th><td class="num">54 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Marlyn St<span class="sub">Paved · 90° turn</span></th><td class="num">54 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Ouachita 95 Rd<span class="sub">Unpaved · 102° turn</span></th><td class="num">55 ft</td><td class="num">8–9 mph</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet index">
-      <div class="sheet-head"><h2>Nearby counties</h2></div>
-      <ul class="gazetteer"><li><a href="/states/arkansas/calhoun-county"><span>Calhoun County</span><small>537 curves</small></a></li><li><a href="/states/arkansas/clark-county"><span>Clark County</span><small>1,947 curves</small></a></li><li><a href="/states/arkansas/columbia-county"><span>Columbia County</span><small>1,159 curves</small></a></li><li><a href="/states/arkansas/dallas-county"><span>Dallas County</span><small>179 curves</small></a></li><li><a href="/states/arkansas/nevada-county"><span>Nevada County</span><small>789 curves</small></a></li><li><a href="/states/arkansas/union-county"><span>Union County</span><small>1,932 curves</small></a></li></ul>
+    <section class="card links">
+      <h2>Nearby counties</h2>
+      <ul class="link-grid"><li><a href="/states/arkansas/calhoun-county"><span>Calhoun County</span><small>537 curves</small></a></li><li><a href="/states/arkansas/clark-county"><span>Clark County</span><small>1,947 curves</small></a></li><li><a href="/states/arkansas/columbia-county"><span>Columbia County</span><small>1,159 curves</small></a></li><li><a href="/states/arkansas/dallas-county"><span>Dallas County</span><small>179 curves</small></a></li><li><a href="/states/arkansas/nevada-county"><span>Nevada County</span><small>789 curves</small></a></li><li><a href="/states/arkansas/union-county"><span>Union County</span><small>1,932 curves</small></a></li></ul>
     </section>
-    <aside class="callout"><p>Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p></aside>
+    <p class="note">Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>

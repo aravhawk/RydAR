@@ -36,58 +36,41 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
-    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a>
     <nav aria-label="Main"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
   </header>
   <main id="main">
-    <header class="hero has-plate">
-      <div class="hero-text">
-        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Dallas County</span></nav>
-        <h1>Curvy roads in Dallas County</h1>
-        <p class="lede">179 mapped bends on Dallas County, Arkansas roads, each with a suggested speed. 62% are on unpaved roads.</p>
-        <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <figure class="plate"><svg class="plate-svg" viewBox="0 0 640 420" role="img" aria-labelledby="plate-039-53142-68150-t" focusable="false">
-  <title id="plate-039-53142-68150-t">Dallas 164, Dallas County: a unpaved curve with a 55 ft radius and a 98 degree turn, drawn to scale</title>
-  <path class="p-grid" d="M-56.7 0V420M53.3 0V420M163.3 0V420M273.3 0V420M383.3 0V420M493.3 0V420M603.3 0V420M0 518.2H640M0 408.2H640M0 298.2H640M0 188.2H640M0 78.2H640"/>
-  <path class="p-edge gravel" d="M383.3 298.2L390 266.1L390 226L390 194L376.6 161.9L356.6 129.8L323.3 121.8L290 121.8L250 121.8" stroke-width="52.8"/>
-  <path class="p-road gravel" d="M383.3 298.2L390 266.1L390 226L390 194L376.6 161.9L356.6 129.8L323.3 121.8L290 121.8L250 121.8" stroke-width="52.8"/>
-
-  <path class="p-radius" d="M356.6 129.8L281.3 224.5"/>
-  <circle class="p-dot" cx="356.6" cy="129.8" r="3.5"/>
-  <path class="p-hub" d="M275.3 224.5h12M281.3 218.5v12"/>
-  <text class="p-label" x="327" y="169.2">R 55 ft</text>
-  <g class="p-scale" transform="translate(16 404)"><path d="M0 0v-8M0 0H110m0 0v-8"/><text x="0" y="-14">50 ft</text></g>
-  <g class="p-north" transform="translate(612 36)"><path d="M0 14V-10M-5 -3 0 -12 5 -3"/><text x="0" y="30" text-anchor="middle">N</text></g>
-</svg><figcaption><p class="facts">R 55 ft · turn 98° · unpaved · 8–9 mph suggested</p>Sharpest bend on a named road in Dallas County. Drawn to scale from the curve’s own road line. The road is shown at a nominal 24 ft wide.</figcaption></figure>
+    <header class="hero">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Dallas County</span></nav>
+      <h1>Curvy roads in Dallas County</h1>
+      <p class="lede">179 mapped bends on Dallas County, Arkansas roads, each with a suggested speed. 62% are on unpaved roads.</p>
+      <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </header>
-    <dl class="readout" data-count="4"><div><dt>mapped curves</dt><dd>179</dd></div><div><dt>on paved roads</dt><dd>68</dd></div><div><dt>on unpaved roads</dt><dd>111</dd></div><div class="text"><dt>of 75 counties</dt><dd>#74</dd></div></dl>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Curviest roads in Dallas County</h2><p>Named roads with the most mapped bends. Highway 8 W leads with 12.</p></div>
+    <dl class="stats"><div class="card stat"><dt>mapped curves</dt><dd>179</dd></div><div class="card stat"><dt>on paved roads</dt><dd>68</dd></div><div class="card stat"><dt>on unpaved roads</dt><dd>111</dd></div><div class="card stat"><dt>of 75 counties</dt><dd>#74</dd></div></dl>
+    <section class="card data">
+      <h2>Curviest roads in Dallas County</h2><p>Named roads with the most mapped bends. Highway 8 W leads with 12.</p>
       <div class="scroll" role="region" aria-label="Curviest roads in Dallas County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Curves</th><th scope="col" class="num">Tightest</th></tr></thead>
         <tbody><tr><th scope="row">Highway 8 W<span class="sub">Paved</span></th><td class="num">12</td><td class="num">72 ft</td></tr><tr><th scope="row">Highway 229<span class="sub">Paved</span></th><td class="num">8</td><td class="num">238 ft</td></tr><tr><th scope="row">Highway 48<span class="sub">Paved</span></th><td class="num">8</td><td class="num">281 ft</td></tr><tr><th scope="row">Dallas 268<span class="sub">Unpaved</span></th><td class="num">5</td><td class="num">70 ft</td></tr><tr><th scope="row">Dallas 206<span class="sub">Paved</span></th><td class="num">4</td><td class="num">385 ft</td></tr><tr><th scope="row">Dallas 208<span class="sub">Unpaved</span></th><td class="num">3</td><td class="num">59 ft</td></tr><tr><th scope="row">Dallas 103<span class="sub">Unpaved</span></th><td class="num">3</td><td class="num">68 ft</td></tr><tr><th scope="row">Dallas 262<span class="sub">Unpaved</span></th><td class="num">3</td><td class="num">74 ft</td></tr><tr><th scope="row">Dallas 423<span class="sub">Unpaved</span></th><td class="num">3</td><td class="num">85 ft</td></tr><tr><th scope="row">Highway 7 N<span class="sub">Paved</span></th><td class="num">3</td><td class="num">86 ft</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Sharpest bends in Dallas County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p></div>
+    <section class="card data">
+      <h2>Sharpest bends in Dallas County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p>
       <div class="scroll" role="region" aria-label="Sharpest bends in Dallas County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Radius</th><th scope="col" class="num">Suggested speed</th></tr></thead>
         <tbody><tr><th scope="row">Dallas 164<span class="sub">Unpaved · 98° turn</span></th><td class="num">55 ft</td><td class="num">8–9 mph</td></tr><tr><th scope="row">Poole Dr<span class="sub">Paved · 89° turn</span></th><td class="num">55 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Ford Dr<span class="sub">Paved · 99° turn</span></th><td class="num">56 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Dallas 214<span class="sub">Unpaved · 95° turn</span></th><td class="num">57 ft</td><td class="num">8–10 mph</td></tr><tr><th scope="row">Sturgis St<span class="sub">Paved · 95° turn</span></th><td class="num">58 ft</td><td class="num">10–12 mph</td></tr><tr><th scope="row">School St<span class="sub">Paved · 88° turn</span></th><td class="num">59 ft</td><td class="num">10–12 mph</td></tr><tr><th scope="row">Dallas 208<span class="sub">Unpaved · 86° turn</span></th><td class="num">59 ft</td><td class="num">8–10 mph</td></tr><tr><th scope="row">Dallas 415<span class="sub">Unpaved · 100° turn</span></th><td class="num">60 ft</td><td class="num">8–10 mph</td></tr><tr><th scope="row">Dallas 283<span class="sub">Unpaved · 85° turn</span></th><td class="num">63 ft</td><td class="num">8–10 mph</td></tr><tr><th scope="row">Dallas 408<span class="sub">Unpaved · 98° turn</span></th><td class="num">65 ft</td><td class="num">8–10 mph</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet index">
-      <div class="sheet-head"><h2>Nearby counties</h2></div>
-      <ul class="gazetteer"><li><a href="/states/arkansas/calhoun-county"><span>Calhoun County</span><small>537 curves</small></a></li><li><a href="/states/arkansas/clark-county"><span>Clark County</span><small>1,947 curves</small></a></li><li><a href="/states/arkansas/cleveland-county"><span>Cleveland County</span><small>253 curves</small></a></li><li><a href="/states/arkansas/grant-county"><span>Grant County</span><small>703 curves</small></a></li><li><a href="/states/arkansas/hot-spring-county"><span>Hot Spring County</span><small>1,885 curves</small></a></li><li><a href="/states/arkansas/ouachita-county"><span>Ouachita County</span><small>1,025 curves</small></a></li></ul>
+    <section class="card links">
+      <h2>Nearby counties</h2>
+      <ul class="link-grid"><li><a href="/states/arkansas/calhoun-county"><span>Calhoun County</span><small>537 curves</small></a></li><li><a href="/states/arkansas/clark-county"><span>Clark County</span><small>1,947 curves</small></a></li><li><a href="/states/arkansas/cleveland-county"><span>Cleveland County</span><small>253 curves</small></a></li><li><a href="/states/arkansas/grant-county"><span>Grant County</span><small>703 curves</small></a></li><li><a href="/states/arkansas/hot-spring-county"><span>Hot Spring County</span><small>1,885 curves</small></a></li><li><a href="/states/arkansas/ouachita-county"><span>Ouachita County</span><small>1,025 curves</small></a></li></ul>
     </section>
-    <aside class="callout"><p>Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p></aside>
+    <p class="note">Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>

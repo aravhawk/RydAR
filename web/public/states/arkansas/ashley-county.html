@@ -36,55 +36,41 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
-    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a>
     <nav aria-label="Main"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
   </header>
   <main id="main">
-    <header class="hero has-plate">
-      <div class="hero-text">
-        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Ashley County</span></nav>
-        <h1>Curvy roads in Ashley County</h1>
-        <p class="lede">1,420 mapped bends on Ashley County, Arkansas roads, each with a suggested speed. 75% are on unpaved roads.</p>
-        <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <figure class="plate"><svg class="plate-svg" viewBox="0 0 640 420" role="img" aria-labelledby="plate-003-3330-3274-t" focusable="false">
-  <title id="plate-003-3330-3274-t">Ashley Rd 7, Ashley County: a paved curve with a 51 ft radius and a 93 degree turn, drawn to scale</title>
-  <path class="p-grid" d="M-87.2 0V420M22.8 0V420M132.8 0V420M242.8 0V420M352.8 0V420M462.8 0V420M572.8 0V420M0 502.2H640M0 392.2H640M0 282.2H640M0 172.2H640M0 62.2H640"/>
-  <path class="p-edge" d="M242.8 282.2L276.3 282.2L316.6 282.2L350.2 274.2L390.5 274.2L390.5 242.1L390.5 210L397.2 169.9L390.5 137.8" stroke-width="55.8"/>
-  <path class="p-road" d="M242.8 282.2L276.3 282.2L316.6 282.2L350.2 274.2L390.5 274.2L390.5 242.1L390.5 210L397.2 169.9L390.5 137.8" stroke-width="51.8"/>
-  <path class="p-center" d="M242.8 282.2L276.3 282.2L316.6 282.2L350.2 274.2L390.5 274.2L390.5 242.1L390.5 210L397.2 169.9L390.5 137.8" stroke-width="2.2" stroke-dasharray="26.4 26.4"/>
-
-  <g class="p-scale" transform="translate(16 404)"><path d="M0 0v-8M0 0H110m0 0v-8"/><text x="0" y="-14">50 ft</text></g>
-  <g class="p-north" transform="translate(612 36)"><path d="M0 14V-10M-5 -3 0 -12 5 -3"/><text x="0" y="30" text-anchor="middle">N</text></g>
-</svg><figcaption><p class="facts">R 51 ft · turn 93° · paved · 9–11 mph suggested</p>Sharpest bend on a named road in Ashley County. Drawn to scale from the curve’s own road line. The road is shown at a nominal 24 ft wide.</figcaption></figure>
+    <header class="hero">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Ashley County</span></nav>
+      <h1>Curvy roads in Ashley County</h1>
+      <p class="lede">1,420 mapped bends on Ashley County, Arkansas roads, each with a suggested speed. 75% are on unpaved roads.</p>
+      <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </header>
-    <dl class="readout" data-count="4"><div><dt>mapped curves</dt><dd>1,420</dd></div><div><dt>on paved roads</dt><dd>361</dd></div><div><dt>on unpaved roads</dt><dd>1,059</dd></div><div class="text"><dt>of 75 counties</dt><dd>#36</dd></div></dl>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Curviest roads in Ashley County</h2><p>Named roads with the most mapped bends. Ashley Rd 192 leads with 29.</p></div>
+    <dl class="stats"><div class="card stat"><dt>mapped curves</dt><dd>1,420</dd></div><div class="card stat"><dt>on paved roads</dt><dd>361</dd></div><div class="card stat"><dt>on unpaved roads</dt><dd>1,059</dd></div><div class="card stat"><dt>of 75 counties</dt><dd>#36</dd></div></dl>
+    <section class="card data">
+      <h2>Curviest roads in Ashley County</h2><p>Named roads with the most mapped bends. Ashley Rd 192 leads with 29.</p>
       <div class="scroll" role="region" aria-label="Curviest roads in Ashley County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Curves</th><th scope="col" class="num">Tightest</th></tr></thead>
         <tbody><tr><th scope="row">Ashley Rd 192<span class="sub">Unpaved</span></th><td class="num">29</td><td class="num">63 ft</td></tr><tr><th scope="row">Ashley Rd 454<span class="sub">Paved and unpaved</span></th><td class="num">22</td><td class="num">69 ft</td></tr><tr><th scope="row">Ashley Rd 151<span class="sub">Unpaved</span></th><td class="num">16</td><td class="num">58 ft</td></tr><tr><th scope="row">Ashley Rd 193<span class="sub">Unpaved</span></th><td class="num">15</td><td class="num">94 ft</td></tr><tr><th scope="row">Ashley Rd 943<span class="sub">Unpaved</span></th><td class="num">14</td><td class="num">53 ft</td></tr><tr><th scope="row">Ashley Rd 49<span class="sub">Unpaved</span></th><td class="num">14</td><td class="num">89 ft</td></tr><tr><th scope="row">Ashley Rd 450<span class="sub">Unpaved</span></th><td class="num">14</td><td class="num">129 ft</td></tr><tr><th scope="row">Ashley Rd 452<span class="sub">Unpaved</span></th><td class="num">13</td><td class="num">171 ft</td></tr><tr><th scope="row">Ashley Rd 449<span class="sub">Unpaved</span></th><td class="num">12</td><td class="num">95 ft</td></tr><tr><th scope="row">Ashley Rd 69<span class="sub">Paved and unpaved</span></th><td class="num">12</td><td class="num">174 ft</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Sharpest bends in Ashley County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p></div>
+    <section class="card data">
+      <h2>Sharpest bends in Ashley County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p>
       <div class="scroll" role="region" aria-label="Sharpest bends in Ashley County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Radius</th><th scope="col" class="num">Suggested speed</th></tr></thead>
         <tbody><tr><th scope="row">Ashley Rd 7<span class="sub">Paved · 93° turn</span></th><td class="num">51 ft</td><td class="num">9–11 mph</td></tr><tr><th scope="row">Maglothin Rd<span class="sub">Unpaved · 88° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">M Williams Rd<span class="sub">Unpaved · 124° turn</span></th><td class="num">52 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Dubby Woods St<span class="sub">Unpaved · 88° turn</span></th><td class="num">52 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Ashley Rd 943<span class="sub">Unpaved · 164° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Pine Ridge Dr<span class="sub">Paved · 109° turn</span></th><td class="num">53 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Ashley Rd 404<span class="sub">Unpaved · 91° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Vital Supply Rd<span class="sub">Paved · 221° turn</span></th><td class="num">54 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">PeRdue Rd<span class="sub">Unpaved · 120° turn</span></th><td class="num">54 ft</td><td class="num">8–9 mph</td></tr><tr><th scope="row">Ashley Rd 428<span class="sub">Unpaved · 94° turn</span></th><td class="num">54 ft</td><td class="num">8–9 mph</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet index">
-      <div class="sheet-head"><h2>Nearby counties</h2></div>
-      <ul class="gazetteer"><li><a href="/states/arkansas/bradley-county"><span>Bradley County</span><small>753 curves</small></a></li><li><a href="/states/arkansas/chicot-county"><span>Chicot County</span><small>303 curves</small></a></li><li><a href="/states/arkansas/drew-county"><span>Drew County</span><small>511 curves</small></a></li><li><a href="/states/arkansas/union-county"><span>Union County</span><small>1,932 curves</small></a></li></ul>
+    <section class="card links">
+      <h2>Nearby counties</h2>
+      <ul class="link-grid"><li><a href="/states/arkansas/bradley-county"><span>Bradley County</span><small>753 curves</small></a></li><li><a href="/states/arkansas/chicot-county"><span>Chicot County</span><small>303 curves</small></a></li><li><a href="/states/arkansas/drew-county"><span>Drew County</span><small>511 curves</small></a></li><li><a href="/states/arkansas/union-county"><span>Union County</span><small>1,932 curves</small></a></li></ul>
     </section>
-    <aside class="callout"><p>Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p></aside>
+    <p class="note">Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>

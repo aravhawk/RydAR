@@ -36,55 +36,41 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
-    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a>
     <nav aria-label="Main"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
   </header>
   <main id="main">
-    <header class="hero has-plate">
-      <div class="hero-text">
-        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Jefferson County</span></nav>
-        <h1>Curvy roads in Jefferson County</h1>
-        <p class="lede">948 mapped bends on Jefferson County, Arkansas roads, each with a suggested speed. 28% are on unpaved roads.</p>
-        <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <figure class="plate"><svg class="plate-svg" viewBox="0 0 640 420" role="img" aria-labelledby="plate-069-89546-124058-t" focusable="false">
-  <title id="plate-069-89546-124058-t">Pine Bluff Arsenal, Jefferson County: a unpaved curve with a 52 ft radius and a 145 degree turn, drawn to scale</title>
-  <path class="p-grid" d="M-46.4 0V420M47.5 0V420M141.4 0V420M235.2 0V420M329.1 0V420M423 0V420M516.8 0V420M610.7 0V420M0 431.5H640M0 337.6H640M0 243.7H640M0 149.9H640M0 56H640"/>
-  <path class="p-edge gravel" d="M235.2 56L263.5 62.8L291.7 69.7L325.7 76.5L353.9 83.4L382.2 97.1L404.8 110.8L410.4 138.1L404.8 165.5L393.5 199.7L387.8 227.1L370.9 247.6L348.3 268.2L325.7 295.6L308.7 316.1L286.1 336.6L257.8 350.3L229.6 364" stroke-width="45.1"/>
-  <path class="p-road gravel" d="M235.2 56L263.5 62.8L291.7 69.7L325.7 76.5L353.9 83.4L382.2 97.1L404.8 110.8L410.4 138.1L404.8 165.5L393.5 199.7L387.8 227.1L370.9 247.6L348.3 268.2L325.7 295.6L308.7 316.1L286.1 336.6L257.8 350.3L229.6 364" stroke-width="45.1"/>
-
-
-  <g class="p-scale" transform="translate(16 404)"><path d="M0 0v-8M0 0H187.7m0 0v-8"/><text x="0" y="-14">100 ft</text></g>
-  <g class="p-north" transform="translate(612 36)"><path d="M0 14V-10M-5 -3 0 -12 5 -3"/><text x="0" y="30" text-anchor="middle">N</text></g>
-</svg><figcaption><p class="facts">R 52 ft · turn 145° · unpaved · 7–9 mph suggested</p>Sharpest bend on a named road in Jefferson County. Drawn to scale from the curve’s own road line. The road is shown at a nominal 24 ft wide.</figcaption></figure>
+    <header class="hero">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Jefferson County</span></nav>
+      <h1>Curvy roads in Jefferson County</h1>
+      <p class="lede">948 mapped bends on Jefferson County, Arkansas roads, each with a suggested speed. 28% are on unpaved roads.</p>
+      <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </header>
-    <dl class="readout" data-count="4"><div><dt>mapped curves</dt><dd>948</dd></div><div><dt>on paved roads</dt><dd>682</dd></div><div><dt>on unpaved roads</dt><dd>266</dd></div><div class="text"><dt>of 75 counties</dt><dd>#46</dd></div></dl>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Curviest roads in Jefferson County</h2><p>Named roads with the most mapped bends. Pine Bluff Arsenal leads with 22.</p></div>
+    <dl class="stats"><div class="card stat"><dt>mapped curves</dt><dd>948</dd></div><div class="card stat"><dt>on paved roads</dt><dd>682</dd></div><div class="card stat"><dt>on unpaved roads</dt><dd>266</dd></div><div class="card stat"><dt>of 75 counties</dt><dd>#46</dd></div></dl>
+    <section class="card data">
+      <h2>Curviest roads in Jefferson County</h2><p>Named roads with the most mapped bends. Pine Bluff Arsenal leads with 22.</p>
       <div class="scroll" role="region" aria-label="Curviest roads in Jefferson County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Curves</th><th scope="col" class="num">Tightest</th></tr></thead>
         <tbody><tr><th scope="row">Pine Bluff Arsenal<span class="sub">Paved and unpaved</span></th><td class="num">22</td><td class="num">52 ft</td></tr><tr><th scope="row">Highway 54<span class="sub">Paved</span></th><td class="num">19</td><td class="num">52 ft</td></tr><tr><th scope="row">Bayou Meto Recreation Rd<span class="sub">Paved and unpaved</span></th><td class="num">19</td><td class="num">87 ft</td></tr><tr><th scope="row">Highway 256<span class="sub">Paved</span></th><td class="num">12</td><td class="num">80 ft</td></tr><tr><th scope="row">Highway 31<span class="sub">Paved</span></th><td class="num">12</td><td class="num">360 ft</td></tr><tr><th scope="row">Saracen Resort Dr<span class="sub">Paved</span></th><td class="num">10</td><td class="num">53 ft</td></tr><tr><th scope="row">Ray Dean Rd<span class="sub">Unpaved</span></th><td class="num">10</td><td class="num">127 ft</td></tr><tr><th scope="row">River Rd<span class="sub">Paved</span></th><td class="num">10</td><td class="num">138 ft</td></tr><tr><th scope="row">Grider Field Ladd Rd<span class="sub">Paved</span></th><td class="num">9</td><td class="num">98 ft</td></tr><tr><th scope="row">Providence Rd<span class="sub">Paved</span></th><td class="num">9</td><td class="num">153 ft</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Sharpest bends in Jefferson County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p></div>
+    <section class="card data">
+      <h2>Sharpest bends in Jefferson County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p>
       <div class="scroll" role="region" aria-label="Sharpest bends in Jefferson County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Radius</th><th scope="col" class="num">Suggested speed</th></tr></thead>
         <tbody><tr><th scope="row">Pine Bluff Arsenal<span class="sub">Unpaved · 145° turn</span></th><td class="num">52 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Jacob Rd<span class="sub">Unpaved · 108° turn</span></th><td class="num">52 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Highway 54<span class="sub">Paved · 93° turn</span></th><td class="num">52 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Townsend Rd<span class="sub">Unpaved · 117° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Landfill Rd<span class="sub">Unpaved · 100° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Saracen Resort Dr<span class="sub">Paved · 93° turn</span></th><td class="num">53 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Willie Jackson Rd<span class="sub">Unpaved · 92° turn</span></th><td class="num">54 ft</td><td class="num">8–9 mph</td></tr><tr><th scope="row">W Baldwin Rd<span class="sub">Paved · 112° turn</span></th><td class="num">55 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">644 St<span class="sub">Unpaved · 148° turn</span></th><td class="num">56 ft</td><td class="num">8–10 mph</td></tr><tr><th scope="row">Quail Meadows Rd<span class="sub">Unpaved · 98° turn</span></th><td class="num">56 ft</td><td class="num">8–10 mph</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet index">
-      <div class="sheet-head"><h2>Nearby counties</h2></div>
-      <ul class="gazetteer"><li><a href="/states/arkansas/arkansas-county"><span>Arkansas County</span><small>738 curves</small></a></li><li><a href="/states/arkansas/cleveland-county"><span>Cleveland County</span><small>253 curves</small></a></li><li><a href="/states/arkansas/grant-county"><span>Grant County</span><small>703 curves</small></a></li><li><a href="/states/arkansas/lincoln-county"><span>Lincoln County</span><small>276 curves</small></a></li><li><a href="/states/arkansas/lonoke-county"><span>Lonoke County</span><small>930 curves</small></a></li><li><a href="/states/arkansas/pulaski-county"><span>Pulaski County</span><small>7,553 curves</small></a></li></ul>
+    <section class="card links">
+      <h2>Nearby counties</h2>
+      <ul class="link-grid"><li><a href="/states/arkansas/arkansas-county"><span>Arkansas County</span><small>738 curves</small></a></li><li><a href="/states/arkansas/cleveland-county"><span>Cleveland County</span><small>253 curves</small></a></li><li><a href="/states/arkansas/grant-county"><span>Grant County</span><small>703 curves</small></a></li><li><a href="/states/arkansas/lincoln-county"><span>Lincoln County</span><small>276 curves</small></a></li><li><a href="/states/arkansas/lonoke-county"><span>Lonoke County</span><small>930 curves</small></a></li><li><a href="/states/arkansas/pulaski-county"><span>Pulaski County</span><small>7,553 curves</small></a></li></ul>
     </section>
-    <aside class="callout"><p>Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p></aside>
+    <p class="note">Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>
