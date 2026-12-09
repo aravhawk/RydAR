@@ -9,7 +9,6 @@ import { appStoreCopy } from '../content/app-store.mjs';
 import { renderCard, cardAlt, WIDTH, HEIGHT } from './og-card.mjs';
 import { ICONS, renderIcon } from './icons.mjs';
 import { shell } from './templates.mjs';
-import { buildArt } from './plates.mjs';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -127,11 +126,10 @@ const indexed = [...pages, ...stateList, ...generated];
 
 await mkdir(`${publicDir}states/arkansas`, { recursive: true });
 await mkdir(`${publicDir}og`, { recursive: true });
-const art = await buildArt([home, ...indexed]);
 for (const page of [home, ...indexed]) {
   await write(page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`, shell({
     head: metadata(page), current: page.path, parents: page.parents, crumb: page.path === '/' ? undefined : page.label,
-    heading: page.heading, intro: page.intro, action: page.action, art: art.get(page.path), blocks: page.blocks,
+    heading: page.heading, intro: page.intro, action: page.action, blocks: page.blocks,
   }));
 }
 

@@ -36,58 +36,41 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
-    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a>
     <nav aria-label="Main"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
   </header>
   <main id="main">
-    <header class="hero has-plate">
-      <div class="hero-text">
-        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Marion County</span></nav>
-        <h1>Curvy roads in Marion County</h1>
-        <p class="lede">3,847 mapped bends on Marion County, Arkansas roads, each with a suggested speed. 78% are on unpaved roads.</p>
-        <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <figure class="plate"><svg class="plate-svg" viewBox="0 0 640 420" role="img" aria-labelledby="plate-089-106964-150658-t" focusable="false">
-  <title id="plate-089-106964-150658-t">MC 4006, Marion County: a unpaved curve with a 50 ft radius and a 170 degree turn, drawn to scale</title>
-  <path class="p-grid" d="M-16.4 0V420M93.6 0V420M203.6 0V420M313.6 0V420M423.6 0V420M533.6 0V420M0 463.8H640M0 353.8H640M0 243.8H640M0 133.8H640M0 23.8H640"/>
-  <path class="p-edge gravel" d="M203.6 133.8L235.9 117.8L268.2 101.7L300.6 93.7L339.4 85.7L371.8 93.7L404.1 109.7L430 141.8L436.4 173.9L436.4 214L430 246.1L410.6 270.2L384.7 294.2L352.3 318.3L320 334.3" stroke-width="52.8"/>
-  <path class="p-road gravel" d="M203.6 133.8L235.9 117.8L268.2 101.7L300.6 93.7L339.4 85.7L371.8 93.7L404.1 109.7L430 141.8L436.4 173.9L436.4 214L430 246.1L410.6 270.2L384.7 294.2L352.3 318.3L320 334.3" stroke-width="52.8"/>
-
-  <path class="p-radius" d="M404.1 109.7L333.3 194"/>
-  <circle class="p-dot" cx="404.1" cy="109.7" r="3.5"/>
-  <path class="p-hub" d="M327.3 194h12M333.3 188v12"/>
-  <text class="p-label" x="376.7" y="143.8">R 50 ft</text>
-  <g class="p-scale" transform="translate(16 404)"><path d="M0 0v-8M0 0H110m0 0v-8"/><text x="0" y="-14">50 ft</text></g>
-  <g class="p-north" transform="translate(612 36)"><path d="M0 14V-10M-5 -3 0 -12 5 -3"/><text x="0" y="30" text-anchor="middle">N</text></g>
-</svg><figcaption><p class="facts">R 50 ft · turn 170° · unpaved · 7–9 mph suggested</p>Sharpest bend on a named road in Marion County. Drawn to scale from the curve’s own road line. The road is shown at a nominal 24 ft wide.</figcaption></figure>
+    <header class="hero">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Marion County</span></nav>
+      <h1>Curvy roads in Marion County</h1>
+      <p class="lede">3,847 mapped bends on Marion County, Arkansas roads, each with a suggested speed. 78% are on unpaved roads.</p>
+      <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </header>
-    <dl class="readout" data-count="4"><div><dt>mapped curves</dt><dd>3,847</dd></div><div><dt>on paved roads</dt><dd>860</dd></div><div><dt>on unpaved roads</dt><dd>2,987</dd></div><div class="text"><dt>of 75 counties</dt><dd>#13</dd></div></dl>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Curviest roads in Marion County</h2><p>Named roads with the most mapped bends. MC 6061 leads with 53.</p></div>
+    <dl class="stats"><div class="card stat"><dt>mapped curves</dt><dd>3,847</dd></div><div class="card stat"><dt>on paved roads</dt><dd>860</dd></div><div class="card stat"><dt>on unpaved roads</dt><dd>2,987</dd></div><div class="card stat"><dt>of 75 counties</dt><dd>#13</dd></div></dl>
+    <section class="card data">
+      <h2>Curviest roads in Marion County</h2><p>Named roads with the most mapped bends. MC 6061 leads with 53.</p>
       <div class="scroll" role="region" aria-label="Curviest roads in Marion County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Curves</th><th scope="col" class="num">Tightest</th></tr></thead>
         <tbody><tr><th scope="row">MC 6061<span class="sub">Unpaved</span></th><td class="num">53</td><td class="num">58 ft</td></tr><tr><th scope="row">MC 6064<span class="sub">Paved and unpaved</span></th><td class="num">51</td><td class="num">80 ft</td></tr><tr><th scope="row">MC 5026<span class="sub">Unpaved</span></th><td class="num">39</td><td class="num">54 ft</td></tr><tr><th scope="row">MC 5014<span class="sub">Unpaved</span></th><td class="num">37</td><td class="num">55 ft</td></tr><tr><th scope="row">MC 8060<span class="sub">Paved and unpaved</span></th><td class="num">37</td><td class="num">99 ft</td></tr><tr><th scope="row">MC 3004<span class="sub">Unpaved</span></th><td class="num">37</td><td class="num">125 ft</td></tr><tr><th scope="row">MC 8001<span class="sub">Paved and unpaved</span></th><td class="num">37</td><td class="num">159 ft</td></tr><tr><th scope="row">Highway 14 S<span class="sub">Paved</span></th><td class="num">37</td><td class="num">229 ft</td></tr><tr><th scope="row">Highway 14 N<span class="sub">Paved</span></th><td class="num">32</td><td class="num">229 ft</td></tr><tr><th scope="row">Fire Break Trl<span class="sub">Unpaved</span></th><td class="num">30</td><td class="num">73 ft</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Sharpest bends in Marion County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p></div>
+    <section class="card data">
+      <h2>Sharpest bends in Marion County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p>
       <div class="scroll" role="region" aria-label="Sharpest bends in Marion County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Radius</th><th scope="col" class="num">Suggested speed</th></tr></thead>
         <tbody><tr><th scope="row">MC 4006<span class="sub">Unpaved · 170° turn</span></th><td class="num">50 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">MC 4010<span class="sub">Unpaved · 160° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">MC 6068<span class="sub">Unpaved · 117° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">MC 3048<span class="sub">Unpaved · 94° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">MC 3063<span class="sub">Unpaved · 93° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">MC 5031<span class="sub">Unpaved · 129° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">McCracken Ridge Rd<span class="sub">Unpaved · 108° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">MC 4013<span class="sub">Unpaved · 97° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">MC 8062<span class="sub">Unpaved · 88° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">CR 131<span class="sub">Unpaved · 83° turn</span></th><td class="num">53 ft</td><td class="num">7–9 mph</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet index">
-      <div class="sheet-head"><h2>Nearby counties</h2></div>
-      <ul class="gazetteer"><li><a href="/states/arkansas/baxter-county"><span>Baxter County</span><small>3,859 curves</small></a></li><li><a href="/states/arkansas/boone-county"><span>Boone County</span><small>3,257 curves</small></a></li><li><a href="/states/arkansas/searcy-county"><span>Searcy County</span><small>2,746 curves</small></a></li></ul>
+    <section class="card links">
+      <h2>Nearby counties</h2>
+      <ul class="link-grid"><li><a href="/states/arkansas/baxter-county"><span>Baxter County</span><small>3,859 curves</small></a></li><li><a href="/states/arkansas/boone-county"><span>Boone County</span><small>3,257 curves</small></a></li><li><a href="/states/arkansas/searcy-county"><span>Searcy County</span><small>2,746 curves</small></a></li></ul>
     </section>
-    <aside class="callout"><p>Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p></aside>
+    <p class="note">Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>

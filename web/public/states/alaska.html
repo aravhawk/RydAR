@@ -36,36 +36,31 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
-    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a>
     <nav aria-label="Main"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
   </header>
   <main id="main">
     <header class="hero">
-      <div class="hero-text">
-        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><span aria-current="page">Alaska</span></nav>
-        <h1>Curvy roads in Alaska</h1>
-        <p class="lede">19,651 mapped curves on Alaska roads, each with a suggested speed.</p>
-        <a class="action" href="/states">See every state<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><span aria-current="page">Alaska</span></nav>
+      <h1>Curvy roads in Alaska</h1>
+      <p class="lede">19,651 mapped curves on Alaska roads, each with a suggested speed.</p>
+      <a class="action" href="/states">See every state<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </header>
-    <dl class="readout" data-count="4"><div><dt>mapped curves</dt><dd>19,651</dd></div><div><dt>counties with curves</dt><dd>30</dd></div><div class="text"><dt>road data</dt><dd>OpenStreetMap</dd></div><div class="text"><dt>data from</dt><dd>November 28, 2026</dd></div></dl>
-    <ol class="route"><li><h2>Road data</h2><p>Bends are measured from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> roads, from the Geofabrik extract of November 28, 2026.</p></li><li><h2>What counts as a curve</h2><p>A bend tighter than 600 ft in radius at its sharpest point. Closed loops, ramps and private roads, corners under 50 ft, and bends on roads with too few mapped points are left out.</p></li><li><h2>Suggested speed</h2><p>Radius, banking, and friction give a range for each curve. See <a href="/how-it-works">how it works</a>.</p></li></ol>
-    <section class="sheet data" id="counties">
-      <div class="sheet-head"><h2>Curves by county in Alaska</h2><p>Counties and county equivalents (parishes, boroughs, independent cities), by 2023 Census boundaries. Counties with no curve are not listed.</p></div>
+    <dl class="stats"><div class="card stat"><dt>mapped curves</dt><dd>19,651</dd></div><div class="card stat"><dt>counties with curves</dt><dd>30</dd></div><div class="card stat"><dt>road data</dt><dd>OpenStreetMap</dd></div><div class="card stat"><dt>data from</dt><dd>November 28, 2026</dd></div></dl>
+    <ol class="card steps"><li><div><h2>Road data</h2><p>Bends are measured from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> roads, from the Geofabrik extract of November 28, 2026.</p></div></li><li><div><h2>What counts as a curve</h2><p>A bend tighter than 600 ft in radius at its sharpest point. Closed loops, ramps and private roads, corners under 50 ft, and bends on roads with too few mapped points are left out.</p></div></li><li><div><h2>Suggested speed</h2><p>Radius, banking, and friction give a range for each curve. See <a href="/how-it-works">how it works</a>.</p></div></li></ol>
+    <section class="card data">
+      <h2>Curves by county in Alaska</h2><p>Counties and county equivalents (parishes, boroughs, independent cities), by 2023 Census boundaries. Counties with no curve are not listed.</p>
       <div class="scroll" role="region" aria-label="Curves by county in Alaska" tabindex="0"><table>
         <thead><tr><th scope="col">County</th><th scope="col" class="num">Curves</th></tr></thead>
         <tbody><tr><th scope="row">Aleutians East</th><td class="num">457</td></tr><tr><th scope="row">Aleutians West</th><td class="num">840</td></tr><tr><th scope="row">Anchorage</th><td class="num">2,091</td></tr><tr><th scope="row">Bethel</th><td class="num">699</td></tr><tr><th scope="row">Bristol Bay</th><td class="num">264</td></tr><tr><th scope="row">Chugach</th><td class="num">358</td></tr><tr><th scope="row">Copper River</th><td class="num">163</td></tr><tr><th scope="row">Denali</th><td class="num">324</td></tr><tr><th scope="row">Dillingham</th><td class="num">210</td></tr><tr><th scope="row">Fairbanks North Star</th><td class="num">1,744</td></tr><tr><th scope="row">Haines</th><td class="num">36</td></tr><tr><th scope="row">Hoonah-Angoon</th><td class="num">53</td></tr><tr><th scope="row">Juneau</th><td class="num">381</td></tr><tr><th scope="row">Kenai Peninsula</th><td class="num">1,143</td></tr><tr><th scope="row">Ketchikan Gateway</th><td class="num">961</td></tr><tr><th scope="row">Kodiak Island</th><td class="num">480</td></tr><tr><th scope="row">Kusilvak</th><td class="num">252</td></tr><tr><th scope="row">Lake and Peninsula</th><td class="num">250</td></tr><tr><th scope="row">Matanuska-Susitna</th><td class="num">2,755</td></tr><tr><th scope="row">Nome</th><td class="num">276</td></tr><tr><th scope="row">North Slope</th><td class="num">138</td></tr><tr><th scope="row">Northwest Arctic</th><td class="num">126</td></tr><tr><th scope="row">Petersburg</th><td class="num">97</td></tr><tr><th scope="row">Prince of Wales-Hyder</th><td class="num">3,448</td></tr><tr><th scope="row">Sitka</th><td class="num">244</td></tr><tr><th scope="row">Skagway</th><td class="num">34</td></tr><tr><th scope="row">Southeast Fairbanks</th><td class="num">415</td></tr><tr><th scope="row">Wrangell</th><td class="num">331</td></tr><tr><th scope="row">Yakutat</th><td class="num">41</td></tr><tr><th scope="row">Yukon-Koyukuk</th><td class="num">1,040</td></tr></tbody>
       </table></div>
     </section>
-    <aside class="callout"><p>The RydAR iPhone app has curve data for Alaska built in and works offline. Warnings play where the app has curve data for the road. A count is the number of bends found, not a measure of how dangerous a road is. OpenStreetMap is edited by volunteers, so road coverage varies from place to place. Suggested speeds are a guide, not a posted limit.</p></aside>
+    <p class="note">The RydAR iPhone app has curve data for Alaska built in and works offline. Warnings play where the app has curve data for the road. A count is the number of bends found, not a measure of how dangerous a road is. OpenStreetMap is edited by volunteers, so road coverage varies from place to place. Suggested speeds are a guide, not a posted limit.</p>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>

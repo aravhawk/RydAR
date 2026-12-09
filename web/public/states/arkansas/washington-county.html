@@ -36,58 +36,41 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
-    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a>
     <nav aria-label="Main"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
   </header>
   <main id="main">
-    <header class="hero has-plate">
-      <div class="hero-text">
-        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Washington County</span></nav>
-        <h1>Curvy roads in Washington County</h1>
-        <p class="lede">4,902 mapped bends on Washington County, Arkansas roads, each with a suggested speed. 35% are on unpaved roads.</p>
-        <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <figure class="plate"><svg class="plate-svg" viewBox="0 0 640 420" role="img" aria-labelledby="plate-143-15813-17366-t" focusable="false">
-  <title id="plate-143-15813-17366-t">W Finger Rd, Washington County: a unpaved curve with a 50 ft radius and a 114 degree turn, drawn to scale</title>
-  <path class="p-grid" d="M-63.2 0V420M46.8 0V420M156.8 0V420M266.8 0V420M376.8 0V420M486.8 0V420M596.8 0V420M0 456.6H640M0 346.6H640M0 236.6H640M0 126.6H640M0 16.6H640"/>
-  <path class="p-edge gravel" d="M266.8 126.6L261.6 162.7L262.3 198.8L262.9 234.9L281.1 265.3L309 286.2L343.3 293.4L378.4 285.4" stroke-width="52.8"/>
-  <path class="p-road gravel" d="M266.8 126.6L261.6 162.7L262.3 198.8L262.9 234.9L281.1 265.3L309 286.2L343.3 293.4L378.4 285.4" stroke-width="52.8"/>
-
-  <path class="p-radius" d="M281.1 265.3L358.2 186.9"/>
-  <circle class="p-dot" cx="281.1" cy="265.3" r="3.5"/>
-  <path class="p-hub" d="M352.2 186.9h12M358.2 180.9v12"/>
-  <text class="p-label" x="327.6" y="218.1">R 50 ft</text>
-  <g class="p-scale" transform="translate(16 404)"><path d="M0 0v-8M0 0H110m0 0v-8"/><text x="0" y="-14">50 ft</text></g>
-  <g class="p-north" transform="translate(612 36)"><path d="M0 14V-10M-5 -3 0 -12 5 -3"/><text x="0" y="30" text-anchor="middle">N</text></g>
-</svg><figcaption><p class="facts">R 50 ft · turn 114° · unpaved · 7–9 mph suggested</p>Sharpest bend on a named road in Washington County. Drawn to scale from the curve’s own road line. The road is shown at a nominal 24 ft wide.</figcaption></figure>
+    <header class="hero">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Washington County</span></nav>
+      <h1>Curvy roads in Washington County</h1>
+      <p class="lede">4,902 mapped bends on Washington County, Arkansas roads, each with a suggested speed. 35% are on unpaved roads.</p>
+      <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </header>
-    <dl class="readout" data-count="4"><div><dt>mapped curves</dt><dd>4,902</dd></div><div><dt>on paved roads</dt><dd>3,162</dd></div><div><dt>on unpaved roads</dt><dd>1,740</dd></div><div class="text"><dt>of 75 counties</dt><dd>#5</dd></div></dl>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Curviest roads in Washington County</h2><p>Named roads with the most mapped bends. Hazel Valley Rd leads with 39.</p></div>
+    <dl class="stats"><div class="card stat"><dt>mapped curves</dt><dd>4,902</dd></div><div class="card stat"><dt>on paved roads</dt><dd>3,162</dd></div><div class="card stat"><dt>on unpaved roads</dt><dd>1,740</dd></div><div class="card stat"><dt>of 75 counties</dt><dd>#5</dd></div></dl>
+    <section class="card data">
+      <h2>Curviest roads in Washington County</h2><p>Named roads with the most mapped bends. Hazel Valley Rd leads with 39.</p>
       <div class="scroll" role="region" aria-label="Curviest roads in Washington County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Curves</th><th scope="col" class="num">Tightest</th></tr></thead>
         <tbody><tr><th scope="row">Hazel Valley Rd<span class="sub">Paved and unpaved</span></th><td class="num">39</td><td class="num">56 ft</td></tr><tr><th scope="row">Greasy Valley Rd<span class="sub">Paved and unpaved</span></th><td class="num">33</td><td class="num">83 ft</td></tr><tr><th scope="row">Sunset Rd<span class="sub">Paved</span></th><td class="num">32</td><td class="num">119 ft</td></tr><tr><th scope="row">Hale Mountain Rd<span class="sub">Paved</span></th><td class="num">29</td><td class="num">94 ft</td></tr><tr><th scope="row">Buckhorn Camp Rd<span class="sub">Unpaved</span></th><td class="num">28</td><td class="num">60 ft</td></tr><tr><th scope="row">Bunyard Rd<span class="sub">Paved and unpaved</span></th><td class="num">28</td><td class="num">76 ft</td></tr><tr><th scope="row">W Devils Den Rd<span class="sub">Paved</span></th><td class="num">25</td><td class="num">52 ft</td></tr><tr><th scope="row">E Scott Hollow Rd<span class="sub">Paved and unpaved</span></th><td class="num">22</td><td class="num">69 ft</td></tr><tr><th scope="row">Harmon Rd<span class="sub">Paved</span></th><td class="num">22</td><td class="num">102 ft</td></tr><tr><th scope="row">Blue Springs Rd<span class="sub">Paved</span></th><td class="num">22</td><td class="num">116 ft</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Sharpest bends in Washington County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p></div>
+    <section class="card data">
+      <h2>Sharpest bends in Washington County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p>
       <div class="scroll" role="region" aria-label="Sharpest bends in Washington County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Radius</th><th scope="col" class="num">Suggested speed</th></tr></thead>
         <tbody><tr><th scope="row">W Finger Rd<span class="sub">Unpaved · 114° turn</span></th><td class="num">50 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">S Winslow Blvd<span class="sub">Paved · 148° turn</span></th><td class="num">51 ft</td><td class="num">9–11 mph</td></tr><tr><th scope="row">Winfrey Valley Rd<span class="sub">Unpaved · 116° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Alley 910<span class="sub">Paved · 97° turn</span></th><td class="num">51 ft</td><td class="num">9–11 mph</td></tr><tr><th scope="row">Hope Ln<span class="sub">Paved · 91° turn</span></th><td class="num">51 ft</td><td class="num">9–11 mph</td></tr><tr><th scope="row">Sugar Mountain Rd<span class="sub">Unpaved · 91° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">W Devils Den Rd<span class="sub">Paved · 144° turn</span></th><td class="num">52 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Catlett<span class="sub">Paved · 122° turn</span></th><td class="num">52 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">S Appleby Rd<span class="sub">Paved · 106° turn</span></th><td class="num">52 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">S Bynum Trl<span class="sub">Unpaved · 100° turn</span></th><td class="num">52 ft</td><td class="num">7–9 mph</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet index">
-      <div class="sheet-head"><h2>Nearby counties</h2></div>
-      <ul class="gazetteer"><li><a href="/states/arkansas/benton-county"><span>Benton County</span><small>5,790 curves</small></a></li><li><a href="/states/arkansas/crawford-county"><span>Crawford County</span><small>3,626 curves</small></a></li><li><a href="/states/arkansas/madison-county"><span>Madison County</span><small>3,638 curves</small></a></li></ul>
+    <section class="card links">
+      <h2>Nearby counties</h2>
+      <ul class="link-grid"><li><a href="/states/arkansas/benton-county"><span>Benton County</span><small>5,790 curves</small></a></li><li><a href="/states/arkansas/crawford-county"><span>Crawford County</span><small>3,626 curves</small></a></li><li><a href="/states/arkansas/madison-county"><span>Madison County</span><small>3,638 curves</small></a></li></ul>
     </section>
-    <aside class="callout"><p>Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p></aside>
+    <p class="note">Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>

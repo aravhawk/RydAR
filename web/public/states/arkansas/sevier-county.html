@@ -36,58 +36,41 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/information.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
-    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="36" height="36" alt="">RydAR</a>
+    <a class="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="">RydAR</a>
     <nav aria-label="Main"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">iPhone app</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Calculator</a><a href="/data-and-privacy">Privacy</a></nav>
   </header>
   <main id="main">
-    <header class="hero has-plate">
-      <div class="hero-text">
-        <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Sevier County</span></nav>
-        <h1>Curvy roads in Sevier County</h1>
-        <p class="lede">668 mapped bends on Sevier County, Arkansas roads, each with a suggested speed. 68% are on unpaved roads.</p>
-        <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <figure class="plate"><svg class="plate-svg" viewBox="0 0 640 420" role="img" aria-labelledby="plate-133-178884-249091-t" focusable="false">
-  <title id="plate-133-178884-249091-t">Birch Ln, Sevier County: a unpaved curve with a 51 ft radius and a 99 degree turn, drawn to scale</title>
-  <path class="p-grid" d="M-50.1 0V420M59.9 0V420M169.9 0V420M279.9 0V420M389.9 0V420M499.9 0V420M609.9 0V420M0 463.8H640M0 353.8H640M0 243.8H640M0 133.8H640M0 23.8H640"/>
-  <path class="p-edge gravel" d="M389.9 133.8L356.6 133.8L316.7 125.8L283.4 133.8L256.7 157.9L250.1 189.9L250.1 222L250.1 262.1L256.7 294.2" stroke-width="52.8"/>
-  <path class="p-road gravel" d="M389.9 133.8L356.6 133.8L316.7 125.8L283.4 133.8L256.7 157.9L250.1 189.9L250.1 222L250.1 262.1L256.7 294.2" stroke-width="52.8"/>
-
-  <path class="p-radius" d="M256.7 157.9L342.2 230.6"/>
-  <circle class="p-dot" cx="256.7" cy="157.9" r="3.5"/>
-  <path class="p-hub" d="M336.2 230.6h12M342.2 224.6v12"/>
-  <text class="p-label" x="307.4" y="186.3">R 51 ft</text>
-  <g class="p-scale" transform="translate(16 404)"><path d="M0 0v-8M0 0H110m0 0v-8"/><text x="0" y="-14">50 ft</text></g>
-  <g class="p-north" transform="translate(612 36)"><path d="M0 14V-10M-5 -3 0 -12 5 -3"/><text x="0" y="30" text-anchor="middle">N</text></g>
-</svg><figcaption><p class="facts">R 51 ft · turn 99° · unpaved · 7–9 mph suggested</p>Sharpest bend on a named road in Sevier County. Drawn to scale from the curve’s own road line. The road is shown at a nominal 24 ft wide.</figcaption></figure>
+    <header class="hero">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">RydAR</a><span aria-hidden="true">/</span><a href="/states">States</a><span aria-hidden="true">/</span><a href="/states/arkansas">Arkansas</a><span aria-hidden="true">/</span><span aria-current="page">Sevier County</span></nav>
+      <h1>Curvy roads in Sevier County</h1>
+      <p class="lede">668 mapped bends on Sevier County, Arkansas roads, each with a suggested speed. 68% are on unpaved roads.</p>
+      <a class="action" href="/states/arkansas">See every Arkansas county<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </header>
-    <dl class="readout" data-count="4"><div><dt>mapped curves</dt><dd>668</dd></div><div><dt>on paved roads</dt><dd>215</dd></div><div><dt>on unpaved roads</dt><dd>453</dd></div><div class="text"><dt>of 75 counties</dt><dd>#59</dd></div></dl>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Curviest roads in Sevier County</h2><p>Named roads with the most mapped bends. Pullman Rd leads with 21.</p></div>
+    <dl class="stats"><div class="card stat"><dt>mapped curves</dt><dd>668</dd></div><div class="card stat"><dt>on paved roads</dt><dd>215</dd></div><div class="card stat"><dt>on unpaved roads</dt><dd>453</dd></div><div class="card stat"><dt>of 75 counties</dt><dd>#59</dd></div></dl>
+    <section class="card data">
+      <h2>Curviest roads in Sevier County</h2><p>Named roads with the most mapped bends. Pullman Rd leads with 21.</p>
       <div class="scroll" role="region" aria-label="Curviest roads in Sevier County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Curves</th><th scope="col" class="num">Tightest</th></tr></thead>
         <tbody><tr><th scope="row">Pullman Rd<span class="sub">Paved and unpaved</span></th><td class="num">21</td><td class="num">66 ft</td></tr><tr><th scope="row">AR 317 Hwy S<span class="sub">Paved</span></th><td class="num">15</td><td class="num">134 ft</td></tr><tr><th scope="row">Allen Rd<span class="sub">Unpaved</span></th><td class="num">14</td><td class="num">81 ft</td></tr><tr><th scope="row">Super Ln<span class="sub">Unpaved</span></th><td class="num">12</td><td class="num">55 ft</td></tr><tr><th scope="row">Beason Rd<span class="sub">Unpaved</span></th><td class="num">12</td><td class="num">76 ft</td></tr><tr><th scope="row">Clinton Crossing Rd<span class="sub">Unpaved</span></th><td class="num">10</td><td class="num">58 ft</td></tr><tr><th scope="row">O Neal Rd<span class="sub">Unpaved</span></th><td class="num">10</td><td class="num">81 ft</td></tr><tr><th scope="row">Ottawa Rd<span class="sub">Unpaved</span></th><td class="num">10</td><td class="num">87 ft</td></tr><tr><th scope="row">Kellum Rd<span class="sub">Unpaved</span></th><td class="num">9</td><td class="num">78 ft</td></tr><tr><th scope="row">AR 234 E<span class="sub">Paved</span></th><td class="num">9</td><td class="num">80 ft</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet data">
-      <div class="sheet-head"><h2>Sharpest bends in Sevier County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p></div>
+    <section class="card data">
+      <h2>Sharpest bends in Sevier County</h2><p>The tightest bend on each named road, leaving out courts, circles, and loops.</p>
       <div class="scroll" role="region" aria-label="Sharpest bends in Sevier County" tabindex="0"><table>
         <thead><tr><th scope="col">Road</th><th scope="col" class="num">Radius</th><th scope="col" class="num">Suggested speed</th></tr></thead>
         <tbody><tr><th scope="row">Birch Ln<span class="sub">Unpaved · 99° turn</span></th><td class="num">51 ft</td><td class="num">7–9 mph</td></tr><tr><th scope="row">Super Ln<span class="sub">Unpaved · 110° turn</span></th><td class="num">55 ft</td><td class="num">8–9 mph</td></tr><tr><th scope="row">Roller B Ave<span class="sub">Paved · 90° turn</span></th><td class="num">55 ft</td><td class="num">10–11 mph</td></tr><tr><th scope="row">Choctaw Trl<span class="sub">Unpaved · 92° turn</span></th><td class="num">56 ft</td><td class="num">8–10 mph</td></tr><tr><th scope="row">Clinton Crossing Rd<span class="sub">Unpaved · 103° turn</span></th><td class="num">58 ft</td><td class="num">8–10 mph</td></tr><tr><th scope="row">Dawn Dr<span class="sub">Paved · 86° turn</span></th><td class="num">59 ft</td><td class="num">10–12 mph</td></tr><tr><th scope="row">Cottonwood Dr<span class="sub">Unpaved · 116° turn</span></th><td class="num">62 ft</td><td class="num">8–10 mph</td></tr><tr><th scope="row">Pecan Meadows Dr<span class="sub">Paved · 86° turn</span></th><td class="num">62 ft</td><td class="num">10–12 mph</td></tr><tr><th scope="row">Hilltop Rd<span class="sub">Paved · 80° turn</span></th><td class="num">62 ft</td><td class="num">10–12 mph</td></tr><tr><th scope="row">Shady Ln<span class="sub">Paved · 91° turn</span></th><td class="num">63 ft</td><td class="num">11–12 mph</td></tr></tbody>
       </table></div>
     </section>
-    <section class="sheet index">
-      <div class="sheet-head"><h2>Nearby counties</h2></div>
-      <ul class="gazetteer"><li><a href="/states/arkansas/howard-county"><span>Howard County</span><small>1,323 curves</small></a></li><li><a href="/states/arkansas/little-river-county"><span>Little River County</span><small>393 curves</small></a></li><li><a href="/states/arkansas/polk-county"><span>Polk County</span><small>4,270 curves</small></a></li></ul>
+    <section class="card links">
+      <h2>Nearby counties</h2>
+      <ul class="link-grid"><li><a href="/states/arkansas/howard-county"><span>Howard County</span><small>1,323 curves</small></a></li><li><a href="/states/arkansas/little-river-county"><span>Little River County</span><small>393 curves</small></a></li><li><a href="/states/arkansas/polk-county"><span>Polk County</span><small>4,270 curves</small></a></li></ul>
     </section>
-    <aside class="callout"><p>Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p></aside>
+    <p class="note">Suggested speeds come from each bend’s radius. They are not posted limits; gravel, weather, and worn tires call for slower. <a href="/how-it-works">How it works</a> · Road data: Arkansas GIS Office.</p>
   </main>
   <footer>
     <nav aria-label="Footer"><a href="/">Home</a><a href="/states">States</a><a href="/iphone-app">RydAR for iPhone</a><a href="/how-it-works">How it works</a><a href="/curve-speed-calculator">Curve speed calculator</a><a href="/data-and-privacy">Data and privacy</a><a href="https://apps.apple.com/us/app/rydar-safe-driving/id6827042655" rel="noopener">RydAR on the App Store</a><a href="https://github.com/aravhawk/RydAR">GitHub</a></nav>
