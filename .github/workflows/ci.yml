@@ -83,6 +83,7 @@ jobs:
       - name: Verify the offline asset and run iOS unit tests
         run: |
           set -o pipefail
+          mkdir -p build
           bash tools/ci/fetch_us_rydu.sh
           UDID=$(python3 tools/ci/pick_sim.py --device 'iPhone 17 Pro' --ios 26)
           xcodebuild test -project ios/RydAR.xcodeproj -scheme RydAR \
