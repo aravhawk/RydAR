@@ -38,12 +38,19 @@ final class ScreenshotTourUITests: RydARUITestCase {
         snap("\(variant.name)/01-onboarding-top")
         allowLocationInOnboarding(language: variant.language)
         let tread = el("tread-Not sure")
-        XCTAssertTrue(revealAboveOnboardingBar(tread), "The tire choice did not clear the floating Continue bar")
-        tread.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        snap("\(variant.name)/02-onboarding-bottom")
         let finish = reveal("finishOnboarding")
-        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: finish)
-        waitForExpectations(timeout: 10)
+        var chosen = false
+        for _ in 0..<8 {
+            reveal("tread-Not sure")
+            if tread.isHittable, tread.frame.midY < finish.frame.minY - 8 {
+                tread.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                pause(0.6)
+                if finish.isEnabled { chosen = true; break }
+            }
+            app.swipeUp()
+        }
+        XCTAssertTrue(chosen, "The tire choice never registered above the Continue bar")
+        snap("\(variant.name)/02-onboarding-bottom")
         finish.tap()
         require("helpMapCurvesShare", timeout: 30)
         snap("\(variant.name)/02b-help-map-curves")
