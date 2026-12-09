@@ -2,7 +2,7 @@
 
 Use the 2.0.1 What’s New text below with the build 8 archive pinned in [RydAR#65](https://github.com/aravhawk/RydAR/pull/65). The rest of the nationwide listing remains in place. Have a native Spanish reviewer approve Spanish strings and screenshots before changing them.
 
-These fields are for the nationwide build: the licensed US road file (50 states and DC, offline; Arkansas through its original bundled store) with the offline US setting on by default. No account is required. The privacy label answers are unchanged. If coverage or report delivery changes, update the copy and review notes before pasting.
+These fields are for the nationwide build: the licensed US road file (50 states and DC, offline) with the offline US setting on by default. No account is required. The privacy label answers are unchanged. If coverage or report delivery changes, update the copy and review notes before pasting.
 
 TODO before pasting: the bundled-file curve count is stated in `docs/results/national-offline-validation.md` (10,339,070 warnable curves in the licensed app candidate). It is not quoted in the copy below; add it only if the final shipped file's count is confirmed there.
 
