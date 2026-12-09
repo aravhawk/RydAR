@@ -303,19 +303,22 @@ final class RydUStore: CurveStore {
     func counties() -> [CurveCounty] {
         var merged: [String: CurveCounty] = [:]
         for group in groups where group.count > 0 {
-            if var existing = merged[group.county] {
+            let state = StateDirectory.name(countyFIPS: group.prefix)
+            let key = "\(state ?? "")/\(group.county)"
+            if var existing = merged[key] {
                 existing.minLatitude = min(existing.minLatitude, group.minLat)
                 existing.maxLatitude = max(existing.maxLatitude, group.maxLat)
                 existing.minLongitude = min(existing.minLongitude, group.minLon)
                 existing.maxLongitude = max(existing.maxLongitude, group.maxLon)
                 existing.count += group.count
-                merged[group.county] = existing
+                merged[key] = existing
             } else {
-                merged[group.county] = CurveCounty(name: group.county, minLatitude: group.minLat, maxLatitude: group.maxLat,
-                                                   minLongitude: group.minLon, maxLongitude: group.maxLon, count: group.count)
+                merged[key] = CurveCounty(name: group.county, minLatitude: group.minLat, maxLatitude: group.maxLat,
+                                          minLongitude: group.minLon, maxLongitude: group.maxLon, count: group.count,
+                                          state: state)
             }
         }
-        return merged.values.sorted { $0.name < $1.name }
+        return merged.values.sorted { ($0.state ?? "", $0.name) < ($1.state ?? "", $1.name) }
     }
 
     /// The outlines of covered places stored in the file.
@@ -572,7 +575,15 @@ struct OfflineNationalCurveStore: CurveStore {
 
     func curve(id: String) -> Curve? { arkansas.curve(id: id) ?? national.curve(id: id) }
 
-    func counties() -> [CurveCounty] { arkansas.counties() + national.counties() }
+    func counties() -> [CurveCounty] {
+        let legacyState = StateDirectory.legacyBundledState
+        let legacy = arkansas.counties().map { county -> CurveCounty in
+            var tagged = county
+            tagged.state = legacyState
+            return tagged
+        }
+        return legacy + national.counties().filter { $0.state != legacyState }
+    }
 
     func searchRoads(_ query: String, limit: Int) -> [Curve] {
         let legacy = arkansas.searchRoads(query, limit: limit)

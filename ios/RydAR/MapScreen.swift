@@ -44,11 +44,17 @@ final class NearbyLocator: NSObject, ObservableObject, CLLocationManagerDelegate
     }
 }
 
-/// Keeps a search or county frame at road or state scale. A continent-sized span becomes the state cap.
+/// Keeps a search or county frame at road or country scale. A span wider than the United States becomes the country cap.
 enum MapFraming {
     static let minimumDistance: CLLocationDistance = 300
-    /// Wide enough for all of Arkansas, short of a continent camera.
-    static let maximumDistance: CLLocationDistance = 2_500_000
+    /// Wide enough for the whole United States on a narrow phone screen, short of a world camera.
+    static let maximumDistance: CLLocationDistance = 32_000_000
+    /// Where the map opens without a location fix, and where "All coverage" returns: the whole United States.
+    static let unitedStates = MKCoordinateRegion(
+        center: CLLocationCoordinate2D(latitude: 37.0, longitude: -96.0),
+        span: MKCoordinateSpan(latitudeDelta: 36, longitudeDelta: 72))
+    /// Spans above this are ignored as camera noise. The United States frame sits inside it.
+    static let widestSpan: Double = 90
     /// Top-down distance for the web map's ±0.01° frame, about two kilometers of road.
     static let roadCameraDistance: CLLocationDistance = 4_200
 
@@ -59,10 +65,24 @@ enum MapFraming {
         var maxLongitude: Double
     }
 
+    /// A coordinate inside the United States and its territories: the 50 states, Washington DC, Puerto Rico and the Virgin Islands.
     static func usable(latitude: Double, longitude: Double) -> Bool {
-        latitude.isFinite && longitude.isFinite
-            && latitude >= 32 && latitude <= 38
-            && longitude >= -96 && longitude <= -88
+        guard latitude.isFinite, longitude.isFinite, latitude >= 17, latitude <= 72 else { return false }
+        return (longitude >= -180 && longitude <= -64) || longitude >= 172
+    }
+
+    /// A frame around a state's counties, from the boxes the store already reports. Counties west of the antimeridian
+    /// (the far Aleutians) are left out so one state's box never wraps the globe. Nil when there is nothing usable.
+    static func stateFrame(_ counties: [CurveCounty]) -> MKCoordinateRegion? {
+        let usableCounties = counties.filter { $0.maxLongitude < 0 && $0.minLongitude.isFinite && $0.minLatitude.isFinite }
+        guard let minLat = usableCounties.map(\.minLatitude).min(), let maxLat = usableCounties.map(\.maxLatitude).max(),
+              let minLon = usableCounties.map(\.minLongitude).min(), let maxLon = usableCounties.map(\.maxLongitude).max(),
+              maxLat > minLat, maxLon > minLon else { return nil }
+        let center = CLLocationCoordinate2D(latitude: (minLat + maxLat) / 2, longitude: (minLon + maxLon) / 2)
+        let latDelta = max(0.5, (maxLat - minLat) * 1.2)
+        let lonDelta = max(0.5, (maxLon - minLon) * 1.2)
+        guard CLLocationCoordinate2DIsValid(center), latDelta < widestSpan, lonDelta < widestSpan else { return nil }
+        return MKCoordinateRegion(center: center, span: MKCoordinateSpan(latitudeDelta: latDelta, longitudeDelta: lonDelta))
     }
 
     static func focusCoordinate(_ curve: Curve) -> CLLocationCoordinate2D? {
@@ -124,12 +144,13 @@ struct MapScreen: View {
     @State private var counties: [CurveCounty] = []
     @State private var selected: Curve?
     @State private var countyName = CoverageCopy.allRegions()
+    @State private var stateName: String?
     @State private var showPaved = true
     @State private var showUnpaved = true
     @State private var wide = true
     @State private var framed = false
-    @State private var region = Self.arkansas
-    @State private var position: MapCameraPosition = .region(Self.arkansas)
+    @State private var region = MapFraming.unitedStates
+    @State private var position: MapCameraPosition = .region(MapFraming.unitedStates)
     @State private var searchGeneration = 0
     @State private var loadToken = 0
     @State private var cameraToken = 0
@@ -184,6 +205,7 @@ struct MapScreen: View {
                 store: store,
                 counties: counties,
                 countyName: $countyName,
+                stateName: stateName,
                 showPaved: $showPaved,
                 showUnpaved: $showUnpaved,
                 searchGeneration: searchGeneration,
@@ -191,6 +213,7 @@ struct MapScreen: View {
                 locatorStatus: locator.status,
                 onPick: pick,
                 onCounty: show,
+                onState: showState,
                 onShowAll: showAll,
                 onAllowLocation: locator.allow)
         }
@@ -214,6 +237,7 @@ struct MapScreen: View {
                   coordinate.latitude.isFinite,
                   abs(coordinate.latitude) > 0.01 || abs(coordinate.longitude) > 0.01 else { return }
             framed = true
+            stateName = nil
             countyName = CoverageCopy.allRegions()
             move(to: .region(MKCoordinateRegion(
                 center: coordinate,
@@ -298,7 +322,7 @@ struct MapScreen: View {
         cameraToken &+= 1
         let token = cameraToken
         let span = next.span.latitudeDelta
-        guard span.isFinite, span > 0, span < 20,
+        guard span.isFinite, span > 0, span < MapFraming.widestSpan,
               next.center.latitude.isFinite, next.center.longitude.isFinite else { return }
         if let until = roadHoldUntil, Date() >= until {
             roadCamera = nil
@@ -376,15 +400,30 @@ struct MapScreen: View {
 
     private func showAll() {
         searchGeneration += 1
+        stateName = nil
         countyName = CoverageCopy.allRegions()
         selected = nil
-        move(to: .region(Self.arkansas))
+        move(to: .region(MapFraming.unitedStates))
+    }
+
+    private func showState(_ group: CountyPicker.StateGroup) {
+        searchGeneration += 1
+        framed = true
+        stateName = group.state
+        countyName = group.state
+        selected = nil
+        guard let frame = MapFraming.stateFrame(group.counties) else {
+            move(to: .region(MapFraming.unitedStates))
+            return
+        }
+        move(to: .region(frame))
     }
 
     private func show(_ county: CurveCounty) {
         searchGeneration += 1
         framed = true
-        countyName = county.name
+        stateName = county.state
+        countyName = county.label
         let center = CLLocationCoordinate2D(
             latitude: (county.minLatitude + county.maxLatitude) / 2,
             longitude: (county.minLongitude + county.maxLongitude) / 2)
@@ -436,16 +475,13 @@ struct MapScreen: View {
             position = next
         }
     }
-
-    private static let arkansas = MKCoordinateRegion(
-        center: CLLocationCoordinate2D(latitude: 34.8, longitude: -92.2),
-        span: MKCoordinateSpan(latitudeDelta: 4.2, longitudeDelta: 4.2))
 }
 
 private struct MapSearchControls: View {
     let store: any CurveStore
     let counties: [CurveCounty]
     @Binding var countyName: String
+    var stateName: String?
     @Binding var showPaved: Bool
     @Binding var showUnpaved: Bool
     var searchGeneration: Int
@@ -453,6 +489,7 @@ private struct MapSearchControls: View {
     var locatorStatus: CLAuthorizationStatus
     var onPick: (Curve) -> Void
     var onCounty: (CurveCounty) -> Void
+    var onState: (CountyPicker.StateGroup) -> Void
     var onShowAll: () -> Void
     var onAllowLocation: () -> Void
 
@@ -570,20 +607,42 @@ private struct MapSearchControls: View {
         .mapGlassID("results", in: mapGlass)
     }
 
+    private var layout: CountyPicker.Layout { CountyPicker.layout(counties) }
+
+    /// The place menu: every state in alphabetical order, none first. Picking a state frames it and adds a menu of its counties.
     private var countyMenu: some View {
-        Menu {
-            Button(CoverageCopy.allRegions(), systemImage: "map", action: onShowAll)
-            ForEach(counties) { county in
-                Button(county.name, systemImage: "mappin.and.ellipse") { onCounty(county) }
+        HStack(spacing: 8) {
+            Menu {
+                Button(CoverageCopy.allRegions(), systemImage: "map", action: onShowAll)
+                ForEach(layout.ungrouped) { county in
+                    Button(county.name, systemImage: "mappin.and.ellipse") { onCounty(county) }
+                }
+                ForEach(layout.states) { group in
+                    Button(group.state, systemImage: "mappin.and.ellipse") { onState(group) }
+                }
+            } label: {
+                Label(countyName, systemImage: "map")
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
             }
-        } label: {
-            Label(countyName, systemImage: "map")
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
+            .liquidGlassButton()
+            .mapGlassID("county", in: mapGlass)
+            .accessibilityIdentifier("mapCounty")
+            if let group = layout.states.first(where: { $0.state == stateName }) {
+                Menu {
+                    ForEach(group.counties) { county in
+                        Button(county.name, systemImage: "mappin.and.ellipse") { onCounty(county) }
+                    }
+                } label: {
+                    Label("Counties", systemImage: "list.bullet")
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                }
+                .liquidGlassButton()
+                .mapGlassID("counties", in: mapGlass)
+                .accessibilityIdentifier("mapStateCounties")
+            }
         }
-        .liquidGlassButton()
-        .mapGlassID("county", in: mapGlass)
-        .accessibilityIdentifier("mapCounty")
     }
 
     private func surfaceButton(_ title: String, surface: RoadSurface, on: Bool, color: Color, action: @escaping () -> Void) -> some View {

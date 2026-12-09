@@ -220,9 +220,6 @@ struct SettingsScreen: View {
             Section {
                 LabeledContent("Version", value: Self.versionText)
                 LabeledContent("Road data", value: CoverageCopy.roadDataSource())
-                Text(RoadDataFreshness.arkansasLine(RoadDataFreshness.bundled()))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
                 ForEach(StatePackStore.shared?.installed() ?? []) { entry in
                     Text(RoadDataFreshness.packLine(entry))
                         .font(.footnote)
