@@ -21,7 +21,7 @@ const out = flag('out') || `audit-${label}`;
 const assert = args.includes('--assert');
 const root = flag('root') ? `${resolve(flag('root'))}/` : fileURLToPath(new URL('../public/', import.meta.url));
 const chrome = process.env.CHROME_PATH || '/usr/local/bin/chromium';
-const pages = (flag('pages') || '/,/states,/states/arkansas,/states/arkansas/benton-county,/states/texas,/map/arkansas,/how-it-works,/curve-speed-calculator,/iphone-app,/data-and-privacy').split(',');
+const pages = (flag('pages') || '/,/states,/states/arkansas,/states/arkansas/benton-county,/states/texas,/how-it-works,/curve-speed-calculator,/iphone-app,/data-and-privacy').split(',');
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.geojson': 'application/geo+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
@@ -59,8 +59,7 @@ for (const path of pages) {
     const page = await browser.newPage();
     await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]);
     await page.setViewport({ width: 1280, height: 800 });
-    await page.goto(`${origin}${path}`, { waitUntil: path === '/map/arkansas' ? 'domcontentloaded' : 'networkidle0', timeout: 60000 });
-    if (path === '/map/arkansas') await new Promise((done) => setTimeout(done, 4000));
+    await page.goto(`${origin}${path}`, { waitUntil: 'networkidle0', timeout: 60000 });
     await page.evaluate(axeSource);
     const run = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }));
     axe[scheme] = { violations: run.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help })), passes: run.passes.length, incomplete: run.incomplete.length };

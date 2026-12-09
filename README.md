@@ -6,7 +6,7 @@ Spoken curve-speed warnings for iPhone drivers. Free, no account, no ads.
 
 RydAR listens to your location during a trip you start and speaks a suggested speed before a tight curve, for example "Slow to 25 mph for the curve ahead." The suggested speed is worked out from the curve's radius and the road surface. It is a guide, not a posted limit.
 
-**Launch coverage: nationwide.** Version 2 warns across the United States, 50 states and DC, offline: the curve data is built into the app, with no download and no account. Arkansas is read from its original bundled store. Warnings play where RydAR has curve data for the road. The website at [rydar.org](https://rydar.org) has a public curve map with a page for each state.
+**Launch coverage: nationwide.** Version 2 warns across the United States, 50 states and DC, offline: the curve data is built into the app, with no download and no account. Warnings play where RydAR has curve data for the road. The website at [rydar.org](https://rydar.org) has a page for each state with its curve count and how it was built.
 
 ## How it works
 
@@ -51,7 +51,7 @@ The warning engine can also be replayed without Xcode on Linux (see [tools/repla
 | Path | What it is |
 |---|---|
 | `ios/` | SwiftUI app, Live Activity, shared code, tests, and the bundled curve database and camera model |
-| `web/` | Public map and information pages, and the anonymous-pass API (Netlify project base) |
+| `web/` | Public state pages and information pages, and the anonymous-pass API (Netlify project base) |
 | `ml/` | Camera model training, evaluation, labeling and Core ML conversion |
 | `tools/` | Road-data builders, the compact on-device formats, the Swift warning replay, and CI helpers |
 | `data/` | Published state and county counts and the state build configuration (not the raw sources) |
@@ -63,8 +63,7 @@ Engineering results, each with the command that reproduces it, are in [docs/CONR
 
 ## Data and credits
 
-- **Arkansas:** [Arkansas GIS Office](https://gis.arkansas.gov/) road centerlines.
-- **Other states:** [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL, via Geofabrik extracts), US Census Bureau TIGER/Line roads, and the FHWA Highway Performance Monitoring System. Where a state publishes road data under terms that allow it, the nationwide build uses it as well; the per-state sources and the ones excluded for license reasons are listed in [docs/results/app-licensing.md](docs/results/app-licensing.md).
+- **Most states:** [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL, via Geofabrik extracts), US Census Bureau TIGER/Line roads, and the FHWA Highway Performance Monitoring System. Where a state publishes road data under terms that allow it, the nationwide build uses it as well; the per-state sources and the ones excluded for license reasons are listed in [docs/results/app-licensing.md](docs/results/app-licensing.md). Arkansas road centerlines come from the [Arkansas GIS Office](https://gis.arkansas.gov/), as the state page lists.
 - **Camera model:** the road-surface model was trained with the Road Surface Classification Dataset (RSCD). Dr. Tong Zhao gave written permission on 2026-12-01 to use the RSCD-trained model in the free RydAR app only; it does not cover commercial use. See the [RSCD credits and paper citation](docs/CREDITS_TEXT.md) and the [full camera model credits](docs/camera-model-credits.md) for the other training datasets and the RepViT backbone. In the app, see Settings → About → Camera model credits.
 
 ## License

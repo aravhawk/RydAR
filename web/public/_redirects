@@ -1,8 +1,12 @@
 /index / 301!
 /index.html / 301!
-/ county=:county /map/arkansas?county=:county 301!
+/ county=:county /states/arkansas 301!
 /arkansas-curve-map /states/arkansas 301!
 /arkansas-curve-map.html /states/arkansas 301!
+/map/arkansas /states/arkansas 301!
+/map/arkansas.html /states/arkansas 301!
+/map /states 301!
+/map.html /states 301!
 /arkansas-curve-map/arkansas-county /states/arkansas/arkansas-county 301!
 /arkansas-curve-map/arkansas-county.html /states/arkansas/arkansas-county 301!
 /arkansas-curve-map/ashley-county /states/arkansas/ashley-county 301!
@@ -415,5 +419,3 @@
 /states/arkansas/woodruff-county /states/arkansas/woodruff-county.html 200
 /states/arkansas/yell-county.html /states/arkansas/yell-county 301!
 /states/arkansas/yell-county /states/arkansas/yell-county.html 200
-/map/arkansas.html /map/arkansas 301!
-/map/arkansas /map/arkansas.html 200
