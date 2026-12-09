@@ -107,6 +107,18 @@ final class FirstLaunchUITests: RydARUITestCase {
         snap("first-launch-home-location-denied")
     }
 
+    func testLocationStepSaysContinuarInSpanishAndLeavesTheSystemPromptToIOS() throws {
+        HostAgent.privacy("reset", service: "all")
+        launch(onboarded: false, language: "es")
+        XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 45), "The app never drew onboarding")
+        let next = el("locationContinue")
+        XCTAssertTrue(revealAboveOnboardingBar(next), "The location step did not clear the floating Continuar bar")
+        XCTAssertEqual(next.label, "Continuar")
+        let gating = NSPredicate(format: "label CONTAINS[c] 'Permitir' OR label CONTAINS[c] 'Habilitar' OR label CONTAINS[c] 'Activar' OR label CONTAINS[c] 'Conceder'")
+        XCTAssertEqual(app.buttons.matching(gating).count, 0, "A Spanish onboarding button still reads like a permission gate")
+        snap("first-launch-location-continuar")
+    }
+
     func testRelaunchKeepsOnboardingDone() throws {
         HostAgent.privacy("grant")
         HostAgent.setLocation(36.2719, -94.1162)
