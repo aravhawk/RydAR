@@ -70,7 +70,7 @@ final class SettingsResetAndTeenLockUITests: RydARUITestCase {
         XCTAssertFalse(finish.isEnabled, "Reset carried an old tire answer into onboarding")
         XCTAssertFalse(el("settings").exists)
         XCTAssertEqual(tripCount(), 0)
-        XCTAssertEqual(reveal("onboardingUpload").value as? String, "0")
+        XCTAssertFalse(el("helpMapCurvesShare").exists, "Nothing asks about sharing before setup is finished")
         snap("data-reset-onboarding-after-relaunch")
     }
 

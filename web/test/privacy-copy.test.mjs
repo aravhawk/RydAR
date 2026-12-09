@@ -15,6 +15,8 @@ test('the privacy page says what deletion does and does not do', async () => {
 test('the privacy page states sharing starts off and teen trips never share', async () => {
   const page = text(await read('../public/data-and-privacy.html'));
   assert.match(page, /It starts off/);
+  assert.match(page, /Only after you tap Share on the Help map curves step/);
+  assert.doesNotMatch(page, /You choose during setup/);
   assert.match(page, /Trips in Teen driver mode are never sent/);
   assert.doesNotMatch(page, /Teen trips follow the same sharing switch/);
 });

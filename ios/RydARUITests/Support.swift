@@ -288,6 +288,12 @@ class RydARUITestCase: XCTestCase {
         RunLoop.current.run(until: Date().addingTimeInterval(seconds))
     }
 
+    /// The Help map curves step that follows setup. Taps Not now unless the test says to share.
+    func answerHelpMapCurves(share: Bool = false, timeout: TimeInterval = 30) {
+        require("helpMapCurvesShare", timeout: timeout)
+        tap(share ? "helpMapCurvesShare" : "helpMapCurvesNotNow")
+    }
+
     /// Opens the trip: Start trip, a driver choice, Start. Returns once the drive screen is up.
     func startTrip(as mode: String) {
         waitForStartTrip().tap()

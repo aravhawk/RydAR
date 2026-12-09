@@ -34,6 +34,7 @@ final class ReleaseSoakUITests: RydARUITestCase {
         let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: finish)
         XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 10), .completed)
         finish.tap()
+        answerHelpMapCurves()
 
         startTrip(as: "adult")
         require("pauseTrip", timeout: 45)

@@ -13,6 +13,8 @@ final class PrivacyCopyTests: XCTestCase {
         XCTAssertTrue(PrivacyCopy.serverKeys.contains("180 days"))
         XCTAssertTrue(PrivacyCopy.teenTrips.contains("never shared"))
         XCTAssertTrue(PrivacyCopy.whatSharingSends.contains("No name, no route, no GPS points"))
+        XCTAssertTrue(PrivacyCopy.whatSharingSends.contains("Only after you tap Share on the Help map curves step"))
+        XCTAssertFalse(PrivacyCopy.whatSharingSends.contains("Only if you turn on"))
     }
 
     func testTeenScreenMakesNoSurveillancePromiseItCannotKeep() {
@@ -35,7 +37,7 @@ final class PrivacyCopyTests: XCTestCase {
 
     func testConsentAndLockKeysAreSeparateFromEachOther() {
         let keys = [UploadConsent.optInKey, UploadConsent.versionKey, UploadConsent.reconsentPendingKey,
-                    TeenLock.enabledKey, TeenLock.hashKey, TeenLock.saltKey, TeenLock.failuresKey, TeenLock.lockedUntilKey]
+                    UploadConsent.firstAskPendingKey, TeenLock.enabledKey, TeenLock.hashKey, TeenLock.saltKey, TeenLock.failuresKey, TeenLock.lockedUntilKey]
         XCTAssertEqual(Set(keys).count, keys.count)
     }
 }
