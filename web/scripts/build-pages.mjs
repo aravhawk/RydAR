@@ -2,14 +2,12 @@ import { readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { home, pages, site } from '../content/pages.mjs';
-import { countyPages, FRICTION } from '../content/counties.mjs';
-import { statePages, statesIndexPage } from '../content/states.mjs';
-import { national, states, countedStates, coverage, fmt } from '../content/stats.mjs';
+import { FRICTION } from '../content/counties.mjs';
+import { stats, national, coverage, fmt } from '../content/stats.mjs';
 import { appStoreCopy } from '../content/app-store.mjs';
 import { renderCard, cardAlt, WIDTH, HEIGHT } from './og-card.mjs';
 import { ICONS, renderIcon } from './icons.mjs';
 import { shell } from './templates.mjs';
-import { buildArt } from './plates.mjs';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -25,8 +23,6 @@ const socialImage = (page) => (page.card
   ? { url: url(`/${cardFile(page)}`), alt: cardAlt(page.card) }
   : { url: ogImage.url, alt: 'RydAR: Safe Driving, with the RydAR logo beside a bending road.' });
 const unitedStates = { '@type': 'Country', name: 'United States' };
-const statePlace = (name) => ({ '@type': 'State', name, containedInPlace: unitedStates });
-const countyPlace = (name) => ({ '@type': 'AdministrativeArea', name: `${name} County, Arkansas`, containedInPlace: statePlace('Arkansas') });
 
 function metadata(page) {
   const faq = page.blocks?.find((item) => item.type === 'faq');
@@ -45,9 +41,9 @@ function metadata(page) {
       '@type': faq ? ['WebPage', 'FAQPage'] : 'WebPage', '@id': `${url(page.path)}#webpage`, url: url(page.path),
       name: page.title, description: page.description, inLanguage: 'en-US',
       isPartOf: ref('website'), publisher: ref('org'),
-      about: page.county ? countyPlace(page.county) : page.kind === 'state' ? statePlace(page.label) : ref(page.path === '/iphone-app' ? 'app' : 'org'),
+      about: ref(page.path === '/iphone-app' ? 'app' : 'org'),
       primaryImageOfPage: { '@type': 'ImageObject', url: social.url, width: WIDTH, height: HEIGHT },
-      ...(page.path === '/' ? {} : { breadcrumb: { '@id': `${url(page.path)}#breadcrumb` } }),
+      ...(page.path === '/' ? { mainEntity: ref('map') } : { breadcrumb: { '@id': `${url(page.path)}#breadcrumb` } }),
       ...(faq ? { mainEntity: faq.items.map(([question, answer]) => ({
         '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: plain(answer) },
       })) } : {}),
@@ -71,14 +67,14 @@ function metadata(page) {
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     });
   }
-  if (page.dataset) {
+  if (page.path === '/') {
     graph.push({
-      '@type': 'Dataset', '@id': url('/states#dataset'), name: 'U.S. road curves by state',
-      description: `Counts of bends tighter than 600 ft in radius on U.S. roads that the RydAR app can warn about, ${fmt(national.curves)} in all across ${coverage}. Most states are measured from OpenStreetMap; Arkansas from Arkansas GIS Office road centerlines. Each curve has a radius in feet and a turn angle in degrees.`,
-      url: url('/states'), creator: ref('org'), publisher: ref('org'), isAccessibleForFree: true,
-      isBasedOn: ['https://www.openstreetmap.org/copyright', 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18'],
-      spatialCoverage: unitedStates, keywords: ['road curves', 'horizontal curves', 'curve radius', 'road safety', 'United States'],
-      variableMeasured: ['radius_ft', 'deflection_deg', 'surface'],
+      '@type': 'WebApplication', ...ref('map'), name: 'RydAR Curve Map',
+      url: url('/'), applicationCategory: 'TravelApplication', operatingSystem: 'Any',
+      browserRequirements: 'Requires JavaScript', isAccessibleForFree: true,
+      description: `Free map of ${fmt(national.curves)} curves on roads across the United States, with a county count for every county in ${coverage}.`,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, image: ogImage, publisher: ref('org'), isPartOf: ref('website'),
+      spatialCoverage: unitedStates,
     });
   }
   if (page.path === '/curve-speed-calculator') {
@@ -121,19 +117,20 @@ function metadata(page) {
 }
 
 const write = (name, html) => writeFile(`${publicDir}${name}`, html.replace(/[ \t]+$/gm, ''));
-const generated = countyPages();
-const stateList = [statesIndexPage(), ...statePages()];
-const indexed = [...pages, ...stateList, ...generated];
+const indexed = pages;
 
-await mkdir(`${publicDir}states/arkansas`, { recursive: true });
 await mkdir(`${publicDir}og`, { recursive: true });
-const art = await buildArt([home, ...indexed]);
-for (const page of [home, ...indexed]) {
-  await write(page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`, shell({
-    head: metadata(page), current: page.path, parents: page.parents, crumb: page.path === '/' ? undefined : page.label,
-    heading: page.heading, intro: page.intro, action: page.action, art: art.get(page.path), blocks: page.blocks,
+for (const page of indexed) {
+  await write(`${page.path.slice(1)}.html`, shell({
+    head: metadata(page), current: page.path, crumb: page.label,
+    heading: page.heading, intro: page.intro, action: page.action, blocks: page.blocks,
   }));
 }
+// The homepage is the map (public/index.html, written by hand); the build only refreshes its SEO head.
+const homeHtml = await readFile(`${publicDir}index.html`, 'utf8');
+await write('index.html', homeHtml
+  .replace(/<!-- seo:head:start -->[\s\S]*?<!-- seo:head:end -->/, () => metadata(home))
+  .replace(/(<p class="count"[^>]*>)[^<]*/, `$1Showing ${fmt(national.curves)} curves in the United States`));
 
 // One social card per page that has one. Cards for pages that no longer exist are removed.
 const cards = indexed.filter((page) => page.card);
@@ -152,14 +149,25 @@ await write('404.html', shell({
   action: ['Open the map', '/'], blocks: [],
 }));
 
-const clean = [...pages, ...stateList, ...generated].map(({ path }) => path);
-const legacy = [['/arkansas-curve-map', '/states/arkansas'], ['/map/arkansas', '/states/arkansas'], ['/map', '/states'], ...generated.map(({ path }) => [
-  `/arkansas-curve-map/${path.split('/').pop()}`, path,
-])];
+const clean = pages.map(({ path }) => path);
+// Every address earlier versions of the site used still works. The old per-state and per-county pages open the map
+// on that state or county.
+const places = JSON.parse(await readFile(`${publicDir}data/us-counties.geojson`, 'utf8')).features.map((feature) => feature.properties);
+const countySlug = (name) => `${name.toLowerCase().replaceAll('.', '').replaceAll(' ', '-')}-county`;
+const legacy = [
+  ['/states', '/'],
+  ['/map', '/'],
+  ['/map/arkansas', '/?state=AR'],
+  ['/arkansas-curve-map', '/?state=AR'],
+  ...Object.entries(stats.states).map(([code, state]) => [`/states/${state.slug}`, `/?state=${code}`]),
+  ...places.filter((place) => place.state === 'AR').flatMap((place) => [
+    [`/states/arkansas/${countySlug(place.name)}`, `/?county=${place.fips}`],
+    [`/arkansas-curve-map/${countySlug(place.name)}`, `/?county=${place.fips}`],
+  ]),
+];
 const redirects = [
   '/index / 301!',
   '/index.html / 301!',
-  '/ county=:county /states/arkansas 301!',
   ...legacy.flatMap(([old, path]) => [`${old} ${path} 301!`, `${old}.html ${path} 301!`]),
   ...clean.flatMap((path) => [`${path}.html ${path} 301!`, `${path} ${path}.html 200`]),
 ];
@@ -179,7 +187,7 @@ const today = new Date().toISOString().slice(0, 10);
 const pageFile = (page) => `${page.path === '/' ? 'index' : page.path.slice(1)}.html`;
 const lastmod = (page) => {
   if (!history) return previous.get(url(page.path));
-  const files = [pageFile(page), ...(page.path === '/' || page.path === '/states' || page.map ? ['data'] : [])];
+  const files = [pageFile(page), ...(page.path === '/' ? ['data'] : [])];
   try {
     if (git('status', '--porcelain', '--', ...files)) return today;
     return git('log', '-1', '--format=%cs', '--', ...files) || previous.get(url(page.path));
@@ -199,16 +207,12 @@ await writeFile(`${publicDir}llms.txt`, `# RydAR
 
 > RydAR (rydar.org) is a free map of ${fmt(national.curves)} curves on roads across the United States, in ${coverage}, and an iPhone app that speaks a suggested speed before tight curves ("Slow to 25 mph for the curve ahead."). The suggested speed comes from V = √(15 · R · (e + f)) and is separate from posted speed limits. The app works across the United States (50 states and DC) offline, with the curve data built in.
 
-- Map: works in any browser, no account. Pick a state for its curve count and how it was built.
+- Map: works in any browser, no account. Opens on the whole United States with a curve count for every county; zoom in for individual curves.
 - iPhone app: free on the App Store (${site.appStore}). The curve data is stored on the phone. Driver mode and Teen driver mode.
 - Source code: ${site.source}
 
 ## Pages
 
-${[home, ...pages, ...stateList.slice(0, 1)].map((page) => `- [${page.title}](${url(page.path)}): ${page.description}`).join('\n')}
-
-## Curves by state
-
-${states.map((state) => `- [${state.name}](${url(state.path)}): ${state.curves === null ? 'not built yet' : `${fmt(state.curves)} curves`}`).join('\n')}
+${[home, ...pages].map((page) => `- [${page.title}](${url(page.path)}): ${page.description}`).join('\n')}
 `);
-console.log(`Built ${pages.length + 1} information pages, ${stateList.length} state pages, ${generated.length} county pages, ${cards.length} social cards, sitemap, llms.txt, and routes.`);
+console.log(`Built the map page, ${pages.length} information pages, ${cards.length} social cards, sitemap, llms.txt, and routes.`);

@@ -46,7 +46,7 @@ STATES = [
         "code": "AR",
         "name": "Arkansas",
         "database": "ios/RydAR/curves.sqlite",
-        "public_map": "web/public/data/curves-arkansas-*.geojson",
+        "public_map": "data/arkansas-public-map/curves-arkansas-*.geojson",
         "source": "Arkansas GIS Office road centerlines",
     },
 ]

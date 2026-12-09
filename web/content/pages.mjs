@@ -1,4 +1,4 @@
-import { national, countedStates, fmt } from './stats.mjs';
+import { national, fmt } from './stats.mjs';
 import { speedText } from './counties.mjs';
 
 export const site = {
@@ -17,30 +17,9 @@ export const site = {
 export const home = {
   path: '/',
   title: 'RydAR: Curve Map & Curve Warning App for iPhone',
-  description: `RydAR maps ${fmt(national.curves)} curves on roads across the United States, each with a suggested speed. Find curvy roads by state, or get spoken curve warnings on iPhone.`,
+  description: `RydAR maps ${fmt(national.curves)} curves on roads across the United States, each with a suggested speed. Open the map, or get spoken curve warnings on iPhone.`,
   heading: 'RydAR',
   label: 'Curve map',
-  art: 'specimens',
-  intro: `A free map of ${fmt(national.curves)} curves on roads across the United States, with a suggested speed for each, and an iPhone app that speaks it before the bend.`,
-  action: ['See every state', '/states'],
-  blocks: [
-    { type: 'stats', items: [
-      [fmt(national.curves), 'mapped curves'],
-      [String(countedStates.length), 'states and DC mapped'],
-      ['Free', 'iPhone app, no account'],
-    ] },
-    { type: 'usmap' },
-    { type: 'steps', items: [
-      ['Pick a state', 'Every state and DC has its own page with a count and how it was built.'],
-      ['Compare the counts', 'Each state page shows how many curves were found and which road data they came from.'],
-      ['Take it on the road', 'The iPhone app speaks the suggested speed about 12 seconds before a tight curve.'],
-    ] },
-    { type: 'faq', items: [
-      ['Where does RydAR work?', 'The iPhone app warns across the United States: all 50 states and DC, with the curve data built into the app. There is nothing to download, no account, and warnings need no cell signal. They play where RydAR has curve data for the road.'],
-      ['Is a suggested speed a speed limit?', 'No. It is a computed range for the bend, separate from any posted sign. <a href="/how-it-works">How it works</a>.'],
-      ['Is the map free?', 'Yes. It works in any browser, with no account.'],
-    ] },
-  ],
 };
 
 export const pages = [
@@ -50,8 +29,6 @@ export const pages = [
     description: 'RydAR is a free iPhone app that speaks a suggested speed before tight curves. Works across the US with the curve data on the phone, plus a Teen driver mode.',
     heading: 'A heads-up for the next bend.',
     label: 'RydAR for iPhone',
-    nav: 'iPhone app',
-    art: 'warning',
     card: { title: 'A heads-up for the next bend.', sub: 'Spoken curve warnings for iPhone' },
     intro: 'RydAR speaks a suggested speed before tight curves, on roads across the United States.',
     action: ['Download on the App Store', site.appStore],
@@ -69,7 +46,8 @@ export const pages = [
         ['Is the suggested speed a speed limit?', 'No. It is a computed range for the bend, separate from any posted sign. <a href="/how-it-works">How it works</a>.'],
         ['Is it good for teen drivers?', 'Teen driver mode speaks the same curve warnings and buzzes twice before each one, with no screen to look at and no camera. Teen trips are never shared, and a parent can set a passcode on the phone that keeps it in Teen driver mode. RydAR does not track or report where a teen drives.'],
         ['What about construction, closures, or a wrong curve?', 'RydAR’s roads are a saved snapshot. It does not know about construction, closures, detours, or new or re-aligned roads, so a curve can differ from what the app says. Drive for what you see. If a warning is wrong or a curve is missing, use Report a wrong or missing curve in Settings. The report stays on your phone until you choose to email or share it.'],
-        ['Is RydAR iPhone only?', 'Yes. RydAR is an iPhone app that speaks warnings in the background, so you do not need to look at the screen. The <a href="/states">curve map</a> works in any browser.'],
+        ['Where do I get help?', `Open an issue on <a href="${site.source}/issues">GitHub</a>. To flag a wrong or missing curve, use Report a wrong or missing curve in the app’s Settings. The privacy policy is at <a href="/data-and-privacy">Data and privacy</a>.`],
+        ['Is RydAR iPhone only?', 'Yes. RydAR is an iPhone app that speaks warnings in the background, so you do not need to look at the screen. The <a href="/">curve map</a> works in any browser.'],
       ] },
       { type: 'note', text: 'Free on the App Store. Set up while parked.' },
     ],
@@ -80,7 +58,6 @@ export const pages = [
     description: 'How RydAR finds curves in public road data, calculates a suggested curve speed from radius, banking, and friction, and times each warning.',
     heading: 'What goes into a curve warning.',
     label: 'How it works',
-    art: 'example',
     card: { title: 'What goes into a curve warning.', sub: ['Road shape, a simple formula,', 'and your position'] },
     intro: 'Road shape, a simple formula, and your position.',
     action: ['Open the map', '/'],
@@ -95,6 +72,7 @@ export const pages = [
         ['Why a range and not one number?', 'Banking is rarely recorded, so the formula runs from −2% to +2%. The app speaks the low end, rounded down.'],
         ['What friction does RydAR use?', '0.15 on paved roads and 0.10 on unpaved roads. Worn tires lower both.'],
         ['How early does the warning come?', 'About 12 seconds of travel ahead, kept between 100 and 450 m. With less than 3 seconds left, it stays quiet.'],
+        ['Where did RydAR start?', 'RydAR began as a map of Arkansas roads and now covers all 50 states and DC.'],
         ['How current is the road data?', 'It is a snapshot, not live. The app shows the date of the data in Settings under About. Roads change, and construction and closures are not in it, so treat the suggested speed as a guide and drive for what you see.'],
         ['Can I try the formula?', 'Yes. The <a href="/curve-speed-calculator">curve speed calculator</a> uses the same one.'],
         ['What is the camera check trained on?', 'The optional camera road check uses a model trained on the Road Surface Classification Dataset (RSCD), Zhao et al., <em>IEEE Transactions on Intelligent Transportation Systems</em>, 2023, <a href="https://doi.org/10.1109/TITS.2023.3264588">doi 10.1109/TITS.2023.3264588</a>, plus RTK, RTK-Q, Unpaved and Paved Road Surface with Seasons, Gravel Roads of Loudoun County, and Weather Adverse Road Defect. The model weights are licensed under CC BY-NC for non-commercial use, not under MIT. On 2026-12-01, dataset author Dr. Tong Zhao gave written permission to use the model only in RydAR, which is free. The permission does not cover commercial use. Credits are in the app under Settings, About, Camera model credits.</p><p lang="es"><strong>Español.</strong> Road Surface Classification Dataset (RSCD): Zhao et al., <em>IEEE Transactions on Intelligent Transportation Systems</em>, 2023, doi <a href="https://doi.org/10.1109/TITS.2023.3264588">10.1109/TITS.2023.3264588</a>. Los pesos del modelo se distribuyen bajo la licencia CC BY-NC para uso no comercial, no bajo la licencia MIT. El 2026-12-01, el Dr. Tong Zhao, autor del conjunto de datos, dio permiso por escrito para usar el modelo únicamente en RydAR, que es una app gratuita. El permiso no cubre el uso comercial.'],
@@ -108,7 +86,6 @@ export const pages = [
     description: 'Free curve speed calculator. Enter a curve’s radius to get a suggested safe speed in mph for paved or unpaved roads, from V = √(15R(e + f)).',
     heading: 'How fast for this curve?',
     label: 'Curve speed calculator',
-    nav: 'Calculator',
     card: { title: 'How fast for this curve?', sub: 'A suggested speed from a curve’s radius' },
     intro: 'Enter a bend’s radius for a suggested speed, from the same formula RydAR uses.',
     script: true,
@@ -131,7 +108,6 @@ export const pages = [
     description: 'RydAR’s privacy policy: what the iPhone app and curve map collect, how anonymous curve passes are signed and kept, and how to turn sharing off.',
     heading: 'What your drive shares.',
     label: 'Data and privacy',
-    nav: 'Privacy',
     card: { title: 'What your drive shares.', sub: ['Very little.', 'Here is exactly what.'] },
     intro: 'Very little. Here is exactly what, in the app and on this site.',
     blocks: [

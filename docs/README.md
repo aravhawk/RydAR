@@ -48,4 +48,5 @@ The project code is under the [MIT license](../LICENSE). The [bundled RSCD-train
 - [Run the iOS drive system simulator checks](maintainers/ios-system-simulator.md)
 - [Drive corpus replay contract](maintainers/drive-corpus.md)
 - [Integration merge audit](maintainers/MERGE_AUDIT.md) and [branch and CI notes](maintainers/BRANCHES_AND_CI.md)
+- [Netlify credits and site release batching](maintainers/netlify-credits.md)
 - [Issue #17 engineering notes](maintainers/issue-17/README.md) and [contributing guide](../CONTRIBUTING.md)
