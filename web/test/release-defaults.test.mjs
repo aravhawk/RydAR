@@ -12,6 +12,8 @@ const files = [
   'ios/RydAR/CrossingGuard.swift',
   'ios/RydAR/Personalization.swift',
   'ios/RydAR/OnboardingScreen.swift',
+  'ios/RydAR/HelpMapCurvesScreen.swift',
+  'ios/RydAR/UploadConsent.swift',
   'ios/RydAR/SettingsScreen.swift',
   'ios/RydAR/ContentView.swift',
 ];
@@ -29,7 +31,9 @@ test('warning and consent defaults match the reviewed release', async (t) => {
     ['CompactCurveStore', 'UserDefaults.standard.bool(forKey: defaultsKey)', 'true', /CompactCurveStore/],
     ['CrossingGuard', 'defaultEnabled = false', 'defaultEnabled = true', /CrossingGuard/],
     ['Personalization', 'defaultEnabled = false', 'defaultEnabled = true', /PersonalizationFlag/],
-    ['OnboardingScreen', 'shareCurves = false', 'shareCurves = true', /OnboardingScreen/],
+    ['OnboardingScreen', 'onContinue()\n            } label', 'UserDefaults.standard.set(true, forKey: UploadConsent.optInKey)\n                onContinue()\n            } label', /OnboardingScreen/],
+    ['HelpMapCurvesScreen', 'onAnswer(true)', 'onAnswer(false)', /HelpMapCurvesScreen/],
+    ['UploadConsent', 'guard mode != .under18 else { return false }', '', /UploadConsent/],
     ['SettingsScreen', 'uploadOptIn = false', 'uploadOptIn = true', /SettingsScreen/],
     ['ContentView', 'uploadOptIn = false', 'uploadOptIn = true', /ContentView/],
   ]) {

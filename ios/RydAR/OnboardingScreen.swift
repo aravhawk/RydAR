@@ -24,8 +24,6 @@ struct OnboardingScreen: View {
     var onContinue: () -> Void
     @StateObject private var permissions = ScreenPermissions()
     @State private var tread: TreadChoice?
-    /// The rider's sharing choice, made here before any trip can send a pass.
-    @State private var shareCurves = false
     /// The rider's camera choice, made here before any trip opens the camera.
     @State private var cameraCheck = true
     @AppStorage(UnitSystem.key) private var units = UnitSystem.imperial.rawValue
@@ -95,15 +93,6 @@ struct OnboardingScreen: View {
                     .accessibilityIdentifier("onboardingCamera")
             }
 
-            Section {
-                OnboardingRow(symbol: "lock.shield.fill",
-                              title: "Sharing anonymous curve data",
-                              detail: "Off unless you turn it on. If you do, a trip sends the curve, direction, speed, and hour after it ends. Never your name or route. Trips in teen driver mode are never shared. Change it anytime in Settings.")
-                Toggle("Share anonymous curve data", isOn: $shareCurves)
-                    .accessibilityIdentifier("onboardingUpload")
-                Link("Privacy policy", destination: RydarLinks.privacyPolicy)
-            }
-
             VehicleProfileSection()
 
             Section {
@@ -130,7 +119,6 @@ struct OnboardingScreen: View {
             Button {
                 if let tread { TreadStore.save(tread) }
                 DashPreference.isOn = cameraCheck
-                UserDefaults.standard.set(shareCurves, forKey: UploadConsent.optInKey)
                 onContinue()
             } label: {
                 Text("Continue")
@@ -168,7 +156,7 @@ struct OnboardingScreen: View {
 }
 
 /// One onboarding fact: an accent symbol beside a title and its explanation.
-private struct OnboardingRow: View {
+struct OnboardingRow: View {
     var symbol: String
     var title: LocalizedStringKey
     var detail: LocalizedStringKey

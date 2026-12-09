@@ -145,7 +145,7 @@ struct SettingsScreen: View {
                 Text("Privacy")
                     .textCase(nil)
             } footer: {
-                Text("Off unless you turn it on. After a trip, sends the curve, direction, speed, and hour. Never your name or route. Trips in teen driver mode are never shared.")
+                Text("Sharing starts only after you tap Share on the Help map curves step or turn this on here. After a trip, sends the curve, direction, speed, and hour. Never your name or route. Trips in teen driver mode are never shared.")
             }
 
             Section {

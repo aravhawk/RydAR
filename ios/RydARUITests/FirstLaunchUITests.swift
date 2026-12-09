@@ -29,6 +29,11 @@ final class FirstLaunchUITests: RydARUITestCase {
         waitForExpectations(timeout: 10)
         finish.tap()
 
+        require("helpMapCurvesShare", timeout: 30)
+        XCTAssertFalse(el("settings").exists, "Home showed before the sharing question was answered")
+        snap("first-launch-help-map-curves")
+        tap("helpMapCurvesNotNow")
+
         require("settings", timeout: 30)
         require("startTrip", timeout: 60)
         snap("first-launch-home")
