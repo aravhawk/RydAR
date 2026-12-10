@@ -47,7 +47,7 @@ def render_card(manifest):
         f'- **Curves:** {totals["curves"]:,}',
         f'- **Tiles:** {totals["tiles"]:,} ({totals["bytes"]:,} compressed bytes)',
         f"- **States included ({len(included)}):** {', '.join(included) or 'None'}",
-        f"- **States excluded ({len(excluded)}):** {exclusions or 'None'}",
+        f"- **States excluded ({len(excluded)}):** {exclusions or 'none'}",
         "",
         "Start with [`manifest.json`](manifest.json), which lists adaptive XYZ quadtree leaves "
         "with their true geometry bounds, curve counts, compressed sizes and checksum prefixes. "
@@ -81,4 +81,16 @@ def render_card(manifest):
             "Colorado's source layer is CC BY-SA 4.0. CC BY-SA 4.0 and ODbL are different "
             "share-alike licences; seek legal review before relying on the mixed dataset."
         )
+    unconfirmed = [source for source in sources if source["state"] in included and not source["redistribution_grant"]]
+    if unconfirmed:
+        lines.extend((
+            "",
+            "## Licence notes",
+            "",
+            "The dataset owner chose to include the following sources although no explicit redistribution grant "
+            "was found for them (decision of 2026-12-09). Their rights are unconfirmed; check with the publisher "
+            "before relying on or redistributing these states.",
+            "",
+        ))
+        lines.extend(f'- **{source["state"]}:** {source["source_name"]}. {source["license_summary"]}' for source in unconfirmed)
     return "\n".join(lines) + "\n"
