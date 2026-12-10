@@ -33,3 +33,11 @@ test('no copy source still says teen trips share on the same switch or that shar
     assert.doesNotMatch(body, /Teen trips follow the same sharing switch|follows the same switch as any other trip/i, f);
   }
 });
+
+test('the site says the map loads curve tiles from huggingface.co and what that host sees', async () => {
+  const page = text(await read('../public/data-and-privacy.html'));
+  assert.match(page, /Hugging Face hosts the curve tiles that the map on this site loads from huggingface\.co\. It sees your IP address and the tiles you request\. We set no cookies there and have no accounts\./);
+  const map = text(await read('../public/index.html'));
+  assert.match(map, /Zoomed-in curve tiles load from huggingface\.co, which sees your IP address and the tiles you request\./);
+  assert.match(page, /Trips in Teen driver mode are never sent/);
+});
