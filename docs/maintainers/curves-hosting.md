@@ -12,7 +12,7 @@ country into a Netlify deploy. The dataset card records sources and licences.
    run. The workflow downloads the pinned RYDU, verifies and measures the tiles, and saves the report and manifest as
    an Actions artifact. It does not contact Hugging Face.
 3. Review the counts, tile sizes, exclusions and licence gate below. Once approved, rerun with the same inputs
-   and `dry_run=false`. The default dataset name is `rydar-curves`, under the token owner's account.
+   and `dry_run=false`. The default dataset name is `rydar-curves`, under the token owner's account (`aravhawk/rydar-curves`).
 
 ## Licence gate
 
