@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { pages } from '../content/pages.mjs';
+import { fmt } from '../content/stats.mjs';
+import { datasetCurves } from '../content/totals.mjs';
 import { ICONS, renderIcon } from '../scripts/icons.mjs';
 import { HEIGHT, WIDTH, cardAlt, layoutCard, renderCard } from '../scripts/og-card.mjs';
 
@@ -28,7 +30,7 @@ test('every page has a card, and every card fits above and below the road and th
 });
 
 test('a card renders as a 1200 by 630 PNG', () => {
-  for (const content of [pages[0].card, { title: 'Curves across the United States.', sub: '6,810,279 mapped curves' }]) {
+  for (const content of [pages[0].card, { title: 'Curves across the United States.', sub: `${fmt(datasetCurves)} mapped curves` }]) {
     const png = renderCard(content);
     assert.equal(png.subarray(1, 4).toString(), 'PNG');
     assert.deepEqual(size(png), [WIDTH, HEIGHT]);
@@ -45,7 +47,7 @@ test('card copy and alt text follow the copy rules', () => {
     assert.doesNotMatch(JSON.stringify(page.card) + alt, /\u2014/, `${page.path}: em dash`);
     assert(alt.startsWith('RydAR: ') && alt.length <= 420, `${page.path}: alt is ${alt.length} characters`);
   }
-  assert.equal(cardAlt({ title: 'Curves across the United States.', sub: '6,810,279 mapped curves' }), 'RydAR: Curves across the United States. 6,810,279 mapped curves. The RydAR logo beside a bending road.');
+  assert.equal(cardAlt({ title: 'Curves across the United States.', sub: `${fmt(datasetCurves)} mapped curves` }), `RydAR: Curves across the United States. ${fmt(datasetCurves)} mapped curves. The RydAR logo beside a bending road.`);
   assert.equal(cardAlt({ title: 'What your drive shares.', sub: ['Very little.', 'Here is exactly what.'] }), 'RydAR: What your drive shares. Very little. Here is exactly what. The RydAR logo beside a bending road.');
 });
 

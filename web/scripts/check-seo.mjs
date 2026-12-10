@@ -3,6 +3,7 @@ import { access, readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { home, pages, site } from '../content/pages.mjs';
 import { stats, fmt } from '../content/stats.mjs';
+import { totals, datasetCurves } from '../content/totals.mjs';
 import { appStoreCopy } from '../content/app-store.mjs';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
@@ -203,8 +204,16 @@ assert((await readFile(`${publicDir}icons/icon-512.png`)).readUInt32BE(16) === 5
 const notFound = await readFile(`${publicDir}404.html`, 'utf8');
 assert.match(notFound, /<meta name="robots" content="noindex">/);
 assert.doesNotMatch(notFound, /rel="canonical"/);
-// Curve counts. content/stats.json (tools/stats/generate_stats.py, from the database the app ships and the nationwide
-// state manifest) is the only source: every page, llms.txt and the README may quote its numbers and no others.
+// Curve counts. content/curve-totals.json (tools/curves_hf/export_totals.py, from the published dataset manifest) is the
+// only source of a curve count that a page, llms.txt or the README quotes; content/stats.json (the older per-county
+// counts the bundled fallback map draws from) is checked for consistency but never quoted.
+const totalStates = Object.values(totals.states);
+assert.equal(totalStates.length, 51, 'curve-totals.json lists the 50 states and DC');
+assert.equal(totals.total.states, 51);
+assert.equal(totalStates.reduce((sum, state) => sum + state.curves, 0), datasetCurves, 'curve-totals.json: total.curves is not the sum of its states');
+assert.equal(totalStates.filter((state) => state.hosted).reduce((sum, state) => sum + state.curves, 0), totals.total.hosted_curves, 'curve-totals.json: hosted_curves');
+assert.match(totals.manifest.sha256, /^[0-9a-f]{64}$/, 'curve-totals.json: manifest digest');
+for (const code of totals.manifest.excluded_states) assert(!totals.states[code].hosted, `curve-totals.json: ${code} is excluded but marked hosted`);
 const stateEntries = Object.values(stats.states);
 const counted = stateEntries.filter((state) => state.curves !== null);
 assert.equal(stats.total.curves, counted.reduce((sum, state) => sum + state.curves, 0), 'stats.json: total.curves is not the sum of its states');
@@ -224,24 +233,26 @@ const collect = (value) => {
 };
 collect(stats.states);
 collect(stats.total);
-const quotable = new Set([stats.total.curves, ...counted.flatMap((state) => [state.curves, ...Object.values(state.counties || {}).map((county) => county.curves)])]);
+collect(totals.total);
+everyNumber.delete(stats.total.curves);
+const quotable = new Set([datasetCurves, ...totalStates.map((state) => state.curves)]);
 const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
 const quoted = new Map([...htmlByPath].map(([path, html]) => [path, html.replace(/<(script|style)\b(?![^>]*ld\+json)[\s\S]*?<\/\1>/g, '')]));
 quoted.set('llms.txt', await readFile(`${publicDir}llms.txt`, 'utf8'));
 quoted.set('README.md', readme);
 for (const [where, text] of quoted) {
   for (const [, digits] of text.matchAll(/(\d{1,3}(?:,\d{3})*)\s+(?:mapped\s+)?(?:curves|bends)\b/g)) {
-    assert(quotable.has(Number(digits.replaceAll(',', ''))), `${where}: "${digits} curves" is not a curve count in stats.json`);
+    assert(quotable.has(Number(digits.replaceAll(',', ''))), `${where}: "${digits} curves" is not a curve count in curve-totals.json`);
   }
-  for (const [digits] of text.matchAll(/\b\d{2,3},\d{3}\b|\b\d{1,3}(?:,\d{3}){2,}\b/g)) {
-    assert(everyNumber.has(Number(digits.replaceAll(',', ''))), `${where}: ${digits} matches no count in stats.json`);
+  for (const [digits] of text.matchAll(/\b\d{1,3}(?:,\d{3}){2,}\b|\b\d{2,3},\d{3}\b/g)) {
+    assert(everyNumber.has(Number(digits.replaceAll(',', ''))), `${where}: ${digits} matches no count in curve-totals.json or stats.json`);
   }
 }
-const total = fmt(stats.total.curves);
+const total = fmt(datasetCurves);
 assert(home.description.includes(`${total} curves`), `/: description should quote ${total} curves`);
-assert(htmlByPath.get('/').includes(`Showing ${total} curves in the United States`), '/: the map page should state the national count before scripts run');
+assert(htmlByPath.get('/').includes(`Showing ${total} curves in the United States`), '/: the map page should state the dataset count before scripts run');
 const llms = quoted.get('llms.txt');
-assert(llms.includes(`${total} curves on roads across the United States`), 'llms.txt: national count');
+assert(llms.includes(`${total} curves in the RydAR dataset, on roads across the United States`), 'llms.txt: dataset count');
 // The map's county layer must agree with stats.json: one feature per county, and the counts add up.
 assert.equal(countyFile.features.length, stats.total.counties_with_counts, 'us-counties.geojson: one feature per county');
 assert.equal(countyFile.features.reduce((sum, feature) => sum + feature.properties.curves, 0), stats.total.curves, 'us-counties.geojson: county counts do not add up to stats.json');
@@ -264,4 +275,4 @@ for (const [path, html] of htmlByPath) {
 const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
 assert(!sitemapUrls.some((loc) => /\/map\/|arkansas-curve-map/.test(loc)), 'sitemap lists a removed page');
 assert(!/arkansas/i.test(llms), 'llms.txt mentions Arkansas');
-console.log(`SEO checks passed: ${entries.length} crawlable pages, unique metadata, Open Graph and Twitter cards, social images, JSON-LD, FAQs, canonical URLs, sitemap, redirects (old state and county addresses included), counts that match stats.json, and a map layer that adds up.`);
+console.log(`SEO checks passed: ${entries.length} crawlable pages, unique metadata, Open Graph and Twitter cards, social images, JSON-LD, FAQs, canonical URLs, sitemap, redirects (old state and county addresses included), counts that match curve-totals.json, and a fallback map layer that adds up.`);

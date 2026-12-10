@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { pages } from '../content/pages.mjs';
 import { stats } from '../content/stats.mjs';
+import { datasetCurves } from '../content/totals.mjs';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const read = (name) => readFile(`${publicDir}${name}`, 'utf8');
@@ -14,7 +15,7 @@ test('the homepage is the map and opens on the whole United States', async () =>
   assert.match(html, /<main id="map" aria-label="Map of curves across the United States">/);
   assert.match(html, /US_BOUNDS = \[\[-125\.2, 24\.2\], \[-66\.6, 49\.6\]\]/);
   assert.match(html, /"\/data\/us-counties\.geojson", "\/data\/us-states\.geojson"/);
-  assert.match(html, new RegExp(`Showing ${stats.total.curves.toLocaleString('en-US').replaceAll(',', ',')} curves in the United States`));
+  assert.match(html, new RegExp(`Showing ${datasetCurves.toLocaleString('en-US')} curves in the United States`));
   assert.doesNotMatch(html, /bounds: \[\[-94\.8, 33\.0\]/, 'the map must not open on Arkansas');
   assert.doesNotMatch(html, /curves-arkansas|arkansas-counties/);
   assert.match(html, /name="geo\.region" content="US"/);

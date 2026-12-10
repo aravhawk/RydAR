@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "generated_by": "python3 tools/curves_hf/export_totals.py",
+  "dataset": "aravhawk/rydar-curves",
+  "manifest": {
+    "sha256": "4477da2e2915f3e5527fe2e1848c4af181b3fc9e426d654a3dd8823a63579e6c",
+    "bytes": 141932,
+    "source": {
+      "rydu": {
+        "release": "data-us-exact-v1",
+        "file": "us_exact.rydu",
+        "bytes": 197717693,
+        "sha256": "d928ca8ed16a751e18a4a6f7cdfe90dc16f2cc056193f9dc2e87ed0dab2af617"
+      },
+      "arkansas_legacy": {
+        "path": "data/arkansas-public-map",
+        "version": 1
+      }
+    },
+    "tiles": 1245,
+    "excluded_states": []
+  },
+  "total": {
+    "curves": 10492379,
+    "hosted_curves": 10492379,
+    "states": 51,
+    "counties": 3144
+  },
+  "states": {
+    "AL": {
+      "name": "Alabama",
+      "curves": 228693,
+      "hosted": true
+    },
+    "AK": {
+      "name": "Alaska",
+      "curves": 37918,
+      "hosted": true
+    },
+    "AZ": {
+      "name": "Arizona",
+      "curves": 247753,
+      "hosted": true
+    },
+    "AR": {
+      "name": "Arkansas",
+      "curves": 153309,
+      "hosted": true
+    },
+    "CA": {
+      "name": "California",
+      "curves": 1139427,
+      "hosted": true
+    },
+    "CO": {
+      "name": "Colorado",
+      "curves": 277378,
+      "hosted": true
+    },
+    "CT": {
+      "name": "Connecticut",
+      "curves": 76065,
+      "hosted": true
+    },
+    "DE": {
+      "name": "Delaware",
+      "curves": 17011,
+      "hosted": true
+    },
+    "DC": {
+      "name": "District of Columbia",
+      "curves": 1529,
+      "hosted": true
+    },
+    "FL": {
+      "name": "Florida",
+      "curves": 221278,
+      "hosted": true
+    },
+    "GA": {
+      "name": "Georgia",
+      "curves": 279513,
+      "hosted": true
+    },
+    "HI": {
+      "name": "Hawaii",
+      "curves": 24731,
+      "hosted": true
+    },
+    "ID": {
+      "name": "Idaho",
+      "curves": 354655,
+      "hosted": true
+    },
+    "IL": {
+      "name": "Illinois",
+      "curves": 133196,
+      "hosted": true
+    },
+    "IN": {
+      "name": "Indiana",
+      "curves": 112814,
+      "hosted": true
+    },
+    "IA": {
+      "name": "Iowa",
+      "curves": 61934,
+      "hosted": true
+    },
+    "KS": {
+      "name": "Kansas",
+      "curves": 79730,
+      "hosted": true
+    },
+    "KY": {
+      "name": "Kentucky",
+      "curves": 208018,
+      "hosted": true
+    },
+    "LA": {
+      "name": "Louisiana",
+      "curves": 126069,
+      "hosted": true
+    },
+    "ME": {
+      "name": "Maine",
+      "curves": 95173,
+      "hosted": true
+    },
+    "MD": {
+      "name": "Maryland",
+      "curves": 135224,
+      "hosted": true
+    },
+    "MA": {
+      "name": "Massachusetts",
+      "curves": 124543,
+      "hosted": true
+    },
+    "MI": {
+      "name": "Michigan",
+      "curves": 151844,
+      "hosted": true
+    },
+    "MN": {
+      "name": "Minnesota",
+      "curves": 118793,
+      "hosted": true
+    },
+    "MS": {
+      "name": "Mississippi",
+      "curves": 130893,
+      "hosted": true
+    },
+    "MO": {
+      "name": "Missouri",
+      "curves": 214273,
+      "hosted": true
+    },
+    "MT": {
+      "name": "Montana",
+      "curves": 235118,
+      "hosted": true
+    },
+    "NE": {
+      "name": "Nebraska",
+      "curves": 59802,
+      "hosted": true
+    },
+    "NV": {
+      "name": "Nevada",
+      "curves": 205900,
+      "hosted": true
+    },
+    "NH": {
+      "name": "New Hampshire",
+      "curves": 64304,
+      "hosted": true
+    },
+    "NJ": {
+      "name": "New Jersey",
+      "curves": 91988,
+      "hosted": true
+    },
+    "NM": {
+      "name": "New Mexico",
+      "curves": 136815,
+      "hosted": true
+    },
+    "NY": {
+      "name": "New York",
+      "curves": 159894,
+      "hosted": true
+    },
+    "NC": {
+      "name": "North Carolina",
+      "curves": 434949,
+      "hosted": true
+    },
+    "ND": {
+      "name": "North Dakota",
+      "curves": 101567,
+      "hosted": true
+    },
+    "OH": {
+      "name": "Ohio",
+      "curves": 236807,
+      "hosted": true
+    },
+    "OK": {
+      "name": "Oklahoma",
+      "curves": 121593,
+      "hosted": true
+    },
+    "OR": {
+      "name": "Oregon",
+      "curves": 597319,
+      "hosted": true
+    },
+    "PA": {
+      "name": "Pennsylvania",
+      "curves": 332681,
+      "hosted": true
+    },
+    "RI": {
+      "name": "Rhode Island",
+      "curves": 15158,
+      "hosted": true
+    },
+    "SC": {
+      "name": "South Carolina",
+      "curves": 157089,
+      "hosted": true
+    },
+    "SD": {
+      "name": "South Dakota",
+      "curves": 32580,
+      "hosted": true
+    },
+    "TN": {
+      "name": "Tennessee",
+      "curves": 382013,
+      "hosted": true
+    },
+    "TX": {
+      "name": "Texas",
+      "curves": 495205,
+      "hosted": true
+    },
+    "UT": {
+      "name": "Utah",
+      "curves": 279419,
+      "hosted": true
+    },
+    "VT": {
+      "name": "Vermont",
+      "curves": 55197,
+      "hosted": true
+    },
+    "VA": {
+      "name": "Virginia",
+      "curves": 688792,
+      "hosted": true
+    },
+    "WA": {
+      "name": "Washington",
+      "curves": 354933,
+      "hosted": true
+    },
+    "WV": {
+      "name": "West Virginia",
+      "curves": 267721,
+      "hosted": true
+    },
+    "WI": {
+      "name": "Wisconsin",
+      "curves": 120435,
+      "hosted": true
+    },
+    "WY": {
+      "name": "Wyoming",
+      "curves": 113336,
+      "hosted": true
+    }
+  }
+}

@@ -18,11 +18,11 @@ Hear a suggested speed before tight curves, across the US, offline. Curve data f
 
 curve,bend,speed,driving,road,warning,teen driver,navigation,advisory speed,turn
 
-## Description (1784/4000)
+## Description (1788/4000)
 
 RydAR speaks a suggested speed before a tight curve, so the bend is not a surprise.
 
-RydAR has mapped 6,810,279 curves across every state and DC. Each one has a radius, a turn angle, and a suggested speed worked out from them.
+RydAR’s dataset has 10,492,379 curves across every state and DC. Each one has a radius, a turn angle, and a suggested speed worked out from them.
 
 The curve data for all 50 states and DC is built into the app. There is nothing to download and no account, and warnings do not wait on a cell signal. They play where RydAR has curve data for the road.
 

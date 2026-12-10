@@ -1,4 +1,5 @@
-import { national, fmt } from './stats.mjs';
+import { datasetCurves } from './totals.mjs';
+import { fmt } from './stats.mjs';
 import { speedText } from './counties.mjs';
 
 export const site = {
@@ -17,7 +18,7 @@ export const site = {
 export const home = {
   path: '/',
   title: 'RydAR: Curve Map & Curve Warning App for iPhone',
-  description: `RydAR maps ${fmt(national.curves)} curves on roads across the United States, each with a suggested speed. Open the map, or get spoken curve warnings on iPhone.`,
+  description: `RydAR’s dataset has ${fmt(datasetCurves)} curves on roads across the United States, each with a suggested speed. Open the map, or get spoken curve warnings on iPhone.`,
   heading: 'RydAR',
   label: 'Curve map',
 };
@@ -149,6 +150,7 @@ export const pages = [
             '<strong>Neon</strong> hosts the database of anonymous passes.',
             '<strong>Apple</strong> provides App Attest and Apple Maps. During a trip, when you’re stopped, the app asks Apple to turn your position into a street and town name for the screen. Apple’s privacy policy covers those requests.',
             '<strong>OpenFreeMap</strong> serves the map tiles on this site.',
+            '<strong>Hugging Face</strong> hosts the curve tiles that the map on this site loads from huggingface.co. It sees your IP address and the tiles you request. We set no cookies there and have no accounts.',
           ] },
           'These providers handle data only to provide their service to RydAR, and they are expected to protect it at least as well as this policy does. Nobody else receives it.',
         ]],
