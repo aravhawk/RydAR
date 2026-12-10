@@ -1,0 +1,130 @@
+name: Publish curves to Hugging Face
+
+"on":
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run with this checked first: it uploads nothing to Hugging Face."
+        type: boolean
+        default: true
+      exclude_states:
+        description: "Comma-separated state codes to exclude. Get Arav's approval before including AR or NJ."
+        type: string
+        default: "AR,NJ"
+      hf_repo_name:
+        description: "Public dataset name under the Hugging Face token owner's account."
+        type: string
+        default: "rydar-curves"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-curves-hf
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate release inputs
+        env:
+          EXCLUDE_STATES: ${{ inputs.exclude_states }}
+          HF_REPO_NAME: ${{ inputs.hf_repo_name }}
+        run: |
+          state_list='^[A-Za-z, ]*$'
+          if [[ ! "$EXCLUDE_STATES" =~ $state_list ]]; then
+            echo "::error::exclude_states may contain only state letters, commas and spaces."
+            exit 1
+          fi
+          repo_name='^[A-Za-z0-9_][A-Za-z0-9_.-]{0,95}$'
+          if [[ ! "$HF_REPO_NAME" =~ $repo_name || "$HF_REPO_NAME" == *--* ||
+                "$HF_REPO_NAME" == *..* || "$HF_REPO_NAME" == *- ||
+                "$HF_REPO_NAME" == *. || "$HF_REPO_NAME" == *.git ]]; then
+            echo "::error::hf_repo_name must be a valid bare dataset name, without its owner."
+            exit 1
+          fi
+
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
+          df -h "$RUNNER_TEMP"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch and verify the pinned nationwide RYDU
+        run: bash tools/ci/fetch_us_rydu.sh
+
+      - name: Decode curves
+        run: |
+          bash tools/curves_hf/decode_rydu.sh --rydu ios/RydAR/us.rydu \
+            --out "$RUNNER_TEMP/rydar-curve-dump"
+
+      - name: Build and verify tiles
+        env:
+          EXCLUDE_STATES: ${{ inputs.exclude_states }}
+        run: |
+          EXCLUDE_STATES="$(python -c 'import sys; print(",".join(code.strip() for code in sys.argv[1].split(",")))' "$EXCLUDE_STATES")"
+          python tools/curves_hf/build_tiles.py --dump-dir "$RUNNER_TEMP/rydar-curve-dump" \
+            --out "$RUNNER_TEMP/rydar-curve-tiles" --arkansas-dir data/arkansas-public-map \
+            --exclude "$EXCLUDE_STATES" --verify
+
+      - name: Summarize verified build
+        run: |
+          python - "$RUNNER_TEMP/rydar-curve-tiles/manifest.json" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json
+          import math
+          import sys
+          from pathlib import Path
+
+          path = Path(sys.argv[1])
+          manifest = json.loads(path.read_bytes())
+          index = manifest["tile_fields"].index("bytes")
+          sizes = sorted(tile[index] for tile in manifest["tiles"])
+          def percentile(p):
+              return sizes[math.ceil(p * len(sizes)) - 1] if sizes else 0
+
+          totals = manifest["totals"]
+          print("### Hosted curve tiles")
+          print(f"\nStates excluded: {', '.join(manifest['excluded_states']) or 'none'}\n")
+          print("| Measurement | Value |\n|---|---:|")
+          for label, value in (
+              ("Tiles", totals["tiles"]),
+              ("Compressed tile bytes", totals["bytes"]),
+              ("Curves", totals["curves"]),
+              ("Tile p50 (bytes)", percentile(0.50)),
+              ("Tile p95 (bytes)", percentile(0.95)),
+              ("Tile maximum (bytes)", percentile(1)),
+              ("Manifest bytes", path.stat().st_size),
+          ):
+              print(f"| {label} | {value:,} |")
+          PY
+
+      - name: Save build report and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: curves-hf-build-report
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/rydar-curve-tiles/report.json
+            ${{ runner.temp }}/rydar-curve-tiles/manifest.json
+
+      - name: Install Hugging Face uploader
+        if: ${{ !inputs.dry_run }}
+        run: python -m pip install -r tools/curves_hf/requirements-publish.txt
+
+      - name: Publish to Hugging Face
+        if: ${{ !inputs.dry_run }}
+        env:
+          HF_REPO_NAME: ${{ inputs.hf_repo_name }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python tools/curves_hf/publish_hf.py --dir "$RUNNER_TEMP/rydar-curve-tiles" \
+            --repo-name="$HF_REPO_NAME"

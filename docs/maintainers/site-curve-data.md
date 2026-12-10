@@ -16,6 +16,9 @@ Why only the 50 sharpest per county ship: Netlify's free plan meters bandwidth a
 signed URLs without CORS headers, so a browser cannot range-read them. Serving the full set needs a host that is not part
 of today's setup (object storage or GitHub Pages) and Arav's approval.
 
+Update (ARA-144): the full geometry is also built as small gzip tiles for a public Hugging Face dataset and loaded by the
+site when it exists; the 50 per county bundle stays as the fallback. See `curves-hosting.md` and `tools/curves_hf/README.md`.
+
 Licensing: federal HPMS and Census TIGER/Line are public domain; OpenStreetMap is ODbL, so the map shows
 "© OpenStreetMap contributors (ODbL)" and the curve extract is an ODbL-covered derived database. The per-state provenance
 and the source decisions are in `docs/results/app-licensing.md` and `docs/results/national-provenance.md`; state layers
