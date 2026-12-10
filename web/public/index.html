@@ -382,7 +382,9 @@
     let popup = null;
     let hosted = null;
     let attribution = null;
-    let hostedNote = "";
+    let hostedCounts = null;
+    let publishedCounts = null;
+    let countsReverted = false;
     const fmt = (n) => n.toLocaleString("en-US");
     const short = (n) => (n >= 10000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(Math.round(n / 100) / 10).toString()}k` : String(n));
 
@@ -421,6 +423,7 @@
     const findEl = document.getElementById("find");
     const resultsEl = document.getElementById("results");
     const helpEl = document.getElementById("show-help");
+    const HELP_SAMPLE = helpEl.textContent;
     const hostedNoteEl = document.getElementById("hosted-note");
     const CURVE_CREDIT = "Curves: © OpenStreetMap contributors (ODbL) · U.S. Census Bureau · FHWA HPMS · Arkansas GIS Office";
     const hostedModules = import("/curves-hf/config.mjs").then(async (config) => ({
@@ -859,8 +862,7 @@
       })) };
     }
 
-    function useHostedCounts(manifest, tiles) {
-      total = tiles.applyHostedCounts(countyFeatures, stateFeatures, manifest);
+    function pushCounts() {
       rebuildCountPoints();
       for (const [id, data] of [["counties", { type: "FeatureCollection", features: countyFeatures }], ["states", { type: "FeatureCollection", features: stateFeatures }], ["county-points", countyPoints], ["state-points", statePoints]]) {
         map.getSource(id)?.setData(data);
@@ -870,15 +872,34 @@
         fillCounties(place.state);
         countySelect.value = selected;
       }
+      updateCount();
+    }
+
+    function useHostedCounts(manifest, tiles) {
+      publishedCounts ??= {
+        counties: new globalThis.Map(countyFeatures.map((f) => [f.properties.fips, f.properties.curves])),
+        states: new globalThis.Map(stateFeatures.map((f) => [f.properties.code, f.properties.curves])),
+      };
+      hostedCounts = { manifest, tiles };
+      total = tiles.applyHostedCounts(countyFeatures, stateFeatures, manifest);
       helpEl.textContent = "Zoom in to see every curve, first as dots, then as lines. Tap one for its radius and suggested speed.";
       const sample = manifest.excludedStates.map((code) => stateName(code));
-      hostedNote = sample.length
+      hostedNoteEl.textContent = sample.length
         ? `Counts here are the curves drawn from the full map data. ${sample.join(" and ")} still show the 50 sharpest curves in each county.`
         : "Counts here are the curves drawn from the full map data.";
-      hostedNoteEl.textContent = hostedNote;
       hostedNoteEl.hidden = false;
       setAttribution(`${CURVE_CREDIT} · State transportation agencies (credited in the dataset card)`);
-      updateCount();
+      pushCounts();
+    }
+
+    function usePublishedCounts() {
+      if (!publishedCounts) return;
+      for (const f of countyFeatures) f.properties.curves = publishedCounts.counties.get(f.properties.fips) ?? f.properties.curves;
+      for (const f of stateFeatures) f.properties.curves = publishedCounts.states.get(f.properties.code) ?? f.properties.curves;
+      total = stateFeatures.reduce((sum, f) => sum + f.properties.curves, 0);
+      helpEl.textContent = HELP_SAMPLE;
+      hostedNoteEl.textContent = "The full map data is not reachable right now, so the 50 sharpest curves in each county are shown.";
+      pushCounts();
     }
 
     async function setupHosted() {
@@ -896,10 +917,15 @@
           }),
           onManifest: (manifest) => useHostedCounts(manifest, tiles),
           onState: (state) => {
-            if (!hostedNote) return;
-            hostedNoteEl.textContent = state === "backoff" || state === "unavailable"
-              ? "The full map data is not reachable right now, so the 50 sharpest curves in each county are shown."
-              : hostedNote;
+            if (!hostedCounts) return;
+            const down = state === "backoff" || state === "unavailable";
+            if (down && !countsReverted) {
+              countsReverted = true;
+              usePublishedCounts();
+            } else if (!down && countsReverted && state === "ready") {
+              countsReverted = false;
+              useHostedCounts(hostedCounts.manifest, hostedCounts.tiles);
+            }
           },
         });
         if (!hosted.enabled) hosted = null;
