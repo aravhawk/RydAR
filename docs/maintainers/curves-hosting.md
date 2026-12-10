@@ -11,33 +11,43 @@ country into a Netlify deploy. The dataset card records sources and licences.
 2. In GitHub, open **Actions → Publish curves to Hugging Face → Run workflow**. Keep `dry_run` checked for the first
    run. The workflow downloads the pinned RYDU, verifies and measures the tiles, and saves the report and manifest as
    an Actions artifact. It does not contact Hugging Face.
-3. Review the counts, tile sizes, exclusions and licence gate below. Once approved, rerun with the same inputs
+3. Review the counts, tile sizes and the licence gate below. Then rerun with the same inputs
    and `dry_run=false`. The default dataset name is `rydar-curves`, under the token owner's account (`aravhawk/rydar-curves`).
 
 ## Licence gate
 
 Federal HPMS and Census TIGER/Line are public domain; the OpenStreetMap-derived database carries ODbL 1.0 and
-attribution. The [state source table](../../tools/curves_hf/sources.json) records official layers as well.
-Do not treat access, a disclaimer or a request for credit as permission to redistribute data.
+attribution. The [state source table](../../tools/curves_hf/sources.json) records the official layers as well.
 
-| State | Official source | Redistribution grant | Default | Approval to change |
-|---|---|---|---|---|
-| AK | Alaska DOT&PF | Yes; credit required | In | Arav |
-| AR | Arkansas GIS Office, Arkansas Centerline File | No explicit grant | Out | Arav, after resolving redistribution rights |
-| CO | Colorado DOT | CC BY-SA 4.0; legal review needed for the mix with ODbL | In | Arav |
-| DC | DDOT via DC GIS / Open Data DC | CC BY 4.0 | In | Arav |
-| IA | Iowa DOT | CC BY 4.0 and Iowa DOT GIS Terms of Use | In | Arav |
-| KY | Kentucky Transportation Cabinet | CC0 | In | Arav |
-| MA | MassDOT | Public domain | In | Arav |
-| MS | MDOT via MARIS | Public domain; credit requested | In | Arav |
-| NJ | NJ Office of Information Technology, Office of GIS | No explicit grant; disclaimer and attribution request only | Out | Arav, after resolving redistribution rights |
-| SD | South Dakota DOT | Yes; cite source and mark modifications | In | Arav |
-| UT | Utah Geospatial Resource Center | CC BY 4.0 | In | Arav |
+**Decision (Arav, 2026-12-09): include everything, AR and NJ too.** The risk is accepted by the owner: Arkansas and
+New Jersey are *included by owner decision 2026-12-09* although no explicit redistribution grant was found for them.
+The workflow input `exclude_states` is blank by default, so a default run includes all 50 states and DC. The dataset card
+lists the caveats below under "Licence notes" and "Limitations" instead of hiding them. To leave a state out later,
+type its code in `exclude_states` (for example `AR,NJ`) and rerun.
 
-The workflow default `exclude_states` is `AR,NJ`. Do not remove either code without the approval above.
+| State | Official source | Redistribution grant | Default |
+|---|---|---|---|
+| AK | Alaska DOT&PF | Yes; credit required | In |
+| AR | Arkansas GIS Office, Arkansas Centerline File | **No licence stated** (catalog) | In, owner decision |
+| CO | Colorado DOT | CC BY-SA 4.0; share-alike differs from ODbL, legal review advised | In |
+| DC | DDOT via DC GIS / Open Data DC | CC BY 4.0 | In |
+| IA | Iowa DOT | CC BY 4.0 and Iowa DOT GIS Terms of Use | In |
+| KY | Kentucky Transportation Cabinet | CC0 | In |
+| MA | MassDOT | Public domain | In |
+| MS | MDOT via MARIS | Public domain; credit requested | In |
+| NJ | NJ Office of Information Technology, Office of GIS | **No explicit grant**; disclaimer and attribution request only | In, owner decision |
+| SD | South Dakota DOT | Yes; cite source and mark modifications | In |
+| UT | Utah Geospatial Resource Center | CC BY 4.0 | In |
+
 NJ is a separate gate from the [app licence review](../results/app-licensing.md): the
 [national provenance counts](../results/national-provenance.md) show 122,891 official NJ records in the app build.
 CC BY-SA 4.0 and ODbL are distinct share-alike licences; get legal review before relying on the mixed dataset.
+
+## Running it
+
+Hark's first run: **`dry_run` checked, `exclude_states` blank.** Read the run summary (the table should show
+`States excluded: none`, 51 jurisdictions and about 10.49M curves). The publishing run uses the same inputs with
+`dry_run` unchecked.
 
 ## Serving limits and rollback
 
@@ -93,7 +103,7 @@ Full build, Arkansas legacy included and nothing excluded, on the pinned `us_exa
 | Manifest | 141.9 KB |
 | Decode / build / verify | 116 s / 662 s / 85 s, peak 40 MiB |
 
-With the default `AR,NJ` exclusion (153,309 Arkansas and 91,988 New Jersey curves): 1,213 tiles, 10,247,082 curves,
+If `AR,NJ` were excluded instead (153,309 Arkansas and 91,988 New Jersey curves): 1,213 tiles, 10,247,082 curves,
 297.8 MB. The compact delta format is 62% smaller than gzipped GeoJSON for the same tiles (30.9 against 81.9 bytes per
 curve). A phone-sized or desktop view of a large metro needs 1 to 17 tiles and 0.2 to 4 MB; the full table is in
 `tools/curves_hf/README.md`.

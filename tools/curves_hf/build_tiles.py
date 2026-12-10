@@ -34,7 +34,7 @@ RYDU = {
     "bytes": 197717693,
     "sha256": "d928ca8ed16a751e18a4a6f7cdfe90dc16f2cc056193f9dc2e87ed0dab2af617",
 }
-DEFAULT_EXCLUDE = "AR,NJ"
+DEFAULT_EXCLUDE = ""
 SORT_BATCH = 25_000
 AR_HEADER = re.compile(r'\s*\{\s*"type"\s*:\s*"FeatureCollection"\s*,\s*"features"\s*:\s*\[')
 
@@ -299,7 +299,7 @@ def summary(values):
             "p95": values[math.ceil(len(values) * .95) - 1], "max": values[-1]}
 
 
-def build(dump_dir, out, arkansas_dir=None, exclude=("AR", "NJ"), only=(), max_leaf=20000, max_z=14, verify=False):
+def build(dump_dir, out, arkansas_dir=None, exclude=(), only=(), max_leaf=20000, max_z=14, verify=False):
     start = perf_counter()
     out.mkdir(parents=True, exist_ok=True)
     if (out / "manifest.json").exists() or (out / "tiles").exists():
@@ -467,7 +467,7 @@ def main():
     parser.add_argument("--dump-dir", type=Path, help="directory of FIPS-named per-state NDJSON")
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--arkansas-dir", type=Path, help="optional Arkansas legacy GeoJSON directory")
-    parser.add_argument("--exclude", type=state_list, default=DEFAULT_EXCLUDE, help="USPS exclusion list (default: AR,NJ)")
+    parser.add_argument("--exclude", type=state_list, default=DEFAULT_EXCLUDE, help="USPS codes to leave out (default: none)")
     parser.add_argument("--only", type=state_list, default="", help="optional USPS inclusion list")
     parser.add_argument("--max-leaf", type=int, default=20000)
     parser.add_argument("--max-z", type=int, default=14)

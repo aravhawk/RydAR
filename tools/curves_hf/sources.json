@@ -15,7 +15,7 @@
     "license_summary": "No license stated. The publisher metadata refers readers to access and use constraints and distribution liability, but provides no explicit redistribution grant.",
     "license_url": "https://gis.arkansas.gov/metadata/HTML/asdi.transportation.ROADS_ACF_export.html",
     "redistribution_grant": false,
-    "included_by_default": false
+    "included_by_default": true
   },
   {
     "state": "CO",
@@ -78,7 +78,7 @@
     "license_summary": "Acknowledgement of NJOGIS is requested for products derived from this service. Data and metadata provided as is with no warranty; no explicit redistribution grant.",
     "license_url": "https://www.arcgis.com/sharing/rest/content/items/fc3d0a95921b4026b386643eef5ff088?f=json",
     "redistribution_grant": false,
-    "included_by_default": false
+    "included_by_default": true
   },
   {
     "state": "SD",
