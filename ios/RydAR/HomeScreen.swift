@@ -120,15 +120,15 @@ struct HomeScreen: View {
             .accessibilityIdentifier("startTrip")
         case .needsPermission:
             Button { readiness.requestPermission() } label: {
-                Label("Allow location", systemImage: "location")
+                Label(PermissionStepCopy.continueKey, systemImage: "arrow.right")
                     .frame(maxWidth: .infinity)
             }
             .rydarProminentAction()
-            .accessibilityIdentifier("allowTripLocation")
+            .accessibilityHint(Text(PermissionStepCopy.locationHintKey))
+            .accessibilityIdentifier("tripLocationContinue")
         case .locationOff, .needsPrecise:
-            Button(action: openSettings) {
-                Label(LocalizedStringKey(readiness.readiness == .needsPrecise ? "Turn on Precise Location" : "Turn on location in Settings"),
-                      systemImage: "location.slash")
+            Button { PermissionStepCopy.openSettings() } label: {
+                Label(PermissionStepCopy.openSettingsKey, systemImage: "gearshape")
                     .frame(maxWidth: .infinity)
             }
             .rydarProminentAction()
@@ -155,9 +155,5 @@ struct HomeScreen: View {
             .accessibilityHint(CoverageCopy.homeExplanation())
             .accessibilityIdentifier("startTrip")
         }
-    }
-
-    private func openSettings() {
-        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
     }
 }

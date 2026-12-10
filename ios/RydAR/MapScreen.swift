@@ -517,10 +517,13 @@ private struct MapSearchControls: View {
                     }
                 }
                 if locatorStatus == .notDetermined {
-                    Button("Allow location", action: onAllowLocation)
-                        .liquidGlassButton(prominent: true)
-                        .mapGlassID("location", in: mapGlass)
-                        .accessibilityIdentifier("nearbyAllow")
+                    Button(action: onAllowLocation) {
+                        Text(PermissionStepCopy.continueKey)
+                    }
+                    .liquidGlassButton(prominent: true)
+                    .mapGlassID("location", in: mapGlass)
+                    .accessibilityHint(Text(PermissionStepCopy.locationHintKey))
+                    .accessibilityIdentifier("nearbyContinue")
                 }
             }
             .animation(.smooth(duration: 0.32), value: results.count)
@@ -564,10 +567,16 @@ private struct MapSearchControls: View {
             Text(statusLine)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            if locatorStatus == .denied || locatorStatus == .restricted {
+            if PermissionStepCopy.showsDeniedNote(locatorStatus) {
                 Text("Location is off. Search or pick a county.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Button { PermissionStepCopy.openSettings() } label: {
+                    Text(PermissionStepCopy.openSettingsKey)
+                        .font(.caption.weight(.semibold))
+                        .frame(minHeight: 44, alignment: .leading)
+                }
+                .accessibilityIdentifier("mapOpenSettings")
             }
         }
         .padding(.horizontal, 16)

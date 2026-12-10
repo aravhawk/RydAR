@@ -133,22 +133,26 @@ struct OnboardingScreen: View {
     @ViewBuilder
     private var locationRow: some View {
         if permissions.locationStatus == .notDetermined {
+            OnboardingRow(symbol: "location.fill",
+                          title: "Location",
+                          detail: "RydAR uses your location during a trip to find the curve ahead.",
+                          footnote: "Your iPhone asks for your permission next.")
             Button {
                 permissions.requestLocation()
             } label: {
-                Label("Allow location", systemImage: "location")
+                Text(PermissionStepCopy.continueKey)
                     .font(.body.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .accessibilityIdentifier("allowLocation")
-        } else if permissions.locationStatus == .denied || permissions.locationStatus == .restricted {
-            Button {
-                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-            } label: {
-                Label("Turn on location in Settings", systemImage: "location.slash")
-                    .font(.body.weight(.semibold))
-            }
+            .accessibilityHint(Text(PermissionStepCopy.locationHintKey))
+            .accessibilityIdentifier("locationContinue")
+        } else if PermissionStepCopy.showsDeniedNote(permissions.locationStatus) {
+            OnboardingRow(symbol: "location.slash",
+                          title: "Location",
+                          detail: "RydAR uses your location during a trip to find the curve ahead.")
+            LocationDeniedNote()
         } else {
-            Label("Location is on", systemImage: "location.fill")
+            Label(PermissionStepCopy.locationOnKey, systemImage: "location.fill")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }

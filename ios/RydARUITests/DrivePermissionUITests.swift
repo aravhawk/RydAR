@@ -57,8 +57,8 @@ final class DrivePermissionUITests: RydARUITestCase {
     }
 
     private func assertLocationOff() {
-        XCTAssertEqual(require("tripReadiness").label, "Trips need your location to find the curves ahead.")
-        XCTAssertEqual(require("openLocationSettings").label, "Turn on location in Settings")
+        XCTAssertEqual(require("tripReadiness").label, "Location is off for RydAR, and trips need it to find the curves ahead. You can turn it on in Settings whenever you like.")
+        XCTAssertEqual(require("openLocationSettings").label, "Open Settings")
         let start = el("startTrip")
         XCTAssertFalse(start.exists && start.isEnabled)
     }

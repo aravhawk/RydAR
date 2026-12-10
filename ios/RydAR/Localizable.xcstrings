@@ -347,17 +347,6 @@
         }
       }
     },
-    "Allow location": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permitir ubicación"
-          }
-        }
-      }
-    },
     "Appearance": {
       "extractionState": "manual",
       "localizations": {
@@ -576,6 +565,19 @@
             "value": "Continuar"
           }
         }
+      },
+      "comment": "Neutral label on every button that leads into a system permission request (App Review 5.1.1(iv))."
+    },
+    "Continues to your iPhone's location request.": {
+      "comment": "Permission step wording for App Review 5.1.1(iv). Spanish machine-drafted in 2.0.1 build 9, pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continúa a la solicitud de ubicación de tu iPhone."
+          }
+        }
       }
     },
     "Could not finish resetting data": {
@@ -590,7 +592,7 @@
       }
     },
     "Counties": {
-      "comment": "Map: opens the counties of the chosen state. Spanish machine-drafted in 2.0.2, pending native review.",
+      "comment": "Map: opens the counties of the chosen state. Spanish machine-drafted in 2.0.1 build 9, pending native review.",
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -932,7 +934,7 @@
       }
     },
     "FHWA HPMS and US Census TIGER/Line (public domain), OpenStreetMap contributors (ODbL), Arkansas GIS Office": {
-      "comment": "Settings > About > Road data credit. Spanish machine-drafted in 2.0.2, pending native review.",
+      "comment": "Settings > About > Road data credit. Spanish machine-drafted in 2.0.1 build 9, pending native review.",
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -1181,6 +1183,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "La ubicación está desactivada"
+          }
+        }
+      }
+    },
+    "Location is off for RydAR, and trips need it to find the curves ahead. You can turn it on in Settings whenever you like.": {
+      "comment": "Permission step wording for App Review 5.1.1(iv). Spanish machine-drafted in 2.0.1 build 9, pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ubicación está desactivada para RydAR y los viajes la necesitan para encontrar las curvas que vienen. Puedes activarla en Ajustes cuando quieras."
+          }
+        }
+      }
+    },
+    "Location is off for RydAR. You can turn it on in Settings whenever you like.": {
+      "comment": "Permission step wording for App Review 5.1.1(iv). Spanish machine-drafted in 2.0.1 build 9, pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ubicación está desactivada para RydAR. Puedes activarla en Ajustes cuando quieras."
           }
         }
       }
@@ -1589,6 +1615,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un solo aviso para curvas seguidas. Todas las curvas siguen cubiertas."
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "comment": "Permission step wording for App Review 5.1.1(iv). Spanish machine-drafted in 2.0.1 build 9, pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes"
           }
         }
       }
@@ -2272,6 +2310,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "RydAR sigue decidiendo cuándo avisar. Esto solo cambia cómo te llega una advertencia, y siempre queda activada al menos una forma."
+          }
+        }
+      }
+    },
+    "RydAR uses your location during a trip to find the curve ahead.": {
+      "comment": "Permission step wording for App Review 5.1.1(iv). Spanish machine-drafted in 2.0.1 build 9, pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR usa tu ubicación durante un viaje para encontrar la curva que viene."
           }
         }
       }
@@ -3153,28 +3203,6 @@
         }
       }
     },
-    "Turn on Precise Location": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activa la Ubicación precisa"
-          }
-        }
-      }
-    },
-    "Turn on location in Settings": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activa la ubicación en Ajustes"
-          }
-        }
-      }
-    },
     "Turn on paved or unpaved.": {
       "extractionState": "manual",
       "localizations": {
@@ -3792,6 +3820,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Iba a %@"
+          }
+        }
+      }
+    },
+    "Your iPhone asks for your permission next.": {
+      "comment": "Permission step wording for App Review 5.1.1(iv). Spanish machine-drafted in 2.0.1 build 9, pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu iPhone te pedirá permiso a continuación."
           }
         }
       }

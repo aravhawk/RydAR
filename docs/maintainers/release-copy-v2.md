@@ -1,6 +1,6 @@
-# App Store Connect copy: RydAR 2.0.1 (build 8)
+# App Store Connect copy: RydAR 2.0.1 (build 9)
 
-Use the 2.0.1 What’s New text below with the build 8 archive pinned in [RydAR#65](https://github.com/aravhawk/RydAR/pull/65). The rest of the nationwide listing remains in place. Have a native Spanish reviewer approve Spanish strings and screenshots before changing them.
+Use the 2.0.1 What’s New text below with the build 9 archive pinned in the build 9 pull request ([details](release-2-0-1-build-9.md)); build 8 was rejected under 5.1.1(iv) and the text is unchanged. The rest of the nationwide listing remains in place. Have a native Spanish reviewer approve Spanish strings and screenshots before changing them.
 
 These fields are for the nationwide build: the licensed US road file (50 states and DC, offline) with the offline US setting on by default. No account is required. The privacy label answers are unchanged. If coverage or report delivery changes, update the copy and review notes before pasting.
 
