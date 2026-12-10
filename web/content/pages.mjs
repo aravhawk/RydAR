@@ -1,4 +1,5 @@
-import { national, fmt } from './stats.mjs';
+import { datasetCurves } from './totals.mjs';
+import { fmt } from './stats.mjs';
 import { speedText } from './counties.mjs';
 
 export const site = {
@@ -17,7 +18,7 @@ export const site = {
 export const home = {
   path: '/',
   title: 'RydAR: Curve Map & Curve Warning App for iPhone',
-  description: `RydAR maps ${fmt(national.curves)} curves on roads across the United States, each with a suggested speed. Open the map, or get spoken curve warnings on iPhone.`,
+  description: `RydAR’s dataset has ${fmt(datasetCurves)} curves on roads across the United States, each with a suggested speed. Open the map, or get spoken curve warnings on iPhone.`,
   heading: 'RydAR',
   label: 'Curve map',
 };

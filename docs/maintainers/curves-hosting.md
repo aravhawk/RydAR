@@ -86,8 +86,14 @@ counties it holds more curves: 10,339,070 for 49 states and DC, against 6,656,97
 The two cannot be matched curve by curve. So that the map labels exactly what it draws, once the manifest loads the
 page replaces the county, state and total counts with `manifest.counties` (the number of curves in the tiles, per county)
 and says so on the page; states left out of the dataset keep their published count and the 50 sharpest curves. Before
-the manifest loads, or if it cannot, the page prints today's 6,810,279. The static copy elsewhere on the site (meta
-descriptions, app store text) still says 6,810,279; changing it is a separate decision.
+the manifest loads, or if it cannot, the page keeps the static headline until the outcome is known, then prints the
+bundled 6,810,279 with its own label ("county counts; the map draws the 50 sharpest in each county").
+
+Every other count on the site (the map page headline before scripts run, meta descriptions, JSON-LD, `llms.txt`, the
+app store draft) comes from `web/content/curve-totals.json`, written from the published manifest by
+`python3 tools/curves_hf/export_totals.py` and checked by `npm run build` (`check-seo`) and `npm test`. After a
+publish, run the script, commit the file with the rebuilt pages (`npm run build`), and use `--check` to confirm the
+committed file still equals the live manifest. The copy says "curves in the dataset", never "every curve".
 
 ## Measured size
 

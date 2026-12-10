@@ -3,7 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { home, pages, site } from '../content/pages.mjs';
 import { FRICTION } from '../content/counties.mjs';
-import { stats, national, coverage, fmt } from '../content/stats.mjs';
+import { stats, fmt } from '../content/stats.mjs';
+import { datasetCurves, datasetCoverage } from '../content/totals.mjs';
 import { appStoreCopy } from '../content/app-store.mjs';
 import { renderCard, cardAlt, WIDTH, HEIGHT } from './og-card.mjs';
 import { ICONS, renderIcon } from './icons.mjs';
@@ -72,7 +73,7 @@ function metadata(page) {
       '@type': 'WebApplication', ...ref('map'), name: 'RydAR Curve Map',
       url: url('/'), applicationCategory: 'TravelApplication', operatingSystem: 'Any',
       browserRequirements: 'Requires JavaScript', isAccessibleForFree: true,
-      description: `Free map of ${fmt(national.curves)} curves on roads across the United States, with a county count for every county in ${coverage}.`,
+      description: `Free map of the ${fmt(datasetCurves)} curves in the RydAR dataset, on roads across the United States, with a county count for every county in ${datasetCoverage}.`,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, image: ogImage, publisher: ref('org'), isPartOf: ref('website'),
       spatialCoverage: unitedStates,
     });
@@ -130,7 +131,7 @@ for (const page of indexed) {
 const homeHtml = await readFile(`${publicDir}index.html`, 'utf8');
 await write('index.html', homeHtml
   .replace(/<!-- seo:head:start -->[\s\S]*?<!-- seo:head:end -->/, () => metadata(home))
-  .replace(/(<p class="count"[^>]*>)[^<]*/, `$1Showing ${fmt(national.curves)} curves in the United States`));
+  .replace(/(<p class="count"[^>]*>)[^<]*/, `$1Showing ${fmt(datasetCurves)} curves in the United States`));
 
 // One social card per page that has one. Cards for pages that no longer exist are removed.
 const cards = indexed.filter((page) => page.card);
@@ -205,7 +206,7 @@ await writeFile(new URL('../../docs/app-store-copy.md', import.meta.url), appSto
 // A plain-text summary for AI search and answer engines (llmstxt.org).
 await writeFile(`${publicDir}llms.txt`, `# RydAR
 
-> RydAR (rydar.org) is a free map of ${fmt(national.curves)} curves on roads across the United States, in ${coverage}, and an iPhone app that speaks a suggested speed before tight curves ("Slow to 25 mph for the curve ahead."). The suggested speed comes from V = √(15 · R · (e + f)) and is separate from posted speed limits. The app works across the United States (50 states and DC) offline, with the curve data built in.
+> RydAR (rydar.org) is a free map of the ${fmt(datasetCurves)} curves in the RydAR dataset, on roads across the United States, in ${datasetCoverage}, and an iPhone app that speaks a suggested speed before tight curves ("Slow to 25 mph for the curve ahead."). The suggested speed comes from V = √(15 · R · (e + f)) and is separate from posted speed limits. The app works across the United States (50 states and DC) offline, with the curve data built in.
 
 - Map: works in any browser, no account. Opens on the whole United States with a curve count for every county; zoom in for individual curves.
 - iPhone app: free on the App Store (${site.appStore}). The curve data is stored on the phone. Driver mode and Teen driver mode.

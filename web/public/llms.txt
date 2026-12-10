@@ -1,6 +1,6 @@
 # RydAR
 
-> RydAR (rydar.org) is a free map of 6,810,279 curves on roads across the United States, in every state and DC, and an iPhone app that speaks a suggested speed before tight curves ("Slow to 25 mph for the curve ahead."). The suggested speed comes from V = √(15 · R · (e + f)) and is separate from posted speed limits. The app works across the United States (50 states and DC) offline, with the curve data built in.
+> RydAR (rydar.org) is a free map of the 10,492,379 curves in the RydAR dataset, on roads across the United States, in every state and DC, and an iPhone app that speaks a suggested speed before tight curves ("Slow to 25 mph for the curve ahead."). The suggested speed comes from V = √(15 · R · (e + f)) and is separate from posted speed limits. The app works across the United States (50 states and DC) offline, with the curve data built in.
 
 - Map: works in any browser, no account. Opens on the whole United States with a curve count for every county; zoom in for individual curves.
 - iPhone app: free on the App Store (https://apps.apple.com/us/app/rydar-safe-driving/id6827042655). The curve data is stored on the phone. Driver mode and Teen driver mode.
@@ -8,7 +8,7 @@
 
 ## Pages
 
-- [RydAR: Curve Map & Curve Warning App for iPhone](https://rydar.org/): RydAR maps 6,810,279 curves on roads across the United States, each with a suggested speed. Open the map, or get spoken curve warnings on iPhone.
+- [RydAR: Curve Map & Curve Warning App for iPhone](https://rydar.org/): RydAR’s dataset has 10,492,379 curves on roads across the United States, each with a suggested speed. Open the map, or get spoken curve warnings on iPhone.
 - [RydAR for iPhone: Curve Warning App for Drivers](https://rydar.org/iphone-app): RydAR is a free iPhone app that speaks a suggested speed before tight curves. Works across the US with the curve data on the phone, plus a Teen driver mode.
 - [How RydAR Calculates a Safe Curve Speed | RydAR](https://rydar.org/how-it-works): How RydAR finds curves in public road data, calculates a suggested curve speed from radius, banking, and friction, and times each warning.
 - [Curve Speed Calculator: Safe Speed from Radius | RydAR](https://rydar.org/curve-speed-calculator): Free curve speed calculator. Enter a curve’s radius to get a suggested safe speed in mph for paved or unpaved roads, from V = √(15R(e + f)).

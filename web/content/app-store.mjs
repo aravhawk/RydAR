@@ -1,6 +1,7 @@
 // Draft App Store listing text, written to docs/app-store-copy.md by the site build. It is a draft only:
 // nothing here changes the listing in App Store Connect. Counts come from stats.json like everything else.
-import { national, coverage, fmt } from './stats.mjs';
+import { datasetCurves, datasetCoverage } from './totals.mjs';
+import { fmt } from './stats.mjs';
 
 const LIMITS = { name: 30, subtitle: 30, promotionalText: 170, keywords: 100, description: 4000 };
 
@@ -11,7 +12,7 @@ const copy = {
   keywords: 'curve,bend,speed,driving,road,warning,teen driver,navigation,advisory speed,turn',
   description: [
     'RydAR speaks a suggested speed before a tight curve, so the bend is not a surprise.',
-    `RydAR has mapped ${fmt(national.curves)} curves across ${coverage}. Each one has a radius, a turn angle, and a suggested speed worked out from them.`,
+    `RydAR’s dataset has ${fmt(datasetCurves)} curves across ${datasetCoverage}. Each one has a radius, a turn angle, and a suggested speed worked out from them.`,
     'The curve data for all 50 states and DC is built into the app. There is nothing to download and no account, and warnings do not wait on a cell signal. They play where RydAR has curve data for the road.',
     'HOW IT WORKS\nA warning like "Slow to 25 mph for the curve ahead" plays about 12 seconds before the bend, or not at all when there is too little road left. The speed comes from the bend’s radius, banking, and road surface, using the same formula engineers use to design curves.',
     'DRIVER MODE\nCurve information on screen, plus an optional camera check of the road surface. Frames are read on your phone and never saved or uploaded.',
