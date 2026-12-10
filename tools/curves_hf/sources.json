@@ -1,0 +1,101 @@
+[
+  {
+    "state": "AK",
+    "source_name": "Alaska Department of Transportation & Public Facilities (DOT&PF), Transportation Data Services",
+    "layer": "AKDOT&PF Road Surface on Roads AKDOT centerlines",
+    "license_summary": "Permits users to access, download, copy, analyze, modify and redistribute the data for lawful purposes, including commercial use. Published maps, reports, applications and redistributed datasets must credit the State of Alaska, Department of Transportation & Public Facilities. Data provided as is and as available.",
+    "license_url": "https://www.arcgis.com/sharing/rest/content/items/85eda5cf21ef4014b03d1819dd388869?f=json",
+    "redistribution_grant": true,
+    "included_by_default": true
+  },
+  {
+    "state": "AR",
+    "source_name": "Arkansas GIS Office (Division of GIS), compiled under the Arkansas GIS Board ACF Standard",
+    "layer": "Arkansas Centerline File (ROADS_ACF)",
+    "license_summary": "No license stated. The publisher metadata refers readers to access and use constraints and distribution liability, but provides no explicit redistribution grant.",
+    "license_url": "https://gis.arkansas.gov/metadata/HTML/asdi.transportation.ROADS_ACF_export.html",
+    "redistribution_grant": false,
+    "included_by_default": false
+  },
+  {
+    "state": "CO",
+    "source_name": "Colorado Department of Transportation (CDOT), Division of Transportation Development",
+    "layer": "CDOT Local Roads + Major Roads + Highways",
+    "license_summary": "Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0). Colorado assumes no liability for the data's completeness, correctness or fitness for use.",
+    "license_url": "https://www.arcgis.com/sharing/rest/content/items/f031695aeaeb42a0b86e4887108d03c8?f=json",
+    "redistribution_grant": true,
+    "included_by_default": true
+  },
+  {
+    "state": "DC",
+    "source_name": "District Department of Transportation (DDOT), published by DC GIS / Open Data DC (OCTO)",
+    "layer": "DDOT Roadway Block",
+    "license_summary": "Creative Commons Attribution 4.0 International (CC BY 4.0).",
+    "license_url": "https://www.arcgis.com/sharing/rest/content/items/6fcba8618ae744949630da3ea12d90eb?f=json",
+    "redistribution_grant": true,
+    "included_by_default": true
+  },
+  {
+    "state": "IA",
+    "source_name": "Iowa Department of Transportation, Bureau of Research and Technology (Roadway Asset Management System)",
+    "layer": "Iowa DOT Road Network (RAMS)",
+    "license_summary": "Creative Commons Attribution 4.0 International (CC BY 4.0) and Iowa DOT's [GIS Data Terms of Use](https://iowadot.gov/policies_and_statements/terms-of-use#gis).",
+    "license_url": "https://www.arcgis.com/sharing/rest/content/items/a8d6cac036164c0194eb3226f66f2aa8?f=json",
+    "redistribution_grant": true,
+    "included_by_default": true
+  },
+  {
+    "state": "KY",
+    "source_name": "Kentucky Transportation Cabinet (KYTC), Division of Planning",
+    "layer": "All Roads in Kentucky",
+    "license_summary": "Creative Commons Zero (CC0), public domain. KYTC does not warrant the data; users must determine whether it is appropriate for their purposes.",
+    "license_url": "https://www.arcgis.com/sharing/rest/content/items/7817cde8fd6b4a6a85021989df760737?f=json",
+    "redistribution_grant": true,
+    "included_by_default": true
+  },
+  {
+    "state": "MA",
+    "source_name": "Massachusetts Department of Transportation (MassDOT), Office of Transportation Planning",
+    "layer": "MassDOT Road Inventory",
+    "license_summary": "Public domain; anyone may use it for any purpose. MassDOT is not liable for errors.",
+    "license_url": "https://www.arcgis.com/sharing/rest/content/items/0d89635e41ea4791ad9bbb10f46b53e9?f=json",
+    "redistribution_grant": true,
+    "included_by_default": true
+  },
+  {
+    "state": "MS",
+    "source_name": "Mississippi Department of Transportation (MDOT), distributed by the Mississippi Automated Resource Information System (MARIS)",
+    "layer": "MDOT Road Centerlines LRM (MDOT_CO_LRM)",
+    "license_summary": "Public-domain information with no access or use limitations; may be accessed, copied, distributed and used, including commercially, as applicable law permits. Requested credit: Source: Mississippi Department of Transportation via MARIS, https://www.mdot.ms.gov.",
+    "license_url": "https://maris.mississippi.edu/MISC/Transportation/MDOT_Centerlines_Use.pdf",
+    "redistribution_grant": true,
+    "included_by_default": true
+  },
+  {
+    "state": "NJ",
+    "source_name": "NJ Office of Information Technology, Office of GIS (NJOGIS), with NJDOT Bureau of Transportation Data and Safety, NJOETS and the 21 counties",
+    "layer": "Road Centerlines of NJ (NG9-1-1, Tran_road)",
+    "license_summary": "Acknowledgement of NJOGIS is requested for products derived from this service. Data and metadata provided as is with no warranty; no explicit redistribution grant.",
+    "license_url": "https://www.arcgis.com/sharing/rest/content/items/fc3d0a95921b4026b386643eef5ff088?f=json",
+    "redistribution_grant": false,
+    "included_by_default": false
+  },
+  {
+    "state": "SD",
+    "source_name": "South Dakota Department of Transportation, Office of Inventory Management and Research, with the Local Planning Districts",
+    "layer": "SDDOT Local Roads (Non-State Trunk Road Inventory, NSTRI)",
+    "license_summary": "May be used and redistributed for commercial use. Cite the State and/or department as the original source and clearly denote altered data. RydAR modified the original data to derive this curve geometry.",
+    "license_url": "https://www.arcgis.com/sharing/rest/content/items/ed3b489797754aa0a60ce3896bea4681?f=json",
+    "redistribution_grant": true,
+    "included_by_default": true
+  },
+  {
+    "state": "UT",
+    "source_name": "Utah Geospatial Resource Center (UGRC), with local governments, the Utah 911 Committee and UDOT",
+    "layer": "Utah Statewide Roads (SGID Transportation.Roads)",
+    "license_summary": "Creative Commons Attribution 4.0 International (CC BY 4.0). Provided as a public service for informational purposes only, as is and without warranty, subject to a hold-harmless disclaimer.",
+    "license_url": "https://www.arcgis.com/sharing/rest/content/items/478fbef62481427f95a3510a4707b24a?f=json",
+    "redistribution_grant": true,
+    "included_by_default": true
+  }
+]

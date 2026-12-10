@@ -340,8 +340,9 @@
     <section aria-labelledby="show-h">
       <h2 id="show-h">Show</h2>
       <p class="small muted">Each circle counts the bends tighter than 600 ft in radius. Loops, ramps and corners under 50 ft are left out.</p>
-      <p class="small muted">Zoom in to see the 50 sharpest curves in each county, first as dots, then as lines. Tap one for its radius and suggested speed.</p>
+      <p class="small muted" id="show-help">Zoom in to see the 50 sharpest curves in each county, first as dots, then as lines. Tap one for its radius and suggested speed.</p>
       <p class="count" id="count" role="status" aria-live="polite">Showing 6,810,279 curves in the United States</p>
+      <p class="small muted" id="hosted-note" hidden></p>
     </section>
 
     <section aria-labelledby="find-h">
@@ -378,6 +379,9 @@
     const curveStates = new globalThis.Map();
     const curveRequests = new globalThis.Map();
     let popup = null;
+    let hosted = null;
+    let attribution = null;
+    let hostedNote = "";
     const fmt = (n) => n.toLocaleString("en-US");
     const short = (n) => (n >= 10000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(Math.round(n / 100) / 10).toString()}k` : String(n));
 
@@ -415,6 +419,14 @@
     const hintEl = document.getElementById("hint");
     const findEl = document.getElementById("find");
     const resultsEl = document.getElementById("results");
+    const helpEl = document.getElementById("show-help");
+    const hostedNoteEl = document.getElementById("hosted-note");
+    const CURVE_CREDIT = "Curves: © OpenStreetMap contributors (ODbL) · U.S. Census Bureau · FHWA HPMS · Arkansas GIS Office";
+    const hostedModules = import("/curves-hf/config.mjs").then(async (config) => ({
+      config,
+      tiles: await import("/curves-hf/tiles.mjs"),
+      layer: await import("/curves-hf/hosted-layer.mjs"),
+    })).catch(() => null);
 
     const map = new MapLibreMap({
       container: "map",
@@ -477,10 +489,13 @@
     geolocate.on("geolocate", () => choosePlace("", "", false));
     map.addControl(geolocate, "top-right");
     map.addControl(new ScaleControl({ unit: "imperial" }), "bottom-right");
-    map.addControl(new AttributionControl({
-      compact: true,
-      customAttribution: "Curves: © OpenStreetMap contributors (ODbL) · U.S. Census Bureau · FHWA HPMS · Arkansas GIS Office",
-    }), "bottom-right");
+    function setAttribution(text) {
+      if (attribution) map.removeControl(attribution);
+      attribution = new AttributionControl({ compact: true, customAttribution: text });
+      map.addControl(attribution, "bottom-right");
+      requestAnimationFrame(collapseAttribution);
+    }
+    setAttribution(CURVE_CREDIT);
     map.touchZoomRotate.disableRotation();
     function collapseAttribution() {
       document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
@@ -531,7 +546,7 @@
 
     function mountOverlays() {
       if (!dataReady || !acceptOverlays) return;
-      for (const id of ["state-bubbles", "county-bubbles", "curve-dots", "curves-line", "county-line", "state-line", "county-fill"]) {
+      for (const id of ["state-bubbles", "county-bubbles", "hosted-dots", "hosted-line", "curve-dots", "curves-line", "county-line", "state-line", "county-fill"]) {
         if (map.getLayer(id)) map.removeLayer(id);
       }
       if (!map.hasImage("bubble")) map.addImage("bubble", bubbleImage(), { sdf: true });
@@ -570,17 +585,26 @@
       });
       setData("curves", curveCollection());
       setData("curve-points", curvePoints());
+      const linePaint = {
+        "line-color": dark ? "#5fd0e3" : "#1b7f94",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 11.5, 3, 13, 4, 15, 7],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 11.5, 0, 12.2, 0.95],
+      };
+      const dotPaint = {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 7.5, 2.6, 12, 5],
+        "circle-color": dark ? "#5fd0e3" : "#1b7f94",
+        "circle-stroke-color": "#ffffff",
+        "circle-stroke-width": 1,
+        "circle-opacity": ["interpolate", ["linear"], ["zoom"], 12, 0.95, 12.8, 0],
+        "circle-stroke-opacity": ["interpolate", ["linear"], ["zoom"], 12, 1, 12.8, 0],
+      };
       map.addLayer({
         id: "curves-line",
         type: "line",
         source: "curves",
         minzoom: LINE_MINZOOM,
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-color": dark ? "#5fd0e3" : "#1b7f94",
-          "line-width": ["interpolate", ["linear"], ["zoom"], 11.5, 3, 13, 4, 15, 7],
-          "line-opacity": ["interpolate", ["linear"], ["zoom"], 11.5, 0, 12.2, 0.95],
-        },
+        paint: linePaint,
       });
       map.addLayer({
         id: "curve-dots",
@@ -588,13 +612,14 @@
         source: "curve-points",
         minzoom: CURVE_MINZOOM,
         maxzoom: 13,
-        paint: {
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 7.5, 2.6, 12, 5],
-          "circle-color": dark ? "#5fd0e3" : "#1b7f94",
-          "circle-stroke-color": "#ffffff",
-          "circle-stroke-width": 1,
-          "circle-opacity": ["interpolate", ["linear"], ["zoom"], 12, 0.95, 12.8, 0],
-          "circle-stroke-opacity": ["interpolate", ["linear"], ["zoom"], 12, 1, 12.8, 0],
+        paint: dotPaint,
+      });
+      hosted?.mount({
+        linePaint,
+        dotPaint: {
+          ...dotPaint,
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 9.5, 1.5, 11, 2.4, 12, 4.2],
+          "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 9.5, 0.4, 12, 1],
         },
       });
       const bubble = (id, source, sizes, minzoom, maxzoom) => map.addLayer({
@@ -708,9 +733,10 @@
     }
 
     map.on("click", (event) => {
-      if (map.getLayer("curves-line")) {
+      const curveLayers = ["hosted-dots", "hosted-line", "curve-dots", "curves-line"].filter((id) => map.getLayer(id));
+      if (curveLayers.length) {
         const box = [[event.point.x - 6, event.point.y - 6], [event.point.x + 6, event.point.y + 6]];
-        const curve = map.queryRenderedFeatures(box, { layers: ["curve-dots", "curves-line"] })[0];
+        const curve = map.queryRenderedFeatures(box, { layers: curveLayers })[0];
         if (curve) {
           popup?.remove();
           popup = new Popup({ closeButton: true, maxWidth: "20rem", focusAfterOpen: false }).setLngLat(event.lngLat).setDOMContent(curvePopup(curve.properties)).addTo(map);
@@ -726,7 +752,7 @@
       if (hit) choosePlace(hit.properties.state, hit.properties.fips, true);
     });
     map.on("mousemove", (event) => {
-      const layers = ["curve-dots", "curves-line", "state-bubbles", "county-fill"].filter((id) => map.getLayer(id));
+      const layers = ["hosted-dots", "hosted-line", "curve-dots", "curves-line", "state-bubbles", "county-fill"].filter((id) => map.getLayer(id));
       map.getCanvas().style.cursor = layers.length && map.queryRenderedFeatures(event.point, { layers }).length ? "pointer" : "";
     });
 
@@ -819,10 +845,7 @@
     }
     map.on("moveend", loadVisibleCurves);
 
-    async function loadMap() {
-      const [counties, states] = await Promise.all(window.rydarFiles);
-      countyFeatures = counties.features;
-      stateFeatures = states.features;
+    function rebuildCountPoints() {
       countyPoints = { type: "FeatureCollection", features: countyFeatures.filter((f) => f.properties.curves > 0).map((f) => ({
         type: "Feature",
         properties: { fips: f.properties.fips, curves: f.properties.curves, label: short(f.properties.curves) },
@@ -833,11 +856,69 @@
         properties: { code: f.properties.code, curves: f.properties.curves, label: short(f.properties.curves) },
         geometry: { type: "Point", coordinates: f.properties.at },
       })) };
+    }
+
+    function useHostedCounts(manifest, tiles) {
+      total = tiles.applyHostedCounts(countyFeatures, stateFeatures, manifest);
+      rebuildCountPoints();
+      for (const [id, data] of [["counties", { type: "FeatureCollection", features: countyFeatures }], ["states", { type: "FeatureCollection", features: stateFeatures }], ["county-points", countyPoints], ["state-points", statePoints]]) {
+        map.getSource(id)?.setData(data);
+      }
+      if (place.state) {
+        const selected = place.county;
+        fillCounties(place.state);
+        countySelect.value = selected;
+      }
+      helpEl.textContent = "Zoom in to see every curve, first as dots, then as lines. Tap one for its radius and suggested speed.";
+      const sample = manifest.excludedStates.map((code) => stateName(code));
+      hostedNote = sample.length
+        ? `Counts here are the curves drawn from the full map data. ${sample.join(" and ")} still show the 50 sharpest curves in each county.`
+        : "Counts here are the curves drawn from the full map data.";
+      hostedNoteEl.textContent = hostedNote;
+      hostedNoteEl.hidden = false;
+      setAttribution(`${CURVE_CREDIT} · State transportation agencies (credited in the dataset card)`);
+      updateCount();
+    }
+
+    async function setupHosted() {
+      const modules = await hostedModules;
+      if (!modules) return;
+      const { config, tiles, layer } = modules;
+      try {
+        hosted = layer.createHostedLayer({
+          map,
+          baseUrl: config.resolveBaseUrl(location.search),
+          profile: config.pickProfile({
+            narrow: matchMedia("(max-width: 760px)").matches,
+            coarsePointer: matchMedia("(pointer: coarse)").matches,
+            saveData: Boolean(navigator.connection?.saveData),
+          }),
+          onManifest: (manifest) => useHostedCounts(manifest, tiles),
+          onState: (state) => {
+            if (!hostedNote) return;
+            hostedNoteEl.textContent = state === "backoff" || state === "unavailable"
+              ? "The full map data is not reachable right now, so the 50 sharpest curves in each county are shown."
+              : hostedNote;
+          },
+        });
+        if (!hosted.enabled) hosted = null;
+      } catch {
+        hosted = null;
+      }
+    }
+
+    async function loadMap() {
+      const [counties, states] = await Promise.all(window.rydarFiles);
+      countyFeatures = counties.features;
+      stateFeatures = states.features;
+      rebuildCountPoints();
       total = stateFeatures.reduce((sum, f) => sum + f.properties.curves, 0);
       stateSelect.append(...stateFeatures.map((f) => f.properties).sort((a, b) => a.name.localeCompare(b.name)).map((s) => new Option(s.name, s.code)));
       dataReady = true;
       await mapReady;
+      await setupHosted();
       mountOverlays();
+      hosted?.preload();
       const linked = linkedCounty && (countyFeatures.find((f) => f.properties.fips === linkedCounty)
         || countyFeatures.find((f) => f.properties.name.toLowerCase() === linkedCounty.toLowerCase() && (!linkedState || f.properties.state === linkedState)));
       if (linked) choosePlace(linked.properties.state, linked.properties.fips, true);
