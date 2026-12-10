@@ -8,9 +8,9 @@ name: Publish curves to Hugging Face
         type: boolean
         default: true
       exclude_states:
-        description: "Comma-separated state codes to exclude. Get Arav's approval before including AR or NJ."
+        description: "Comma-separated state codes to leave out. Blank (the default) includes every state, AR and NJ too, by owner decision 2026-12-09."
         type: string
-        default: "AR,NJ"
+        default: ""
       hf_repo_name:
         description: "Public dataset name under the Hugging Face token owner's account."
         type: string

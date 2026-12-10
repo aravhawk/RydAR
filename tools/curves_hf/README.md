@@ -20,12 +20,10 @@ sizes and hashes, decoded row and curve counts, bounds, ordering, leaf
 assignment, and global ID uniqueness. To recheck an existing build, run
 `build_tiles.py --out ./build/curve-tiles --verify` without `--dump-dir`.
 
-AR and NJ are excluded by default before the quadtree is built because their
-reuse grants are unconfirmed. For **local analysis only**, pass `--exclude ''`
-to clear the exclusions and `--arkansas-dir data/arkansas-public-map` to include
-legacy Arkansas. The pinned US RYDU itself does not contain Arkansas. A
-nonempty `--exclude` replaces the default list, and `--only` intersects with
-it, not overrides it.
+Nothing is excluded by default (owner decision 2026-12-09: AR and NJ are included although no explicit redistribution grant
+was found; see `docs/maintainers/curves-hosting.md`). Pass `--exclude AR,NJ` to leave states out, and
+`--arkansas-dir data/arkansas-public-map` to include the legacy Arkansas files (the pinned US RYDU does not contain
+Arkansas). A nonempty `--exclude` is applied before the quadtree is built, and `--only` intersects with the result.
 
 Each curve belongs to one adaptive XYZ leaf, selected by its middle vertex;
 the manifest stores the full geometry's bounds even when it extends outside

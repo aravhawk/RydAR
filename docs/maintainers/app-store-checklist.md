@@ -1,9 +1,9 @@
 # App Store review checklist
 
-## Build 8 submission taps
+## Build 9 submission taps (replaces rejected build 8)
 
-1. Verify [RydAR#65](https://github.com/aravhawk/RydAR/pull/65) and archive pin `49c76235dfe9e111131f08695f05ba47b9133c1d`. The [readiness ledger](release-readiness-v2.md#gono-go-conditions) records the approved SE iOS 17.0 bootstrap exception (no assertion ran) and the passing Pro Max iOS 17.5 setup. Follow the [runbook](release-runbook-v2.md#3-sign-and-submit-arav-only), fetch and verify the offline asset, and archive **2.0.1 / 8**.
-2. In App Store Connect, create **2.0.1** and select build **8**. Paste the [approved What’s New text](release-copy-v2.md#whats-new--201): “Updated data sharing preference screen: a clearer setup step lets you choose whether to help map curves with anonymous data. Plus fixes and polish.” Add review notes and confirm privacy answers, review contact, and screenshots/localizations before submitting.
+1. Verify the build 9 pull request and the exact head SHA in [release-2-0-1-build-9.md](release-2-0-1-build-9.md); build 8 (archive pin `49c76235dfe9e111131f08695f05ba47b9133c1d`, [RydAR#65](https://github.com/aravhawk/RydAR/pull/65)) was rejected under 5.1.1(iv). Follow the [runbook](release-runbook-v2.md#3-sign-and-submit-arav-only), fetch and verify the offline asset, and archive **2.0.1 / 9**.
+2. In App Store Connect, keep **2.0.1** and select build **9**. Paste the [approved What’s New text](release-copy-v2.md#whats-new--201): “Updated data sharing preference screen: a clearer setup step lets you choose whether to help map curves with anonymous data. Plus fixes and polish.” Reply in Resolution Center with [the prepared App Review reply](app-review-reply-2-0-1-b9.md). Add review notes and confirm privacy answers, review contact, and screenshots/localizations before submitting.
 3. Only the release owner signs, uploads, merges to main, and submits. Verify the live Netlify privacy policy before App Review.
 
 Maps each guideline the issue #17 audit found relevant (source: Apple's App Review Guidelines, last updated October 16, 2026, which has no dedicated distracted-driving rule) to the code, test, and copy that satisfy it. "Unverified" marks what only a lawyer, Apple, or a device can confirm.

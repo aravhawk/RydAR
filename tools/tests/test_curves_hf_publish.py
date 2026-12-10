@@ -63,6 +63,24 @@ def test_dataset_card_credits_only_included_states(output_dir):
     assert "Colorado Department" not in card
 
 
+def test_card_with_nothing_excluded_keeps_every_licence_caveat_visible(output_dir):
+    manifest = json.loads((output_dir / "manifest.json").read_bytes())
+    manifest["states"] = ["AK", "AR", "CO", "NJ", "RI"]
+    manifest["excluded_states"] = []
+    card = dataset_card.render_card(manifest)
+    assert "**States excluded (0):** none" in card
+    assert "## Licence notes" in card
+    assert "2026-12-09" in card and "unconfirmed" in card
+    assert "- **AR:** Arkansas GIS Office" in card and "No license stated" in card
+    assert "- **NJ:** NJ Office of Information Technology" in card and "no explicit redistribution grant" in card
+    assert "Colorado's source layer is CC BY-SA 4.0" in card and "different share-alike licences" in card
+    assert "AK:" in card
+
+    manifest["states"] = ["AK", "CO"]
+    manifest["excluded_states"] = ["AR", "NJ"]
+    assert "## Licence notes" not in dataset_card.render_card(manifest)
+
+
 @pytest.mark.parametrize(("count", "category"), [
     (0, "n<1K"), (999, "n<1K"), (1_000, "1K<n<10K"), (9_999, "1K<n<10K"),
     (10_000, "10K<n<100K"), (10_000_000, "10M<n<100M"), (10**12, "n>1T"),

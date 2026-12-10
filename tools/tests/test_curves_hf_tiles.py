@@ -111,7 +111,7 @@ def test_license_exclusions_precede_tiling_and_arkansas_retains_surface(tmp_path
     }))
     out = tmp_path / "default"
     cmd = [sys.executable, tiles.__file__, "--dump-dir", str(inputs), "--out", str(out),
-           "--arkansas-dir", str(legacy), "--max-leaf", "1", "--verify"]
+           "--arkansas-dir", str(legacy), "--max-leaf", "1", "--verify", "--exclude", "AR,NJ"]
     subprocess.run(cmd, capture_output=True, check=True)
     defaults = json.loads((out / "manifest.json").read_bytes())
     assert defaults["excluded_states"] == ["AR", "NJ"]
@@ -126,8 +126,24 @@ def test_license_exclusions_precede_tiling_and_arkansas_retains_surface(tmp_path
     assert [(row[0], row[4]) for row in contents(out, actual)[0, 0, 0]] == [
         ("007-1-0", 1), ("007-1-1", 2), ("34001-1-0", 0), ("44001-1-0", 0),
     ]
-    only = tiles.build(inputs, tmp_path / "only", legacy, only=["AR", "NJ"], verify=True)
+    only = tiles.build(inputs, tmp_path / "only", legacy, exclude=["AR", "NJ"], only=["AR", "NJ"], verify=True)
     assert only["states"] == []
+
+
+@pytest.mark.parametrize("extra", [[], ["--exclude", ""]])
+def test_blank_or_missing_exclusion_includes_every_state(tmp_path, extra):
+    inputs, legacy, out = tmp_path / "dump", tmp_path / "legacy", tmp_path / "out"
+    coords = [[-71.4, 41.8], [-71.3, 41.9]]
+    dump(inputs, "44", [feature("44001-1-0", coords)])
+    dump(inputs, "34", [feature("34001-1-0", coords)])
+    legacy.mkdir()
+    (legacy / "curves-arkansas-1.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [feature("007-1-0", coords)]}))
+    subprocess.run([sys.executable, tiles.__file__, "--dump-dir", str(inputs), "--out", str(out),
+                    "--arkansas-dir", str(legacy), "--verify", *extra], capture_output=True, check=True)
+    manifest = json.loads((out / "manifest.json").read_bytes())
+    assert manifest["excluded_states"] == []
+    assert manifest["states"] == ["AR", "NJ", "RI"]
+    assert manifest["totals"]["curves"] == 3
 
 
 def test_verify_cli_rejects_corrupted_tile(tmp_path):

@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 import pytest
 
@@ -32,7 +33,7 @@ def test_only_manual_ubuntu_workflow(workflow):
     inputs = workflow["on"]["workflow_dispatch"]["inputs"]
     assert inputs["dry_run"]["type"] == "boolean"
     assert inputs["dry_run"]["default"] is True
-    assert inputs["exclude_states"]["default"] == "AR,NJ"
+    assert inputs["exclude_states"]["default"] == ""
     assert inputs["hf_repo_name"]["default"] == "rydar-curves"
     assert workflow["permissions"] == {"contents": "read"}
     assert workflow["concurrency"]["group"]
@@ -86,6 +87,18 @@ def test_workflow_validates_inputs_safely(workflow, exclude, repo_name, valid):
     assert (result.returncode == 0) is valid
     if not valid:
         assert result.stdout.startswith("::error::")
+
+
+@pytest.mark.parametrize(("raw", "normalized"), [("", ""), ("AR,NJ", "AR,NJ"), (" ar , NJ ", "ar,NJ")])
+def test_blank_exclusion_reaches_the_builder_as_an_empty_list(workflow, raw, normalized):
+    run = steps_by_name(workflow)["Build and verify tiles"]["run"]
+    first = run.splitlines()[0].replace("python ", f"{sys.executable} ", 1)
+    result = subprocess.run(["bash", "-e", "-c", first + '\nprintf "%s" "$EXCLUDE_STATES"'],
+                            env={"EXCLUDE_STATES": raw}, capture_output=True, text=True, check=True)
+    assert result.stdout == normalized
+    sys.path.insert(0, str(WORKFLOW.parents[2] / "tools/curves_hf"))
+    from build_tiles import state_list
+    assert state_list(result.stdout) == sorted({code for code in normalized.upper().split(",") if code})
 
 
 def test_workflow_measurement_summary(workflow, tmp_path, monkeypatch):

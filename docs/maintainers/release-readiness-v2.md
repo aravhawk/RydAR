@@ -1,5 +1,7 @@
 # RydAR v2.0.1 release readiness
 
+> Build 8 was rejected under App Review 5.1.1(iv). The gates below are the build 8 ledger, kept as history. Build 9 gates are in [release-2-0-1-build-9.md](release-2-0-1-build-9.md).
+
 ## Go/no-go conditions
 
 **GO for submission with the approved SE iOS 17.0 simulator bootstrap exception.** Archive pin: `49c76235dfe9e111131f08695f05ba47b9133c1d`. Hosted carrier `bc623e9` checked out that pin and has the identical `ios/` tree (`6452189354a17c475d7efdbe27dd3f21a7caa513`). [RydAR#65](https://github.com/aravhawk/RydAR/pull/65) stays draft until submission is confirmed. Submission approval does not authorize merging to main.

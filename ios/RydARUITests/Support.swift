@@ -141,7 +141,7 @@ class RydARUITestCase: XCTestCase {
         element.tap()
     }
 
-    /// Waits for an enabled Start trip button. A rider who has not allowed location yet taps Allow location and answers
+    /// Waits for an enabled Start trip button. A rider who has not answered the location request yet taps Continue and answers
     /// the system prompt, so this does too. A timeout names what the Home screen said instead.
     @discardableResult
     func waitForStartTrip(timeout: TimeInterval = 90, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
@@ -150,7 +150,7 @@ class RydARUITestCase: XCTestCase {
         var asked = false
         while Date() < deadline {
             if start.exists, start.isEnabled { return start }
-            let allow = el("allowTripLocation")
+            let allow = el("tripLocationContinue")
             if !asked, allow.exists, allow.isHittable {
                 asked = true
                 allow.tap()
@@ -222,7 +222,7 @@ class RydARUITestCase: XCTestCase {
     /// The onboarding location step. The system prompt can already be up when the screen appears, so answer it first.
     func allowLocationInOnboarding(language: String = "en") {
         if allowLocationPrompt(timeout: 3) { return }
-        let allow = el("allowLocation")
+        let allow = el("locationContinue")
         let granted = app.staticTexts[language == "es" ? "La ubicación está activada" : "Location is on"]
         var acceptedSystemPrompt = false
         let revealed = revealAboveOnboardingBar(allow) {
@@ -237,6 +237,21 @@ class RydARUITestCase: XCTestCase {
         }
         allow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         _ = allowLocationPrompt(timeout: 8)
+    }
+
+    /// Answers the system location alert with its refusal. False when no alert came up or none of its buttons refuses.
+    func denyLocationPrompt(timeout: TimeInterval = 15) -> Bool {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let alert = springboard.alerts.firstMatch
+        guard alert.waitForExistence(timeout: timeout) else { return false }
+        for label in ["Don’t Allow", "Don't Allow", "No permitir"] {
+            let button = alert.buttons.matching(identifier: label).firstMatch
+            if button.exists {
+                button.tap()
+                return true
+            }
+        }
+        return false
     }
 
     func allowLocationPrompt(timeout: TimeInterval = 15) -> Bool {

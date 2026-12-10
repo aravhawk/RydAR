@@ -1,6 +1,6 @@
 # Release RydAR v2.0.1
 
-Historical handoff: **2.0.1 / 8** was submitted to App Review on December 9, 2026. `main` now contains **2.0.2 / 9** (RydAR#68), which has not been archived or submitted. Do not reuse the build 8 archive pin for build 9. Arav decides whether and when to ship it.
+Historical handoff: **2.0.1 / 8** was submitted to App Review on December 9, 2026 and rejected under guideline 5.1.1(iv) (the pre-permission “Allow location” button). **2.0.1 / 9** replaces it: neutral Continue buttons before every system permission request, a calm Open Settings note when location is refused, and the every-state-equal app from RydAR#68. It has not been archived or submitted; see [release-2-0-1-build-9.md](release-2-0-1-build-9.md) and the [App Review reply](app-review-reply-2-0-1-b9.md). Do not reuse the build 8 archive pin for build 9. Arav decides whether and when to ship it.
 
 Build **2.0.1 / 8** adds the Help map curves consent step. Nationwide offline warnings and the licensed asset are unchanged from 2.0.0 / 7. This is a handoff, not permission to sign, upload, or merge.
 
@@ -10,7 +10,7 @@ Archive only the full commit SHA pinned in the draft release PR from `conrad/rel
 
 | Preflight | Result and reproduction |
 | --- | --- |
-| Version | Published 2.0.0 is build 7. Every project setting now uses **2.0.1 / 8**, including the Live Activity extension. Confirm build 8 is unused in App Store Connect before archiving. |
+| Version | Published 2.0.0 is build 7. Every project setting now uses **2.0.1 / 9**, including the Live Activity extension. Build 8 was rejected; confirm build 9 is unused in App Store Connect before archiving. |
 | Build and permissions | `node tools/check-launch-state.mjs` checks nationwide offline coverage in the build flags, README, permission purpose, iPhone site page and store draft; Study stays disabled. English/Spanish location copy in `ios/RydAR/InfoPlist.xcstrings` names the United States. Camera explains the optional on-device surface check; Motion explains on-device braking detection; temporary Precise Location explains matching and timing. No Always Location string. Inspect with `python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb")))' ios/RydAR/Info.plist` or Xcode. |
 | Privacy label | [Store draft](../app-store-copy.md) and [review checklist](app-store-checklist.md) agree that sharing starts off, begins only after the person taps Share on the Help map curves step, never applies in Teen mode, and needs no account. `ios/RydAR/PrivacyInfo.xcprivacy` declares **Precise Location** (a curve identifies a place) and **Other Usage Data** for app functionality and analytics; **Device ID** (App Attest) for app functionality. All three are not linked to identity and not used for tracking; no tracking domains; UserDefaults reason `CA92.1`. Don't select “Data Not Collected.” Review the live App Privacy questionnaire against these answers before submission. |
 | Background, entitlement, encryption | `UIBackgroundModes` is `location` and `audio` only. The app entitlement is production App Attest; background modes serve an active, user-started trip as described in the notes below. `ITSAppUsesNonExemptEncryption = false`; answer **No** to non-exempt encryption for this build (system transport/cryptography). Revisit if dependencies or cryptographic functions change. |
@@ -23,7 +23,7 @@ git show origin/main:ios/RydAR.xcodeproj/project.pbxproj | grep CURRENT_PROJECT_
 grep -e MARKETING_VERSION -e CURRENT_PROJECT_VERSION ios/RydAR.xcodeproj/project.pbxproj
 ```
 
-On the paired Mac, `xcodebuild -project ios/RydAR.xcodeproj -scheme RydAR -configuration Release -destination 'generic/platform=iOS' -showBuildSettings CODE_SIGNING_ALLOWED=NO` can confirm 2.0.1 / 8, iOS 17.0 deployment target and the selected SDK without signing or archiving.
+On the paired Mac, `xcodebuild -project ios/RydAR.xcodeproj -scheme RydAR -configuration Release -destination 'generic/platform=iOS' -showBuildSettings CODE_SIGNING_ALLOWED=NO` can confirm 2.0.1 / 9, iOS 17.0 deployment target and the selected SDK without signing or archiving.
 
 Run the [corpus replay contract](drive-corpus.md) on the frozen candidate, including clean byte-diff, approved faults and [device checks](mac-checklist.md). Record the result and SHAs on the PR; confirm the archived resource hashes and that no RYDU or study configuration slipped in. Check model and data terms in the [model notice](../../ios/RydAR/MODEL_NOTICE.md) and [licensing inventory](../results/app-licensing.md).
 
@@ -63,8 +63,8 @@ Regenerate all eight [English and Spanish store screenshots](app-store-screensho
    bash tools/ci/fetch_us_rydu.sh
    ```
 
-   Stop if the SHA differs, the asset check fails, or the PR has no exact-head go verdict. After archiving, verify the archive says **2.0.1 / 8** for both the app and extension. In the archive, verify `Products/Applications/RydAR.app/us.rydu` is 197,717,693 bytes with SHA-256 `d928ca8ed16a751e18a4a6f7cdfe90dc16f2cc056193f9dc2e87ed0dab2af617`.
-2. Run `touch ~/rydar-swarm-PAUSE` before archiving. Open `ios/RydAR.xcodeproj`, choose **RydAR** and **Any iOS Device (arm64)**, check signing for the app and Live Activity, and verify build 8 is available. Choose **Product → Archive**. Remove the pause file with `rm ~/rydar-swarm-PAUSE` after archiving. In Organizer, confirm the archive's version/build and select **Validate App**. Resolve any errors before continuing.
+   Stop if the SHA differs, the asset check fails, or the PR has no exact-head go verdict. After archiving, verify the archive says **2.0.1 / 9** for both the app and extension. In the archive, verify `Products/Applications/RydAR.app/us.rydu` is 197,717,693 bytes with SHA-256 `d928ca8ed16a751e18a4a6f7cdfe90dc16f2cc056193f9dc2e87ed0dab2af617`.
+2. Run `touch ~/rydar-swarm-PAUSE` before archiving. Open `ios/RydAR.xcodeproj`, choose **RydAR** and **Any iOS Device (arm64)**, check signing for the app and Live Activity, and verify build 9 is available. Choose **Product → Archive**. Remove the pause file with `rm ~/rydar-swarm-PAUSE` after archiving. In Organizer, confirm the archive's version/build and select **Validate App**. Resolve any errors before continuing.
 3. In Organizer select **Distribute App → App Store Connect → Upload**. Keep the expected build number rather than letting Xcode silently change it. Wait for App Store Connect processing; optionally invite an internal TestFlight tester for a smoke test.
 4. In **App Store Connect → Apps → RydAR → iOS**, create or open the **2.0.1** version. Select the processed build in **Build** and save. If prompted about export compliance, review the answer above.
 5. Paste this exact 2.0.1 What’s New text: “Updated data sharing preference screen: a clearer setup step lets you choose whether to help map curves with anonymous data. Plus fixes and polish.” Add the review notes, matching locale screenshots and required review contact, and confirm Privacy answers. No test account is required.
