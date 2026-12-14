@@ -20,14 +20,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "web" / "content" / "curve-totals.json"
 STATS = ROOT / "web" / "content" / "stats.json"
-CONFIG = ROOT / "web" / "public" / "curves-hf" / "config.mjs"
+CONFIG = ROOT / "web" / "browser" / "config.mts"
 
 
 def base_url() -> str:
     for line in CONFIG.read_text().splitlines():
         if "CURVES_BASE_URL" in line and "https://" in line:
             return line.split('"')[1] if '"' in line else line.split("'")[1]
-    raise SystemExit("CURVES_BASE_URL not found in web/public/curves-hf/config.mjs")
+    raise SystemExit("CURVES_BASE_URL not found in web/browser/config.mts")
 
 
 def load_manifest(source: str | None) -> bytes:

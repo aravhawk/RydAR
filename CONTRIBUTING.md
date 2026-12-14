@@ -5,7 +5,7 @@ Use a topic branch from `conrad/integration` and open a focused pull request aga
 ## Build and test
 
 - **iOS:** On a Mac, open `ios/RydAR.xcodeproj`, select the `RydAR` scheme and an available iPhone simulator, and run **Product → Test**. Use the [Mac checklist](docs/maintainers/mac-checklist.md) for device checks.
-- **Web:** Use Node 24. Run `cd web && npm ci && npm run check && npm run build && npm test`.
+- **Web:** Use Node 24 and pnpm 11.29.1 from the `web/` workspace. The App Router prerenders the pages into `.next`. Build before testing because the SEO and launch checks read that output. Netlify uses its managed OpenNext runtime and the existing Hono function for `/api/*`. Use `pnpm dev` for pages or `netlify dev` for the function too. Run `cd web && pnpm install --frozen-lockfile && pnpm run check && pnpm lint && pnpm run build && pnpm test`.
 - **Python:** Use Python 3.12 in a virtual environment. Install with `python -m pip install scipy matplotlib -r tools/requirements.txt`. Run `python -m pytest tools/{tests,stats,study,compact,rydu,sources} -q` and `python -m unittest discover -s ml/tests -t .`.
 - **Replay and docs:** See the [Swift replay guide](tools/replay/README.md) for fixture paths and commands. Run `python tools/ci/check_doc_links.py` after moving or linking documentation.
 

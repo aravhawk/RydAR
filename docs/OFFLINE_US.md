@@ -88,8 +88,8 @@ With it on and the file in the bundle (`OfflineUSFlag.isActive`):
 With it on and the file missing or unreadable, everything behaves as with it off. For a run from Xcode on your own device you
 can skip the constant: add `-rydar.offlineUS YES` under Edit Scheme, Run, Arguments.
 
-**4. The launch guards.** `tools/check-launch-state.mjs` (run by `web/test`) and `LaunchStateTests` treat an offline default of
-`true` as "nationwide": the README line "Launch coverage: nationwide", the location purpose string, `web/content/app.mjs` `appCoverage.nationwide`,
+**4. The launch guards.** `tools/check-launch-state.ts` (run by `web/test`) and `LaunchStateTests` treat an offline default of
+`true` as "nationwide": the README line "Launch coverage: nationwide", the location purpose string, `web/content/app.ts` `appCoverage.nationwide`,
 the built iPhone page and `docs/app-store-copy.md` must all say so, or the web job fails. That is deliberate (the store listing must not say
 "Arkansas only" for a build that covers the country). For a TestFlight build, change those lines in the same commit, or keep
 the constant `false` and use the scheme argument above on test devices.

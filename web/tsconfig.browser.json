@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "incremental": false,
+    "rewriteRelativeImportExtensions": true,
+    "outDir": "public/curves-hf",
+    "rootDir": "browser"
+  },
+  "include": ["browser/*.mts"]
+}

@@ -1,10 +1,12 @@
 [build]
   base = "web"
-  command = "npm run build"
-  publish = "public"
+  command = "pnpm run build"
+  # Netlify detects Next.js and installs its managed OpenNext adapter.
+  publish = ".next"
 
 [build.environment]
   NODE_VERSION = "24"
+  PNPM_VERSION = "11.29.1"
 
 [build.processing.html]
   pretty_urls = false

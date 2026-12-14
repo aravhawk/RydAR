@@ -49,19 +49,23 @@ jobs:
           python -m unittest discover -s ml/tests -t .
       - run: python tools/ci/check_doc_links.py
       - run: python tools/ci/check_release_privacy.py
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
       - name: Web typecheck, build, SEO and tests
         working-directory: web
         run: |
-          npm ci
-          npm run check
-          npm run build
-          npm test
-      - run: node tools/check-launch-state.mjs
+          pnpm install --frozen-lockfile
+          pnpm run check
+          pnpm lint
+          pnpm run build
+          pnpm test
+      - run: node tools/check-launch-state.ts
 
   ios:
     needs: web-and-tools

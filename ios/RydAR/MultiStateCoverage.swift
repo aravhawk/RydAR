@@ -9,7 +9,7 @@ enum MultiStateFlag {
     /// The one switch for the shipped launch state. A value stored under `defaultsKey` (a launch
     /// argument, a debug setting, a test) overrides it. False means Arkansas only. It may be true only
     /// when `StatePackManager.defaultManifestURL` is set, so there is somewhere to get other states;
-    /// `tools/check-launch-state.mjs` and `LaunchStateTests` fail the build when the two disagree
+    /// `tools/check-launch-state.ts` and `LaunchStateTests` fail the build when the two disagree
     /// with the README, the location purpose string, or the site copy.
     static let defaultEnabled = false
 

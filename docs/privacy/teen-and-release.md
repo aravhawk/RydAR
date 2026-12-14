@@ -12,7 +12,7 @@ Verification: the only Swift compile and test run is the temporary macOS CI (`.g
 - Defaults flipped to `false` in onboarding (`shareCurves`), `ContentView`, `SettingsScreen`, and `DebriefScreen`. The onboarding toggle starts unticked and its text says so.
 - **Migration decision:** installs from before this change had sharing on, often without a clear choice. On first launch of the new build `UploadConsent.migrate` sets sharing to off (before any trip or retry can run, so waiting batches are discarded by the existing "sharing is off" path) and raises a one-time alert, "Sharing is your choice", with "Keep sharing off" and "Turn sharing on". Either answer ends the prompt. An old install that already had sharing off is not asked. A new install is not asked. The prompt does not return after an answer.
 - The debrief says "Teen trips are never shared." for a teen trip.
-- Copy: README, SECURITY.md, docs/app-store-copy.md (generated), `web/content/pages.mjs`, `web/content/app-store.mjs`, built pages regenerated, `PrivacyInfo.xcprivacy` comment (declarations unchanged: still precise location, device ID, other usage data, none linked, none tracking).
+- Copy: README, SECURITY.md, docs/app-store-copy.md (generated), `web/content/pages.ts`, `web/content/app-store.ts`, built pages regenerated, `PrivacyInfo.xcprivacy` comment (declarations unchanged: still precise location, device ID, other usage data, none linked, none tracking).
 
 **Tests**: `UploadConsentTests` (teen never uploads; 2,000 seeded random gate inputs; migration for old-on, old-off, new install, declined, and re-run), `LiveTripTests.testUnder18CompletesAPassAndNeverSharesItEvenWhenSharingIsOn`, `TripEngineTests.testTeenSpeaksAndTapsWithoutACamera`. Two older tests asserted that teen trips uploaded; they now assert the opposite.
 
@@ -34,9 +34,9 @@ The onboarding toggle is replaced by one dedicated screen, **Help map curves**, 
 - Flag default off; `CoverageCopy` outside text is "Outside Arkansas" and the Home line now says "RydAR only has curve data for Arkansas right now. No warnings will play here." (the old line promised "coming soon"). The flag-on text also says no warnings will play.
 - `Info.plist` `NSLocationWhenInUseUsageDescription` now says it checks you are "on roads it has curve data for (Arkansas today)".
 - Settings hides the Road data download section unless the flag is on and either a manifest URL is configured or a pack is installed (`RoadDataVisibility`).
-- `web/content/app.mjs` `appCoverage.nationwide` stays `false` and now agrees with the build; the iPhone app page intro no longer says "growing to every state".
+- `web/content/app.ts` `appCoverage.nationwide` stays `false` and now agrees with the build; the iPhone app page intro no longer says "growing to every state".
 - README says "Launch coverage: Arkansas only."; docs/NATIONWIDE.md and docs/CONRAD_RESULTS.md corrected.
-- **Consistency check**: `node tools/check-launch-state.mjs` reads the Swift flag, the pack host constant, the README line, the Info.plist purpose string, `app.mjs`, the built iPhone app page, and the App Store copy, and fails on any disagreement. `web/test/launch-state.test.mjs` runs it and proves it fails when each source is changed. It runs in CI inside `npm test` (the Web job). `LaunchStateTests` pins the same facts on the Swift side.
+- **Consistency check**: `node tools/check-launch-state.ts` reads the Swift flag, the pack host constant, the README line, the Info.plist purpose string, `app.ts`, the built iPhone app page, and the App Store copy, and fails on any disagreement. `web/test/launch-state.test.ts` runs it and proves it fails when each source is changed. It runs in CI inside `pnpm test` (the Web job). `LaunchStateTests` pins the same facts on the Swift side.
 
 **Limits**: flipping to nationwide is a five-place change (docs/NATIONWIDE.md lists it); the check fails until all agree. A real pack download was never tested.
 
@@ -44,7 +44,7 @@ The onboarding toggle is replaced by one dedicated screen, **Help map curves**, 
 
 **What changed**
 - `StudyBuild.isAvailable` is true only under the Swift flag `STUDY_ENABLED`. `StudySettings.isActive` requires it. Settings shows the Research section only when it is true. `TripEngine.bundled()` does not open the study store without it. No project setting, scheme, or signing setting changed: a study build passes `OTHER_SWIFT_FLAGS='-DSTUDY_ENABLED'` on the command line (docs/STUDY_PROTOCOL.md).
-- `tools/check-launch-state.mjs` also fails if `STUDY_ENABLED` appears in the project file, the scheme, or Info.plist, or if the Settings gate or the `isActive` requirement is removed.
+- `tools/check-launch-state.ts` also fails if `STUDY_ENABLED` appears in the project file, the scheme, or Info.plist, or if the Settings gate or the `isActive` requirement is removed.
 
 **Tests**: `StudyTests.testADefaultBuildHasNoStudyAndNothingCanTurnItOn`; `testAnUnavailableStudyNeverMutesOrLogsATrip` runs every assignment mode for adult and teen trips with consent stored and shows warnings play unchanged and nothing is logged, then shows the same trip does mute in a study build. Existing study tests construct `StudySettings(..., available: true)` explicitly so they still exercise the study code.
 
@@ -58,7 +58,7 @@ See docs/PARENT_FEATURES.md. Parent passcode lock (local, optional), a teen-shar
 
 ## H4: deletion clarity
 
-In-app **Privacy and your data** screen (offline), a longer "Reset all data" confirmation, and the web privacy page's "Your choices" now say what Reset all data removes, that already-shared passes are anonymous counters that cannot be deleted per person, and that signing-key records on the server are deleted after 180 days without use. Pinned by `PrivacyCopyTests` and `web/test/privacy-copy.test.mjs`. Review Notes sentences are in docs/app-store-copy.md.
+In-app **Privacy and your data** screen (offline), a longer "Reset all data" confirmation, and the web privacy page's "Your choices" now say what Reset all data removes, that already-shared passes are anonymous counters that cannot be deleted per person, and that signing-key records on the server are deleted after 180 days without use. Pinned by `PrivacyCopyTests` and `web/test/privacy-copy.test.ts`. Review Notes sentences are in docs/app-store-copy.md.
 
 ## G2: data freshness and reports
 

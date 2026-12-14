@@ -1,10 +1,10 @@
-// Reproduces every number in docs/results/pass-service-security.{md,json}:  npm run measure:security  (from web/)
+// Reproduces every number in docs/results/pass-service-security.{md,json}:  pnpm run measure:security  (from web/)
 // Writes ../docs/results/pass-service-security.json. Takes a few minutes: it runs the whole test suite and
 // flips every bit of a real attestation once.
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
-import { AttestationError, sha256, verifyAssertion, verifyAttestation } from "../appattest.ts";
+import { AttestationError, sha256, verifyAttestation } from "../appattest.ts";
 import { LIMITS, memoryStore } from "../ratelimit.ts";
 import { CURVE_IDS_BY_COUNTY } from "../curve-ids.ts";
 import { Bloom, bloomShape, expectedFalsePositiveRate } from "../bloom.ts";
@@ -36,16 +36,16 @@ try {
 } catch {}
 
 // 1. Test suite and dependency audit.
-const suite = execFileSync("npm", ["test"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+const suite = execFileSync("pnpm", ["test"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 const count = (name: string) => Number(new RegExp(`ℹ ${name} (\\d+)`).exec(suite)?.[1]);
-results.tests = { command: "cd web && npm test", total: count("tests"), pass: count("pass"), fail: count("fail") };
+results.tests = { command: "cd web && pnpm test", total: count("tests"), pass: count("pass"), fail: count("fail") };
 let audit: any;
 try {
-  audit = JSON.parse(execFileSync("npm", ["audit", "--json"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
+  audit = JSON.parse(execFileSync("pnpm", ["audit", "--json"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
 } catch (error: any) {
   audit = JSON.parse(error.stdout);
 }
-results.npm_audit = { command: "cd web && npm audit --json", vulnerabilities: audit.metadata.vulnerabilities, dependencies: audit.metadata.dependencies };
+results.npm_audit = { command: "cd web && pnpm audit --json", vulnerabilities: audit.metadata.vulnerabilities, dependencies: audit.metadata.dependencies };
 
 // 2. Exhaustive single-bit flips of a recorded real attestation.
 const original = genuine.attestation;
@@ -67,7 +67,7 @@ for (let i = 0; i < original.length; i++) {
   }
 }
 results.attestation_bit_flips = {
-  command: "cd web && npm run measure:security",
+  command: "cd web && pnpm run measure:security",
   attestation_bytes: original.length,
   receipt_bytes_not_read_by_server: receiptTo - receiptFrom,
   flips,
@@ -89,7 +89,7 @@ const time = (run: () => void, n = 200) => {
   return { median_ms: +samples[n / 2].toFixed(3), p95_ms: +samples[Math.floor(n * 0.95)].toFixed(3), runs: n };
 };
 results.verify_cost_on_this_machine = {
-  command: "cd web && npm run measure:security",
+  command: "cd web && pnpm run measure:security",
   note: "Node " + process.version + ", the machine that ran this script; not a Vercel measurement.",
   attestation: time(() => verifyAttestation(genuine)),
 };
@@ -108,7 +108,7 @@ const registrationsPerIpPerDay = await admitted(LIMITS.ipRegistrations, 1, day, 
 const keyPassesFirstDay = (await admitted(LIMITS.keyPasses, 1, day, 100)) ;
 const keyPassesSecondDay = (await admitted(LIMITS.keyPasses, 1, 2 * day, 100)) - keyPassesFirstDay;
 results.limits = {
-  command: "cd web && npm run measure:security",
+  command: "cd web && pnpm run measure:security",
   ip_requests_burst: LIMITS.ipRequests.capacity,
   ip_requests_admitted_in_24h_when_hammered_once_per_second: requestsPerIpPerDay,
   ip_registrations_admitted_in_24h: registrationsPerIpPerDay,
@@ -121,7 +121,7 @@ results.limits = {
 
 // 5. Curve index.
 results.curve_index = {
-  command: "cd web && npm run check:curve-index",
+  command: "cd web && pnpm run check:curve-index",
   curves: Object.values(CURVE_IDS_BY_COUNTY).reduce((n, ids) => n + ids.split(",").length, 0),
   counties: Object.keys(CURVE_IDS_BY_COUNTY).length,
   bytes: readFileSync(new URL("../curve-ids.ts", import.meta.url)).length,
@@ -150,7 +150,7 @@ loadSamples.sort((a, b) => a - b);
 const lookupStart = performance.now();
 for (let i = 0; i < 100_000; i++) probe.has(synthetic(i));
 results.national_validation = {
-  command: "cd web && npm run measure:security",
+  command: "cd web && pnpm run measure:security",
   manifest_states: Object.keys(MANIFEST.states).length,
   manifest_curves: Object.values(MANIFEST.states).reduce((a, b) => a + b, 0),
   manifest_generated: MANIFEST.generated,
@@ -170,7 +170,7 @@ results.national_validation = {
   load_median_ms_largest_state: +loadSamples[10].toFixed(2),
   lookup_us_each: +(((performance.now() - lookupStart) / 100_000) * 1000).toFixed(2),
   states_with_committed_filter: statesWithFilter().length,
-  why_zero: "state curve ids exist only in the pipeline's record databases (not committed, not reachable from this machine); run security/make-curve-index.mjs --records DIR to generate them",
+  why_zero: "state curve ids exist only in the pipeline's record databases (not committed, not reachable from this machine); run security/make-curve-index.ts --records DIR to generate them",
 };
 
 // 7. F-12: how often two rows next to each other on disk came from the same batch.
@@ -229,7 +229,7 @@ results.national_validation = {
   const afterCompaction = sameBatch(await order());
   useDatabaseForTests(undefined);
   results.batch_adjacency = {
-    command: "cd web && npm run measure:security",
+    command: "cd web && pnpm run measure:security",
     note: "fraction of physically adjacent row pairs (ORDER BY ctid) that came from the same batch; 120 batches of 30 passes on 3,600 distinct real curves assigned to batches in a fixed random order (a batch's curves are not neighbours in curve-id order)",
     chance_level: (size - 1) / (batches * size - 1),
     old_schema_one_row_per_pass: +before.toFixed(4),
