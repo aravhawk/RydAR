@@ -1,1 +1,3 @@
 packages: ['audit']
+minimumReleaseAgeExclude:
+  - hono@4.13.27
