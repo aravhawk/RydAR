@@ -1,0 +1,14 @@
+# Caching: map data and static assets change rarely; keep them cached instead of
+# re-downloading every visit. stale-while-revalidate propagates updates in background.
+/data/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+/*.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/*.svg
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+/*.png
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
