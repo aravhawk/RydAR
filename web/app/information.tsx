@@ -93,7 +93,7 @@ export function Information({page}: {page: ContentPage}) {
         <a href={site.appStore} rel="noopener">RydAR on the App Store</a>
         <a href={site.source}>GitHub</a>
       </nav>
-      <p className="brandline"><strong>RydAR</strong> · {site.tagline}</p>
+      <p className="brandline"><strong>RydAR</strong> · {site.tagline} · This site is powered by <a href="https://www.netlify.com">Netlify</a>.</p>
     </footer>
   </>;
 }

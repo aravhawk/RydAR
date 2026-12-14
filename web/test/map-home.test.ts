@@ -57,6 +57,7 @@ test('information pages are v1 style: logo only in the header, links in the foot
     assert.doesNotMatch(html, /<nav aria-label="Main">/);
     assert.match(html, /<nav aria-label="Footer"><a href="\/">Map<\/a>/);
     const footer = html.split('<footer>')[1];
+    assert(footer.includes('This site is powered by <a href="https://www.netlify.com">Netlify</a>.'));
     assert(footer.includes(`href="${site.appStore}" rel="noopener">RydAR on the App Store</a>`));
     assert(footer.includes(`href="${site.source}">GitHub</a>`));
     assert.doesNotMatch(html, /href="\/states/);
