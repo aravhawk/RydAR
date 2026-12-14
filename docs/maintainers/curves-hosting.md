@@ -65,8 +65,8 @@ To disable hosted tiles at the site, set the hosted-curves base URL constant to 
 
 ## Site behaviour
 
-The loader lives in `web/public/curves-hf/`. The one place to point it at the dataset is `CURVES_BASE_URL` in
-`web/public/curves-hf/config.mjs` (set to `https://huggingface.co/datasets/aravhawk/rydar-curves/resolve/main/`; change the
+The loader builds from `web/browser/` into `web/public/curves-hf/`. The one place to point it at the dataset is `CURVES_BASE_URL` in
+`web/browser/config.mts` (set to `https://huggingface.co/datasets/aravhawk/rydar-curves/resolve/main/`; change the
 owner if the Hugging Face account is different, or set it to `""` to switch hosted tiles off). If the manifest or tiles
 cannot be fetched (404, 429, blocked network, bad JSON), the page keeps drawing the bundled 50 sharpest curves per county
 exactly as before. A missing dataset (404) or a broken manifest is asked about once per page load; a rate limit or network error backs off 30 s, 60 s, up

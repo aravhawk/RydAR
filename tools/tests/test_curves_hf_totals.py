@@ -27,6 +27,7 @@ def manifest(**over):
 def test_counts_come_from_the_manifest_and_excluded_states_keep_the_bundled_count():
     bundled = json.loads((ROOT / "web/content/stats.json").read_text())["states"]
     out = export_totals.build(manifest())
+    assert out["dataset"] == json.loads(export_totals.OUT.read_text())["dataset"]
     assert out["states"]["AL"] == {"name": "Alabama", "curves": 5, "hosted": True}
     assert out["states"]["AR"]["curves"] == 7
     assert out["states"]["GA"] == {"name": "Georgia", "curves": bundled["GA"]["curves"], "hosted": False}
