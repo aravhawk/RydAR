@@ -36,7 +36,7 @@ The onboarding toggle is replaced by one dedicated screen, **Help map curves**, 
 - Settings hides the Road data download section unless the flag is on and either a manifest URL is configured or a pack is installed (`RoadDataVisibility`).
 - `web/content/app.ts` `appCoverage.nationwide` stays `false` and now agrees with the build; the iPhone app page intro no longer says "growing to every state".
 - README says "Launch coverage: Arkansas only."; docs/NATIONWIDE.md and docs/CONRAD_RESULTS.md corrected.
-- **Consistency check**: `node tools/check-launch-state.ts` reads the Swift flag, the pack host constant, the README line, the Info.plist purpose string, `app.ts`, the built iPhone app page, and the App Store copy, and fails on any disagreement. `web/test/launch-state.test.ts` runs it and proves it fails when each source is changed. It runs in CI inside `npm test` (the Web job). `LaunchStateTests` pins the same facts on the Swift side.
+- **Consistency check**: `node tools/check-launch-state.ts` reads the Swift flag, the pack host constant, the README line, the Info.plist purpose string, `app.ts`, the built iPhone app page, and the App Store copy, and fails on any disagreement. `web/test/launch-state.test.ts` runs it and proves it fails when each source is changed. It runs in CI inside `pnpm test` (the Web job). `LaunchStateTests` pins the same facts on the Swift side.
 
 **Limits**: flipping to nationwide is a five-place change (docs/NATIONWIDE.md lists it); the check fails until all agree. A real pack download was never tested.
 

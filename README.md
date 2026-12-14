@@ -36,7 +36,7 @@ xcodebuild test -project ios/RydAR.xcodeproj -scheme RydAR \
   -destination 'platform=iOS Simulator,name=iPhone 17'
 
 # Website and pass API (Node 24)
-cd web && pnpm install --frozen-lockfile && pnpm run check && pnpm run build && pnpm test
+cd web && pnpm install --frozen-lockfile && pnpm run check && pnpm lint && pnpm run build && pnpm test
 
 # Python tools and ML (Python 3.12)
 python -m pip install scipy matplotlib -r tools/requirements.txt

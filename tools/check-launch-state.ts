@@ -41,7 +41,7 @@ export async function checkLaunchState(rootDir = root) {
   const siteNationwide = appSource.match(/appCoverage = \{ nationwide: (true|false)/)?.[1];
   if (siteNationwide !== String(nationwide)) errors.push(`web/content/app.ts appCoverage.nationwide=${siteNationwide} but the app ships ${nationwide ? 'nationwide (state-pack flag or offline US file on by default)' : 'Arkansas only'}`);
 
-  const page = rd('web/public/iphone-app.html');
+  const page = rd('web/.next/server/app/iphone-app.html');
   if (!nationwide) {
     if (!/Arkansas roads today/.test(page)) errors.push('built iphone-app page does not say the app works on Arkansas roads today');
     if (/growing to every state|app warns on roads across the United States/.test(page)) errors.push('built iphone-app page claims more than Arkansas');

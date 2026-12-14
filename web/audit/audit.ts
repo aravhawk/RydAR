@@ -1,6 +1,6 @@
-// Lighthouse and axe-core against the built static site (../public), served locally with clean URLs and gzip.
+// Lighthouse and axe-core against the production Next.js build, served locally with clean URLs and gzip.
 //
-//   cd web/audit && pnpm install --frozen-lockfile
+//   cd web && pnpm install --frozen-lockfile && pnpm build && cd audit
 //   CHROME_PATH=/path/to/chrome node audit.ts --out ../../docs/results/web-redesign/after --label after
 //
 // Flags: --out <dir> where JSON and the Markdown summary go; --label <name>; --pages /a,/b limits the pages; --root <dir> audits another build;
@@ -24,13 +24,17 @@ const chrome = process.env.CHROME_PATH || '/usr/local/bin/chromium';
 const pages = (flag('pages') || '/,/how-it-works,/curve-speed-calculator,/iphone-app,/data-and-privacy').split(',');
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
+const nextDir = fileURLToPath(new URL("../.next/", import.meta.url));
 const types: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.geojson': 'application/geo+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
 const compressible = new Set(['.html', '.css', '.js', '.mjs', '.json', '.geojson', '.svg', '.txt', '.xml', '.webmanifest']);
 const server = http.createServer((req, res) => {
   let path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
   if (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
   for (const candidate of path === '/' ? ['/index.html'] : [path, `${path}.html`]) {
-    const file = join(root, normalize(candidate));
+    const file = flag('root') ? join(root, normalize(candidate))
+      : candidate.startsWith('/_next/static/') ? join(nextDir, normalize(candidate.slice(6)))
+      : candidate.endsWith('.html') ? join(nextDir, 'server/app', normalize(candidate))
+      : join(root, normalize(candidate));
     let body;
     try { if (!statSync(file).isFile()) continue; body = readFileSync(file); } catch { continue; }
     const ext = extname(file);
@@ -41,7 +45,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' });
-  res.end(readFileSync(join(root, '404.html')));
+  res.end(readFileSync(flag('root') ? join(root, '404.html') : join(nextDir, 'server/app/_not-found.html')));
 });
 await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
 const origin = `http://127.0.0.1:${(server.address() as import("node:net").AddressInfo).port}`;

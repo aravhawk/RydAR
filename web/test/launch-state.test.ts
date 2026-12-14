@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { checkLaunchState, checkStudyGate } from '../../tools/check-launch-state.ts';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
-const files = ['ios/RydAR/StudyBuild.swift', 'ios/RydAR/SettingsScreen.swift', 'ios/RydAR/StudyModel.swift', 'ios/RydAR.xcodeproj/project.pbxproj', 'ios/RydAR.xcodeproj/xcshareddata/xcschemes/RydAR.xcscheme', 'ios/RydAR/MultiStateCoverage.swift', 'ios/RydAR/RydUStore.swift', 'ios/RydAR/StatePacks.swift', 'ios/RydAR/Info.plist', 'README.md', 'web/content/app.ts', 'web/public/iphone-app.html', 'docs/app-store-copy.md'];
+const files = ['ios/RydAR/StudyBuild.swift', 'ios/RydAR/SettingsScreen.swift', 'ios/RydAR/StudyModel.swift', 'ios/RydAR.xcodeproj/project.pbxproj', 'ios/RydAR.xcodeproj/xcshareddata/xcschemes/RydAR.xcscheme', 'ios/RydAR/MultiStateCoverage.swift', 'ios/RydAR/RydUStore.swift', 'ios/RydAR/StatePacks.swift', 'ios/RydAR/Info.plist', 'README.md', 'web/content/app.ts', 'web/.next/server/app/iphone-app.html', 'docs/app-store-copy.md'];
 
 async function sandbox(mutate: Record<string, (source: string) => string> = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'launch-'));

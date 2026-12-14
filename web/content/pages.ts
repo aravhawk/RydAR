@@ -18,10 +18,9 @@ export const site = {
 export type Card = { title: string | string[]; sub?: string | string[] };
 export type Paragraph = string | {list: string[]};
 export type Block =
-  | {type: 'steps' | 'tiles' | 'stats'; items: string[][]}
-  | {type: 'faq'; items: string[][]; title?: string}
+  | {type: 'steps' | 'tiles'; items: string[][]}
+  | {type: 'faq'; items: [string, string, string?][]; title?: string}
   | {type: 'table'; title: string; text: string; head: string[]; rows: string[][]; numeric?: number[]}
-  | {type: 'links'; title: string; id?: string; columns?: number; items: string[][]}
   | {type: 'calculator'; radius: number}
   | {type: 'formula'; formula: string; terms: string[]; text: string}
   | {type: 'policy'; sections: [string, Paragraph[]][]; updated: string}
@@ -95,7 +94,7 @@ export const pages: InfoPage[] = [
         ['Where did RydAR start?', 'RydAR began as a map of Arkansas roads and now covers all 50 states and DC.'],
         ['How current is the road data?', 'It is a snapshot, not live. The app shows the date of the data in Settings under About. Roads change, and construction and closures are not in it, so treat the suggested speed as a guide and drive for what you see.'],
         ['Can I try the formula?', 'Yes. The <a href="/curve-speed-calculator">curve speed calculator</a> uses the same one.'],
-        ['What is the camera check trained on?', 'The optional camera road check uses a model trained on the Road Surface Classification Dataset (RSCD), Zhao et al., <em>IEEE Transactions on Intelligent Transportation Systems</em>, 2023, <a href="https://doi.org/10.1109/TITS.2023.3264588">doi 10.1109/TITS.2023.3264588</a>, plus RTK, RTK-Q, Unpaved and Paved Road Surface with Seasons, Gravel Roads of Loudoun County, and Weather Adverse Road Defect. The model weights are licensed under CC BY-NC for non-commercial use, not under MIT. On 2026-12-01, dataset author Dr. Tong Zhao gave written permission to use the model only in RydAR, which is free. The permission does not cover commercial use. Credits are in the app under Settings, About, Camera model credits.</p><p lang="es"><strong>Español.</strong> Road Surface Classification Dataset (RSCD): Zhao et al., <em>IEEE Transactions on Intelligent Transportation Systems</em>, 2023, doi <a href="https://doi.org/10.1109/TITS.2023.3264588">10.1109/TITS.2023.3264588</a>. Los pesos del modelo se distribuyen bajo la licencia CC BY-NC para uso no comercial, no bajo la licencia MIT. El 2026-12-01, el Dr. Tong Zhao, autor del conjunto de datos, dio permiso por escrito para usar el modelo únicamente en RydAR, que es una app gratuita. El permiso no cubre el uso comercial.'],
+        ['What is the camera check trained on?', 'The optional camera road check uses a model trained on the Road Surface Classification Dataset (RSCD), Zhao et al., <em>IEEE Transactions on Intelligent Transportation Systems</em>, 2023, <a href="https://doi.org/10.1109/TITS.2023.3264588">doi 10.1109/TITS.2023.3264588</a>, plus RTK, RTK-Q, Unpaved and Paved Road Surface with Seasons, Gravel Roads of Loudoun County, and Weather Adverse Road Defect. The model weights are licensed under CC BY-NC for non-commercial use, not under MIT. On 2026-12-01, dataset author Dr. Tong Zhao gave written permission to use the model only in RydAR, which is free. The permission does not cover commercial use. Credits are in the app under Settings, About, Camera model credits.', '<strong>Español.</strong> Road Surface Classification Dataset (RSCD): Zhao et al., <em>IEEE Transactions on Intelligent Transportation Systems</em>, 2023, doi <a href="https://doi.org/10.1109/TITS.2023.3264588">10.1109/TITS.2023.3264588</a>. Los pesos del modelo se distribuyen bajo la licencia CC BY-NC para uso no comercial, no bajo la licencia MIT. El 2026-12-01, el Dr. Tong Zhao, autor del conjunto de datos, dio permiso por escrito para usar el modelo únicamente en RydAR, que es una app gratuita. El permiso no cubre el uso comercial.'],
       ] },
       { type: 'note', text: `A guide, not a posted limit. Gravel, weather, tires, or GPS error can call for slower. <a href="${site.source}/blob/main/ios/RydAR/Screening.swift">Read the code</a>.` },
     ],

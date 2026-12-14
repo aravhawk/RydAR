@@ -91,8 +91,8 @@ bundled 6,810,279 with its own label ("county counts; the map draws the 50 sharp
 
 Every other count on the site (the map page headline before scripts run, meta descriptions, JSON-LD, `llms.txt`, the
 app store draft) comes from `web/content/curve-totals.json`, written from the published manifest by
-`python3 tools/curves_hf/export_totals.py` and checked by `npm run build` (`check-seo`) and `npm test`. After a
-publish, run the script, commit the file with the rebuilt pages (`npm run build`), and use `--check` to confirm the
+`python3 tools/curves_hf/export_totals.py` and checked by `pnpm run build` (`check-seo`) and `pnpm test`. After a
+publish, run the script, commit the file with the rebuilt assets (`pnpm run build`), and use `--check` to confirm the
 committed file still equals the live manifest. The copy says "curves in the dataset", never "every curve".
 
 ## Measured size

@@ -29,3 +29,6 @@ __pycache__/
 *.generated.md
 /ios/RydAR/us.rydu
 /web/public/curves-hf/
+/web/.next/
+/web/next-env.d.ts
+/web/*.tsbuildinfo

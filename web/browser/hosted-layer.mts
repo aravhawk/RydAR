@@ -1,16 +1,10 @@
+import type { Map as CurveMap, GeoJSONSource, CircleLayerSpecification, LineLayerSpecification } from "/vendor/maplibre-gl/maplibre-gl.mjs";
 import type { Options, RenderRequest, RenderResult } from "./controller.mts";
 import type { Manifest } from "./tiles.mts";
 
 type SourceData = string | typeof EMPTY;
 type LayerOptions = Pick<Options, "baseUrl" | "profile"> & {
-  map: {
-    getSource(id: string): {setData(data: SourceData): void} | undefined;
-    addSource(id: string, source: {type: string; data: SourceData}): void;
-    addLayer(layer: Record<string, unknown>): void;
-    getBounds(): {getWest(): number; getEast(): number; getSouth(): number; getNorth(): number};
-    getZoom(): number;
-    on(event: string, callback: () => void): void;
-  };
+  map: CurveMap;
   onManifest?: (manifest: Manifest) => void;
   onState?: (state: string) => void;
   workerUrl?: string;
@@ -18,7 +12,7 @@ type LayerOptions = Pick<Options, "baseUrl" | "profile"> & {
 import { createController } from "./controller.mts";
 import { LINE_MINZOOM } from "./config.mts";
 
-const EMPTY = { type: "FeatureCollection", features: [] };
+const EMPTY = { type: "FeatureCollection" as const, features: [] };
 
 function makeWorkerClient(url: string|URL) {
   const worker = new Worker(url, { type: "module" });
@@ -59,7 +53,7 @@ export function createHostedLayer({ map, baseUrl, profile, onManifest, onState, 
   }
 
   function put(id: string, data: SourceData) {
-    const source = map.getSource(id);
+    const source = map.getSource<GeoJSONSource>(id);
     if (source) source.setData(data);
     else map.addSource(id, { type: "geojson", data });
   }
@@ -112,7 +106,7 @@ export function createHostedLayer({ map, baseUrl, profile, onManifest, onState, 
     timer = window.setTimeout(refresh, 160);
   }
 
-  function mount({ linePaint, dotPaint }: {linePaint: object; dotPaint: object}) {
+  function mount({ linePaint, dotPaint }: {linePaint: LineLayerSpecification["paint"]; dotPaint: CircleLayerSpecification["paint"]}) {
     if (!worker) return;
     put("hosted-curves", urls.lines ?? EMPTY);
     put("hosted-points", urls.points ?? EMPTY);

@@ -3,12 +3,12 @@ import { readFile, readdir } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { pages } from '../content/pages.ts';
+import { pages, site } from '../content/pages.ts';
 import { stats } from '../content/stats.ts';
 import { datasetCurves } from '../content/totals.ts';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
-const read = (name: string) => readFile(`${publicDir}${name}`, 'utf8');
+import { readSiteFile as read } from '../scripts/built-site.ts';
 
 test('the homepage is the map and opens on the whole United States', async () => {
   const html = await read('index.html');
@@ -46,8 +46,8 @@ test('v1 and v2 addresses redirect to the map', async () => {
   for (const rule of ['/states / 301!', '/states/texas /?state=TX 301!', '/arkansas-curve-map /?state=AR 301!', '/states/arkansas/benton-county /?county=05007 301!', '/arkansas-curve-map/benton-county.html /?county=05007 301!']) {
     assert.ok(redirects.includes(rule), rule);
   }
-  assert.ok(redirects.includes('/data-and-privacy /data-and-privacy.html 200'));
-  assert.ok(redirects.includes('/iphone-app /iphone-app.html 200'));
+  assert.ok(redirects.includes('/data-and-privacy.html /data-and-privacy 301!'));
+  assert.ok(redirects.includes('/iphone-app.html /iphone-app 301!'));
 });
 
 test('information pages are v1 style: logo only in the header, links in the footer, no state pages', async () => {
@@ -56,6 +56,9 @@ test('information pages are v1 style: logo only in the header, links in the foot
     assert.match(html, /<header class="top">\s*<a class="wordmark"/);
     assert.doesNotMatch(html, /<nav aria-label="Main">/);
     assert.match(html, /<nav aria-label="Footer"><a href="\/">Map<\/a>/);
+    const footer = html.split('<footer>')[1];
+    assert(footer.includes(`href="${site.appStore}" rel="noopener">RydAR on the App Store</a>`));
+    assert(footer.includes(`href="${site.source}">GitHub</a>`));
     assert.doesNotMatch(html, /href="\/states/);
   }
 });

@@ -77,7 +77,7 @@ Budget **15–25 minutes hands-on** for these taps, plus unmeasured archive, pro
 1. **Maintainer:** Before handing over the PR, confirm there are no `conrad-temp-*` workflow files on the candidate (`git ls-tree -r --name-only origin/conrad/release-v2-1 .github/workflows`), including the two named in [Branches and CI](BRANCHES_AND_CI.md). Keep them on integration. Run the web suite, launch check and docs check on the actual release tree:
 
    ```sh
-   (cd web && npm ci && npm run build && npm run check:seo && npm test)
+   (cd web && pnpm install --frozen-lockfile && pnpm run build && pnpm run check:seo && pnpm test)
    node tools/check-launch-state.ts
    python3 tools/ci/check_release_privacy.py
    uv run --with markdown-it-py python tools/ci/check_doc_links.py

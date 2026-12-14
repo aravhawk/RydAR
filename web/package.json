@@ -9,27 +9,36 @@
   ],
   "type": "module",
   "scripts": {
-    "dev": "netlify dev",
+    "dev": "pnpm assets && next dev",
     "check": "tsc --noEmit",
-    "build": "tsc -p tsconfig.browser.json && node scripts/build-pages.ts && node scripts/check-seo.ts",
+    "build": "pnpm assets && next build && pnpm check:seo",
     "measure:security": "node --import ./test/ts-resolve.ts security/measure.ts",
     "check:curve-index": "node security/make-curve-index.ts --check",
     "check:seo": "node scripts/check-seo.ts",
     "test": "node --import ./test/ts-resolve.ts --test test/*.test.ts",
-    "lint": "cd .. && oxlint --ignore-pattern web/public --ignore-pattern web/.next web tools/*.ts tools/site_curves/*.ts"
+    "lint": "cd .. && oxlint --ignore-pattern web/public --ignore-pattern web/.next web tools/*.ts tools/site_curves/*.ts",
+    "assets": "tsc -p tsconfig.browser.json && node scripts/build-assets.ts",
+    "start": "next start"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.1",
     "@resvg/resvg-js": "2.6.2",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "26.6.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@types/shapefile": "^0.6.4",
+    "maplibre-gl": "6.12.0",
     "oxlint": "^1.97.0",
     "shapefile": "^0.6.6",
     "typescript": "5.9.3"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
-    "hono": "^4.13.19"
+    "hono": "^4.13.19",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "packageManager": "pnpm@11.29.1"
 }

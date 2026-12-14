@@ -1,14 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { appStoreCopy } from '../content/app-store.ts';
 import { home } from '../content/pages.ts';
 import { fmt, stats } from '../content/stats.ts';
 import { datasetCurves, totals } from '../content/totals.ts';
 
-const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
-const read = (name: string) => readFile(`${publicDir}${name}`, 'utf8');
+import { readSiteFile as read } from '../scripts/built-site.ts';
 const pagesWithCounts = ['index.html', 'iphone-app.html', 'how-it-works.html', 'data-and-privacy.html', 'curve-speed-calculator.html', 'llms.txt'];
 
 test('curve-totals.json adds up and records the manifest it came from', () => {

@@ -11,8 +11,8 @@ import type { Card } from '../content/pages.ts';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
 
-export const WIDTH = 1200;
-export const HEIGHT = 630;
+import { WIDTH, HEIGHT } from '../content/social.ts';
+export { WIDTH, HEIGHT, cardAlt } from '../content/social.ts';
 
 const FONT_FILE = fileURLToPath(new URL('./fonts/LiberationSans-Bold.ttf', import.meta.url));
 const FAMILY = 'Liberation Sans';
@@ -139,9 +139,3 @@ export function cardSVG(content: Card) {
 
 export const renderCard = (content: Card) =>
   new Resvg(cardSVG(content), { ...resvgOptions, fitTo: { mode: 'width', value: WIDTH } }).render().asPng();
-
-// What the image says, for og:image:alt and twitter:image:alt.
-export function cardAlt({ title, sub }: Card) {
-  const flat = (value: string | string[]) => (Array.isArray(value) ? value.join(' ') : value).replace(/\.$/, '');
-  return `RydAR: ${flat(title)}${sub ? `. ${flat(sub)}` : ''}. The RydAR logo beside a bending road.`;
-}

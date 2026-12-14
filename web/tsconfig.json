@@ -14,7 +14,25 @@
     ],
     "allowImportingTsExtensions": true,
     "skipLibCheck": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "/curves-hf/*.mjs": [
+        "./browser/*.mts"
+      ],
+      "/vendor/maplibre-gl/maplibre-gl.mjs": [
+        "./browser/maplibre.d.ts"
+      ]
+    },
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "allowJs": false,
+    "incremental": true,
+    "esModuleInterop": true,
+    "isolatedModules": true
   },
   "include": [
     "server.ts",
@@ -29,6 +47,14 @@
     "content/**/*.ts",
     "audit/*.ts",
     "browser/*.mts",
-    "../tools/**/*.ts"
+    "../tools/**/*.ts",
+    "app/**/*.tsx",
+    "next.config.ts",
+    "next-env.d.ts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
   ]
 }

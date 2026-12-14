@@ -1,3 +1,4 @@
+import { readPage, pagesDir } from './built-site.ts';
 import assert from 'node:assert/strict';
 import { access, readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +19,7 @@ const htmlByPath = new Map();
 const imageOwner = new Map();
 
 for (const page of entries) {
-  const html = await readFile(`${publicDir}${page.path === '/' ? 'index' : page.path.slice(1)}.html`, 'utf8');
+  const html = await readPage(`${page.path === '/' ? 'index' : page.path.slice(1)}.html`);
   htmlByPath.set(page.path, html);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${page.path}: exactly one H1`);
   assert.match(html, /<html lang="en">/);
@@ -75,7 +76,7 @@ for (const page of entries) {
   assert(png.length < 300 * 1024, `${image}: ${png.length} bytes is heavy for a preview`);
   // Copy rules for everything a crawler or a feed shows.
   for (const text of [title, description, alt]) assert.doesNotMatch(text, /\u2014/, `${page.path}: no em dashes in metadata`);
-  // Head tags that stand in for a framework's metadata API: icons, manifest, theme color, one language.
+  // Next metadata: icons, manifest, theme color, one language.
   for (const required of ['<link rel="icon" href="/favicon.ico"', '<link rel="icon" href="/logo.svg"', '<link rel="apple-touch-icon" href="/apple-touch-icon.png">', '<link rel="manifest" href="/manifest.webmanifest">', '<meta name="theme-color" content="#062e38">', '<meta name="viewport"']) {
     assert(html.includes(required), `${page.path}: missing ${required}`);
   }
@@ -98,14 +99,18 @@ for (const page of entries) {
     // Information pages should work without the map runtime or large data downloads.
     const markup = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
     assert.doesNotMatch(markup, /maplibre|curves-arkansas-\d\.geojson/, `${page.path}: loads the map runtime`);
-    if (!page.script) assert.doesNotMatch(html, /<script(?! type="application\/ld\+json")/, `${page.path}: unexpected script`);
+    if (!page.script) assert.doesNotMatch(html.replace(/<script src="\/_next\/[^>]+><\/script>/g, ""), /<script(?! type="application\/ld\+json")/, `${page.path}: unexpected script`);
   }
   // Structured FAQs must match questions a visitor can actually read on the page.
   const faq = page.blocks?.find((item) => item.type === 'faq');
   if (faq) {
     assert(isType(webPage, 'FAQPage'), `${page.path}: FAQ block without FAQPage data`);
     assert.equal(webPage.mainEntity.length, faq.items.length);
-    for (const [question] of faq.items) assert(html.includes(`<summary>${question}`), `${page.path}: FAQ "${question}" not visible`);
+    for (const [question, answer, spanish] of faq.items) {
+      assert(html.includes(`<summary>${question}`), `${page.path}: FAQ "${question}" not visible`);
+      assert.doesNotMatch(answer, /<\/?p\b/, 'FAQ answers must be inline markup');
+      if (spanish) assert(html.includes(`<p lang="es">${spanish}</p>`));
+    }
   } else {
     assert(!isType(webPage, 'FAQPage'), `${page.path}: FAQPage data without visible questions`);
   }
@@ -120,10 +125,11 @@ for (const page of entries) {
     if (knownPaths.has(target.pathname)) {
       if (attr === 'href') destinations.push(target.pathname);
     } else {
-      await access(`${publicDir}${target.pathname}`);
+      if (target.pathname.startsWith('/_next/')) await access(new URL('../../' + target.pathname.slice(7), pagesDir));
+      else await access(`${publicDir}${target.pathname}`);
     }
     if (target.hash) {
-      const targetHTML = htmlByPath.get(target.pathname) || await readFile(`${publicDir}${target.pathname === '/' ? 'index' : target.pathname.slice(1)}.html`, 'utf8');
+      const targetHTML = htmlByPath.get(target.pathname) || await readPage(`${target.pathname === '/' ? 'index' : target.pathname.slice(1)}.html`);
       assert(targetHTML.includes(`id="${target.hash.slice(1)}"`), `${page.path}: broken anchor ${value}`);
     }
   }
@@ -154,11 +160,10 @@ assert.deepEqual(redirects.slice(0, 2), ['/index / 301!', '/index.html / 301!'])
 const canonicalPages = entries.filter(({ path }) => path !== '/');
 const countyFile = JSON.parse(await readFile(`${publicDir}data/us-counties.geojson`, 'utf8'));
 const arkansasCounties = countyFile.features.filter((feature: { properties: { state: string; }; }) => feature.properties.state === 'AR').length;
-assert.equal(redirects.length, 2 + 2 * canonicalPages.length + 2 * (4 + Object.keys(stats.states).length + 2 * arkansasCounties), 'one redirect pair per page and per old address');
+assert.equal(redirects.length, 2 + canonicalPages.length + 2 * (4 + Object.keys(stats.states).length + 2 * arkansasCounties), 'one redirect pair per page and per old address');
 for (const { path } of canonicalPages) {
   assert(redirects.includes(`${path}.html ${path} 301!`), `${path}: missing canonical redirect`);
-  assert(redirects.includes(`${path} ${path}.html 200`), `${path}: missing extensionless route`);
-  await access(`${publicDir}${path.slice(1)}.html`);
+  await access(new URL(`${path.slice(1)}.html`, pagesDir));
 }
 // Every address an earlier version of the site used still works and opens the map where it pointed.
 const oldAddresses = [['/states', '/'], ['/map', '/'], ['/states/texas', '/?state=TX'], ['/states/arkansas/benton-county', '/?county=05007'], ['/arkansas-curve-map/benton-county', '/?county=05007']];
@@ -202,7 +207,7 @@ for (const size of ['192x192', '512x512']) assert(manifest.icons.some((icon: {si
 assert(manifest.icons.some((icon: { purpose: string; type: string; }) => icon.purpose === 'maskable' && icon.type === 'image/png'), 'manifest needs a maskable icon');
 assert((await readFile(`${publicDir}icons/icon-512.png`)).readUInt32BE(16) === 512);
 // A missing page must not be indexed or claim a canonical address.
-const notFound = await readFile(`${publicDir}404.html`, 'utf8');
+const notFound = await readPage('_not-found.html');
 assert.match(notFound, /<meta name="robots" content="noindex">/);
 assert.doesNotMatch(notFound, /rel="canonical"/);
 // Curve counts. content/curve-totals.json (tools/curves_hf/export_totals.py, from the published dataset manifest) is the

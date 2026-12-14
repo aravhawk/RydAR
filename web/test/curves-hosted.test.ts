@@ -1,3 +1,4 @@
+import { readSiteFile } from '../scripts/built-site.ts';
 import type { Row } from '../browser/tiles.mts';
 import type { Options, RenderRequest, RenderResult } from '../browser/controller.mts';
 import assert from 'node:assert/strict';
@@ -236,7 +237,7 @@ test('hosted counts replace the published count only where tiles cover the count
 });
 
 test('the page loads the hosted layer as an optional module and keeps the bundled chunks as the fallback', async () => {
-  const html = await readFile(`${publicDir}index.html`, 'utf8');
+  const html = await readSiteFile('index.html');
   assert.doesNotMatch(html, /^\s*import .*curves-hf/m, 'a failed import must not stop the map');
   assert.match(html, /import\("\/curves-hf\/hosted-layer\.mjs"\)/);
   assert.match(html, /fetch\(`\/data\/curves\/\$\{code\}\.json\.gz`\)/);
@@ -247,7 +248,7 @@ test('the page loads the hosted layer as an optional module and keeps the bundle
 
 test('no security header or meta tag blocks the hosted dataset host', async () => {
   const netlify = await readFile(fileURLToPath(new URL('../../netlify.toml', import.meta.url)), 'utf8');
-  const html = await readFile(`${publicDir}index.html`, 'utf8');
+  const html = await readSiteFile('index.html');
   assert.doesNotMatch(netlify, /Content-Security-Policy/i);
   assert.doesNotMatch(html, /http-equiv="Content-Security-Policy"/i);
 });
