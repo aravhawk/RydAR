@@ -153,7 +153,7 @@ export const shell = ({ head, current, parents = [], crumb, heading, intro, acti
   </main>
   <footer>
     <nav aria-label="Footer">${footerLinks(current)}</nav>
-    <p class="brandline"><strong>RydAR</strong> · ${site.tagline}</p>
+    <p class="brandline"><strong>RydAR</strong> · ${site.tagline} · This site is powered by <a href="https://www.netlify.com">Netlify</a>.</p>
   </footer>
 </body>
 </html>
