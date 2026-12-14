@@ -60,6 +60,7 @@ export default function Home() {
         <a href="/data-and-privacy">Privacy</a>
         <a href="https://github.com/aravhawk/RydAR/issues" rel="noopener">Support</a>
       </nav>
+      <p className="small muted">This site is powered by <a href="https://www.netlify.com">Netlify</a>.</p>
       <noscript><p className="small muted note">The map needs JavaScript.</p></noscript>
     </aside>
 
