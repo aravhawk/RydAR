@@ -1,15 +1,14 @@
 #!/usr/bin/env node
 // One launch state, checked from the sources that state it. Fails when the Swift flag, the pack
 // host, the README, the location purpose string, or the site copy disagree.
-// Usage: node tools/check-launch-state.mjs   (run from anywhere; CI runs it through web/test)
+// Usage: node tools/check-launch-state.ts   (run from anywhere; CI runs it through web/test)
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const read = (p) => readFileSync(root + p, 'utf8');
 
 export async function checkLaunchState(rootDir = root) {
-  const rd = (p) => readFileSync(rootDir + p, 'utf8');
+  const rd = (p: string) => readFileSync(rootDir + p, 'utf8');
   const errors = [];
   const flag = rd('ios/RydAR/MultiStateCoverage.swift').match(/static let defaultEnabled = (true|false)/)?.[1];
   const manifest = rd('ios/RydAR/StatePacks.swift').match(/static let defaultManifestURL: String\? = (nil|"[^"]+")/)?.[1];
@@ -38,9 +37,9 @@ export async function checkLaunchState(rootDir = root) {
   if (nationwide && /check that you are in Arkansas|Arkansas today/.test(purpose)) errors.push('purpose string still describes an Arkansas-only app');
   if (/Arkansas/.test(purpose) && /nationwide|every state|any state/i.test(purpose)) errors.push('purpose string contradicts itself');
 
-  const appMjs = rd('web/content/app.mjs');
-  const siteNationwide = appMjs.match(/appCoverage = \{ nationwide: (true|false)/)?.[1];
-  if (siteNationwide !== String(nationwide)) errors.push(`web/content/app.mjs appCoverage.nationwide=${siteNationwide} but the app ships ${nationwide ? 'nationwide (state-pack flag or offline US file on by default)' : 'Arkansas only'}`);
+  const appSource = rd('web/content/app.ts');
+  const siteNationwide = appSource.match(/appCoverage = \{ nationwide: (true|false)/)?.[1];
+  if (siteNationwide !== String(nationwide)) errors.push(`web/content/app.ts appCoverage.nationwide=${siteNationwide} but the app ships ${nationwide ? 'nationwide (state-pack flag or offline US file on by default)' : 'Arkansas only'}`);
 
   const page = rd('web/public/iphone-app.html');
   if (!nationwide) {
@@ -58,7 +57,7 @@ export async function checkLaunchState(rootDir = root) {
 // Study mode must stay out of every shipped configuration: no project setting, scheme, or plist may
 // turn on STUDY_ENABLED, and the only way in is the explicit compile flag a study build passes.
 export async function checkStudyGate(rootDir = root) {
-  const rd = (p) => readFileSync(rootDir + p, 'utf8');
+  const rd = (p: string) => readFileSync(rootDir + p, 'utf8');
   const errors = [];
   const gate = rd('ios/RydAR/StudyBuild.swift');
   if (!/#if STUDY_ENABLED\s+return true\s+#else\s+return false\s+#endif/.test(gate)) errors.push('StudyBuild.isAvailable must be true only under #if STUDY_ENABLED');
@@ -71,17 +70,17 @@ export async function checkStudyGate(rootDir = root) {
 }
 
 export async function checkReleaseDefaults(rootDir = root) {
-  const expected = [
+  const expected: [string, RegExp, string][] = [
     ['CompactCurveStore', /static var isEnabled: Bool \{\s*UserDefaults\.standard\.bool\(forKey: defaultsKey\)\s*\}/, 'must require an explicit opt-in'],
     ['CrossingGuard', /static let defaultEnabled = false\b/, 'must keep CrossingGuard off'],
     ['Personalization', /static let defaultEnabled = false\b/, 'must keep PersonalizationFlag off'],
     ['HelpMapCurvesScreen', /onAnswer\(true\)[\s\S]*onAnswer\(false\)/, 'must offer both Share and Not now, with nothing preselected'],
     ['UploadConsent', /guard mode != \.under18 else \{ return false \}/, 'must never let a teen trip upload'],
-    ...['ContentView', 'SettingsScreen'].map((name) => [
+    ...['ContentView', 'SettingsScreen'].map((name): [string, RegExp, string] => [
       name, /@AppStorage\(UploadConsent\.optInKey\) private var uploadOptIn = false\b/, 'must keep sharing off without consent',
     ]),
   ];
-  const forbidden = [
+  const forbidden: [string, RegExp, string][] = [
     ['OnboardingScreen', /optInKey|UploadConsent\.answer|shareCurves/, 'must not record or preselect a sharing choice; only the Help map curves step may'],
   ];
   return [

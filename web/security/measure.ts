@@ -4,7 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
-import { AttestationError, sha256, verifyAssertion, verifyAttestation } from "../appattest.ts";
+import { AttestationError, sha256, verifyAttestation } from "../appattest.ts";
 import { LIMITS, memoryStore } from "../ratelimit.ts";
 import { CURVE_IDS_BY_COUNTY } from "../curve-ids.ts";
 import { Bloom, bloomShape, expectedFalsePositiveRate } from "../bloom.ts";
@@ -170,7 +170,7 @@ results.national_validation = {
   load_median_ms_largest_state: +loadSamples[10].toFixed(2),
   lookup_us_each: +(((performance.now() - lookupStart) / 100_000) * 1000).toFixed(2),
   states_with_committed_filter: statesWithFilter().length,
-  why_zero: "state curve ids exist only in the pipeline's record databases (not committed, not reachable from this machine); run security/make-curve-index.mjs --records DIR to generate them",
+  why_zero: "state curve ids exist only in the pipeline's record databases (not committed, not reachable from this machine); run security/make-curve-index.ts --records DIR to generate them",
 };
 
 // 7. F-12: how often two rows next to each other on disk came from the same batch.

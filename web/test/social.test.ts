@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { pages } from '../content/pages.mjs';
-import { fmt } from '../content/stats.mjs';
-import { datasetCurves } from '../content/totals.mjs';
-import { ICONS, renderIcon } from '../scripts/icons.mjs';
-import { HEIGHT, WIDTH, cardAlt, layoutCard, renderCard } from '../scripts/og-card.mjs';
+import { pages } from '../content/pages.ts';
+import { fmt } from '../content/stats.ts';
+import { datasetCurves } from '../content/totals.ts';
+import { ICONS, renderIcon } from '../scripts/icons.ts';
+import { HEIGHT, WIDTH, cardAlt, layoutCard, renderCard } from '../scripts/og-card.ts';
 
 const cards = pages.filter((page) => page.card);
-const size = (png) => [png.readUInt32BE(16), png.readUInt32BE(20)];
+const size = (png: Buffer) => [png.readUInt32BE(16), png.readUInt32BE(20)];
 
 test('the generator reproduces the layout measured from the existing og-image.png', () => {
   // Measured from public/og-image.png: tile top 155, first baseline 355, 104px type on a 104px pitch.

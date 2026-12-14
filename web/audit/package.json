@@ -10,7 +10,7 @@
   "type": "module",
   "description": "Lighthouse and axe-core audit of the built static site. Separate from the site's own dependencies so the site build stays light.",
   "scripts": {
-    "audit": "node audit.mjs"
+    "audit": "node audit.ts"
   },
   "dependencies": {
     "axe-core": "4.11.0",

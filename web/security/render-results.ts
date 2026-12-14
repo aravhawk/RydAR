@@ -3,19 +3,19 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const json = new URL("../../docs/results/pass-service-security.json", import.meta.url);
 const j = JSON.parse(readFileSync(json, "utf8"));
-const n = (value) => value.toLocaleString("en-US");
+const n = (value: number) => value.toLocaleString("en-US");
 const flips = j.attestation_bit_flips;
 const outside = flips.attestation_bytes - flips.receipt_bytes_not_read_by_server;
 const v = j.national_validation;
 const a = j.batch_adjacency;
-const pct = (x) => (x * 100).toFixed(2) + "%";
-const rows = j.findings.map((f) => `| ${f.id} | ${f.severity} | ${f.description} | ${f.fix} | ${f.test} |`).join("\n");
+const pct = (x: number) => (x * 100).toFixed(2) + "%";
+const rows = j.findings.map((f: Record<string, string>) => `| ${f.id} | ${f.severity} | ${f.description} | ${f.fix} | ${f.test} |`).join("\n");
 
 writeFileSync(
   new URL("../../docs/results/pass-service-security.md", import.meta.url),
   `# WS7: security hardening results
 
-Every number below is produced by \`cd web && pnpm run measure:security\`, which rewrites \`pass-service-security.json\`; \`node security/render-results.mjs\` renders this file from it. The \`before\` block of the JSON records how the baseline was taken. Nothing here is estimated.
+Every number below is produced by \`cd web && pnpm run measure:security\`, which rewrites \`pass-service-security.json\`; \`node security/render-results.ts\` renders this file from it. The \`before\` block of the JSON records how the baseline was taken. Nothing here is estimated.
 
 ## Tests and audit
 

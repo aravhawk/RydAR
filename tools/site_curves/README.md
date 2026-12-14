@@ -12,8 +12,8 @@ Each chunk is a gzip-compressed GeoJSON FeatureCollection of LineStrings (coordi
 | Step | Script |
 |---|---|
 | Decode `us_exact.rydu` (release `data-us-exact-v1`) and rank the sharpest 50 per county, all states except Arkansas | `rydu_export/` (`decode.sh`, `dump-extension.swift`, `main.swift`, `prepare.py`, `topk.py`, `web_topk.py`; needs Swift 6, written for GPT 6.2 Sol's measurement run) |
-| Arkansas, from the legacy public map files | `make_arkansas_chunk.mjs` |
-| Clear the surface label where the data has none (every state but Arkansas) | `blank_unknown_surface.mjs` |
+| Arkansas, from the legacy public map files | `make_arkansas_chunk.ts` |
+| Clear the surface label where the data has none (every state but Arkansas) | `blank_unknown_surface.ts` |
 
 Rank is the smallest `radius_ft` in the county, ties by `id`. Ranking is on the app's warnable-curve records, a larger
 definition than the public count (`stats.json`), so a county's lines can include bends the count leaves out.

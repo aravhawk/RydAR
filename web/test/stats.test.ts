@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { type FileHandle, readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { stats, arkansas, states, countedStates } from '../content/stats.mjs';
+import { stats, arkansas, states, countedStates } from '../content/stats.ts';
+import type { PathLike } from 'node:fs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const sha256 = async (path) => createHash('sha256').update(await readFile(path)).digest('hex');
+const sha256 = async (path: PathLike|FileHandle) => createHash('sha256').update(await readFile(path)).digest('hex');
 
 test('stats.json adds up', () => {
   assert.equal(states.length, 51);
@@ -19,7 +20,7 @@ test('stats.json adds up', () => {
 });
 
 test('the map layers are built from stats.json', async () => {
-  const read = async (name) => JSON.parse(await readFile(`${root}web/public/data/${name}`, 'utf8'));
+  const read = async (name: string): Promise<{features: {properties: {code: string; state: string; curves: number}}[]}> => JSON.parse(await readFile(`${root}web/public/data/${name}`, 'utf8'));
   const counties = await read('us-counties.geojson');
   const stateLayer = await read('us-states.geojson');
   assert.equal(counties.features.length, stats.total.counties_with_counts);
@@ -27,6 +28,7 @@ test('the map layers are built from stats.json', async () => {
   assert.equal(stateLayer.features.length, states.length);
   for (const state of countedStates) {
     const feature = stateLayer.features.find((item) => item.properties.code === state.code);
+    assert.ok(feature);
     assert.equal(feature.properties.curves, state.curves, state.name);
     const inState = counties.features.filter((item) => item.properties.state === state.code);
     assert.equal(inState.reduce((sum, item) => sum + item.properties.curves, 0), state.curves, `${state.name} counties`);
@@ -39,7 +41,7 @@ test('stats.json was generated from the inputs in the repository', async () => {
   for (const [name, hash] of Object.entries(from.AR.public_map_sha256)) {
     assert.equal(await sha256(`${root}data/arkansas-public-map/${name}`), hash, `${name} changed: rerun python3 tools/stats/generate_stats.py`);
   }
-  for (const key of ['manifest', 'county_counts']) {
+  for (const key of ['manifest', 'county_counts'] as const) {
     if (from[key]) assert.equal(await sha256(`${root}${from[key].path}`), from[key].sha256, `${from[key].path} changed: rerun python3 tools/stats/generate_stats.py`);
   }
 });

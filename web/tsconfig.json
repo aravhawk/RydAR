@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "ES2022",
+    "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
     "noEmit": true,
@@ -13,7 +13,8 @@
       "node"
     ],
     "allowImportingTsExtensions": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "resolveJsonModule": true
   },
   "include": [
     "server.ts",
@@ -23,6 +24,11 @@
     "curve-ids.ts",
     "security/**/*.ts",
     "netlify/functions/**/*.ts",
-    "test/**/*.ts"
+    "test/**/*.ts",
+    "scripts/**/*.ts",
+    "content/**/*.ts",
+    "audit/*.ts",
+    "browser/*.mts",
+    "../tools/**/*.ts"
   ]
 }

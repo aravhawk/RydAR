@@ -1,30 +1,32 @@
+import type { Row } from '../browser/tiles.mts';
+import type { Options, RenderRequest, RenderResult } from '../browser/controller.mts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { LINE_MINZOOM, PROFILES, pickProfile, resolveBaseUrl } from '../public/curves-hf/config.mjs';
-import { createController } from '../public/curves-hf/controller.mjs';
+import { LINE_MINZOOM, PROFILES, pickProfile, resolveBaseUrl } from '../browser/config.mts';
+import { createController } from '../browser/controller.mts';
 import {
   allocateBudget, applyHostedCounts, buildCollections, decodePath, fetchTile, joinUrl, parseManifest, selectTiles, simplify, toleranceFor,
-} from '../public/curves-hf/tiles.mjs';
+} from '../browser/tiles.mts';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const BASE = 'https://huggingface.co/datasets/example/rydar-curves/resolve/main/';
 
-function path(coords) {
-  const flat = [];
-  coords.forEach(([x, y], i) => {
+function path(coords: number[][]) {
+  const flat: number[] = [];
+  coords.forEach(([x, y], i: number) => {
     const [px, py] = i ? coords[i - 1] : [0, 0];
     flat.push(i ? x - px : x, i ? y - py : y);
   });
   return flat;
 }
 
-const row = (id, county, radius, coords, surface = 0, road = '') => [id, county, radius, 40, surface, road, path(coords)];
-const tileBody = (rows, z = 9, x = 1, y = 1) => ({ v: 1, z, x, y, n: rows.length, c: rows });
-const gz = (value) => gzipSync(JSON.stringify(value));
-const response = (body, status = 200) => ({ ok: status >= 200 && status < 300, status, arrayBuffer: async () => body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength), json: async () => JSON.parse(Buffer.from(body).toString()) });
+const row = (id: string, county: string, radius: number, coords: number[][], surface = 0, road = ''): Row => [id, county, radius, 40, surface, road, path(coords)];
+const tileBody = (rows: Row[], z = 9, x = 1, y = 1) => ({ v: 1, z, x, y, n: rows.length, c: rows });
+const gz = (value: unknown) => gzipSync(JSON.stringify(value));
+const response = (body: Buffer<ArrayBuffer>, status = 200) => ({ ok: status >= 200 && status < 300, status, arrayBuffer: async () => body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength), json: async () => JSON.parse(Buffer.from(body).toString()) });
 
 function manifestJson(extra = {}) {
   return {
@@ -46,7 +48,7 @@ function manifestJson(extra = {}) {
   };
 }
 
-const jsonResponse = (value, status = 200) => response(Buffer.from(JSON.stringify(value)), status);
+const jsonResponse = (value: unknown, status = 200) => response(Buffer.from(JSON.stringify(value)), status);
 
 test('manifest parsing reads the tile table and refuses other schemas', () => {
   const manifest = parseManifest(manifestJson());
@@ -107,15 +109,15 @@ test('lines mode builds both layers, points mode only dots, and a budget takes t
 
 test('a tile is fetched, unzipped and checked against the manifest size', async () => {
   const body = gz(tileBody([row('1-1-1', '44007', 90, [[-7100000, 4100000], [-7100010, 4100010]])]));
-  const urls = [];
+  const urls: string[][] = [];
   const ok = await fetchTile(async (url, init) => { urls.push([url, init.cache]); return response(body); }, 'u', body.length);
   assert.equal(ok.ok, true);
   assert.equal(ok.tile.c.length, 1);
   assert.equal(urls[0][1], 'default');
   const plain = await fetchTile(async () => response(Buffer.from(JSON.stringify(tileBody([])))), 'u', 123);
   assert.equal(plain.ok, true, 'a tile the server already unzipped is accepted');
-  const stale = [];
-  const retried = await fetchTile(async (url, init) => { stale.push(init.cache); return response(init.cache === 'default' ? Buffer.concat([body, Buffer.from('x')]) : body); }, 'u', body.length);
+  const stale: string[] = [];
+  const retried = await fetchTile(async (url, init: { cache: string; }) => { stale.push(init.cache); return response(init.cache === 'default' ? Buffer.concat([body, Buffer.from('x')]) : body); }, 'u', body.length);
   assert.equal(retried.ok, true);
   assert.deepEqual(stale, ['default', 'reload']);
   assert.deepEqual(await fetchTile(async () => response(Buffer.alloc(0), 429), 'u', 1), { ok: false, status: 429 });
@@ -124,20 +126,20 @@ test('a tile is fetched, unzipped and checked against the manifest size', async 
   assert.equal(garbage.ok, false);
 });
 
-function fakeWorker(handler) {
-  const calls = [];
-  return { calls, render: async (request) => { calls.push(request); return handler(request); } };
+function fakeWorker(handler: (request: RenderRequest) => RenderResult) {
+  const calls: RenderRequest[] = [];
+  return { calls, render: async (request: RenderRequest) => { calls.push(request); return handler(request); } };
 }
-const okResult = (request, extra = {}) => ({ id: request.id, loaded: request.tiles.length, failed: [], count: 3, points: '{"type":"FeatureCollection","features":[]}', lines: '{"type":"FeatureCollection","features":[]}', ...extra });
+const okResult = (request: RenderRequest, extra = {}) => ({ id: request.id, loaded: request.tiles.length, failed: [], count: 3, points: '{"type":"FeatureCollection","features":[]}', lines: '{"type":"FeatureCollection","features":[]}', ...extra });
 const view = { bounds: { west: -71.5, east: -71.3, south: 41.6, north: 41.8 }, zoom: 12 };
 
-function controllerWith({ fetchFn, worker = fakeWorker((r) => okResult(r)), now = () => 0, baseUrl = BASE }) {
+function controllerWith({ fetchFn, worker = fakeWorker((r) => okResult(r)), now = () => 0, baseUrl = BASE }: Partial<Options> & Pick<Options, "fetchFn">) {
   return createController({ baseUrl, profile: PROFILES.desktop, fetchFn, worker, now });
 }
 
 test('with no base URL the hosted layer is off and nothing is requested', async () => {
   let fetched = 0;
-  const controller = controllerWith({ baseUrl: '', fetchFn: async () => { fetched += 1; } });
+  const controller = controllerWith({ baseUrl: '', fetchFn: async () => { fetched += 1; throw new Error("unexpected request"); } });
   assert.equal(controller.state, 'disabled');
   assert.equal((await controller.view(view)).skipped, true);
   assert.equal(fetched, 0);
@@ -162,7 +164,7 @@ test('a blocked network or a 429 backs off, keeps quiet, and tries again after t
     let healthy = false;
     const controller = controllerWith({
       now: () => clock,
-      fetchFn: async (url) => { fetched += 1; return healthy ? jsonResponse(manifestJson()) : failure(url); },
+      fetchFn: async () => { fetched += 1; return healthy ? jsonResponse(manifestJson()) : failure(); },
     });
     assert.equal((await controller.view(view)).skipped, true);
     assert.equal(controller.state, 'backoff');
@@ -223,8 +225,8 @@ test('only the same-origin curves override is honoured, so a link cannot point t
 });
 
 test('hosted counts replace the published count only where tiles cover the county', () => {
-  const county = (fips, state, curves) => ({ properties: { fips, state, curves } });
-  const state = (code, curves) => ({ properties: { code, curves } });
+  const county = (fips: string, state: string, curves: number) => ({ properties: { fips, state, curves } });
+  const state = (code: string, curves: number) => ({ properties: { code, curves } });
   const counties = [county('44007', 'RI', 900), county('44009', 'RI', 50), county('05007', 'AR', 70)];
   const states = [state('RI', 950), state('AR', 70)];
   const total = applyHostedCounts(counties, states, parseManifest(manifestJson({ counties: { '44007': 1200 }, states: ['RI'] })));
@@ -254,7 +256,8 @@ test('the checked-in real-data sample decodes with the page code and matches its
   const dir = `${publicDir}data/curves-hf-sample/`;
   const manifest = parseManifest(JSON.parse(await readFile(`${dir}manifest.json`, 'utf8')));
   assert.ok(manifest.tiles.length > 0);
-  const tile = manifest.tiles.find((t) => t.n > 0);
+  const tile = manifest.tiles.find((t: { n: number; }) => t.n > 0);
+  assert.ok(tile);
   const result = await fetchTile(async (url) => response(await readFile(`${dir}${url}`)), tile.path, tile.bytes);
   assert.equal(result.ok, true);
   assert.equal(result.tile.c.length, tile.n);
@@ -269,6 +272,7 @@ test('the checked-in real-data sample decodes with the page code and matches its
   const perCounty = new Map();
   for (const t of manifest.tiles) {
     const loaded = await fetchTile(async (url) => response(await readFile(`${dir}${url}`)), t.path, t.bytes);
+    assert.ok(loaded.ok);
     for (const row of loaded.tile.c) perCounty.set(row[1], (perCounty.get(row[1]) ?? 0) + 1);
   }
   assert.deepEqual(Object.fromEntries([...perCounty].sort()), Object.fromEntries(Object.entries(manifest.counties).sort()));

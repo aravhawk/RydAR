@@ -62,9 +62,10 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm run check
+          pnpm lint
           pnpm run build
           pnpm test
-      - run: node tools/check-launch-state.mjs
+      - run: node tools/check-launch-state.ts
 
   ios:
     needs: web-and-tools

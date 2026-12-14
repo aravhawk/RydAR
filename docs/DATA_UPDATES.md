@@ -14,7 +14,7 @@ Gap G2 in issue #17. RydAR's road data is a **snapshot**. This plan says how fre
 
 - **Settings, About**: one line for Arkansas and one per installed pack with the data date, plus a footer: "RydAR's roads are a saved snapshot. It does not know about construction, closures, detours, or new or re-aligned roads, so a curve can differ from what RydAR says. Drive for what you see." (`RoadDataFreshness`.)
 - **Road reports** (Settings): "Report a wrong or missing curve" stores a curve id (optional), a kind of problem, a short note, and the day, on the phone. The rider can email the list to `CurveReportMail.recipient` or share it. Nothing is uploaded by the app.
-- **Site**: the iPhone app and How it works pages say the data is a snapshot and name construction, closures, detours, and new roads (`web/content/pages.mjs`).
+- **Site**: the iPhone app and How it works pages say the data is a snapshot and name construction, closures, detours, and new roads (`web/content/pages.ts`).
 
 ## Refresh plan
 

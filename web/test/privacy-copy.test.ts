@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
-const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ');
+const read = (p: string|URL) => readFile(new URL(p, import.meta.url), 'utf8');
+const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ');
 
 test('the privacy page says what deletion does and does not do', async () => {
   const page = text(await read('../public/data-and-privacy.html'));
@@ -28,7 +28,7 @@ test('the app page is honest about construction and parents', async () => {
 });
 
 test('no copy source still says teen trips share on the same switch or that sharing is pre-set', async () => {
-  for (const f of ['../../README.md', '../../SECURITY.md', '../../docs/app-store-copy.md', '../content/pages.mjs', '../content/app-store.mjs']) {
+  for (const f of ['../../README.md', '../../SECURITY.md', '../../docs/app-store-copy.md', '../content/pages.ts', '../content/app-store.ts']) {
     const body = await read(f);
     assert.doesNotMatch(body, /Teen trips follow the same sharing switch|follows the same switch as any other trip/i, f);
   }

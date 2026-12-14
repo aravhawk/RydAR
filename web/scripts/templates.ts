@@ -1,12 +1,12 @@
+import type { Block, Paragraph } from '../content/pages.ts';
 // Page markup for the generated pages: the shell (header, footer, landmarks) and one renderer per content block.
-// build-pages.mjs owns metadata and files; content/*.mjs owns the words and numbers. This file owns what they look like.
-import { pages, site } from '../content/pages.mjs';
-import { FRICTION } from '../content/counties.mjs';
-import { fmt } from '../content/stats.mjs';
+// build-pages.ts owns metadata and files; content/*.mjs owns the words and numbers. This file owns what they look like.
+import { pages, site } from '../content/pages.ts';
+import { FRICTION } from '../content/counties.ts';
 
-const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-const icons = {
+const icons: Record<string, string> = {
   pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   gauge: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4-5"/>',
   speaker: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
@@ -16,7 +16,7 @@ const icons = {
   camera: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   share: '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 14v6h14v-6"/>',
 };
-const icon = (name) => `<span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg></span>`;
+const icon = (name: string|number) => `<span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg></span>`;
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 const chevron = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
@@ -49,7 +49,7 @@ const calcScript = `<script>
 })();
 </script>`;
 
-function calculator({ radius }) {
+function calculator({ radius }: {radius: number}) {
   const low = Math.sqrt(15 * radius * (FRICTION.paved - 0.02));
   const high = Math.sqrt(15 * radius * (FRICTION.paved + 0.02));
   return `<section class="card calc" aria-label="Curve speed calculator">
@@ -75,7 +75,7 @@ function calculator({ radius }) {
     ${calcScript}`;
 }
 
-const block = (item) => {
+const block = (item: Block) => {
   if (item.type === 'steps') {
     return `<ol class="card steps">${item.items.map(([title, text]) => `<li><div><h2>${title}</h2><p>${text}</p></div></li>`).join('')}</ol>`;
   }
@@ -86,12 +86,12 @@ const block = (item) => {
     return `<dl class="stats">${item.items.map(([value, label]) => `<div class="card stat"><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
   }
   if (item.type === 'table') {
-    const cell = (index) => (item.numeric?.includes(index) ? ' class="num"' : '');
+    const cell = (index: number) => (item.numeric?.includes(index) ? ' class="num"' : '');
     return `<section class="card data">
       <h2>${item.title}</h2>${item.text ? `<p>${item.text}</p>` : ''}
       <div class="scroll" role="region" aria-label="${escape(item.title)}" tabindex="0"><table>
         <thead><tr>${item.head.map((head, i) => `<th scope="col"${cell(i)}>${head}</th>`).join('')}</tr></thead>
-        <tbody>${item.rows.map((row) => `<tr>${row.map((value, i) => (i === 0 ? `<th scope="row"${cell(i)}>${value}</th>` : `<td${cell(i)}>${value}</td>`)).join('')}</tr>`).join('')}</tbody>
+        <tbody>${item.rows.map((row) => `<tr>${row.map((value, i: number) => (i === 0 ? `<th scope="row"${cell(i)}>${value}</th>` : `<td${cell(i)}>${value}</td>`)).join('')}</tr>`).join('')}</tbody>
       </table></div>
     </section>`;
   }
@@ -112,22 +112,23 @@ const block = (item) => {
     return `<section class="card formula"><p class="equation" aria-label="V equals the square root of 15 times R times e plus f">${item.formula}</p><ul>${item.terms.map((term) => `<li>${term}</li>`).join('')}</ul><p>${item.text}</p></section>`;
   }
   if (item.type === 'policy') {
-    const part = (entry) => typeof entry === 'string'
+    const part = (entry: Paragraph) => typeof entry === 'string'
       ? `<p>${entry}</p>`
       : `<ul>${entry.list.map((line) => `<li>${line}</li>`).join('')}</ul>`;
     return `<article class="card policy">${item.sections.map(([title, entries]) => `<section><h2>${title}</h2>${entries.map(part).join('')}</section>`).join('')}<p class="updated">Last updated ${item.updated}.</p></article>`;
   }
-  return `<p class="note">${item.text}</p>`;
+  if (item.type === "note") return `<p class="note">${item.text}</p>`;
+  throw new Error("Unsupported content block");
 };
 
-const footerLinks = (current) => [['/', 'Map'], ...pages.map((page) => [page.path, page.label])]
+const footerLinks = (current: string | null) => [['/', 'Map'], ...pages.map((page) => [page.path, page.label])]
   .filter(([path]) => path !== current)
   .map(([path, label]) => `<a href="${path}">${label}</a>`)
   .concat(`<a href="${site.appStore}" rel="noopener">RydAR on the App Store</a>`, `<a href="${site.source}">GitHub</a>`)
   .join('');
 
-export const shell = ({ head, current, parents = [], crumb, heading, intro, action, blocks }) => `<!DOCTYPE html>
-<!-- Generated by scripts/build-pages.mjs from content/pages.mjs. -->
+export const shell = ({ head, current, parents = [], crumb, heading, intro, action, blocks }: {head: string; current: string | null; parents?: string[][]; crumb?: string; heading: string; intro: string; action?: string[]; blocks: Block[]}) => `<!DOCTYPE html>
+<!-- Generated by scripts/build-pages.ts from content/pages.ts. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">

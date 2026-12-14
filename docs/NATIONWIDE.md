@@ -28,7 +28,7 @@ trip gate is the Arkansas county outline, and the copy says Arkansas.
 - copy is US-wide: "Outside coverage", "RydAR doesn't have curve data for this area yet.", map label "All coverage",
   Road data "Arkansas GIS Office, OpenStreetMap" (`CoverageCopy`). The "Outside coverage" path stays for any place without a pack.
 
-To ship nationwide on by default, set `StatePackManager.defaultManifestURL` to the real manifest, change `defaultEnabled` to `true`, set `appCoverage.nationwide` in `web/content/app.mjs`, change the README line to "Launch coverage: nationwide", and reword the Info.plist location purpose string; `node tools/check-launch-state.mjs` and `LaunchStateTests` fail until all of them agree. Settings hides the Road data download controls when the flag is off, or when it is on with no manifest URL and nothing installed. Two existing test groups pin the Arkansas wording and
+To ship nationwide on by default, set `StatePackManager.defaultManifestURL` to the real manifest, change `defaultEnabled` to `true`, set `appCoverage.nationwide` in `web/content/app.ts`, change the README line to "Launch coverage: nationwide", and reword the Info.plist location purpose string; `node tools/check-launch-state.ts` and `LaunchStateTests` fail until all of them agree. Settings hides the Road data download controls when the flag is off, or when it is on with no manifest URL and nothing installed. Two existing test groups pin the Arkansas wording and
 set the flag off themselves (`ArkansasCoverageTests`, `StatePackTests`/`MultiStateStoreTests` flag-off cases), so the flip does not break them.
 
 ## Bundled vs on-demand (decided from measurements)

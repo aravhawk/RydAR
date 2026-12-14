@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { appStoreCopy } from '../content/app-store.mjs';
-import { home } from '../content/pages.mjs';
-import { fmt, stats } from '../content/stats.mjs';
-import { datasetCurves, totals } from '../content/totals.mjs';
+import { appStoreCopy } from '../content/app-store.ts';
+import { home } from '../content/pages.ts';
+import { fmt, stats } from '../content/stats.ts';
+import { datasetCurves, totals } from '../content/totals.ts';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
-const read = (name) => readFile(`${publicDir}${name}`, 'utf8');
+const read = (name: string) => readFile(`${publicDir}${name}`, 'utf8');
 const pagesWithCounts = ['index.html', 'iphone-app.html', 'how-it-works.html', 'data-and-privacy.html', 'curve-speed-calculator.html', 'llms.txt'];
 
 test('curve-totals.json adds up and records the manifest it came from', () => {
@@ -32,7 +32,7 @@ test('every curve count on the site is the dataset total from curve-totals.json'
     assert(!text.includes(old), `${name} still quotes the older count ${old}`);
   }
   const html = await read('index.html');
-  assert(html.match(/RydAR’s dataset has ([\d,]+) curves/g).length >= 3, 'meta, Open Graph and Twitter descriptions');
+  assert(html.match(/RydAR’s dataset has ([\d,]+) curves/g)!.length >= 3, 'meta, Open Graph and Twitter descriptions');
   assert(html.includes(`Showing ${total} curves in the United States</p>`));
   assert(html.includes(`Free map of the ${total} curves in the RydAR dataset`), 'JSON-LD WebApplication description');
   assert(home.description.includes(`${total} curves`));

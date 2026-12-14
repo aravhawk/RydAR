@@ -11,16 +11,20 @@
   "scripts": {
     "dev": "netlify dev",
     "check": "tsc --noEmit",
-    "build": "node scripts/build-pages.mjs && node scripts/check-seo.mjs",
-    "measure:security": "node --import ./test/ts-resolve.mjs security/measure.ts",
-    "check:curve-index": "node security/make-curve-index.mjs --check",
-    "check:seo": "node scripts/check-seo.mjs",
-    "test": "node --import ./test/ts-resolve.mjs --test test/*.test.ts test/*.test.mjs"
+    "build": "tsc -p tsconfig.browser.json && node scripts/build-pages.ts && node scripts/check-seo.ts",
+    "measure:security": "node --import ./test/ts-resolve.ts security/measure.ts",
+    "check:curve-index": "node security/make-curve-index.ts --check",
+    "check:seo": "node scripts/check-seo.ts",
+    "test": "node --import ./test/ts-resolve.ts --test test/*.test.ts",
+    "lint": "cd .. && oxlint --ignore-pattern web/public --ignore-pattern web/.next web tools/*.ts tools/site_curves/*.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.1",
     "@resvg/resvg-js": "2.6.2",
     "@types/node": "26.6.6",
+    "@types/shapefile": "^0.6.4",
+    "oxlint": "^1.97.0",
+    "shapefile": "^0.6.6",
     "typescript": "5.9.3"
   },
   "dependencies": {

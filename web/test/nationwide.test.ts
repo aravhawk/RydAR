@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, before, beforeEach, test } from "node:test";
+import { test } from "node:test";
 import { Bloom, bloomShape, expectedFalsePositiveRate } from "../bloom.ts";
 import { curveKnown, isCurveIdShape, statesWithFilter, useFilterForTests } from "../curveindex.ts";
 import { MANIFEST } from "../curve-index/manifest.ts";

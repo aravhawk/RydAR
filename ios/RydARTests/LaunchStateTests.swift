@@ -2,7 +2,7 @@ import XCTest
 @testable import RydAR
 
 /// The launch state is stated in several places. These tests pin the ones the app can see.
-/// `tools/check-launch-state.mjs` (run by the web tests in CI) checks the README and the site copy.
+/// `tools/check-launch-state.ts` (run by the web tests in CI) checks the README and the site copy.
 final class LaunchStateTests: XCTestCase {
     private func freshDefaults() throws -> UserDefaults {
         let name = "rydar.launch.\(UUID().uuidString)"

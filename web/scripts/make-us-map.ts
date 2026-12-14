@@ -3,22 +3,24 @@
 // content/stats.json; shapes are the U.S. Census Bureau 2023 cartographic boundary files cb_2023_us_county_20m and
 // cb_2023_us_state_20m (public domain, https://www2.census.gov/geo/tiger/GENZ2023/shp/).
 // Run by hand when stats.json changes:
-//   pnpm add -D shapefile && node scripts/make-us-map.mjs cb_2023_us_county_20m.shp cb_2023_us_state_20m.shp
+//   node scripts/make-us-map.ts cb_2023_us_county_20m.shp cb_2023_us_state_20m.shp
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { open } from 'shapefile';
-import { stats } from '../content/stats.mjs';
+import { stats } from '../content/stats.ts';
 
 const [countyShp, stateShp] = process.argv.slice(2);
-if (!countyShp || !stateShp) throw new Error('usage: node scripts/make-us-map.mjs <county .shp> <state .shp>');
-const readAll = async (path) => {
+if (!countyShp || !stateShp) throw new Error('usage: node scripts/make-us-map.ts <county .shp> <state .shp>');
+type Shape = {properties: {GEOID: string; NAME: string}; geometry:
+  {type: 'Polygon'; coordinates: number[][][]} | {type: 'MultiPolygon'; coordinates: number[][][][]}};
+const readAll = async (path: string) => {
   const rows = [];
   const source = await open(path);
-  for (let row = await source.read(); !row.done; row = await source.read()) rows.push(row.value);
+  for (let row = await source.read(); !row.done; row = await source.read()) rows.push(row.value as unknown as Shape);
   return rows;
 };
-const out = (name) => fileURLToPath(new URL(`../public/data/${name}`, import.meta.url));
-const countyFile = JSON.parse(readFileSync(fileURLToPath(new URL('../../data/county-counts.json', import.meta.url)), 'utf8'));
+const out = (name: string) => fileURLToPath(new URL(`../public/data/${name}`, import.meta.url));
+const countyFile: {states: Record<string, {counties: {name: string; fips: string}[]}>} = JSON.parse(readFileSync(fileURLToPath(new URL('../../data/county-counts.json', import.meta.url)), 'utf8'));
 
 const fipsByName = new Map();
 for (const [code, state] of Object.entries(countyFile.states)) {
@@ -34,9 +36,12 @@ for (const [code, state] of Object.entries(stats.states)) {
   }
 }
 
-const round = (n) => Math.round(n * 1000) / 1000;
-const roundCoords = (coords) => (typeof coords[0] === 'number' ? [round(coords[0]), round(coords[1])] : coords.map(roundCoords));
-function ringCentroid(ring) {
+const round = (n: number) => Math.round(n * 1000) / 1000;
+type Coordinates = number[] | Coordinates[];
+function roundCoords(coords: Coordinates): Coordinates {
+  return coords.map(value => typeof value === "number" ? round(value) : roundCoords(value)) as Coordinates;
+}
+function ringCentroid(ring: number[][]) {
   let area = 0;
   let cx = 0;
   let cy = 0;
@@ -51,9 +56,9 @@ function ringCentroid(ring) {
   area /= 2;
   return { area: Math.abs(area), point: area ? [cx / (6 * area), cy / (6 * area)] : ring[0] };
 }
-function anchor(geometry) {
+function anchor(geometry: Shape["geometry"]) {
   const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
-  const best = polygons.map((polygon) => ringCentroid(polygon[0])).sort((a, b) => b.area - a.area)[0];
+  const best = polygons.map((polygon) => ringCentroid(polygon[0])).sort((a: { area: number; }, b: { area: number; }) => b.area - a.area)[0];
   return [round(best.point[0]), round(best.point[1])];
 }
 
@@ -80,7 +85,7 @@ const stateFeatures = [];
 for (const shape of stateShapes) {
   const code = stateOfFips.get(shape.properties.GEOID);
   if (!code) continue;
-  const state = stats.states[code];
+  const state = stats.states[code as keyof typeof stats.states];
   stateFeatures.push({
     type: 'Feature',
     properties: { code, name: state.name, curves: state.curves, at: anchor(shape.geometry) },

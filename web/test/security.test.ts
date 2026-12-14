@@ -10,7 +10,7 @@ const { default: app, useDatabaseForTests, clientDataHash, pruneStale, screenPas
 const { curveKnown } = await import("../curveindex.ts");
 const { issueChallenge } = await import("../challenge.ts");
 const { LIMITS } = await import("../ratelimit.ts");
-const { SECRET, APP_ID, assertion, freshDatabase, passFor, realCurveIds, register, softwareKey } = await import("./harness.ts");
+const { SECRET, assertion, freshDatabase, passFor, realCurveIds, register, softwareKey } = await import("./harness.ts");
 
 type Fresh = Awaited<ReturnType<typeof freshDatabase>>;
 let database: Fresh;

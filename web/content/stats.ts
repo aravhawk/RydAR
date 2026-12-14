@@ -1,11 +1,10 @@
 // The curve counts every page, card and check quotes. Written by tools/stats/generate_stats.py from the
 // database the app ships and the nationwide state manifest; never type a count into a page by hand.
-import { readFileSync } from 'node:fs';
-
-export const stats = JSON.parse(readFileSync(new URL('./stats.json', import.meta.url), 'utf8'));
+import stats from './stats.json' with { type: 'json' };
+export { stats };
 export const arkansas = stats.states.AR;
 export const national = stats.total;
-export const fmt = (n) => n.toLocaleString('en-US');
+export const fmt = (n: number) => n.toLocaleString('en-US');
 
 // Every state and DC in stats.json, with its path, in the order of the Census list (alphabetical).
 export const states = Object.entries(stats.states).map(([code, state]) => ({ code, ...state, path: `/states/${state.slug}` }));

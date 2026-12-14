@@ -1,6 +1,6 @@
-import { datasetCurves } from './totals.mjs';
-import { fmt } from './stats.mjs';
-import { speedText } from './counties.mjs';
+import { datasetCurves } from './totals.ts';
+import { fmt } from './stats.ts';
+import { speedText } from './counties.ts';
 
 export const site = {
   origin: 'https://rydar.org',
@@ -15,7 +15,26 @@ export const site = {
   tagline: 'Curve warnings and a curve map for U.S. roads.',
 };
 
-export const home = {
+export type Card = { title: string | string[]; sub?: string | string[] };
+export type Paragraph = string | {list: string[]};
+export type Block =
+  | {type: 'steps' | 'tiles' | 'stats'; items: string[][]}
+  | {type: 'faq'; items: string[][]; title?: string}
+  | {type: 'table'; title: string; text: string; head: string[]; rows: string[][]; numeric?: number[]}
+  | {type: 'links'; title: string; id?: string; columns?: number; items: string[][]}
+  | {type: 'calculator'; radius: number}
+  | {type: 'formula'; formula: string; terms: string[]; text: string}
+  | {type: 'policy'; sections: [string, Paragraph[]][]; updated: string}
+  | {type: 'note'; text: string};
+export type Page = {
+  path: string; heading: string; title: string; description: string; label: string; parents?: string[][];
+  card?: Card; blocks?: Block[]; script?: boolean;
+};
+export type InfoPage = Page & {
+  heading: string; intro: string; action?: string[]; blocks: Block[]; card: Card;
+};
+
+export const home: Page = {
   path: '/',
   title: 'RydAR: Curve Map & Curve Warning App for iPhone',
   description: `RydAR’s dataset has ${fmt(datasetCurves)} curves on roads across the United States, each with a suggested speed. Open the map, or get spoken curve warnings on iPhone.`,
@@ -23,7 +42,7 @@ export const home = {
   label: 'Curve map',
 };
 
-export const pages = [
+export const pages: InfoPage[] = [
   {
     path: '/iphone-app',
     title: 'RydAR for iPhone: Curve Warning App for Drivers',

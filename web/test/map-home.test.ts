@@ -3,12 +3,12 @@ import { readFile, readdir } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { pages } from '../content/pages.mjs';
-import { stats } from '../content/stats.mjs';
-import { datasetCurves } from '../content/totals.mjs';
+import { pages } from '../content/pages.ts';
+import { stats } from '../content/stats.ts';
+import { datasetCurves } from '../content/totals.ts';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
-const read = (name) => readFile(`${publicDir}${name}`, 'utf8');
+const read = (name: string) => readFile(`${publicDir}${name}`, 'utf8');
 
 test('the homepage is the map and opens on the whole United States', async () => {
   const html = await read('index.html');
@@ -61,7 +61,7 @@ test('information pages are v1 style: logo only in the header, links in the foot
 });
 
 test('the support and data-sharing copy matches 2.0.1', async () => {
-  const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   const app = text(await read('iphone-app.html'));
   assert.match(app, /Where do I get help\?/);
   assert.match(app, /Teen trips are never shared/);
@@ -75,12 +75,13 @@ test('curve lines ship as one chunk per state and DC, at most 50 per county', as
   const dir = `${publicDir}data/curves/`;
   const files = (await readdir(dir)).sort();
   assert.deepEqual(files, Object.keys(stats.states).sort().map((code) => `${code}.json.gz`));
-  const counties = JSON.parse(await read('data/us-counties.geojson')).features.map((feature) => feature.properties);
+  type County = {fips: string; state: string};
+  const counties: County[] = JSON.parse(await read('data/us-counties.geojson')).features.map((feature: {properties: County}) => feature.properties);
   const fipsState = new Map(counties.map((county) => [county.fips, county.state]));
   let total = 0;
   for (const file of files) {
     const code = file.slice(0, 2);
-    const data = JSON.parse(gunzipSync(await readFile(dir + file)));
+    const data = JSON.parse(gunzipSync(await readFile(dir + file)).toString());
     const perCounty = new Map();
     for (const feature of data.features) {
       const p = feature.properties;

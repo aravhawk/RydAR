@@ -28,3 +28,4 @@ __pycache__/
 *.sqlite-journal
 *.generated.md
 /ios/RydAR/us.rydu
+/web/public/curves-hf/

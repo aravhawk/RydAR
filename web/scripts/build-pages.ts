@@ -1,34 +1,34 @@
+import type { Page } from '../content/pages.ts';
 import { readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { home, pages, site } from '../content/pages.mjs';
-import { FRICTION } from '../content/counties.mjs';
-import { stats, fmt } from '../content/stats.mjs';
-import { datasetCurves, datasetCoverage } from '../content/totals.mjs';
-import { appStoreCopy } from '../content/app-store.mjs';
-import { renderCard, cardAlt, WIDTH, HEIGHT } from './og-card.mjs';
-import { ICONS, renderIcon } from './icons.mjs';
-import { shell } from './templates.mjs';
+import { home, pages, site } from '../content/pages.ts';
+import { stats, fmt } from '../content/stats.ts';
+import { datasetCurves, datasetCoverage } from '../content/totals.ts';
+import { appStoreCopy } from '../content/app-store.ts';
+import { renderCard, cardAlt, WIDTH, HEIGHT } from './og-card.ts';
+import { ICONS, renderIcon } from './icons.ts';
+import { shell } from './templates.ts';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
-const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-const plain = (html) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-const url = (path) => `${site.origin}${path}`;
-const ref = (id) => ({ '@id': url(`/#${id}`) });
+const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const plain = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const url = (path: string) => `${site.origin}${path}`;
+const ref = (id: string) => ({ '@id': url(`/#${id}`) });
 const logo = { '@type': 'ImageObject', url: url('/apple-touch-icon.png'), width: 180, height: 180 };
 const ogImage = { '@type': 'ImageObject', url: url('/og-image.png'), width: WIDTH, height: HEIGHT };
-// Pages with a `card` get their own social image (/og/<last path segment>.png, drawn by og-card.mjs);
+// Pages with a `card` get their own social image (/og/<last path segment>.png, drawn by og-card.ts);
 // the homepage keeps the brand image, og-image.png.
-const cardFile = (page) => `og/${page.path.slice(1).replaceAll('/', '-')}.png`;
-const socialImage = (page) => (page.card
+const cardFile = (page: Page) => `og/${page.path.slice(1).replaceAll('/', '-')}.png`;
+const socialImage = (page: Page) => (page.card
   ? { url: url(`/${cardFile(page)}`), alt: cardAlt(page.card) }
   : { url: ogImage.url, alt: 'RydAR: Safe Driving, with the RydAR logo beside a bending road.' });
 const unitedStates = { '@type': 'Country', name: 'United States' };
 
-function metadata(page) {
+function metadata(page: Page) {
   const faq = page.blocks?.find((item) => item.type === 'faq');
   const social = socialImage(page);
-  const graph = [
+  const graph: Record<string, unknown>[] = [
     {
       '@type': 'Organization', ...ref('org'), name: site.name, alternateName: site.alternateNames,
       url: url('/'), logo, image: logo, slogan: site.slogan, sameAs: [site.source, site.appStore],
@@ -117,7 +117,7 @@ function metadata(page) {
   <!-- seo:head:end -->`;
 }
 
-const write = (name, html) => writeFile(`${publicDir}${name}`, html.replace(/[ \t]+$/gm, ''));
+const write = (name: string, html: string) => writeFile(`${publicDir}${name}`, html.replace(/[ \t]+$/gm, ''));
 const indexed = pages;
 
 await mkdir(`${publicDir}og`, { recursive: true });
@@ -153,15 +153,16 @@ await write('404.html', shell({
 const clean = pages.map(({ path }) => path);
 // Every address earlier versions of the site used still works. The old per-state and per-county pages open the map
 // on that state or county.
-const places = JSON.parse(await readFile(`${publicDir}data/us-counties.geojson`, 'utf8')).features.map((feature) => feature.properties);
-const countySlug = (name) => `${name.toLowerCase().replaceAll('.', '').replaceAll(' ', '-')}-county`;
+type Place = {name: string; state: string; fips: string};
+const places: Place[] = JSON.parse(await readFile(`${publicDir}data/us-counties.geojson`, 'utf8')).features.map((feature: {properties: Place}) => feature.properties);
+const countySlug = (name: string) => `${name.toLowerCase().replaceAll('.', '').replaceAll(' ', '-')}-county`;
 const legacy = [
   ['/states', '/'],
   ['/map', '/'],
   ['/map/arkansas', '/?state=AR'],
   ['/arkansas-curve-map', '/?state=AR'],
   ...Object.entries(stats.states).map(([code, state]) => [`/states/${state.slug}`, `/?state=${code}`]),
-  ...places.filter((place) => place.state === 'AR').flatMap((place) => [
+  ...places.filter((place: { state: string; }) => place.state === 'AR').flatMap((place) => [
     [`/states/arkansas/${countySlug(place.name)}`, `/?county=${place.fips}`],
     [`/arkansas-curve-map/${countySlug(place.name)}`, `/?county=${place.fips}`],
   ]),
@@ -177,7 +178,7 @@ await write('_redirects', redirects.join('\n') + '\n');
 // Modification dates come from real history: the last commit that touched a page (and, for the
 // map pages, the curve data), or today for files with uncommitted changes. Where git history is
 // unavailable (a source upload or a shallow clone), keep the dates already in the committed sitemap.
-const git = (...args) => execFileSync('git', args, { cwd: publicDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+const git = (...args: string[]) => execFileSync('git', args, { cwd: publicDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 let history = true;
 try { history = git('rev-parse', '--is-shallow-repository') === 'false'; } catch { history = false; }
 const previous = new Map();
@@ -185,8 +186,8 @@ try {
   for (const [, loc, date] of (await readFile(`${publicDir}sitemap.xml`, 'utf8')).matchAll(/<loc>(.*?)<\/loc>(?:<lastmod>(.*?)<\/lastmod>)?/g)) if (date) previous.set(loc, date);
 } catch {}
 const today = new Date().toISOString().slice(0, 10);
-const pageFile = (page) => `${page.path === '/' ? 'index' : page.path.slice(1)}.html`;
-const lastmod = (page) => {
+const pageFile = (page: Page) => `${page.path === '/' ? 'index' : page.path.slice(1)}.html`;
+const lastmod = (page: Page) => {
   if (!history) return previous.get(url(page.path));
   const files = [pageFile(page), ...(page.path === '/' ? ['data'] : [])];
   try {
@@ -194,7 +195,7 @@ const lastmod = (page) => {
     return git('log', '-1', '--format=%cs', '--', ...files) || previous.get(url(page.path));
   } catch { return previous.get(url(page.path)); }
 };
-const entry = (page) => { const date = lastmod(page); return `  <url><loc>${url(page.path)}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`; };
+const entry = (page: Page) => { const date = lastmod(page); return `  <url><loc>${url(page.path)}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`; };
 await writeFile(`${publicDir}sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${[home, ...indexed].map(entry).join('\n')}

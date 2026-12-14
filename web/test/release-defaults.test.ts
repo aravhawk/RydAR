@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { checkReleaseDefaults } from '../../tools/check-launch-state.mjs';
+import { checkReleaseDefaults } from '../../tools/check-launch-state.ts';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const files = [
@@ -36,7 +36,7 @@ test('warning and consent defaults match the reviewed release', async (t) => {
     ['UploadConsent', 'guard mode != .under18 else { return false }', '', /UploadConsent/],
     ['SettingsScreen', 'uploadOptIn = false', 'uploadOptIn = true', /SettingsScreen/],
     ['ContentView', 'uploadOptIn = false', 'uploadOptIn = true', /ContentView/],
-  ]) {
+  ] as const) {
     const path = join(dir, 'ios/RydAR', `${name}.swift`);
     const original = await readFile(path, 'utf8');
     assert.ok(original.includes(before), before);
