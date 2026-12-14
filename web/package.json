@@ -2,7 +2,11 @@
   "name": "rydar-web",
   "private": true,
   "license": "MIT",
-  "contributors": ["Arav Jain", "Heram Nagabhairu", "Aarush Divakarla"],
+  "contributors": [
+    "Arav Jain",
+    "Heram Nagabhairu",
+    "Aarush Divakarla"
+  ],
   "type": "module",
   "scripts": {
     "dev": "netlify dev",
@@ -22,5 +26,6 @@
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
     "hono": "^4.13.19"
-  }
+  },
+  "packageManager": "pnpm@11.29.1"
 }

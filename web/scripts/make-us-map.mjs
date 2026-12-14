@@ -3,7 +3,7 @@
 // content/stats.json; shapes are the U.S. Census Bureau 2023 cartographic boundary files cb_2023_us_county_20m and
 // cb_2023_us_state_20m (public domain, https://www2.census.gov/geo/tiger/GENZ2023/shp/).
 // Run by hand when stats.json changes:
-//   npm i --no-save shapefile && node scripts/make-us-map.mjs cb_2023_us_county_20m.shp cb_2023_us_state_20m.shp
+//   pnpm add -D shapefile && node scripts/make-us-map.mjs cb_2023_us_county_20m.shp cb_2023_us_state_20m.shp
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { open } from 'shapefile';

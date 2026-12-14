@@ -1,4 +1,4 @@
-// Writes docs/results/pass-service-security.md from docs/results/pass-service-security.json (run after npm run measure:security).
+// Writes docs/results/pass-service-security.md from docs/results/pass-service-security.json (run after pnpm run measure:security).
 import { readFileSync, writeFileSync } from "node:fs";
 
 const json = new URL("../../docs/results/pass-service-security.json", import.meta.url);
@@ -15,15 +15,15 @@ writeFileSync(
   new URL("../../docs/results/pass-service-security.md", import.meta.url),
   `# WS7: security hardening results
 
-Every number below is produced by \`cd web && npm run measure:security\`, which rewrites \`pass-service-security.json\`; \`node security/render-results.mjs\` renders this file from it. The \`before\` block of the JSON records how the baseline was taken. Nothing here is estimated.
+Every number below is produced by \`cd web && pnpm run measure:security\`, which rewrites \`pass-service-security.json\`; \`node security/render-results.mjs\` renders this file from it. The \`before\` block of the JSON records how the baseline was taken. Nothing here is estimated.
 
 ## Tests and audit
 
 | | Before | After | Command |
 |---|---|---|---|
-| \`node --test\` tests in \`web/\` | ${j.before.tests.total} | ${j.tests.total} (${j.tests.pass} pass, ${j.tests.fail} fail) | \`cd web && npm test\` |
-| \`npm audit\` vulnerabilities | 0 | ${j.npm_audit.vulnerabilities.total} (${j.npm_audit.dependencies.total} packages, ${j.npm_audit.dependencies.prod} runtime) | \`cd web && npm audit --json\` |
-| \`npm run check\` (tsc) | pass | pass | \`cd web && npm run check\` |
+| \`node --test\` tests in \`web/\` | ${j.before.tests.total} | ${j.tests.total} (${j.tests.pass} pass, ${j.tests.fail} fail) | \`cd web && pnpm test\` |
+| \`pnpm audit\` vulnerabilities | 0 | ${j.npm_audit.vulnerabilities.total} (${j.npm_audit.dependencies.total} packages, ${j.npm_audit.dependencies.prod} runtime) | \`cd web && pnpm audit --json\` |
+| \`pnpm run check\` (tsc) | pass | pass | \`cd web && pnpm run check\` |
 
 The recorded real iPhone attestation and assertion tests (\`appattest.test.ts\`) still pass unchanged.
 
@@ -75,7 +75,7 @@ Sizes and rates come from the manifest's real per-state curve counts (${v.manife
 | Load time, largest state, median | ${v.load_median_ms_largest_state} ms |
 | One lookup | ${v.lookup_us_each} microseconds |
 
-Arkansas GIS curve index: ${n(j.curve_index.curves)} curves in ${j.curve_index.counties} counties (\`cd web && npm run check:curve-index\`).
+Arkansas GIS curve index: ${n(j.curve_index.curves)} curves in ${j.curve_index.counties} counties (\`cd web && pnpm run check:curve-index\`).
 
 ## Findings
 

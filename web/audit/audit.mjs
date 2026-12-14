@@ -1,6 +1,6 @@
 // Lighthouse and axe-core against the built static site (../public), served locally with clean URLs and gzip.
 //
-//   cd web/audit && npm ci
+//   cd web/audit && pnpm install --frozen-lockfile
 //   CHROME_PATH=/path/to/chrome node audit.mjs --out ../../docs/results/web-redesign/after --label after
 //
 // Flags: --out <dir> where JSON and the Markdown summary go; --label <name>; --pages /a,/b limits the pages; --root <dir> audits another build;

@@ -259,7 +259,7 @@ assert.equal(countyFile.features.reduce((sum, feature) => sum + feature.properti
 const stateFile = JSON.parse(await readFile(`${publicDir}data/us-states.geojson`, 'utf8'));
 assert.equal(stateFile.features.length, 51, 'us-states.geojson: 50 states and DC');
 for (const feature of stateFile.features) assert.equal(feature.properties.curves, stats.states[feature.properties.code].curves, `us-states.geojson: ${feature.properties.code}`);
-assert.equal(await readFile(new URL('../../docs/app-store-copy.md', import.meta.url), 'utf8'), appStoreCopy(), 'docs/app-store-copy.md is stale: run npm run build');
+assert.equal(await readFile(new URL('../../docs/app-store-copy.md', import.meta.url), 'utf8'), appStoreCopy(), 'docs/app-store-copy.md is stale: run pnpm run build');
 // Every state is equal: no Arkansas nav, footer item or geo tag. Arkansas appears only in the origin-story line and
 // in the Arkansas GIS Office data credit.
 for (const [path, html] of htmlByPath) {
