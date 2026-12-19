@@ -1,0 +1,45 @@
+{
+  "manifest_sha256": "3bb398c1a2351ed841d8d4288b9c3e69c12944bde3b4ce8c3a8f1a3b99e7e5b2",
+  "partitions": {
+    "austin/train": {
+      "examples": 10928,
+      "sha256": "c926a2beea70a88c7aa19c66e50b100bd1242746818a180bc41062ec670ab986"
+    },
+    "austin/val": {
+      "examples": 2788,
+      "sha256": "bbd1fdaee6b8ec969863c2c5a8496cf7e218ec128d5f3457672b9832532a41e4"
+    },
+    "detroit/train": {
+      "examples": 4410,
+      "sha256": "4609cbbbca8aa79b13b9924aa3c8fa0269768c6afd04138e5a346856c8f3856d"
+    },
+    "detroit/val": {
+      "examples": 1309,
+      "sha256": "2ddc989c71f9715adb9206905efab6959823e15e8bd25474924816abea1418f3"
+    },
+    "miami/train": {
+      "examples": 14055,
+      "sha256": "fed6e796bda022c0444866d0970c1c38a9b998b11318be4cfb5f2d503fdb6c37"
+    },
+    "miami/val": {
+      "examples": 1138,
+      "sha256": "ac1c0e61289ef3e5e3df14b7bf927a97e5d6c210c45dea599a5cb948f3a247f0"
+    },
+    "palo-alto/train": {
+      "examples": 2302,
+      "sha256": "cea4a0d794316dfd78a51db7bc3286b0f5be31b0cfd4944a858da7c1b87c24e9"
+    },
+    "palo-alto/val": {
+      "examples": 683,
+      "sha256": "edc0e4b014c9a5f16a3484f6f8f819a7891755599c6a4378a1a3ef04d5be4091"
+    },
+    "pittsburgh/sealed": {
+      "examples": 12362,
+      "sha256": "ca690acc92024290c8730919fae6d82181aa3d2dad04ae7b6e9f37030ce865ea"
+    },
+    "washington-dc/sealed": {
+      "examples": 6050,
+      "sha256": "79c4178dbed426d75b5adbd672891f8ba8952f5ddbc10f7bc50581d606aff98c"
+    }
+  }
+}
