@@ -133,7 +133,10 @@ def detect_bends(kappa, step: float = STEP_M) -> list[Bend]:
     bends = []
     for start, end, sign in merged:
         seg = kappa[start : end + 1]
-        apex = start + max(range(len(seg)), key=lambda k: abs(seg[k]))
+        top = max(abs(v) for v in seg)
+        # First sample within 1e-12 of the peak: plateaus are common with a 10 m window, and an exact
+        # comparison would let float rounding pick a different apex in Swift and Python.
+        apex = start + next(k for k, v in enumerate(seg) if abs(v) >= top - 1e-12)
         peak = abs(kappa[apex])
         deflection = abs(sum(seg) * step)
         if peak <= 0:

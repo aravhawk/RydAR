@@ -135,12 +135,15 @@ public enum BendGeometry {
         }
         var bends: [DetectedBend] = []
         for (start, end, sign) in merged {
-            var apex = start
+            var top = 0.0
             var sum = 0.0
             for k in start...end {
-                if abs(kappa[k]) > abs(kappa[apex]) { apex = k }
+                top = max(top, abs(kappa[k]))
                 sum += kappa[k]
             }
+            // First sample within 1e-12 of the peak, as in geometry.py (plateaus; float rounding).
+            var apex = start
+            while abs(kappa[apex]) < top - 1e-12 { apex += 1 }
             let peak = abs(kappa[apex])
             guard peak > 0 else { continue }
             let rmin = 1.0 / peak
