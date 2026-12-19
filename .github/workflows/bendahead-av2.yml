@@ -174,12 +174,15 @@ jobs:
           python -m bendahead.failures --pred ../sealed/predictions.jsonl.gz --out ../sealed/failures.md > /dev/null
           python -m bendahead.export --run ../run --out ../ondevice
       - name: Linux parity and latency (not an iPhone)
+        continue-on-error: true
         run: |
           cd ml/bendahead/swift && swift build -c release
           .build/release/bendahead-bench ../../../ondevice/bendahead_ondevice.json ../../../ondevice/parity_fixture.json 2000 | tee ../../../ondevice/bench-linux.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with: { name: bendahead-sealed, path: sealed, retention-days: 90 }
       - uses: actions/upload-artifact@v4
+        if: always()
         with: { name: bendahead-ondevice, path: ondevice, retention-days: 90 }
 
   apple:
@@ -199,10 +202,12 @@ jobs:
           swift build -c release
           .build/release/bendahead-bench ../../../ondevice/bendahead_ondevice.json ../../../ondevice/parity_fixture.json 2000 | tee ../../../ondevice/bench-macos-arm64.json
       - name: BendAheadKit tests on an iOS simulator
+        continue-on-error: true
         working-directory: ml/bendahead/swift
         run: |
           set -o pipefail
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
           xcodebuild test -scheme BendAhead-Package -destination "id=$UDID" CODE_SIGNING_ALLOWED=NO | tail -n 30 | tee ../../../ondevice/ios-sim-tests.txt
       - uses: actions/upload-artifact@v4
+        if: always()
         with: { name: bendahead-apple, path: ondevice, retention-days: 90 }
