@@ -11,8 +11,8 @@ from dataclasses import dataclass
 
 STEP_M = 1.0
 """Resampling step along the centerline."""
-CURVATURE_HALF_WINDOW_M = 3.0
-"""Curvature is the heading change over +/- this many meters."""
+CURVATURE_HALF_WINDOW_M = 10.0
+"""Curvature is the heading change over +/- this many meters. 10 m, not less: on the app's 5 m-vertex road lines a 3 m window read 11% of matched bends under 10 m radius (vertex noise); 10 m read 0.07% (ml/bendahead/README.md)."""
 BEND_ON_CURVATURE = 1.0 / 150.0
 """A point is inside a bend when |curvature| is at least this (radius <= 150 m)."""
 BEND_MIN_DEFLECTION_DEG = 15.0

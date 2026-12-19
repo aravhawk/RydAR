@@ -298,3 +298,93 @@ class NumpyMatchesPython(unittest.TestCase):
             metrics._np = real_np
         self.assertAlmostEqual(fast[0], slow[0], places=12)
         self.assertAlmostEqual(fast[1], slow[1], places=12)
+
+
+class RoadSequences(unittest.TestCase):
+    def _road(self, plan, step=0.5):
+        x = y = th = 0.0
+        pts, kind = [(0.0, 0.0)], ["pre"]
+        for length, k, tag in plan:
+            for _ in range(int(length / step)):
+                th += k * step
+                x += step * math.cos(th)
+                y += step * math.sin(th)
+                pts.append((x, y))
+                kind.append(tag)
+        return pts, kind
+
+    def test_end_heading_is_the_circle_tangent(self):
+        from bendahead import road_sequences as rs
+        r = 20.0
+        pts = [(r * math.sin(t / 10), r * (1 - math.cos(t / 10))) for t in range(0, 30, 5)]
+        self.assertAlmostEqual(rs._end_heading(pts, True), 0.0, places=9)
+        self.assertAlmostEqual(g.wrap_angle(rs._end_heading(pts, False) - 2.5), 0.0, places=9)
+
+    def test_hermite_fill_tracks_a_gentle_gap_better_than_a_chord(self):
+        import random
+
+        from bendahead import road_sequences as rs
+        rng = random.Random(0)
+        err = {"hermite": [], "chord": []}
+        spurious = {"hermite": 0, "chord": 0}
+        for _ in range(60):
+            gap_r = rng.choice((1, -1)) * rng.uniform(183, 2000)
+            plan = [(150, 0, "pre"), (60, 1 / rng.uniform(20, 80), "A"), (rng.uniform(20, 300), 1 / gap_r, "gap"),
+                    (60, rng.choice((1, -1)) / rng.uniform(20, 80), "B"), (120, 0, "post")]
+            pts, kind = self._road(plan)
+            part = lambda tag: [p for p, k in zip(pts, kind) if k == tag][::10]  # noqa: E731
+            A, B, post = part("A"), part("B"), part("post")
+            truth = [p for p, k in zip(pts, kind) if k in ("A", "gap", "B", "post")][::10]
+            fills = {"hermite": A + rs.hermite_fill(A[-1], rs._end_heading(A, False), B[0], rs._end_heading(B, True)) + B + post,
+                     "chord": A + B + post}
+            ref = None
+            for name, poly in [("truth", truth)] + list(fills.items()):
+                rp, _ = g.resample(poly, 1.0)
+                k = g.signed_curvature(rp)
+                bends = g.detect_bends(k)
+                jb = min(range(len(rp)), key=lambda i: math.dist(rp[i], B[0]))
+                hit = [b for b in bends if b.start - 20 <= jb <= b.end]
+                if not hit:
+                    continue
+                prof = g.profile(k, hit[0].start, hit[0].sign)
+                if name == "truth":
+                    ref, n_ref = prof, len(bends)
+                elif ref is not None:
+                    err[name].append(sum(abs(a - b) for a, b in zip(ref, prof)) / len(prof))
+                    spurious[name] += len(bends) > n_ref
+        med = {k: sorted(v)[len(v) // 2] for k, v in err.items()}
+        self.assertLess(med["hermite"], 0.05)
+        self.assertLess(med["hermite"], med["chord"])
+        self.assertEqual(spurious["hermite"], 0)
+
+    def test_stitches_a_chain_and_keeps_only_warnable_curves(self):
+        import sqlite3
+
+        from bendahead import road_sequences as rs
+        lat0, lon0 = 36.0, -94.0
+        m_per_deg_lat = math.radians(1) * rs.EARTH_M
+        m_per_deg_lon = m_per_deg_lat * math.cos(math.radians(lat0))
+        pts, kind = self._road([(100, 0, "s"), (50, 1 / 40, "A"), (120, 0, "gap"), (50, -1 / 30, "B"), (100, 0, "s")])
+        ll = lambda p: [lon0 + p[0] / m_per_deg_lon, lat0 + p[1] / m_per_deg_lat]  # noqa: E731
+        A = [ll(p) for p, k in zip(pts, kind) if k == "A"][::10]
+        B = [ll(p) for p, k in zip(pts, kind) if k == "B"][::10]
+        with tempfile.TemporaryDirectory() as d:
+            db = Path(d) / "c.sqlite"
+            con = sqlite3.connect(db)
+            con.execute("CREATE TABLE curves (id TEXT, county TEXT, road_name TEXT, surface TEXT, radius_ft REAL, deflection_deg REAL,"
+                        " rd_class TEXT, rd_design TEXT, closed_loop INTEGER, quality_flags TEXT, coordinates_json TEXT)")
+            con.execute("INSERT INTO curves VALUES ('007-3-10','Benton','Main St','paved',131,70,'','',0,'',?)", (json.dumps(A),))
+            con.execute("INSERT INTO curves VALUES ('007-3-11','Benton','Main St','paved',98,95,'','',0,'',?)", (json.dumps(B),))
+            con.execute("INSERT INTO curves VALUES ('007-3-12','Benton','Main St','paved',40,30,'','',0,'',?)", (json.dumps(B[-2:]),))
+            con.commit()
+            out = Path(d) / "s.jsonl.gz"
+            summary = rs.export(rs.read_sqlite(db), out)
+            rows = list(split.read_jsonl(out))
+        self.assertEqual(summary["curves"], 2)  # radius 40 ft is not warnable (canWarn), so no sequence of its own
+        fwd_b = next(r for r in rows if r["curve_id"] == "007-3-11" and r["direction"] == "forward")
+        self.assertGreater(fwd_b["filled_m"], 60)               # the 120 m gap before B, filled
+        self.assertAlmostEqual(fwd_b["known_before_m"], 80, delta=1)
+        self.assertIsNotNone(fwd_b["bend"])
+        self.assertAlmostEqual(fwd_b["bend"]["min_radius_m"], 30, delta=4)
+        rev_a = next(r for r in rows if r["curve_id"] == "007-3-10" and r["direction"] == "reverse")
+        self.assertAlmostEqual(rev_a["known_before_m"], 80, delta=1)  # driving back, B and the gap come first

@@ -617,6 +617,37 @@ case "dump":
     }
     try lines.joined(separator: "\n").write(toFile: cli.options["out"] ?? "/dev/stdout", atomically: false, encoding: .utf8)
 
+case "export-lines":
+    // Every curve in a RYDU file as BendAhead road-sequence input (ml/bendahead/road_sequences.py --export-lines),
+    // read through the app's own RydUStore. Columns follow tools/rydu/export_records.py; the fields BendAhead does not
+    // use (chain, radius_code, marker) are 0. Coordinates are the stored 1e-5 degree lattice, written exactly.
+    guard let path = cli.options["rydu"] else { fatalError("--rydu") }
+    let store = try RydUStore(fileURL: URL(fileURLWithPath: path))
+    let out = FileHandle.standardOutput
+    out.write("RYDU-EXPORT 1\n".data(using: .utf8)!)
+    var seen = Set<String>()
+    var buffer = ""
+    let step = 0.5
+    var lat = -90.0
+    while lat < 90 {
+        var lon = -180.0
+        while lon < 180 {
+            for c in store.curves(minLatitude: lat, maxLatitude: lat + step, minLongitude: lon, maxLongitude: lon + step, limit: 10_000_000, includeCoordinates: true) {
+                guard seen.insert(c.id).inserted else { continue }
+                let parts = c.id.split(separator: "-", omittingEmptySubsequences: false)
+                guard parts.count == 3 else { continue }
+                let xy = c.coordinates.map { "\(Int(($0.longitude * 1e5).rounded()))\t\(Int(($0.latitude * 1e5).rounded()))" }.joined(separator: "\t")
+                let name = c.roadName.replacingOccurrences(of: "\t", with: " ")
+                buffer += "\(parts[0])\t\(parts[1])\t\(parts[2])\t0\t\(c.county)\t\(name)\t\(c.surface == .paved ? 1 : 0)\t0\t\(Int(c.deflectionDegrees.rounded()))\t0\t\(c.radiusFeet)\t\(xy)\n"
+                if buffer.utf8.count > 1 << 20 { out.write(buffer.data(using: .utf8)!); buffer = "" }
+            }
+            lon += step
+        }
+        lat += step
+    }
+    out.write(buffer.data(using: .utf8)!)
+    FileHandle.standardError.write("exported \(seen.count) curves (file says \(store.curveCount))\n".data(using: .utf8)!)
+
 case "equal":
     // Every curve the old store returns for a box, against the same id in the new store, field by field.
     // The geometry comparison is bitwise: the RYDU line must be the stored polyline exactly.

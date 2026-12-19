@@ -163,7 +163,20 @@ def build_runs(curves, lon0, lat0, max_gap=MAX_GAP_M):
         if cur is None:
             cur = {"pts": list(pts), "kind": ["curve"] * len(pts), "spans": [(cid, 0, len(pts) - 1, warn)]}
             continue
-        fill = hermite_fill(cur["pts"][-1], _end_heading(cur["pts"], False), pts[0], _end_heading(pts, True))
+        # Drop leading vertices of the next curve that sit at or behind the current end (overlapping records);
+        # keeping them would make the road double back, which reads as a hairpin.
+        h_end = _end_heading(cur["pts"], False)
+        last = cur["pts"][-1]
+        lead = 0
+        while lead < len(pts) - 1 and (pts[lead][0] - last[0]) * math.cos(h_end) + (pts[lead][1] - last[1]) * math.sin(h_end) <= 0.5:
+            lead += 1
+        if lead:
+            pts = pts[lead:]
+        if len(pts) < 2:
+            n0 = len(cur["pts"]) - 1
+            cur["spans"].append((cid, max(0, n0 - 1), n0, warn))
+            continue
+        fill = hermite_fill(last, h_end, pts[0], _end_heading(pts, True))
         cur["pts"] += fill
         cur["kind"] += ["fill"] * len(fill)
         start = len(cur["pts"])

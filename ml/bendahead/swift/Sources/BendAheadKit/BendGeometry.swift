@@ -4,7 +4,7 @@ import Foundation
 /// weights file carries the Python values and `BendAheadRanker` checks them.
 public struct BendGeometryConfig: Codable, Equatable {
     public var stepM: Double = 1.0
-    public var curvatureHalfWindowM: Double = 3.0
+    public var curvatureHalfWindowM: Double = 10.0
     public var bendOnCurvature: Double = 1.0 / 150.0
     public var bendMinDeflectionDeg: Double = 15.0
     public var bendMaxMinRadiusM: Double = 100.0
