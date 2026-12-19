@@ -6,7 +6,9 @@ Simulator and device input for the v3 demo. The route is `ios/RydAR/DemoRoutes/s
 |---|---|
 | `legs.json` | The drive cut into constant-speed legs that follow the brief's driver (55 mph cruise, 2.5 m/s² braking to each bend's advice, 1 m/s² back up). Built by `tools/brief/make_demo_drive.py`. |
 | `shaffer-rd-drive.gpx` | The same drive, one timestamped point per second, for Xcode → Debug → Simulate Location. |
-| `../run-brief-demo.sh` | Plays `legs.json` leg by leg with `simctl location start` (the "brief" take), or the route at a steady 15 m/s (the "steady" take). |
+| `shaffer-rd-start.gpx` | One point at the route start, to park a device while the brief is read. |
+| `record-sim.sh` | The one-command simulator recording: build, offline gate, recording, `BriefDemoRecordingUITests`, and the cue check. See [the recording guide](../../docs/maintainers/v3-demo-recording.md). |
+| `../run-brief-demo.sh` | Manual playback only: plays `legs.json` leg by leg with `simctl location start` (the "brief" take), or the route at a steady 15 m/s (the "steady" take). |
 
 ## The two bends
 
@@ -22,7 +24,7 @@ Both are paved with the same radius, so the v2 engine gives both the same advice
 
 ## Expected results from the Linux replay
 
-Each command below runs the real `TripEngine`. The output is in the PR and in `docs/V3_PRODUCT_LOOP.md`.
+Each take below was replayed through the real `TripEngine`. `tools/brief/check_demo_events.py` holds the same advice lists and checks a recorded take against them.
 
 **Brief take** (`replay recap --profile legs`): 5 cues, forecast held on 5 of 5 reached bends, no misses. Bend B stays quiet, as forecast.
 

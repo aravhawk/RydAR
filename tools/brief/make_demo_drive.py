@@ -9,6 +9,7 @@ advice, hold it through the bend, speed up after it. Inputs are the brief JSON f
   fixtures/brief-demo/legs.json           legs for fixtures/run-brief-demo.sh and `replay recap --profile legs`
   fixtures/brief-demo/shaffer-rd-drive.gpx the same drive with one timestamped point per second, for
                                            Xcode > Debug > Simulate Location on a device
+  fixtures/brief-demo/shaffer-rd-start.gpx one point at the route start, to park the device for the brief
 
     python3 tools/brief/make_demo_drive.py build/brief-demo.json ios/RydAR/DemoRoutes/shaffer-rd-two-bends.gpx
 """
@@ -111,6 +112,13 @@ def main():
         t += 1
     lines.append("</gpx>")
     (OUT / "shaffer-rd-drive.gpx").write_text("\n".join(lines) + "\n")
+
+    # One point at the route start, to park a device there while the brief is read.
+    lat, lon = at(0)
+    (OUT / "shaffer-rd-start.gpx").write_text(
+        "<?xml version='1.0' encoding='utf-8'?>\n"
+        '<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="RydAR tools/brief/make_demo_drive.py">\n'
+        f'  <wpt lat="{lat:.7f}" lon="{lon:.7f}"><name>Shaffer Rd demo start</name></wpt>\n</gpx>\n')
     print(f"{len(legs)} legs, {sum(l['seconds'] for l in legs):.0f} s, {int(t)} timed points")
 
 

@@ -35,7 +35,7 @@ xcodebuild test -project ios/RydAR.xcodeproj -scheme RydAR \
   -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:RydARTests/BendAheadTests
 ```
 
-In the app: Home → **Curve Brief** → **Demo route** (or **Import GPX**) → **Use this brief for the next trip** → **Start trip**. In a simulator, play the demo drive with `bash fixtures/run-brief-demo.sh` ([expected cues](fixtures/brief-demo/README.md), [recording script](docs/maintainers/v3-demo-recording.md)). End the trip to see the Trip Recap.
+In the app: Home → **Curve Brief** → **Demo route** (or **Import GPX**) → **Use this brief for the next trip** → **Start trip**. End the trip (Pause, then **I'm parked · end trip**) to see the Trip Recap. To record the airplane-mode demo in a simulator with no taps, run `bash fixtures/brief-demo/record-sim.sh` ([recording guide](docs/maintainers/v3-demo-recording.md) with exact iPhone steps, [expected cues](fixtures/brief-demo/README.md)).
 
 Without a Mac, the model, the recap and the v2 parity gate run on Linux:
 
@@ -54,7 +54,7 @@ bash tools/brief/parity.sh --full                                        # v2.0.
 - No account and no ads. Location is used only while a trip is running, and only When In Use.
 - Sharing anonymous curve data after a trip starts only after you tap Share on the Help map curves step. Trips in Teen driver mode are never shared.
 - Camera frames never leave the phone.
-- Imported GPX routes stay on the phone, are left out of backups, and are removed by Delete all data.
+- Imported GPX routes stay on the phone, are left out of backups, and are removed by Reset all data.
 - What the server keeps, and the controls around it, are written down in [SECURITY.md](SECURITY.md) and [docs/privacy/teen-and-release.md](docs/privacy/teen-and-release.md).
 
 ## Safety
