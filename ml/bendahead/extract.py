@@ -21,6 +21,9 @@ from pathlib import Path
 from . import geometry as g
 from .split import manifest, partition_for_city, write_jsonl
 
+VEHICLE_TYPES = {"vehicle"}
+TRACK_CATEGORIES = {2, 3}  # AV2 SCORED and FOCAL: fully observed, high-quality tracks; unscored and fragments are not used
+
 MATCH_MAX_M = 2.5
 MATCH_MAX_HEADING_DEG = 45.0
 PROJECT_MAX_M = 3.5
@@ -253,11 +256,14 @@ def extract_scenario(scn, cfg=None):
             by_time[t].append((tid, x, y))
     out = []
     for tid, tr in sorted(scn["tracks"].items()):
-        if tr["type"] not in ("vehicle",) or tr["category"] not in (2, 3) or len(tr["t"]) < 30:
+        if tr["type"] not in VEHICLE_TYPES or tr["category"] not in TRACK_CATEGORIES or len(tr["t"]) < 30:
+            continue
+        speeds = smooth([math.hypot(a, b) for a, b in zip(tr["vx"], tr["vy"])])
+        if max(speeds) < cfg["exclude_if_window_max_speed_below_mps"]:
+            counts["tracks_parked"] += 1  # every window of this track would be excluded as stationary
             continue
         counts["tracks"] += 1
         seq = match_lanes(tr, grid)
-        speeds = smooth([math.hypot(a, b) for a, b in zip(tr["vx"], tr["vy"])])
         for chain in lane_chains(seq, lanes):
             full, forks = extend_chain(chain, lanes)
             pts, tags = chain_polyline(full, lanes)
@@ -339,7 +345,34 @@ def _work(d):
     return scn["city"], rows, c
 
 
+def merge(shards, out: Path):
+    """Combine shard outputs (each a full examples dir) into one, sorted by example id."""
+    from .split import read_jsonl
+    rows_by_city, counts, scenarios = defaultdict(list), Counter(), 0
+    seen = set()
+    for sh in shards:
+        sh = Path(sh)
+        summ = json.loads((sh / "extract_summary.json").read_text())
+        scenarios += summ["scenarios"]
+        counts.update(summ["counts"])
+        for f in sorted(sh.glob("*/*.jsonl.gz")):
+            for r in read_jsonl(f):
+                if r["example_id"] in seen:
+                    raise RuntimeError(f"duplicate example {r['example_id']} across shards")
+                seen.add(r["example_id"])
+                rows_by_city[r["city"]].append(r)
+    write_examples(out, rows_by_city, counts, scenarios)
+
+
 def main(argv=None):
+    import sys
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "merge":
+        ap = argparse.ArgumentParser(prog="bendahead.extract merge")
+        ap.add_argument("shards", nargs="+", type=Path)
+        ap.add_argument("--out", type=Path, required=True)
+        a = ap.parse_args(argv[1:])
+        return merge(a.shards, a.out)
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--av2-root", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
@@ -375,6 +408,7 @@ def main(argv=None):
 
 
 def write_examples(out: Path, rows_by_city, counts, scenarios):
+    Path(out).mkdir(parents=True, exist_ok=True)
     for city, rows in rows_by_city.items():
         part = partition_for_city(city)
         rows.sort(key=lambda r: r["example_id"])

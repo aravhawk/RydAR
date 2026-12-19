@@ -251,3 +251,50 @@ class SplitAndSeal(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+try:
+    import numpy  # noqa: F401
+    HAVE_NUMPY = True
+except ImportError:
+    HAVE_NUMPY = False
+
+
+@unittest.skipUnless(HAVE_NUMPY, "numpy paths are checked where numpy is installed (CI)")
+class NumpyMatchesPython(unittest.TestCase):
+    def test_numpy_trainer_matches_python(self):
+        import random
+
+        from bendahead.model import fit_numpy, predict_many
+        rng = random.Random(4)
+        data = []
+        for _ in range(300):
+            x = [rng.uniform(-1, 1) for _ in range(7)]
+            y = int(x[0] + 0.5 * x[2] > 0.2)
+            data.append((x, y, 15.0 + 8 * x[1] if y else None))
+        a, b = BendNet(7, 5, seed=2), BendNet(7, 5, seed=2)
+        a.fit(data, epochs=3, lr=0.01, l2=1e-3, where_weight=0.5, batch=32, seed=2)
+        fit_numpy(b, data, epochs=3, lr=0.01, l2=1e-3, where_weight=0.5, batch=32, seed=2)
+        for u, v in zip(a._flat(), b._flat()):
+            self.assertAlmostEqual(u, v, places=9)
+        p, o = predict_many(b, [d[0] for d in data[:20]])
+        for i in range(20):
+            self.assertAlmostEqual(p[i], b.predict(data[i][0])[0], places=12)
+            self.assertAlmostEqual(o[i], b.predict(data[i][0])[1], places=9)
+
+    def test_numpy_bootstrap_matches_python(self):
+        import random
+
+        from bendahead import metrics
+        rng = random.Random(9)
+        ta = {f"k{i}": (rng.random(), rng.randrange(4), 4) for i in range(60)}
+        tb = {k: (rng.random(), v[1], v[2]) for k, v in ta.items()}
+        fast = metrics.bootstrap_catch_diff(ta, tb, 0.1, 5, 50)
+        real_np = metrics._np
+        metrics._np = lambda: None
+        try:
+            slow = metrics.bootstrap_catch_diff(ta, tb, 0.1, 5, 50)
+        finally:
+            metrics._np = real_np
+        self.assertAlmostEqual(fast[0], slow[0], places=12)
+        self.assertAlmostEqual(fast[1], slow[1], places=12)

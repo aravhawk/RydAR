@@ -171,3 +171,100 @@ class BendNet:
     def sha256(self):
         body = json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":")).encode()
         return hashlib.sha256(body).hexdigest()
+
+
+def fit_numpy(net, data, *, epochs, lr, l2, where_weight, batch, seed, val_score=None, patience=5, log=None):
+    """Same objective, initialization, shuffle order, and Adam steps as `BendNet.fit`, vectorized.
+
+    Used for real Argoverse runs, where the pure-Python loop would take hours.
+    `test_bendahead.test_numpy_trainer_matches_python` checks the two agree.
+    """
+    import numpy as np
+
+    rng = random.Random(seed)
+    X = np.array([d[0] for d in data], dtype=np.float64)
+    Y = np.array([d[1] for d in data], dtype=np.float64)
+    has_d = np.array([d[2] is not None for d in data])
+    D = np.array([(d[2] if d[2] is not None else 0.0) / ONSET_SCALE_M for d in data], dtype=np.float64)
+    W = np.array(net.W, dtype=np.float64)
+    b = np.array(net.b, dtype=np.float64)
+    wc = np.array(net.wc, dtype=np.float64)
+    bc = float(net.bc)
+    wr = np.array(net.wr, dtype=np.float64)
+    br = float(net.br)
+
+    def pack():
+        return [W, b, wc, np.array([bc]), wr, np.array([br])]
+
+    params = pack()
+    m = [np.zeros_like(p) for p in params]
+    v = [np.zeros_like(p) for p in params]
+    step = 0
+    best = (-math.inf, None, 0)
+    bad = 0
+    idx = list(range(len(data)))
+
+    def sync():
+        net.W = W.tolist()
+        net.b = b.tolist()
+        net.wc = wc.tolist()
+        net.bc = float(params[3][0])
+        net.wr = wr.tolist()
+        net.br = float(params[5][0])
+
+    for ep in range(epochs):
+        rng.shuffle(idx)
+        for start in range(0, len(idx), batch):
+            chunk = np.array(idx[start : start + batch])
+            x, y, hd, d = X[chunk], Y[chunk], has_d[chunk], D[chunk]
+            h = np.tanh(x @ W.T + b)
+            logit = h @ wc + params[3][0]
+            p = np.where(logit >= 0, 1 / (1 + np.exp(-np.abs(logit))), np.exp(-np.abs(logit)) / (1 + np.exp(-np.abs(logit))))
+            gl = p - y
+            gr = np.zeros_like(gl)
+            if where_weight > 0:
+                err = h @ wr + params[5][0] - d
+                gr = np.where(hd, where_weight * np.clip(err, -1.0, 1.0), 0.0)
+            gh = (np.outer(gl, wc) + np.outer(gr, wr)) * (1 - h * h)
+            inv = 1.0 / len(chunk)
+            grads = [gh.T @ x, gh.sum(0), h.T @ gl, np.array([gl.sum()]), h.T @ gr, np.array([gr.sum()])]
+            step += 1
+            c1, c2 = 1 - 0.9 ** step, 1 - 0.999 ** step
+            for k, (prm, g) in enumerate(zip(params, grads)):
+                g = g * inv + l2 * prm
+                m[k] = 0.9 * m[k] + 0.1 * g
+                v[k] = 0.999 * v[k] + 0.001 * g * g
+                prm -= lr * (m[k] / c1) / (np.sqrt(v[k] / c2) + 1e-8)
+        sync()
+        if val_score is not None:
+            s = val_score(net)
+            if log:
+                log(f"epoch {ep + 1}: val {s:.4f}")
+            if s > best[0]:
+                best, bad = (s, net._flat(), ep + 1), 0
+            else:
+                bad += 1
+                if bad >= patience:
+                    break
+    if val_score is not None:
+        net._load_flat(best[1])
+        return {"best_val": best[0], "best_epoch": best[2]}
+    return {"best_val": None, "best_epoch": epochs}
+
+
+def predict_many(net, X):
+    """`predict` over many rows: numpy when installed, else a loop. Returns two lists."""
+    try:
+        import numpy as np
+    except ImportError:
+        out = [net.predict(x) for x in X]
+        return [o[0] for o in out], [o[1] for o in out]
+    if len(X) == 0:
+        return [], []
+
+    W, b = np.array(net.W), np.array(net.b)
+    h = np.tanh(np.asarray(X, dtype=np.float64) @ W.T + b)
+    logit = h @ np.array(net.wc) + net.bc
+    reg = h @ np.array(net.wr) + net.br
+    p = 1 / (1 + np.exp(-np.clip(logit, -500, 500)))
+    return p.tolist(), np.clip(reg * ONSET_SCALE_M, 0.0, ONSET_MAX_M).tolist()

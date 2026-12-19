@@ -81,9 +81,25 @@ def mae(truth, pred):
     return sum(abs(t - p) for t, p in pairs) / len(pairs) if pairs else float("nan")
 
 
+def _np():
+    try:
+        import numpy
+        return numpy
+    except ImportError:
+        return None
+
+
+def _interval(diffs):
+    diffs = sorted(diffs)
+    return diffs[int(0.025 * (len(diffs) - 1))], diffs[int(0.975 * (len(diffs) - 1))]
+
+
 def bootstrap_catch_diff(table_a, table_b, frac, seed, draws):
     """95% interval of catch(a) - catch(b), resampling bends with replacement."""
     keys = sorted(table_a)
+    np = _np()
+    if np is not None and keys:
+        return _bootstrap_catch_diff_np(np, keys, table_a, table_b, frac, seed, draws)
     rng = random.Random(seed)
     diffs = []
     for _ in range(draws):
@@ -93,8 +109,35 @@ def bootstrap_catch_diff(table_a, table_b, frac, seed, draws):
             diffs.append(a - b)
     if not diffs:
         return (float("nan"), float("nan"))
-    diffs.sort()
-    return diffs[int(0.025 * (len(diffs) - 1))], diffs[int(0.975 * (len(diffs) - 1))]
+    return _interval(diffs)
+
+
+def _catch_np(np, order, pos, counts, frac):
+    """catch_at over a multiset of bends (counts per bend), same tie rules as catch_at."""
+    n = counts.sum()
+    total = (pos * counts).sum()
+    if n == 0 or total == 0:
+        return float("nan")
+    top = math.ceil(frac * n)
+    c = counts[order]
+    before = np.cumsum(c) - c
+    take = np.clip(top - before, 0, c)
+    return float((pos[order] * take).sum() / total)
+
+
+def _bootstrap_catch_diff_np(np, keys, ta, tb, frac, seed, draws):
+    pos = np.array([ta[k][1] for k in keys], dtype=np.float64)
+    oa = np.array(sorted(range(len(keys)), key=lambda i: (-ta[keys[i]][0], _tiebreak(keys[i]))))
+    ob = np.array(sorted(range(len(keys)), key=lambda i: (-tb[keys[i]][0], _tiebreak(keys[i]))))
+    rng = random.Random(seed)
+    diffs = []
+    for _ in range(draws):
+        idx = np.fromiter((rng.randrange(len(keys)) for _ in keys), dtype=np.int64, count=len(keys))
+        counts = np.bincount(idx, minlength=len(keys))
+        a, b = _catch_np(np, oa, pos, counts, frac), _catch_np(np, ob, pos, counts, frac)
+        if not (math.isnan(a) or math.isnan(b)):
+            diffs.append(a - b)
+    return _interval(diffs) if diffs else (float("nan"), float("nan"))
 
 
 def bootstrap_mae_diff(rows, pred_a, pred_b, seed, draws):
@@ -106,6 +149,18 @@ def bootstrap_mae_diff(rows, pred_a, pred_b, seed, draws):
     keys = sorted(by_bend)
     if not keys:
         return (float("nan"), float("nan"))
+    np = _np()
+    if np is not None:
+        ea = np.array([sum(abs(r["label"]["onset_m"] - pred_a(r)) for r in by_bend[k]) for k in keys])
+        eb = np.array([sum(abs(r["label"]["onset_m"] - pred_b(r)) for r in by_bend[k]) for k in keys])
+        nn = np.array([len(by_bend[k]) for k in keys], dtype=np.float64)
+        rng = random.Random(seed)
+        diffs = []
+        for _ in range(draws):
+            idx = np.fromiter((rng.randrange(len(keys)) for _ in keys), dtype=np.int64, count=len(keys))
+            w = np.bincount(idx, minlength=len(keys))
+            diffs.append(float((w @ ea - w @ eb) / (w @ nn)))
+        return _interval(diffs)
     rng = random.Random(seed)
     diffs = []
     for _ in range(draws):
@@ -117,5 +172,4 @@ def bootstrap_mae_diff(rows, pred_a, pred_b, seed, draws):
                 eb += abs(t - pred_b(r))
                 n += 1
         diffs.append((ea - eb) / n)
-    diffs.sort()
-    return diffs[int(0.025 * (len(diffs) - 1))], diffs[int(0.975 * (len(diffs) - 1))]
+    return _interval(diffs)

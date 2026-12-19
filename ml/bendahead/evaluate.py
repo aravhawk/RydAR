@@ -20,7 +20,7 @@ from pathlib import Path
 
 from . import baselines, split
 from .metrics import auroc, average_precision, bend_table, bootstrap_catch_diff, bootstrap_mae_diff, brier, catch_at, mae
-from .model import BendNet
+from .model import BendNet, predict_many
 from .train import VARIANTS
 
 HERE = Path(__file__).resolve().parent
@@ -59,15 +59,18 @@ def check_seal(frozen_sha, seal_log: Path, reuse: bool):
 def score_rows(rows, frozen, nets):
     rule = baselines.rule_family()[frozen["fixed_rule"]["name"]]
     where_fixed = baselines.where_predictor(frozen["where_rule"]["spec"])
+    preds = {}
+    for name, featurize in VARIANTS.items():
+        X = [featurize(r) for r in rows]
+        preds[name] = [predict_many(n, X) for n in nets[name]]
     out = []
-    for r in rows:
+    for i, r in enumerate(rows):
         s = {"fixed": rule(r), "fixed_where_m": where_fixed(r)}
-        for name, featurize in VARIANTS.items():
-            x = featurize(r)
-            preds = [n.predict(x) for n in nets[name]]
-            s[name] = sum(p[0] for p in preds) / len(preds)
-            s[f"{name}_where_m"] = sum(p[1] for p in preds) / len(preds)
-            s[f"{name}_seeds"] = [p[0] for p in preds]
+        for name, per_seed in preds.items():
+            ps = [p[0][i] for p in per_seed]
+            s[name] = sum(ps) / len(ps)
+            s[f"{name}_where_m"] = sum(p[1][i] for p in per_seed) / len(per_seed)
+            s[f"{name}_seeds"] = ps
         out.append({**r, "scores": s})
     return out
 

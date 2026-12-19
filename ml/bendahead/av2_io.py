@@ -28,7 +28,18 @@ CITY_ALIASES = {
 }
 
 VEHICLE_TYPES = {"vehicle"}
-SCORED_CATEGORIES = {2, 3}  # SCORED_TRACK, FOCAL_TRACK in the AV2 schema
+TRACK_CATEGORIES = {1, 2, 3}  # UNSCORED, SCORED, FOCAL in the AV2 schema; 0 (TRACK_FRAGMENT) is dropped
+
+
+_CATEGORY_NAMES = {"TRACK_FRAGMENT": 0, "UNSCORED_TRACK": 1, "SCORED_TRACK": 2, "FOCAL_TRACK": 3}
+
+
+def normalize_category(v) -> int:
+    """AV2 stores object_category as the TrackCategory value; accept the enum name too."""
+    if isinstance(v, str):
+        key = v.strip().upper().split(".")[-1]
+        return _CATEGORY_NAMES[key] if key in _CATEGORY_NAMES else int(key)
+    return int(v)
 
 
 def normalize_city(name: str) -> str:
@@ -107,12 +118,12 @@ def load_scenario(scenario_dir: Path) -> dict:
     tracks: dict[str, dict] = {}
     n = len(table["track_id"])
     for i in range(n):
-        if not table["observed"][i]:
-            continue
+        # Keep every row. In AV2 train and val, `observed` is False for the 6 s future,
+        # which is exactly the approach this label needs.
         tid = str(table["track_id"][i])
         tr = tracks.setdefault(tid, {
-            "type": str(table["object_type"][i]),
-            "category": int(table["object_category"][i]),
+            "type": str(table["object_type"][i]).strip().lower().split(".")[-1],
+            "category": normalize_category(table["object_category"][i]),
             "t": [], "x": [], "y": [], "vx": [], "vy": [],
         })
         tr["t"].append(int(table["timestep"][i]))
