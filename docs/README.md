@@ -5,6 +5,7 @@
 - [Parent features and Teen mode](PARENT_FEATURES.md)
 - [On-device personalization](PERSONALIZATION.md)
 - [Pilot study protocol](STUDY_PROTOCOL.md)
+- [v3 product loop: Curve Brief, Offline Drive, Trip Recap](V3_PRODUCT_LOOP.md) and the [two-bend demo recording script](maintainers/v3-demo-recording.md)
 
 ## Road data and nationwide coverage
 

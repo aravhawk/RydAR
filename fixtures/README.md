@@ -31,3 +31,7 @@ Expected spoken lines, from running the app's own `TripMatcher` over the route a
 4. "Slow to 12 mph for the curve ahead." (R 136 ft)
 
 Speech is audible from the Mac but is not part of a `simctl recordVideo` capture; the advisory also shows on the drive screen. Live Activities only appear once the app leaves the foreground (Home, or lock the simulator with ⌘L).
+
+## Curve Brief two-bend demo (v3)
+
+`brief-demo/` holds the leg-by-leg drive and a timestamped GPX for the bundled demo route `ios/RydAR/DemoRoutes/shaffer-rd-two-bends.gpx`: two 20 mph bends of the same radius that BendAhead forecasts differently. `bash fixtures/run-brief-demo.sh` plays it in a booted simulator. Expected cues and the two takes are in [brief-demo/README.md](brief-demo/README.md).

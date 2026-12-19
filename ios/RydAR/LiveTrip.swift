@@ -26,7 +26,8 @@ enum LiveTripDebrief {
                 brakingDistanceMeters: row.pass.brakingDistanceMeters,
                 apparentTiltDegrees: nil,
                 direction: row.pass.direction,
-                hourBucket: row.pass.hourBucket
+                hourBucket: row.pass.hourBucket,
+                spoke: row.pass.spoke
             )
         }
         return TripScreenDebrief(
@@ -110,6 +111,8 @@ final class LiveTripSession {
     private var hudThrottle = HUDThrottle()
     private var audioObserver: NSObjectProtocol?
     private var bannerClear: Timer?
+    /// What this trip cued, for the Trip Recap. Written only after the engine has played a cue.
+    private var cueLog = CueLog()
 
     init(
         engine: TripEngine,
@@ -146,6 +149,7 @@ final class LiveTripSession {
             let line = notification.userInfo?[AudioNotice.lineKey] as? String
             let reason = notification.userInfo?[AudioNotice.reasonKey] as? String ?? "Audio unavailable."
             self?.showAlertBanner(AudioNotice.banner(line: line, reason: reason))
+            self?.cueLog.audioProblems += 1
         }
     }
 
@@ -193,6 +197,7 @@ final class LiveTripSession {
             self.lastUpdate = nil
             self.lastCurve = nil
             self.pendingUploads = []
+            self.cueLog.reset()
             do {
                 try self.engine.beginTrip(driverMode: mode, startSensors: self.startSensors)
             } catch {
@@ -271,6 +276,13 @@ final class LiveTripSession {
                 }
             }
             self.publishDrive(update, curve: curve)
+            // TripEngine.handle has already played this update's cue. The recap only reads it afterwards.
+            self.cueLog.note(
+                prompt: update.prompt,
+                spokenLine: update.spokenLine,
+                warned: update.warnedCurves.map(\.curveID),
+                played: !self.engine.snapshot.paused && self.engine.snapshot.driverMode != .passenger
+            )
         }
         engine.onNotice = { [weak self] _ in self?.publishNotice() }
         engine.onLocationAuthorization = { [weak self] in
@@ -323,9 +335,12 @@ final class LiveTripSession {
         flushUploads()
         camera.stop()
         let debrief = (try? engine.debrief(curves: curves)) ?? TripScreenDebrief()
+        let passengerTrip = engine.snapshot.driverMode == .passenger
         engine.endTrip()
         reading = DashReading(camera: nil, vision: .quiet, state: .off, acceptedAt: nil)
         publishDebrief(debrief)
+        let cues = cueLog
+        hop { self.bridge.completeRecap(cues: cues, passengerTrip: passengerTrip) }
         publishTiming()
     }
 
