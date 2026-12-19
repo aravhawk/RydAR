@@ -8,6 +8,7 @@ name: BendAhead AV2
 
 on:
   push:
+    branches-ignore: [main]   # a merge that carries trigger.json must not start a stage (it re-scored the seal once: README)
     paths: [ml/bendahead/ci/trigger.json]
 
 permissions:
