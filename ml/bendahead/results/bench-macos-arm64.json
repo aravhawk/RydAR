@@ -1,0 +1,22 @@
+{
+  "forward_us_median" : 0.875,
+  "forward_us_p99" : 2.5419999999999998,
+  "license_status" : "research-only",
+  "max_onset_diff_m" : 2.8421709430404007e-14,
+  "max_profile_diff" : 5.262457136723242e-14,
+  "max_score_diff" : 4.2188474935755949e-15,
+  "params" : 1062,
+  "parity_bends" : 32,
+  "parity_mismatches" : [
+
+  ],
+  "parity_ok" : true,
+  "peak_rss_bytes" : 9027584,
+  "peak_rss_bytes_before_load" : 2654208,
+  "platform" : "macOS",
+  "road_mean_m" : 267.40434659008656,
+  "road_us_median" : 7.6669999999999998,
+  "road_us_p99" : 36.290999999999997,
+  "sink" : 0,
+  "weights_float64_bytes" : 8496
+}

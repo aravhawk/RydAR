@@ -1,0 +1,213 @@
+name: BendAhead AV2
+
+# The real Argoverse 2 run, in stages, driven by ml/bendahead/ci/trigger.json:
+#   {"stage": "extract"}                                     download AV2 (public bucket), extract bend passes, compute the split lock
+#   {"stage": "train", "extract_run": <id>}                  verify the committed split_lock.json, train on the four train cities
+#   {"stage": "eval",  "extract_run": <id>, "train_run": <id>}  unseal Pittsburgh and D.C. once, failures, export, Linux + macOS bench
+# Training only starts after split_lock.json from the extract stage is committed. Sealed rows are only read in "eval".
+
+on:
+  push:
+    paths: [ml/bendahead/ci/trigger.json]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: bendahead-av2
+  cancel-in-progress: false
+
+env:
+  SHARDS: "24"
+  AV2: s3://argoverse/datasets/av2/motion-forecasting
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      stage: ${{ steps.t.outputs.stage }}
+      extract_run: ${{ steps.t.outputs.extract_run }}
+      train_run: ${{ steps.t.outputs.train_run }}
+      shards: ${{ steps.t.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - id: t
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          t = json.load(open("ml/bendahead/ci/trigger.json"))
+          print(f"stage={t['stage']}")
+          print(f"extract_run={t.get('extract_run', '')}")
+          print(f"train_run={t.get('train_run', '')}")
+          print("shards=" + json.dumps(list(range(int(os.environ["SHARDS"])))))
+          EOF
+          cat "$GITHUB_OUTPUT"
+
+  extract:
+    needs: plan
+    if: needs.plan.outputs.stage == 'extract'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install pyarrow==18.1.0
+      - name: Install s5cmd
+        run: |
+          curl -sSL -o /tmp/s5cmd.tgz https://github.com/peak/s5cmd/releases/download/v2.3.0/s5cmd_2.3.0_Linux-64bit.tar.gz
+          tar -xzf /tmp/s5cmd.tgz -C /tmp s5cmd && sudo mv /tmp/s5cmd /usr/local/bin/
+      - name: Download this shard of AV2 train and val
+        run: |
+          set -euo pipefail
+          for split in train val; do
+            s5cmd --no-sign-request ls "$AV2/$split/" | awk '{print $NF}' | tr -d '/' | grep -E '^[0-9a-f-]{36}$' > "ids_$split.txt"
+            echo "$split: $(wc -l < ids_$split.txt) scenarios listed"
+          done
+          python3 - <<'EOF'
+          import hashlib, os
+          shard, n, base = int("${{ matrix.shard }}"), int(os.environ["SHARDS"]), os.environ["AV2"]
+          total = 0
+          with open("cmds.txt", "w") as f:
+              for split in ("train", "val"):
+                  for sid in open(f"ids_{split}.txt").read().split():
+                      if int(hashlib.sha256(sid.encode()).hexdigest(), 16) % n == shard:
+                          f.write(f'cp "{base}/{split}/{sid}/*" "av2/{split}/{sid}/"\n')
+                          total += 1
+          print("shard scenarios", total)
+          EOF
+          s5cmd --no-sign-request --numworkers 64 run cmds.txt > /dev/null
+          du -sh av2
+      - name: Extract bend passes
+        working-directory: ml
+        run: python -m bendahead.extract --av2-root ../av2 --out ../out/shard_${{ matrix.shard }} --workers 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: out/shard_${{ matrix.shard }}
+          retention-days: 30
+
+  merge:
+    needs: [plan, extract]
+    if: needs.plan.outputs.stage == 'extract'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { pattern: shard-*, path: shards }
+      - name: Merge and compute the split lock (ids and counts only; no labels are read)
+        working-directory: ml
+        run: |
+          python -m bendahead.extract merge ../shards/shard-* --out ../examples
+          python -m bendahead.split lock --examples ../examples --lock-path ../lock/split_lock.json > /dev/null
+          cp ../examples/extract_summary.json ../lock/
+          cat ../lock/split_lock.json ../lock/extract_summary.json
+      - uses: actions/upload-artifact@v4
+        with: { name: bendahead-examples, path: examples, retention-days: 60 }
+      - uses: actions/upload-artifact@v4
+        with: { name: split-lock, path: lock, retention-days: 60 }
+
+  train:
+    needs: plan
+    if: needs.plan.outputs.stage == 'train'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install numpy==2.1.3
+      - uses: actions/download-artifact@v4
+        with:
+          name: bendahead-examples
+          path: examples
+          run-id: ${{ needs.plan.outputs.extract_run }}
+          github-token: ${{ github.token }}
+      - name: Verify the committed lock, then train (train cities only)
+        working-directory: ml
+        run: |
+          python -m bendahead.split verify --examples ../examples
+          python -m bendahead.train --examples ../examples --out ../run
+      - uses: actions/upload-artifact@v4
+        with: { name: bendahead-run, path: run, retention-days: 60 }
+
+  eval:
+    needs: plan
+    if: needs.plan.outputs.stage == 'eval'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install numpy==2.1.3
+      - uses: actions/download-artifact@v4
+        with:
+          name: bendahead-examples
+          path: examples
+          run-id: ${{ needs.plan.outputs.extract_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: bendahead-run
+          path: run
+          run-id: ${{ needs.plan.outputs.train_run }}
+          github-token: ${{ github.token }}
+      - name: Sealed evaluation, failure analysis, research-build export
+        working-directory: ml
+        run: |
+          python -m bendahead.split verify --examples ../examples
+          python -m bendahead.evaluate --examples ../examples --run ../run --out ../sealed --unseal
+          cp bendahead/seal_log.jsonl ../sealed/
+          python -m bendahead.failures --pred ../sealed/predictions.jsonl.gz --out ../sealed/failures.md > /dev/null
+          python -m bendahead.export --run ../run --out ../ondevice
+      - name: Linux parity and latency (not an iPhone)
+        continue-on-error: true
+        run: |
+          cd ml/bendahead/swift && swift build -c release
+          .build/release/bendahead-bench ../../../ondevice/bendahead_ondevice.json ../../../ondevice/parity_fixture.json 2000 | tee ../../../ondevice/bench-linux.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: bendahead-sealed, path: sealed, retention-days: 90 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: bendahead-ondevice, path: ondevice, retention-days: 90 }
+
+  apple:
+    needs: [plan, eval]
+    if: needs.plan.outputs.stage == 'eval'
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: bendahead-ondevice, path: ondevice }
+      - name: Apple-silicon parity and latency
+        working-directory: ml/bendahead/swift
+        run: |
+          uname -m; sysctl -n machdep.cpu.brand_string
+          swift build -c release
+          .build/release/bendahead-bench ../../../ondevice/bendahead_ondevice.json ../../../ondevice/parity_fixture.json 2000 | tee ../../../ondevice/bench-macos-arm64.json
+      - name: BendAheadKit tests on an iOS simulator
+        continue-on-error: true
+        working-directory: ml/bendahead/swift
+        run: |
+          set -o pipefail
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcodebuild test -scheme BendAhead-Package -destination "id=$UDID" CODE_SIGNING_ALLOWED=NO | tail -n 30 | tee ../../../ondevice/ios-sim-tests.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: bendahead-apple, path: ondevice, retention-days: 90 }

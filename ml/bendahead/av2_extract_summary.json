@@ -1,0 +1,21 @@
+{
+  "scenarios": 224896,
+  "counts": {
+    "bend_candidates": 732911,
+    "examples": 56025,
+    "skip_never_reached_entry": 189021,
+    "skip_same_bend_other_chain": 50,
+    "skip_short_approach": 487810,
+    "skip_stationary": 5,
+    "tracks": 907360,
+    "tracks_parked": 1195156
+  },
+  "examples_by_city": {
+    "austin": 13716,
+    "detroit": 5719,
+    "miami": 15193,
+    "palo-alto": 2985,
+    "pittsburgh": 12362,
+    "washington-dc": 6050
+  }
+}

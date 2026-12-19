@@ -1,0 +1,56 @@
+{
+  "schema": "bendahead-split-v1",
+  "note": "Locked before any training. Do not edit after a sealed evaluation; a change makes every later sealed number a new experiment.",
+  "source": "Argoverse 2 Motion Forecasting, train and val splits (11 s, 10 Hz). The AV2 test split is not used because it hides the future.",
+  "train_cities": [
+    "austin",
+    "detroit",
+    "miami",
+    "palo-alto"
+  ],
+  "sealed_cities": [
+    "pittsburgh",
+    "washington-dc"
+  ],
+  "city_note": "AV2 writes Detroit as 'dearborn'; av2_io.normalize_city maps it to 'detroit'.",
+  "validation": {
+    "rule": "train-city passes whose bend apex falls in a 500 m tile with sha256(f'{salt}:{city}:{tx}:{ty}') % mod == fold go to validation; whole tiles move together so a bend never sits on both sides",
+    "tile_m": 500,
+    "salt": "bendahead-v1",
+    "mod": 5,
+    "fold": 0
+  },
+  "seeds": {
+    "model": [
+      0,
+      1,
+      2
+    ],
+    "bootstrap": 20260101,
+    "bootstrap_draws": 1000
+  },
+  "label": {
+    "slowdown_mps": 3.0,
+    "window_before_entry_m": 60.0,
+    "min_observed_before_entry_m": 40.0,
+    "drop_definition": "largest v(t1) - v(t2) with t1 <= t2, both inside the window, ending at or before curve entry",
+    "exclude_if_window_max_speed_below_mps": 2.0,
+    "onset_definition": "first sample after the drop's starting peak where speed is 1 m/s below that peak; reported as meters before entry"
+  },
+  "headline": {
+    "review_fraction": 0.1,
+    "unit": "bend (city + lane segment id at apex)",
+    "metric": "observed slowdown passes at the top 10% of bends by score / all observed slowdown passes"
+  },
+  "tracks": {
+    "object_type": "vehicle",
+    "categories": [
+      "UNSCORED_TRACK",
+      "SCORED_TRACK",
+      "FOCAL_TRACK"
+    ],
+    "min_samples": 30,
+    "one_pass_per_track_and_bend": "a second apex within 10 m on another lane chain of the same track is skipped",
+    "note": "decided before the split was locked and before any label was read"
+  }
+}

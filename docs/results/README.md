@@ -38,6 +38,10 @@ Start with the [consolidated results](../CONRAD_RESULTS.md) for the headline num
 - [Smoke test](smoke-test.md)
 - [Smoke eval format example](smoke-eval-format-example.md)
 
+### Road geometry models
+
+- [BendAhead: bends where drivers slow before entry (sealed AV2 result: model does not beat the fixed rule; fallback ships)](../../ml/bendahead/README.md)
+
 ### Verification and web
 
 - [Hosted macOS verification](hosted-macos.md)
