@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 
 /// Routes the driver imported, kept as the original GPX files in Application Support. They never leave
-/// the iPhone and are left out of backups. Delete all data in Settings removes them.
+/// the iPhone and are left out of backups. Reset all data in Settings removes them.
 @MainActor
 final class RouteLibrary: ObservableObject {
     struct Entry: Codable, Identifiable, Equatable {

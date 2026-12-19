@@ -6,10 +6,12 @@ UDID="${1:?fresh, booted simulator UDID}"
 BUNDLE=org.rydar.app
 V1=241319b1bd458b48d069cef4b1838b73f6ea6f5f
 V2=21f3d9c3c0054894c1bd1e781113155de568ed90
+V201=a9086bf556146c132175d6be822bd8a03828044c
 case "${2:-v1}" in
     v1) SOURCE="$V1"; VERSION=1.0.0; BUILD=5 ;;
     v2) SOURCE="$V2"; VERSION=2.0.0; BUILD=7 ;;
-    *) echo "Expected v1 or v2 as the second argument" >&2; exit 2 ;;
+    v201) SOURCE="$V201"; VERSION=2.0.1; BUILD=9 ;;
+    *) echo "Expected v1, v2 or v201 as the second argument" >&2; exit 2 ;;
 esac
 OUT="$ROOT/build/ws18/upgrade"
 mkdir -p "$OUT"
@@ -26,9 +28,9 @@ trap 'git worktree remove --force "$SCRATCH/source" 2>/dev/null || true; rm -rf 
 git worktree add --detach "$SCRATCH/source" "$SOURCE"
 cp tools/ci/upgrade/V1SandboxSeedTests.swift "$SCRATCH/source/ios/RydARTests/"
 cp fixtures/old-wire-approach.gpx "$SCRATCH/source/ios/RydARTests/"
-if [[ "$VERSION" == 2.0.0 ]]; then
+if [[ "$VERSION" != 1.0.0 ]]; then
     (cd "$SCRATCH/source" && bash tools/ci/fetch_us_rydu.sh)
-    sed -i '' 's/"1.0.0"/"2.0.0"/' "$SCRATCH/source/ios/RydARTests/V1SandboxSeedTests.swift"
+    sed -i '' "s/\"1.0.0\"/\"$VERSION\"/" "$SCRATCH/source/ios/RydARTests/V1SandboxSeedTests.swift"
 else
     python3 - "$SCRATCH/source/ios/RydARTests/TripEngineTests.swift" <<'PY'
 from pathlib import Path
@@ -53,7 +55,7 @@ python3 tools/ci/upgrade/snapshot.py validate-seed "$OUT/before.json" "$VERSION"
 
 TEST_RUNNER_RYDAR_INSTALLED_UPGRADE=1 TAG=upgrade RYDAR_DERIVED_DATA="$SCRATCH/dd-v2" \
     bash tools/ci/run_ui_tests.sh "$UDID" upgrade-v2 -parallel-testing-enabled NO \
-    -only-testing:RydARUITests/InstalledUpgradeUITests MARKETING_VERSION=2.0.1 CURRENT_PROJECT_VERSION=9
+    -only-testing:RydARUITests/InstalledUpgradeUITests MARKETING_VERSION=3.0 CURRENT_PROJECT_VERSION=10
 grep -Eq 'testOpensV1DataWithoutReonboardingAndStartsATrip.*passed' build/upgrade-v2.log
 xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
 python3 tools/ci/upgrade/snapshot.py capture "$UDID" "$OUT/after.json"
