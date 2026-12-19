@@ -57,9 +57,23 @@ struct HomeScreen: View {
                     }
                 }
 
+                BriefReadyCard(trip: trip)
+
                 RydarGlassGroup(spacing: 12) {
                     VStack(spacing: 12) {
                         tripAction
+
+                        if CurveBriefFlag.isEnabled() {
+                            NavigationLink {
+                                CurveBriefScreen(store: store, trip: trip)
+                            } label: {
+                                Label(String(localized: "Curve Brief"), systemImage: "list.bullet.clipboard")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .rydarGlassAction()
+                            .navigationLinkIndicatorVisibility(.hidden)
+                            .accessibilityIdentifier("openCurveBrief")
+                        }
 
                         NavigationLink {
                             MapScreen(store: store)

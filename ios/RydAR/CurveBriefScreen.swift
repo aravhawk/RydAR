@@ -1,0 +1,305 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// Screen 1, Curve Brief. Pick a saved route, import a GPX file, or open the demo route, and see the bends
+/// on it ranked by BendAhead. Everything is read from the curve data on this iPhone, so it works in
+/// airplane mode. "Use this brief" hands the brief to the next trip; the trip itself starts from Home, as
+/// every trip does, and its warnings are the v2 warnings.
+struct CurveBriefScreen: View {
+    let store: any CurveStore
+    @ObservedObject var trip: TripScreenBridge
+    @StateObject private var library = RouteLibrary.shared
+    @StateObject private var speaker = BriefSpeaker()
+    @AppStorage(BriefSettingsStore.cruiseKey) private var cruiseMPH = BendAhead.Settings.defaultCruiseMPH
+    @Environment(\.dismiss) private var dismiss
+    @State private var route: RouteTrack?
+    @State private var brief: CurveBrief?
+    @State private var working = false
+    @State private var importing = false
+    @State private var importMessage: String?
+
+    private static let gpxTypes: [UTType] = [UTType(filenameExtension: "gpx", conformingTo: .xml), .xml].compactMap { $0 }
+
+    var body: some View {
+        List {
+            Section {
+                Text(BriefCopy.downloadLine)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("briefDownloadLine")
+            }
+            .listRowBackground(Color.clear)
+
+            routeSection
+
+            if route != nil {
+                Section {
+                    Stepper(value: $cruiseMPH, in: BendAhead.Settings.cruiseRange, step: 5) {
+                        LabeledContent(String(localized: "Cruise speed"), value: BriefCopy.speed(cruiseMPH))
+                    }
+                    .accessibilityIdentifier("briefCruise")
+                } footer: {
+                    Text(BriefCopy.assumptions)
+                }
+            }
+
+            if working {
+                Section {
+                    HStack {
+                        ProgressView()
+                        Text(String(localized: "Reading the route…"))
+                    }
+                }
+            } else if let brief {
+                results(brief)
+            }
+        }
+        .listStyle(.insetGrouped)
+        .navigationTitle(String(localized: "Curve Brief"))
+        .navigationBarTitleDisplayMode(.inline)
+        .fileImporter(isPresented: $importing, allowedContentTypes: Self.gpxTypes) { result in
+            switch result {
+            case .success(let url):
+                do {
+                    let imported = try library.importFile(at: url)
+                    importMessage = nil
+                    open(imported.1)
+                } catch {
+                    importMessage = BriefCopy.importError(error)
+                }
+            case .failure:
+                importMessage = BriefCopy.importError(RouteImportError.unreadable)
+            }
+        }
+        .onChange(of: cruiseMPH) { _, _ in
+            if let route { compute(route) }
+        }
+        .onDisappear { speaker.stop() }
+        .rydarBottomBar {
+            if let brief, !working {
+                Button {
+                    speaker.stop()
+                    trip.brief = brief
+                    dismiss()
+                } label: {
+                    Text(String(localized: "Use this brief for the next trip"))
+                        .frame(maxWidth: .infinity)
+                }
+                .rydarProminentAction()
+                .accessibilityIdentifier("useBrief")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var routeSection: some View {
+        Section {
+            Button {
+                importing = true
+            } label: {
+                Label(String(localized: "Import GPX"), systemImage: "square.and.arrow.down")
+            }
+            .accessibilityIdentifier("importGPX")
+            if let demo = RouteLibrary.demoRoute {
+                Button {
+                    open(demo)
+                } label: {
+                    Label(String(localized: "Demo route"), systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                }
+                .accessibilityIdentifier("demoRoute")
+            }
+            if let importMessage {
+                Text(importMessage)
+                    .font(.subheadline)
+                    .foregroundStyle(RydarTheme.warningText)
+                    .accessibilityIdentifier("importError")
+            }
+        } header: {
+            Text(String(localized: "Choose a route"))
+        } footer: {
+            Text(String(localized: "Import a GPX route, or open a saved one. The brief uses only the curve data on this iPhone, so it works offline. Routes stay on this iPhone."))
+        }
+
+        if !library.entries.isEmpty {
+            Section(String(localized: "Saved routes")) {
+                ForEach(library.entries) { entry in
+                    Button {
+                        if let saved = library.route(entry) { open(saved) }
+                    } label: {
+                        LabeledContent(entry.name, value: BriefCopy.distance(entry.lengthMeters))
+                    }
+                }
+                .onDelete { offsets in
+                    for index in offsets { library.delete(library.entries[index]) }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func results(_ brief: CurveBrief) -> some View {
+        Section {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(brief.routeName).font(.headline)
+                Text(BriefCopy.summary(brief))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("briefSummary")
+            Button {
+                if speaker.speaking { speaker.stop() } else { speaker.speak(BriefCopy.spoken(brief)) }
+            } label: {
+                Label(speaker.speaking ? String(localized: "Stop reading") : String(localized: "Read brief aloud"),
+                      systemImage: speaker.speaking ? "stop.fill" : "speaker.wave.2")
+            }
+            .accessibilityIdentifier("readBrief")
+        }
+
+        if brief.bends.isEmpty {
+            Section {
+                Text(String(localized: "No bends with curve data on this route."))
+                    .foregroundStyle(.secondary)
+            }
+        } else {
+            Section(String(localized: "Review first")) {
+                if brief.priority.isEmpty {
+                    Text(String(localized: "No bends to review on this route."))
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(brief.priority) { row in
+                    BendRow(row: row, brief: brief, showWhy: true)
+                }
+            }
+            .accessibilityIdentifier("briefPriority")
+
+            if !brief.paceChanges.isEmpty {
+                Section(String(localized: "Where pace may change")) {
+                    ForEach(brief.paceChanges) { row in
+                        LabeledContent(BriefCopy.title(row), value: BriefCopy.paceChange(row))
+                            .font(.subheadline)
+                    }
+                }
+            }
+
+            Section(String(localized: "All bends in route order")) {
+                ForEach(brief.bends) { row in
+                    BendRow(row: row, brief: brief, showWhy: false)
+                }
+            }
+        }
+    }
+
+    private func open(_ route: RouteTrack) {
+        speaker.stop()
+        self.route = route
+        compute(route)
+    }
+
+    private func compute(_ route: RouteTrack) {
+        working = true
+        let settings = BriefSettingsStore.settings(cruiseMPH: cruiseMPH)
+        let store = self.store
+        Task.detached(priority: .userInitiated) {
+            let result = BendAhead.brief(route: route, store: store, settings: settings)
+            await MainActor.run {
+                guard self.route == route else { return }
+                brief = result
+                working = false
+            }
+        }
+    }
+}
+
+struct BendRow: View {
+    let row: BendForecast
+    let brief: CurveBrief
+    let showWhy: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: "#\(row.rank)")
+                    .font(.subheadline.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(row.priority ? RydarTheme.warningText : .secondary)
+                Text(BriefCopy.title(row))
+                    .font(.headline)
+                Spacer()
+                Text(BriefCopy.advice(row.adviceMPH))
+                    .font(.headline.monospacedDigit())
+            }
+            Text(BriefCopy.shape(row))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text(showWhy ? BriefCopy.why(row, in: brief) : BriefCopy.cue(row, in: brief))
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("bend-\(row.id)")
+    }
+}
+
+/// The release switch for the v3 Curve Brief and Trip Recap. Off hides the Curve Brief entry on Home; with no
+/// brief there is no recap, so the app is the v2 app. A stored value under `defaultsKey` (launch argument,
+/// test) overrides the default.
+enum CurveBriefFlag {
+    static let defaultsKey = "rydar.curveBrief"
+    static let defaultEnabled = true
+
+    static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: defaultsKey) as? Bool ?? defaultEnabled
+    }
+}
+
+/// The brief's inputs. Tread and the engine context come from the same stores the drive reads at trip start.
+enum BriefSettingsStore {
+    static let cruiseKey = "rydar.brief.cruiseMPH"
+
+    static func settings(cruiseMPH: Double) -> BendAhead.Settings {
+        var settings = BendAhead.Settings()
+        settings.cruiseMPH = cruiseMPH
+        settings.tread = TreadStore.choice ?? .unsure
+        settings.context = EngineContext.current()
+        return settings
+    }
+}
+
+/// The Home screen card for a brief waiting for the next trip: the pre-departure briefing.
+struct BriefReadyCard: View {
+    @ObservedObject var trip: TripScreenBridge
+
+    var body: some View {
+        if let brief = trip.brief {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Label(String(localized: "Brief ready"), systemImage: "list.bullet.clipboard")
+                        .font(.headline)
+                    Spacer()
+                    Button(String(localized: "Clear")) { trip.brief = nil }
+                        .font(.subheadline)
+                        .accessibilityIdentifier("clearBrief")
+                }
+                Text(brief.routeName)
+                    .font(.subheadline.weight(.semibold))
+                Text(BriefCopy.summary(brief))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                if !brief.priority.isEmpty {
+                    Text(String(localized: "Review first"))
+                        .font(.subheadline.weight(.semibold))
+                    ForEach(brief.priority) { row in
+                        Text(verbatim: "#\(row.rank) " + BriefCopy.title(row) + " · " + BriefCopy.paceChange(row))
+                            .font(.subheadline)
+                    }
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .rydarGlassPlate()
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("briefReady")
+        }
+    }
+}
