@@ -6,7 +6,7 @@ The model ranks and prioritizes bends only. It never sets an advisory speed and 
 
 ## Result: the model did not beat the fixed rule, and order did not help
 
-These come from one sealed evaluation on Argoverse 2 (AV2), Pittsburgh and Washington, D.C. The split was locked in commit `8fcc7d0` before training. Frozen run `14b4dd0c`. The seal was opened once (`seal_log.jsonl`, not reused). The full tables are in [`results/sealed_results.md`](results/sealed_results.md).
+These come from one sealed evaluation on Argoverse 2 (AV2), Pittsburgh and Washington, D.C. The split was locked in commit `8fcc7d0` before training. Frozen run `14b4dd0c`. One model was evaluated on the sealed cities. `seal_log.jsonl` shows two openings, both for that same frozen run: the eval run (50529221750), and an unintended re-run (50530618037) started when the merge to main carried `trigger.json`. The re-run produced identical tables. Nothing was retrained or tuned between the two. The workflow now ignores pushes to main. The full tables are in [`results/sealed_results.md`](results/sealed_results.md).
 
 **Headline:** reviewing the top 10% of sealed-city bends by model rank catches **11.9%** of observed slowdowns. The best fixed rule catches **11.6%**. That is +0.3 percentage points (95% bootstrap interval over bends, -1.2 to +1.8). The target was +10 points; it was not met.
 
