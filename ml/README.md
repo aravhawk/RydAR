@@ -1,5 +1,7 @@
 # Road-surface model
 
+This file covers the camera model. BendAhead, the road-geometry ranker trained on Argoverse 2 (research build only), is in [bendahead/README.md](bendahead/README.md).
+
 The phone uses the Core ML package bundled in the app. It does not retrain this network. A separate on-device network, `ios/RydAR/OnsetNet.swift`, learns where this phone starts braking and can move a warning earlier. It learns a distance, and it leaves the advisory speed on the formula. Three measured braking starts on a road replace the network for that road.
 
 ## What was trained
