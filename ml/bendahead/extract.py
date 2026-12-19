@@ -22,7 +22,7 @@ from . import geometry as g
 from .split import manifest, partition_for_city, write_jsonl
 
 VEHICLE_TYPES = {"vehicle"}
-TRACK_CATEGORIES = {2, 3}  # AV2 SCORED and FOCAL: fully observed, high-quality tracks; unscored and fragments are not used
+TRACK_CATEGORIES = {1, 2, 3}  # AV2 UNSCORED, SCORED, FOCAL (see split_manifest.json "tracks"); fragments (0) are dropped
 
 MATCH_MAX_M = 2.5
 MATCH_MAX_HEADING_DEG = 45.0
@@ -32,6 +32,7 @@ LEAD_AHEAD_M = 30.0
 LEAD_LATERAL_M = 2.0
 SPEED_SMOOTH = 5  # samples (0.5 s at 10 Hz)
 GRID_M = 5.0
+DEDUPE_APEX_M = 10.0
 
 
 class _Grid:
@@ -264,6 +265,7 @@ def extract_scenario(scn, cfg=None):
             continue
         counts["tracks"] += 1
         seq = match_lanes(tr, grid)
+        taken = []  # apexes already labeled for this track: two lane chains can hold the same bend
         for chain in lane_chains(seq, lanes):
             full, forks = extend_chain(chain, lanes)
             pts, tags = chain_polyline(full, lanes)
@@ -292,6 +294,10 @@ def extract_scenario(scn, cfg=None):
                     continue
                 apex_lane = rtags[bend.apex]
                 apex = rpts[bend.apex]
+                if any(math.dist(apex, q) <= DEDUPE_APEX_M for q in taken):
+                    counts["skip_same_bend_other_chain"] += 1
+                    continue
+                taken.append(apex)
                 lead = 0
                 for i in lab["idx"]:
                     s_self = s_list[i]
@@ -358,7 +364,7 @@ def merge(shards, out: Path):
         for f in sorted(sh.glob("*/*.jsonl.gz")):
             for r in read_jsonl(f):
                 if r["example_id"] in seen:
-                    raise RuntimeError(f"duplicate example {r['example_id']} across shards")
+                    raise RuntimeError(f"duplicate example {r['example_id']} in the shard outputs")
                 seen.add(r["example_id"])
                 rows_by_city[r["city"]].append(r)
     write_examples(out, rows_by_city, counts, scenarios)
