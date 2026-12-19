@@ -1,0 +1,48 @@
+{
+  "official_curves_web_content_curve_totals_json": 10492379,
+  "curves_exported": 10492379,
+  "matches_official": true,
+  "sequences_both_directions": 20984758,
+  "share_full_80m_both_sides": 0.2555,
+  "share_full_80m_approach": 0.4359,
+  "share_no_filled_gap": 0.3488,
+  "share_bendahead_bend_matched": 0.8957,
+  "national_rydu": {
+    "runs": 4755525,
+    "sequences": 20678140,
+    "full_window": 5271718,
+    "approach_full": 8990646,
+    "no_fill": 7248862,
+    "bend_matched": 18514967,
+    "curves": 10339070,
+    "share_full_window": 0.2549,
+    "share_approach_full": 0.4348,
+    "share_bend_matched": 0.8954,
+    "filled_m_p50": 45.8,
+    "filled_m_p90": 127.3,
+    "known_before_m_p10": 0.0,
+    "known_before_m_p50": 29.2,
+    "known_after_m_p10": 0.0
+  },
+  "arkansas_legacy_canwarn": {
+    "runs": 75505,
+    "sequences": 306618,
+    "full_window": 90162,
+    "approach_full": 155846,
+    "no_fill": 71456,
+    "bend_matched": 280576,
+    "curves": 153309,
+    "share_full_window": 0.2941,
+    "share_approach_full": 0.5083,
+    "share_bend_matched": 0.9151,
+    "filled_m_p50": 78.1,
+    "filled_m_p90": 149.6,
+    "known_before_m_p10": 0.0,
+    "known_before_m_p50": 80.0,
+    "known_after_m_p10": 0.0
+  },
+  "sources": {
+    "rydu": "release data-us-exact-v1 us_exact.rydu sha256 d928ca8e... read with tools/replay export-lines",
+    "arkansas": "ios/RydAR/curves.sqlite, canWarn rows"
+  }
+}

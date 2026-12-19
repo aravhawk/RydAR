@@ -1,0 +1,18 @@
+train passes 31695, validation passes 5918
+bends 21254; bend keys whose apexes spread over 20 m (lane id reused or bend split): 7
+fixed rule: radius_plus_length_w2.0 (train-city catch 0.1137); where rule: constant
+[order] search {'hidden': 8, 'l2': 0.0001}: val catch 0.1567 ap 0.5308 (2.7 s)
+[order] search {'hidden': 8, 'l2': 0.001}: val catch 0.1517 ap 0.5024 (1.0 s)
+[order] search {'hidden': 16, 'l2': 0.0001}: val catch 0.1563 ap 0.5356 (2.6 s)
+[order] search {'hidden': 16, 'l2': 0.001}: val catch 0.1517 ap 0.5163 (2.9 s)
+[order] seed 0: val catch 0.1567 ap 0.5308 epoch 17
+[order] seed 1: val catch 0.1527 ap 0.5180 epoch 20
+[order] seed 2: val catch 0.1549 ap 0.5228 epoch 11
+[order_free] search {'hidden': 8, 'l2': 0.0001}: val catch 0.1418 ap 0.5043 (2.2 s)
+[order_free] search {'hidden': 8, 'l2': 0.001}: val catch 0.1408 ap 0.4860 (1.4 s)
+[order_free] search {'hidden': 16, 'l2': 0.0001}: val catch 0.1472 ap 0.5029 (2.4 s)
+[order_free] search {'hidden': 16, 'l2': 0.001}: val catch 0.1449 ap 0.4839 (1.2 s)
+[order_free] seed 0: val catch 0.1472 ap 0.5029 epoch 15
+[order_free] seed 1: val catch 0.1436 ap 0.5026 epoch 11
+[order_free] seed 2: val catch 0.1477 ap 0.5116 epoch 23
+frozen.json sha256 14b4dd0c800a7a60795f0dc3358c8bbccec5efb90d6c5fc1b3d614c2df773028

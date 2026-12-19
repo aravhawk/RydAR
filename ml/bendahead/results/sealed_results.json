@@ -1,0 +1,200 @@
+{
+  "frozen_sha256": "14b4dd0c800a7a60795f0dc3358c8bbccec5efb90d6c5fc1b3d614c2df773028",
+  "seal_reused": false,
+  "quick": false,
+  "fixed_rule": "radius_plus_length_w2.0",
+  "where_rule": "constant",
+  "cities": {
+    "pittsburgh": {
+      "bends": 5834,
+      "passes": 12362,
+      "slowdown_passes": 3169,
+      "slowdown_rate": 0.25635010516097717,
+      "catch_at_top": {
+        "order": 11.770274534553486,
+        "order_free": 12.874723887661723,
+        "fixed": 11.549384663931841
+      },
+      "catch_per_seed": {
+        "order": [
+          12.243609971599874,
+          12.622278321236982,
+          11.738718838750394
+        ],
+        "order_free": [
+          12.93783527926791,
+          13.064058062480278,
+          13.127169454086463
+        ]
+      },
+      "catch_diff_ci_pp": {
+        "model_minus_fixed": [
+          -1.8300653594771232,
+          2.1072796934865896
+        ],
+        "model_minus_ablation": [
+          -3.3364809568775575,
+          0.6601697579377563
+        ]
+      },
+      "auroc": {
+        "order": 0.5839730601613992,
+        "order_free": 0.5828382839756552,
+        "fixed": 0.5580174448454116
+      },
+      "average_precision": {
+        "order": 0.32021292124442896,
+        "order_free": 0.30548732998763545,
+        "fixed": 0.29089021703760326
+      },
+      "brier": {
+        "order": 0.19354880105860608,
+        "order_free": 0.19498295178036945
+      },
+      "where_mae_m": {
+        "order": 9.302722272453423,
+        "order_free": 9.494296297955135,
+        "fixed": 9.428210792047965
+      },
+      "where_diff_ci_m": {
+        "model_minus_fixed": [
+          -0.17774483317423612,
+          -0.07428577274555986
+        ],
+        "model_minus_ablation": [
+          -0.2591530597368301,
+          -0.12921681106098204
+        ]
+      }
+    },
+    "washington-dc": {
+      "bends": 3130,
+      "passes": 6050,
+      "slowdown_passes": 1605,
+      "slowdown_rate": 0.2652892561983471,
+      "catch_at_top": {
+        "order": 11.775700934579438,
+        "order_free": 14.57943925233645,
+        "fixed": 12.087227414330219
+      },
+      "catch_per_seed": {
+        "order": [
+          12.398753894080997,
+          11.838006230529595,
+          12.398753894080997
+        ],
+        "order_free": [
+          14.517133956386294,
+          13.084112149532709,
+          14.641744548286603
+        ]
+      },
+      "catch_diff_ci_pp": {
+        "model_minus_fixed": [
+          -2.614379084967322,
+          2.3995200959808045
+        ],
+        "model_minus_ablation": [
+          -4.746835443037973,
+          -0.48309178743961567
+        ]
+      },
+      "auroc": {
+        "order": 0.5601645588693936,
+        "order_free": 0.5680074570117988,
+        "fixed": 0.5304314063545795
+      },
+      "average_precision": {
+        "order": 0.3143105869743692,
+        "order_free": 0.3328618724411228,
+        "fixed": 0.2833020612605864
+      },
+      "brier": {
+        "order": 0.2027022742433014,
+        "order_free": 0.19467464489647698
+      },
+      "where_mae_m": {
+        "order": 9.818587504766098,
+        "order_free": 10.074973074975977,
+        "fixed": 9.978816199376947
+      },
+      "where_diff_ci_m": {
+        "model_minus_fixed": [
+          -0.24589938381054505,
+          -0.07998710716364966
+        ],
+        "model_minus_ablation": [
+          -0.3580415698557575,
+          -0.151402393472928
+        ]
+      }
+    },
+    "pooled (both sealed cities)": {
+      "bends": 8964,
+      "passes": 18412,
+      "slowdown_passes": 4774,
+      "slowdown_rate": 0.2592874212470128,
+      "catch_at_top": {
+        "order": 11.897779639715123,
+        "order_free": 13.615416841223293,
+        "fixed": 11.646418098031
+      },
+      "catch_per_seed": {
+        "order": [
+          12.211981566820276,
+          12.400502723083369,
+          11.897779639715123
+        ],
+        "order_free": [
+          13.36405529953917,
+          13.13364055299539,
+          13.259321323837453
+        ]
+      },
+      "catch_diff_ci_pp": {
+        "model_minus_fixed": [
+          -1.239756251313301,
+          1.7917369308600342
+        ],
+        "model_minus_ablation": [
+          -3.1135531135531136,
+          -0.276595744680852
+        ]
+      },
+      "auroc": {
+        "order": 0.5769141266796064,
+        "order_free": 0.5760692511061499,
+        "fixed": 0.5499321648222489
+      },
+      "average_precision": {
+        "order": 0.3177421260095757,
+        "order_free": 0.3110458372566787,
+        "fixed": 0.28687760948507895
+      },
+      "brier": {
+        "order": 0.19655654126974048,
+        "order_free": 0.19488164520598594
+      },
+      "where_mae_m": {
+        "order": 9.476154132080955,
+        "order_free": 9.689517543685852,
+        "fixed": 9.613322161709258
+      },
+      "where_diff_ci_m": {
+        "model_minus_fixed": [
+          -0.18437707034683648,
+          -0.09103854081156484
+        ],
+        "model_minus_ablation": [
+          -0.2711306064080922,
+          -0.15908393973946905
+        ]
+      }
+    }
+  },
+  "verdict": [
+    "Reviewing the top 10% of sealed-city bends by model rank catches 11.9% of observed slowdowns, versus 11.6% for the best fixed rule (+0.3 percentage points, 95% bootstrap interval -1.2 to +1.8). The target was +10 points; it was not met.",
+    "The model does not separate from the fixed rule (interval includes 0). Ship the fixed ranking fallback (FALLBACK_SPEC.md).",
+    "Order did not help on the sealed cities: the order-free ablation catches 13.6% (model minus ablation -3.1 to -0.3 points). The Slowdown Horizon thesis is not supported by this test."
+  ]
+}

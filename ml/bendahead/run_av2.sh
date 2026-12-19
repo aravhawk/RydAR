@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The real BendAhead run on Argoverse 2. Each step stops if the previous one failed.
+# The BendAhead run on Argoverse 2 on one machine. The recorded run used the staged GitHub workflow
+# (.github/workflows/bendahead-av2.yml); see README.md. Each step stops if the previous one failed.
 #
 #   ml/bendahead/run_av2.sh /path/to/av2/motion-forecasting
 #

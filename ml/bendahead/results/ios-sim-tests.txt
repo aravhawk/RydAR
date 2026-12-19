@@ -1,0 +1,30 @@
+2026-12-19 19:28:15.894 appintentsnltrainingprocessor[2276:10715] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/swift-ejipquncsstsirfizsankgntawxt/Build/Products/Debug-iphonesimulator/BendAheadKitTests.xctest (in target 'BendAheadKitTests' from project 'BendAhead')
+    cd /Users/runner/work/RydAR/RydAR/ml/bendahead/swift
+    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/swift-ejipquncsstsirfizsankgntawxt/Build/Products/Debug-iphonesimulator/BendAheadKitTests.xctest
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/swift-ejipquncsstsirfizsankgntawxt/Build/Products/Debug-iphonesimulator/BendAheadKitTests.xctest (in target 'BendAheadKitTests' from project 'BendAhead')
+    cd /Users/runner/work/RydAR/RydAR/ml/bendahead/swift
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/swift-ejipquncsstsirfizsankgntawxt/Build/Products/Debug-iphonesimulator/BendAheadKitTests.xctest
+
+Test Suite 'All tests' started at 2026-12-19 19:29:01.128.
+Test Suite 'BendAheadKitTests.xctest' started at 2026-12-19 19:29:01.129.
+Test Suite 'BendGeometryTests' started at 2026-12-19 19:29:01.130.
+Test Case '-[BendAheadKitTests.BendGeometryTests testArcRadiusAndTurnAreRecovered]' started.
+Test Case '-[BendAheadKitTests.BendGeometryTests testArcRadiusAndTurnAreRecovered]' passed (0.005 seconds).
+Test Case '-[BendAheadKitTests.BendGeometryTests testStraightRoadHasNoBends]' started.
+Test Case '-[BendAheadKitTests.BendGeometryTests testStraightRoadHasNoBends]' passed (0.001 seconds).
+Test Suite 'BendGeometryTests' passed at 2026-12-19 19:29:01.136.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'BendAheadKitTests.xctest' passed at 2026-12-19 19:29:01.136.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+Test Suite 'All tests' passed at 2026-12-19 19:29:01.145.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.006 (0.017) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/swift-ejipquncsstsirfizsankgntawxt/Logs/Test/Test-BendAhead-Package-2026.12.19_19-27-55-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

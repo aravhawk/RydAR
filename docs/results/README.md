@@ -40,7 +40,7 @@ Start with the [consolidated results](../CONRAD_RESULTS.md) for the headline num
 
 ### Road geometry models
 
-- [BendAhead: bends where drivers slow before entry (research build, not yet run on Argoverse 2)](../../ml/bendahead/README.md)
+- [BendAhead: bends where drivers slow before entry (sealed AV2 result: model does not beat the fixed rule; fallback ships)](../../ml/bendahead/README.md)
 
 ### Verification and web
 

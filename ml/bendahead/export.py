@@ -35,7 +35,8 @@ def bend_scores(points, nets):
     for b in g.detect_bends(kappa):
         x = g.profile(kappa, b.start, b.sign)
         preds = [n.predict(x) for n in nets]
-        out.append({"entry_index": b.start, "apex_index": b.apex, "sign": b.sign,
+        fixed = -math.log(b.min_radius_m) + 2.0 * math.log(max(1.0, b.length_m))  # baselines radius_plus_length_w2.0
+        out.append({"entry_index": b.start, "apex_index": b.apex, "sign": b.sign, "fixed_score": fixed, "length_m": b.length_m,
                     "min_radius_m": b.min_radius_m, "deflection_deg": b.deflection_deg,
                     "profile": x, "score": sum(p[0] for p in preds) / len(preds),
                     "onset_m": sum(p[1] for p in preds) / len(preds)})

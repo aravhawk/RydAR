@@ -1,150 +1,149 @@
 # BendAhead: which bends make drivers slow before entry
 
-BendAhead scores each bend on the road ahead by how likely drivers are to slow by 3 m/s or more before they reach it, and where that slowdown starts. It reads only the road's centerline geometry, in travel order. It does not read live traffic, reports, or the network.
+BendAhead scores each bend by how likely drivers are to slow by at least 3 m/s before they reach it, and where that slowdown starts. It reads only the road's centerline geometry, in travel order. It does not use live traffic, reports, or the network.
 
-The model ranks and prioritizes bends only. It never sets an advisory speed and never suppresses, delays, or silences a warning.
+The model ranks and prioritizes bends only. It never sets an advisory speed and never suppresses, delays, or silences a warning. Nothing in `ios/` uses it.
 
-## Status: not yet run on Argoverse 2
+## Result: the model did not beat the fixed rule, and order did not help
 
-**No held-out result exists yet.** The code, the locked split rule, the tests, and the on-device ranker are done. The Argoverse 2 run has not happened, because the build sandbox had no route to the Argoverse S3 bucket or to PyPI, and no AV2 data on disk. The headline, the per-city tables, the failure analysis, and the iPhone latency all come from `run_av2.sh` on a machine that has the data. Until that run is done, nobody should claim that BendAhead beats the fixed rule or that travel order matters.
+These come from one sealed evaluation on Argoverse 2 (AV2), Pittsburgh and Washington, D.C. The split was locked in commit `8fcc7d0` before training. Frozen run `14b4dd0c`. The seal was opened once (`seal_log.jsonl`, not reused). The full tables are in [`results/sealed_results.md`](results/sealed_results.md).
 
-The numbers below under "Synthetic smoke run" come from a made-up world that has order built in. They show that the pipeline can find an order effect when one exists, and that the ablation removes it. They say nothing about real drivers.
+**Headline:** reviewing the top 10% of sealed-city bends by model rank catches **11.9%** of observed slowdowns. The best fixed rule catches **11.6%**. That is +0.3 percentage points (95% bootstrap interval over bends, -1.2 to +1.8). The target was +10 points; it was not met.
 
-## The question
+| Top 10% of bends: share of observed slowdowns caught | Pittsburgh | Washington, D.C. | Both |
+|---|---:|---:|---:|
+| Bends / passes / slowdown passes | 5,834 / 12,362 / 3,169 | 3,130 / 6,050 / 1,605 | 8,964 / 18,412 / 4,774 |
+| BendNet (travel order) | 11.8% | 11.8% | 11.9% |
+| Best fixed rule (`radius_plus_length_w2.0`, tuned on train cities) | 11.5% | 12.1% | 11.6% |
+| Same model, order removed (ablation) | 12.9% | 14.6% | 13.6% |
+| Model minus fixed, 95% CI (pp) | -1.8 to +2.1 | -2.6 to +2.4 | -1.2 to +1.8 |
+| Model minus ablation, 95% CI (pp) | -3.3 to +0.7 | -4.7 to -0.5 | -3.1 to -0.3 |
+| Reference: random order (mean of 200) | 10.0% | 10.0% | 10.0% |
+| Reference: oracle (true slowdown rate per bend) | 33.9% | 33.0% | 33.6% |
 
-Two bends with the same tightest radius can differ: one tightens late, one opens up. The Slowdown Horizon thesis says the order of the geometry predicts where drivers slow, beyond what a single radius tells you. The test compares three methods on two cities that stay sealed until the final evaluation:
-
-| Method | Input | Code |
+| Pass level | AUROC model / fixed / ablation | Where: onset MAE, model / fixed / ablation (m) |
 |---|---|---|
-| BendNet (the model) | 41-station curvature profile from 80 m before entry to 80 m after, in travel order | `model.py`, `train.py` |
-| Best fixed rule | Single-curve summaries: min radius, RydAR physics speed, turn angle, length, and combinations, tuned on train cities | `baselines.py` |
-| Ablation (same model, no order) | Same network, same training, fed the curvature distribution of the same road with order removed | `geometry.order_free_profile` |
+| Pittsburgh | 0.584 / 0.558 / 0.583 | 9.3 / 9.4 / 9.5 |
+| Washington, D.C. | 0.560 / 0.530 / 0.568 | 9.8 / 10.0 / 10.1 |
+| Both | 0.577 / 0.550 / 0.576 | 9.5 / 9.6 / 9.7 |
 
-If the ablation matches the model, order does not matter and the thesis fails. `evaluate.py` prints that verdict from the bootstrap interval.
+What this means:
+
+- **Whether:** the model ties the fixed rule; the interval includes 0. All three methods are only 2 to 4 points above random ordering. The oracle shows these bends do differ (33.6%), so geometry alone captures little of what makes drivers slow in this data.
+- **Order:** the order-removed ablation beat the model on both cities pooled (interval -3.1 to -0.3 points), and on D.C. alone. **The Slowdown Horizon thesis is not supported by this test.** The ablation was a control, not a pre-registered candidate. Its 2.0-point lead over the fixed rule is post hoc and is not a reason to ship it.
+- **Where:** the model's onset error is 0.1 to 0.2 m lower than a constant guess at about 9.5 m. That interval excludes 0, but the gain is far too small to matter for a warning placed 100 to 450 m ahead.
+- **Decision:** ship the fixed ranking fallback ([`FALLBACK_SPEC.md`](FALLBACK_SPEC.md)), not the model.
+
+## Failure analysis
+
+Full slices and the worst cases with AV2 scenario ids: [`results/failures.md`](results/failures.md).
+
+- **The data is mostly intersection turns.** 83% of sealed passes (15,258 of 18,412) have the bend apex inside an AV2 intersection lane, and 76% have a minimum radius under 20 m. There, signals, stop signs, and right of way decide who slows, and geometry cannot see any of them. Inside intersections, the model's AUROC is 0.558 and the fixed rule's is 0.536.
+- **Curves like RydAR's are scarce, and they are where the model does worst.** In the 1,617 passes with a minimum radius of 50 to 100 m, the model's AUROC is 0.480, below random, and its miss lift is 1.11. The ablation scores 0.548 there and the fixed rule 0.407. The worst-ranked misses are gentle D.C. bends (87 to 88 m radius, 15 to 27 degrees) where drivers slowed about 4.5 m/s from 11 m/s with no lead vehicle. Nothing in the geometry predicts those slowdowns.
+- **Lead vehicles matter.** In 6,958 passes, a vehicle was within 30 m ahead for more than half the approach. There, AUROC drops to 0.558 for the model and 0.550 for the ablation. The fixed rule scores 0.541, so the model is barely ahead.
+- **False alarms:** 493 of the model's 897 top-10% bends had no observed slowdown.
+- **Model and fixed rule miss different passes but the same amount.** 404 slowdown passes were caught by the model only and 392 by the fixed rule only; 3,814 of 4,774 were caught by neither.
 
 ## Data and labels
 
-- **Source:** Argoverse 2 Motion Forecasting, train and val splits: 11 s scenarios at 10 Hz, with the local HD map. The AV2 test split is not used because it hides the future, so it has no observed approach.
-- **Passes:** vehicles whose track AV2 marks scored or focal, with at least 30 samples. Each track is matched to lane segments (2.5 m, 45 degrees), chained through successors, and extended up to 100 m backward and forward by the straightest predecessor or successor. The extension is geometric, so the road a feature sees does not depend on how fast the vehicle drove.
-- **Bends:** same-sign runs on the 1 m resampled centerline with radius at most 150 m, at least 15 degrees of turn, and minimum radius at most 100 m. Curve entry is the first point of the run. Bend identity is city plus the lane segment at the apex.
-- **Label (whether):** the largest speed drop between two samples inside the 60 m before entry, ending at or before entry, is at least 3.0 m/s. The approach must be observed for at least 40 m. Passes whose speed never exceeds 2 m/s in the window are excluded as queued traffic.
-- **Label (where):** for slowdown passes, the distance before entry of the first sample 1 m/s below the drop's starting peak.
-- **No leakage:** features come only from map centerlines (`features.profile`, `features.profile_order_free`, `features.scalars`). Speeds, stops, lead vehicles, and the intersection flag are stored under `meta` for failure analysis and never reach a model. `test_features_do_not_depend_on_speed` checks this: scaling a track's speeds leaves every feature unchanged.
+- **Source:** AV2 Motion Forecasting, train and val splits: 224,896 scenarios, 11 s at 10 Hz, with each scenario's map. The test split hides the future, so it is not used. The data was downloaded from the public bucket (`s3://argoverse/datasets/av2/motion-forecasting`) by 24 GitHub Actions runners.
+- **Passes:** vehicle tracks in the unscored, scored, or focal AV2 categories, with at least 30 samples. That is 907,360 moving tracks. Each track is matched to lane segments, and the lane chain is extended up to 100 m back and forward by the straightest predecessor or successor. The extension is geometric, so a feature never depends on how fast the vehicle drove. Each track contributes one pass per bend.
+- **Bends:** same-sign runs on the 1 m resampled centerline with radius at most 150 m, at least 15 degrees of turn, and minimum radius at most 100 m. Curvature is the heading change over ±10 m. Entry is the start of the run.
+- **Label (whether):** the largest speed drop inside the 60 m before entry is at least 3.0 m/s. The approach must be observed for at least 40 m. **Label (where):** the distance before entry where speed first falls 1 m/s below the drop's starting peak.
+- **Volume:** 732,911 bend candidates. 56,025 passes kept; most of the rest (487,810) were dropped because the 11 s window did not show 40 m of approach. Train cities: 37,613 passes (31,695 train, 5,918 validation, in 500 m tiles). Sealed: 18,412. Counts are in `av2_extract_summary.json` and `split_lock.json`.
+- **No leakage:** features come only from map centerlines. Speeds, stops, lead vehicles, and the intersection flag sit in `meta`, which no model reads. `test_features_do_not_depend_on_speed` checks this.
 
-## The locked split
+## Methods
 
-`split_manifest.json` was written before any training and does not depend on the data:
+| Method | Input | Code |
+|---|---|---|
+| BendNet | 41-station curvature profile, 80 m before entry to 80 m after, in travel order; one tanh layer; mean of seeds 0, 1, 2 | `model.py`, `train.py` |
+| Fixed rules | min radius, RydAR physics speed, turn angle, length, and combinations; the best on train cities is frozen | `baselines.py` |
+| Ablation | the same network on the sorted curvature distribution of the same road, in a window anchored on both ends of the bend | `geometry.order_free_profile` |
 
-- Train: Austin, Detroit (AV2 writes "dearborn"), Miami, Palo Alto.
-- Sealed: Pittsburgh, Washington, D.C. `extract.py` writes them to a separate `sealed/` directory. `split.load_train` never opens it. `split.load_sealed` raises unless `evaluate.py` passes `--unseal`.
-- Validation (early stopping and the small hyperparameter grid): train-city passes whose apex falls in a 500 m tile with `sha256("bendahead-v1:{city}:{tx}:{ty}") % 5 == 0`. Whole tiles move together, so a bend never sits on both sides.
-- `split.py lock` writes `split_lock.json` once: counts and the sha256 of the sorted example ids per partition. `train.py` and `evaluate.py` refuse to run if the data no longer matches. Commit the lock file before training.
-- `evaluate.py` appends each unsealing to `seal_log.jsonl`. It refuses to open the sealed cities for a second, different frozen run unless `--reuse-seal` is given, and then every table says the seal was reused.
+The grid was hidden size 8 or 16 by L2 1e-4 or 1e-3, chosen by validation catch. The order model used hidden 8; the ablation used hidden 16. Training was Adam with lr 3e-3, batch 64, at most 40 epochs, and patience 6 on validation average precision. The fixed rule picked on train cities was `-ln(min radius) + 2 ln(bend length)`. The training log is in `results/train.log`, and `results/frozen.json` holds the configs and weight hashes.
 
-## Metrics
-
-- **Headline:** reviewing the top 10% of sealed-city bends by score, the share of all observed slowdown passes that fall on those bends. Model versus best fixed rule, with a 95% bootstrap interval over bends (seed 20260101, 1,000 draws). The target is +10 percentage points; the report prints the measured gap and whether it met the target.
-- **Per sealed city:** the same catch for model, fixed rule, and ablation, with intervals for model minus fixed and model minus ablation; pass-level AUROC, average precision, and Brier; and onset-distance MAE ("where") with its intervals.
-- **Seeds:** the model is the mean of three networks (seeds 0, 1, 2). Per-seed catch is reported so a lucky seed is visible.
-- **Failure analysis** (`failures.py`): slowdowns caught by the model only, by the fixed rule only, and by neither; top-10% bends with no slowdown; per-slice AUROC and MAE (intersection, stop, lead vehicle, S-bend, guessed junction, truncated road, radius, turn, approach speed); a "miss lift" per slice; and the worst cases with scenario ids for a person to open in the AV2 map viewer. The slices are leads for the "why". They do not prove a cause.
-
-## Ablation design note
-
-Sorting the 41 stations, or sorting a window anchored at entry, still leaks order. A bend that starts sharp crosses the entry threshold earlier on its curvature ramp than one that starts gently, so the share of curved samples in the window tells them apart. In the synthetic order-only world, those versions of the ablation came within 1 to 2.5 points of the model. `order_free_profile` therefore sorts every 1 m sample from 80 m before the bend starts to 80 m after it ends. That window covers the same road in either travel direction (`test_order_free_input_is_unchanged_by_driving_the_road_backwards`) and at least as much road as the profile. It knows at least as much as the model about how sharp the bend is and for how long.
-
-## Synthetic smoke run (pipeline check, not a result)
-
-`smoke.sh` builds a world where drivers slow only when the first 15 m of a bend is tight, using two mirror-image shapes with the same radii. It then runs every step, including Swift parity. Seed 0, 200 bends per city, 4 passes per bend:
-
-| Sealed (synthetic) | Model | Fixed rule (`radius_plus_length_w2.0`) | Ablation | Oracle ceiling |
-|---|---:|---:|---:|---:|
-| Catch at top 10% of bends | 29.0% | 17.2% | 16.9% | 33.4% |
-
-Model minus fixed is +6.0 to +16.8 points; model minus ablation is +6.9 to +17.4 points. In this world, only order separates the shapes, and the ablation does no better than the fixed rule. That is the expected result, so the ablation does remove order.
+The ablation window covers the same road in either travel direction. A sorted window anchored at entry still leaks order through where entry falls on the curvature ramp: in a synthetic world built so that only order matters, that version came within 1 to 2.5 points of the model. The final ablation dropped to the fixed rule's level in that world, as it should. (The synthetic world checks the pipeline only; `smoke.sh`.)
 
 ## On-device
 
-`export.py` writes `bendahead_ondevice.json`: the geometry constants and the three-seed ensemble. `swift/` is a dependency-free Swift package (`BendAheadKit`) that does the whole on-phone path: resample, curvature, bend detection, profile, and the ensemble forward pass. It needs no Core ML, no network, and no extra download. `bendahead-bench` checks parity against Python and times the path.
+`export.py` writes the geometry constants and the three-seed ensemble. `swift/BendAheadKit` is dependency-free Swift: resample, curvature, bend detection, profile, forward pass, and `FixedBendRanker` for the fallback. It needs no Core ML, no network, and no download. Measured with the real frozen weights by `bendahead-bench` in the eval run:
 
-Measured in the build sandbox, with the synthetic-trained weights (the architecture and cost match a real run with the same hidden size):
+| | Apple silicon (`macos-15-arm64` GitHub runner) | Linux x86_64 runner |
+|---|---:|---:|
+| Python/Swift parity (32 bends; model, profile, fallback score) | identical bends, max score difference 4e-15 | same |
+| One 267 m road, all steps, median / p99 | 7.7 / 36.3 µs | 9.6 / 14.5 µs |
+| Forward pass, three nets, median / p99 | 0.9 / 2.5 µs | 1.5 / 1.5 µs |
+| Peak RSS of the bench, before load / after | 2.7 / 9.0 MB | 16.8 / 23.0 MB |
+| Parameters / weights in memory / file | 1,062 / 8.5 KB / 22.6 KB | same |
 
-| | Value |
-|---|---|
-| Parameters | 2,118 (3 x 706, hidden 16); hidden 8 would be 3 x 362 |
-| Weights in memory | 16.9 KB as Float64 |
-| Export file | 47 KB JSON |
-| Python/Swift parity | 32 bends: identical bends; max score difference 8e-14 |
-| Latency per 267 m road, all steps | 9.5 us median, 12.9 us p99 |
-| Latency per forward pass (3 nets) | 1.2 us median |
-| Peak RSS of the bench process | 20.3 MB, of which 16.4 MB is the Swift runtime before loading |
-| Machine | Linux x86_64 sandbox, `swift build -c release`, Swift 6.2.1 |
+The `BendAheadKit` tests pass on an iPhone simulator under Xcode (`results/ios-sim-tests.txt`). The Mac runner is an Apple-silicon stand-in, not an iPhone: no physical iPhone was available. The work is about 1,000 multiply-adds per bend, so it should stay in the microseconds on an A-series chip. That last point is an estimate, not a measurement.
 
-**These are not iPhone numbers.** No iPhone or Mac was available. To measure on iPhone-class hardware, build `bendahead-bench` on an Apple-silicon Mac (a stand-in) or link `BendAheadKit` into a research-build test target on a device, then run it with the exported files. The work per bend is about 2,000 multiply-adds plus a few thousand trig calls for curvature, so it should stay far below a millisecond on an A-series chip. That expectation is not a measurement.
+## Integration: road sequences from the app's curve records
 
-### Integration gap
+The phone stores each curve's own polyline, not the road between curves. `road_sequences.py` rebuilds the travel-order road from 80 m before each curve to 80 m after it, in both directions, from the curve records alone.
 
-The phone's curve table (`Contracts/curve.sql`) stores each curve's own coordinates. It does not store the straights between curves or how ways connect. BendAhead needs the travel-order centerline from 80 m before entry to 80 m after. On the phone, that means stitching adjacent curves along a matched route, or shipping road polylines. Neither exists today. AV2 lane centerlines are also surveyed HD-map lines, while RydAR's 10,492,379 curves (`web/content/curve-totals.json`) come from OSM and state GIS lines with different vertex spacing and noise. No result here covers those curves.
+- Curves are grouped by chain: the `<fips>-<zone>` id prefix plus the road name, ordered by index. Consecutive curves up to 400 m apart are stitched. Overlapping vertices are trimmed so the road never doubles back.
+- A gap between stored curves is road the builder found gentler than its 600 ft threshold. It is filled with a cubic Hermite curve that leaves one curve and enters the next on their circle-fit tangents. On 400 synthetic gaps with radius 183 to 2,000 m, this gave a median profile error of 0.032 and no false bends. A straight chord gave 0.049 and 11 false bends (`test_hermite_fill_tracks_a_gentle_gap_better_than_a_chord`).
+- National input is `us_exact.rydu` (release `data-us-exact-v1`), read with the app's own `RydUStore` through `tools/replay export-lines`. Arkansas input is the shipped `curves.sqlite`, keeping only rows that pass `canWarn`.
+
+Coverage over all **10,492,379** curves in `web/content/curve-totals.json`: 10,339,070 from RYDU plus 153,309 from Arkansas, an exact match. Details are in [`results/road_sequences_coverage.json`](results/road_sequences_coverage.json).
+
+| Of 20,984,758 directional sequences | Share |
+|---|---:|
+| BendAhead detects the stored curve as a bend | 89.6% |
+| Full 80 m of road known before entry | 43.6% |
+| Full 80 m known on both sides | 25.6% |
+| No filled gap in the window | 34.9% |
+
+Where the chain ends, the road beyond it is unknown and reads as straight, the same convention as a truncated AV2 lane. On the app's 5 m-vertex lines, a ±3 m curvature window read 11% of matched bends at under 10 m radius, which is vertex noise. The ±10 m window used everywhere now reads 0.07%. BendAhead's minimum radius is still smaller than the app's stored radius (median ratio 0.66), so the two radii are not interchangeable. **No result here measures BendAhead on RydAR's curves.** AV2 has no rural roads, and RydAR curves have no observed speeds.
 
 ## License: research build only
 
-Argoverse 2 is published under CC BY-NC-SA 4.0 (non-commercial, ShareAlike), plus the Argoverse terms of use. The sandbox had no network, so those terms were not re-read for this change. Check https://www.argoverse.org before any release decision. Weights trained on AV2 are **not cleared** for the public app:
+The Argoverse 2 terms (CC BY-NC-SA 4.0, as recorded in `docs/results/datasets.md`) were not re-read here. argoverse.org returned 403 to this environment. The trained weights are **not cleared** for the public app:
 
-- `bendahead.LICENSE_STATUS = "research-only"`. `export.py --public` refuses while it says that.
-- `export.py` refuses to write anywhere under `ios/`. The weights stay in `ml/runs/` (gitignored).
-- Each exported file carries `"license_status": "research-only"` and `"distribution": "research-build-only"`.
-- ShareAlike may also reach the weights, as with StreetSurfaceVis in `docs/results/datasets.md`. That is a legal question for the maintainers.
-- The fixed ranking fallback (`FALLBACK_SPEC.md`) uses no trained weights and carries no dataset terms.
+- `bendahead.LICENSE_STATUS = "research-only"`. `export.py --public` refuses to run, and the export refuses to write under `ios/`.
+- No weights are committed. Only their hashes are, in `results/frozen.json`. Predictions are not committed either, because they carry AV2-derived trajectories.
+- The fallback that ships uses no trained weights and carries no dataset terms.
 
 ## Reproduce
 
-Python 3.12. The tests and the synthetic run use only the standard library. The AV2 extract step needs `pyarrow`.
+Python 3.12. The tests and the synthetic smoke run use only the standard library. The CI paths use numpy, and extraction uses pyarrow.
 
 ```bash
-# Tests (about 5 s) and the Swift unit tests
-python -m unittest ml.tests.test_bendahead
+python -m unittest ml.tests.test_bendahead                 # 24 tests; 2 need numpy and skip without it
 (cd ml/bendahead/swift && swift test)
-
-# Synthetic end-to-end, including Swift parity and latency (about 70 s)
-ml/bendahead/smoke.sh
-
-# The real run (see the script header for the s5cmd download)
-python -m pip install pyarrow
-ml/bendahead/run_av2.sh /path/to/av2/motion-forecasting
+ml/bendahead/smoke.sh                                      # synthetic pipeline check, not a result
 ```
 
-The steps in `run_av2.sh`, all from `ml/`:
+**AV2 run (GitHub Actions, `.github/workflows/bendahead-av2.yml`).** Each stage starts when `ml/bendahead/ci/trigger.json` is pushed:
+
+1. `{"stage": "extract"}`: 24 runners download a hash-sharded slice of AV2 train and val, run `python -m bendahead.extract`, merge the shards, and upload `split-lock`. The run used here was 50526010089.
+2. Commit `split_lock.json` from that artifact (done in `8fcc7d0`). Then push `{"stage": "train", "extract_run": 50526010089}`. The run used here was 50527114514.
+3. Push `{"stage": "eval", "extract_run": …, "train_run": …}`. This unseals once, then runs the failure analysis, the export, and the Linux and macOS benches and iOS simulator tests. The run used here was 50529221750.
+
+The same steps on one machine are in `run_av2.sh`. Seeds: model 0, 1, 2; bootstrap 20260101 with 1,000 draws; validation salt `bendahead-v1`; shard = sha256(scenario id) mod 24.
+
+**Road sequences:**
 
 ```bash
-python -m bendahead.extract  --av2-root $AV2 --out data/bendahead/examples --workers 8
-python -m bendahead.split lock   --examples data/bendahead/examples      # once; commit split_lock.json
-python -m bendahead.train    --examples data/bendahead/examples --out runs/bendahead
-python -m bendahead.evaluate --examples data/bendahead/examples --run runs/bendahead --out runs/bendahead/sealed --unseal
-python -m bendahead.failures --pred runs/bendahead/sealed/predictions.jsonl.gz --out runs/bendahead/sealed/failures.md
-python -m bendahead.export   --run runs/bendahead --out runs/bendahead/ondevice
+(cd tools/replay && swift build -c release)
+tools/replay/.build/release/replay export-lines --rydu us_exact.rydu | gzip > us_lines.tsv.gz
+cd ml
+python -m bendahead.road_sequences --export-lines us_lines.tsv.gz --out data/bendahead/us_sequences --no-points
+python -m bendahead.road_sequences --sqlite ../ios/RydAR/curves.sqlite --out data/bendahead/ar_sequences.jsonl.gz
 ```
-
-Seeds: model 0, 1, 2; bootstrap 20260101 with 1,000 draws; validation salt `bendahead-v1`; synthetic world seed 0; parity fixture seed 7. The grid is hidden 8 or 16 by L2 1e-4 or 1e-3. Training is Adam with lr 3e-3, batch 64, at most 40 epochs, and patience 6 on validation average precision. The config is the one with the best validation catch.
-
-## Known risks to check when the real numbers come in
-
-- **Urban data, rural app.** AV2 is six US cities. Many of its bends are intersection turns, where signals, stop signs, and right-of-way drive slowdowns that no geometry can see. The failure analysis splits out `in_intersection` and `stopped`. A model that wins only inside intersections does not support RydAR's use.
-- **Lead vehicles.** A slowdown behind another car is labeled a slowdown. `lead_frac` measures how often a vehicle was within 30 m ahead in the same path.
-- **Selection.** A pass needs 40 m of observed approach within an 11 s window, so slow approaches are under-sampled.
-- **Repeat passes.** AV2 scenarios can overlap in time, so one physical pass may appear twice. That affects counts within a city but does not cross the city split.
-- **Small sealed bends count.** The headline interval is over bends. With few bends, it will be wide. Report it as measured.
 
 ## Files
 
 | File | Job |
 |---|---|
-| `split_manifest.json` | The split rule, label definition, seeds (locked before training) |
-| `split.py` | Partitioning, `lock` and `verify`, the sealed-read guard |
-| `av2_io.py` | AV2 parquet and map JSON to plain dicts |
-| `geometry.py` | Resampling, curvature, bend detection, profile, order-free profile, physics speed |
-| `extract.py` | Lane matching, path building, labels, slice metadata |
-| `baselines.py` | Fixed-rule family and tuning |
-| `model.py` | BendNet (pure Python, Adam) |
+| `split_manifest.json`, `split_lock.json`, `seal_log.jsonl` | The split rule, the locked ids, and the one unsealing |
+| `av2_io.py`, `extract.py` | AV2 reading, lane matching, labels, metadata, shard merge |
+| `geometry.py`, `baselines.py`, `model.py` | Bends and profiles, fixed rules, BendNet (pure Python, plus numpy for CI) |
 | `train.py`, `evaluate.py`, `failures.py`, `export.py` | The pipeline |
-| `synthetic.py`, `smoke.sh` | The synthetic world and the end-to-end check |
-| `swift/` | `BendAheadKit` and `bendahead-bench` |
-| `FALLBACK_SPEC.md` | What ships if the model loses |
+| `road_sequences.py` | Road sequences from curve records |
+| `results/` | Sealed results, failures, frozen config, benches, coverage |
+| `swift/` | `BendAheadKit` (model and fallback ranker) and `bendahead-bench` |
+| `FALLBACK_SPEC.md` | What ships |
+| `synthetic.py`, `smoke.sh` | Pipeline check |

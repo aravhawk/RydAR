@@ -18,6 +18,7 @@ struct FixtureBend: Decodable {
     var profile: [Double]
     var score: Double
     var onset_m: Double
+    var fixed_score: Double?
 }
 
 struct FixtureRoad: Decodable {
@@ -62,7 +63,7 @@ let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: URL(
 let iterations = args.count > 3 ? Int(args[3]) ?? 200 : 200
 let roads = fixture.roads.map { $0.points.map { BendPoint(x: $0[0], y: $0[1]) } }
 
-var maxProfileDiff = 0.0, maxScoreDiff = 0.0, maxOnsetDiff = 0.0
+var maxProfileDiff = 0.0, maxScoreDiff = 0.0, maxOnsetDiff = 0.0, maxFixedDiff = 0.0
 var mismatches: [String] = []
 var bends = 0
 for (i, road) in fixture.roads.enumerated() {
@@ -80,8 +81,12 @@ for (i, road) in fixture.roads.enumerated() {
         maxScoreDiff = max(maxScoreDiff, abs(g.priority - e.score))
         maxOnsetDiff = max(maxOnsetDiff, abs(g.onsetMetersBeforeEntry - e.onset_m))
     }
+    let fixed = FixedBendRanker.rank(roads[i], config: ranker.geometry)
+    for (f, e) in zip(fixed, road.bends) {
+        if let want = e.fixed_score { maxFixedDiff = max(maxFixedDiff, abs(f.score - want)) }
+    }
 }
-let parityOK = mismatches.isEmpty && maxProfileDiff < 1e-9 && maxScoreDiff < 1e-9 && maxOnsetDiff < 1e-7
+let parityOK = mismatches.isEmpty && maxProfileDiff < 1e-9 && maxScoreDiff < 1e-9 && maxOnsetDiff < 1e-7 && maxFixedDiff < 1e-9
 
 var roadMicros: [Double] = []
 var sink = 0.0
@@ -122,6 +127,7 @@ let report: [String: Any] = [
     "max_profile_diff": maxProfileDiff,
     "max_score_diff": maxScoreDiff,
     "max_onset_diff_m": maxOnsetDiff,
+    "max_fixed_score_diff": maxFixedDiff,
     "params": ranker.parameterCount,
     "weights_float64_bytes": ranker.parameterCount * 8,
     "road_mean_m": roadMeters.reduce(0, +) / Double(roadMeters.count),

@@ -1,0 +1,22 @@
+{
+  "forward_us_median" : 1.475,
+  "forward_us_p99" : 1.529,
+  "license_status" : "research-only",
+  "max_onset_diff_m" : 3.552713678800501e-14,
+  "max_profile_diff" : 5.262457136723242e-14,
+  "max_score_diff" : 4.3298697960381105e-15,
+  "params" : 1062,
+  "parity_bends" : 32,
+  "parity_mismatches" : [
+
+  ],
+  "parity_ok" : true,
+  "peak_rss_bytes" : 22970368,
+  "peak_rss_bytes_before_load" : 16793600,
+  "platform" : "Linux (not an iPhone)",
+  "road_mean_m" : 267.40434659008656,
+  "road_us_median" : 9.642,
+  "road_us_p99" : 14.484,
+  "sink" : 0,
+  "weights_float64_bytes" : 8496
+}
