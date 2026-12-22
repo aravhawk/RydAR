@@ -1,0 +1,58 @@
+# Data, counts and licenses
+
+This page says which numbers to quote, where the road data comes from, and which license covers which part of the repository and the app. Checked 2026-12-22 against `main` `82205d4` and candidate `1b83d0c`; the data files are the same in both.
+
+## Which curve count to quote
+
+| Number | What it counts | Source | Use it? |
+|---|---|---|---|
+| **10,492,379** | Warnable curve records in the store the app ships: 10,339,070 from `us.rydu` (49 states and DC) plus 153,309 from the Arkansas legacy store | `web/content/curve-totals.json`, from the published dataset manifest (`4477da2e…79e6c`) | **Yes.** Call it "curves in the RydAR dataset" or "curve records". |
+| 20,789,032 | All curve records stored in `us.rydu`, including ones the engine never warns on (`canWarn` false) | Sum of the `app.curves` column in [national-provenance.json](results/national-provenance.json) | Only when describing the file. |
+| 6,810,279 | The older OpenStreetMap-only state packs, by county. The website's fallback map still draws from it. | `web/content/stats.json`, `data/county-counts.json` | **No.** It is stale for the app. See [curve hosting](maintainers/curves-hosting.md#what-the-page-counts). |
+
+**10,492,379 is a count of records, not of distinct bends on the ground.** The national build conflates several sources, so the same bend can appear in more than one record. The national audit ([run 50994029433](https://github.com/aravhawk/RydAR/actions/runs/50994029433)) reconciled the total with 0 state or county mismatches and 0 duplicate IDs, and also flagged 59,207 near-duplicate geometry cases (pairs of records with nearly the same polyline), 2,482 records whose stored radius is more than twice their average radius, and 484 records the shipping store did not return to a nearby query. Nobody has deduplicated or field-checked the set. Do not write "10 million unique curves" or "every curve in America".
+
+`pnpm run build` (`web/scripts/check-seo.ts`) fails if the site, `llms.txt` or `README.md` quotes a curve count that is not in `curve-totals.json`, or any other seven-digit number that matches no count in the two files. It refuses 6,810,279 outright in those files.
+
+## Road data sources
+
+The licensing gate and the per-state decisions are in [app licensing](results/app-licensing.md), and the per-state counts by source are in [national provenance](results/national-provenance.md). In short:
+
+| Source | Terms | Used for |
+|---|---|---|
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, through Geofabrik extracts | ODbL 1.0: attribution and share-alike for the database | Every state except Arkansas |
+| [US Census Bureau TIGER/Line](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html) | US government work, public domain | Every state except Arkansas; county boundaries |
+| [FHWA HPMS](https://www.fhwa.dot.gov/policyinformation/hpms.cfm) | US government work, public domain | Most states |
+| State or district agency centerlines: AK DOT&PF, CDOT (CO), DDOT (DC), Iowa DOT, KYTC (KY), MassDOT, MDOT via MARIS (MS), NJOGIS (NJ), SDDOT (SD), UGRC (UT) | Varies: CC BY 4.0 (DC, IA, UT), CC BY-SA 4.0 (CO), CC0 (KY), public domain (MA, MS), stated redistribution permission (AK, SD), acknowledgement requested (NJ). Wording per state: [states.json](data-sources/states.json) | Those ten jurisdictions |
+| [Arkansas GIS Office](https://gis.arkansas.gov/) road centerlines (ROADS_ACF) | No license stated by the publisher | The legacy Arkansas store, unchanged since v1 |
+
+State layers that were restrictive or had no reuse grant were left out, and the build used OSM, TIGER and HPMS for those states instead. Virginia's VDOT inputs were used for evaluation only. A source being listed here is a recorded decision, not legal clearance.
+
+**Open attribution gap (not fixed here).** The app's road-data credits screen (`RoadDataCredits` in `ios/RydAR/DashCreditsScreen.swift`) lists OpenStreetMap, TIGER/Line and HPMS. It does not list the ten agency sources, several of which are CC BY or CC BY-SA and require credit. Fixing it is an app change and belongs to the product lane.
+
+## What RydAR computes from the data
+
+1. Curve extraction: each curve's polyline, minimum radius over a window, turn angle, road name, road class and surface where the source has one. A record is warnable when its radius at the sharpest point is under 600 ft and at least 50 ft, it has no quality flags, it is not a closed loop, and its road class is not private or a ramp (`data/state-manifest.json`, `canWarn` in `ios/RydAR/TripEngine.swift`).
+2. The suggested speed, V = √(15R(e + f)), with f lower for unpaved roads and low tread. No posted limit or sign is read.
+3. Lossless packing into `us.rydu` (197.7 MB; release `data-us-exact-v1`, SHA-256 `d928ca8ed16a751e18a4a6f7cdfe90dc16f2cc056193f9dc2e87ed0dab2af617`). Radii are stored bit for bit because the warning threshold is continuous ([offline US](OFFLINE_US.md)).
+4. On the phone: matching GPS fixes to curves, cue timing and grouping, the v3 forecast and recap. No server is involved.
+
+## Coverage words
+
+Use these terms consistently. The candidate's Curve Brief does not yet tell them apart on screen (see [release status](RELEASE_STATUS.md)).
+
+- **No coverage:** outside the curve-data outlines (outside the United States, or offshore). During a trip the app says "Outside road data coverage. Curve warnings paused." Home blocks Start trip there.
+- **Unknown:** inside coverage, but the road has no curve record. The source may have no curve there, the road may be new or missing from the sources, or a curve may have been dropped by the build. RydAR stays silent and cannot tell you which.
+- **Private:** the record's road class says private. RydAR never warns on it (`canWarn`). Ramps and closed loops are excluded the same way, as are curves under 50 ft radius, which includes the tightest hairpins.
+
+## Licenses in this repository
+
+| Part | License |
+|---|---|
+| Source code, scripts, docs | [MIT](../LICENSE) |
+| Road data derived from OpenStreetMap (`us.rydu`, site tiles, GeoJSON) | ODbL 1.0 obligations apply to the derived database, plus the agency terms above. MIT does not cover them. |
+| Camera model weights (`RoadSurfaceV2.mlpackage`, `RoadSurface.mlpackage`) trained with RSCD | CC BY-NC, non-commercial. Written permission from Dr. Tong Zhao (2026-12-01) covers the free RydAR app only. [Model notice](../ios/RydAR/MODEL_NOTICE.md), [credits](camera-model-credits.md). |
+| BendAhead research weights (`ml/bendahead`) | Not committed. Argoverse 2 data terms (CC BY-NC-SA 4.0 as recorded); research only, not in the app. |
+| Argoverse 2, RSCD and other training data | Not redistributed here. See [dataset terms](results/datasets.md). |
+
+If you fork RydAR for a commercial product, the MIT license lets you reuse the code, but not the RSCD-trained weights, and you must meet the ODbL and agency terms for any road data you redistribute.

@@ -1,7 +1,11 @@
 # RydAR documentation
 
+Start with [release status](RELEASE_STATUS.md): what is public (2.0.1), what is a candidate (3.0), and the evidence for each.
+
 ## Product and app behavior
 
+- [Release status, v3 loop, comparisons and claims we must not make](RELEASE_STATUS.md)
+- [What RydAR does when conditions are not ideal](DRIVING_CONDITIONS.md): GPS loss, background, low volume, junctions, units, accessibility
 - [Parent features and Teen mode](PARENT_FEATURES.md)
 - [On-device personalization](PERSONALIZATION.md)
 - [Pilot study protocol](STUDY_PROTOCOL.md)
@@ -9,6 +13,7 @@
 
 ## Road data and nationwide coverage
 
+- [Data, counts and licenses](DATA_AND_LICENSES.md): which curve count to quote, sources, coverage words
 - [State data sources](data-sources/STATES.md) and [machine-readable catalog](data-sources/states.json)
 - [Conflated state build tools](../tools/sources/README.md)
 - [State packs and hosting](NATIONWIDE.md), [offline national file](OFFLINE_US.md), and [road data updates](DATA_UPDATES.md)
@@ -42,6 +47,8 @@ The project code is under the [MIT license](../LICENSE). The [bundled RSCD-train
 - [Why v2 stays quiet on two bends at a constant 56 mph](results/v3-quiet-bends-56mph.md)
 
 ## Maintainers
+
+- [Docs verification on a clean checkout of `1b83d0c`](maintainers/docs-verification-1b83d0c.md) and the [v3 release notes and screenshot checklist](maintainers/release-assets-checklist.md)
 
 - [v2.0.0 release runbook](maintainers/release-runbook-v2.md)
 - [v2.0.0 release readiness](maintainers/release-readiness-v2.md)
