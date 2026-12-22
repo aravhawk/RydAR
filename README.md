@@ -8,13 +8,13 @@ RydAR listens to your location during a trip you start and speaks a suggested sp
 
 **Launch coverage: nationwide.** The public version, **2.0.1**, warns across the United States, 50 states and DC, offline: the curve data is built into the app, with no download and no account. Warnings play where RydAR has curve data for the road. The website at [rydar.org](https://rydar.org) has a page for each state with its curve count and how it was built.
 
-**Version 3.0 is a candidate, not a release.** It is in draft PR [#85](https://github.com/aravhawk/RydAR/pull/85), has not been submitted to the App Store, and has no recorded use on a physical iPhone. What is public, what is a candidate, and the evidence for each: [docs/RELEASE_STATUS.md](docs/RELEASE_STATUS.md).
+**Version 3.0 (10) is a candidate, not a release.** The staged app source is `9692ad9`; draft PR [#87](https://github.com/aravhawk/RydAR/pull/87) has earlier hosted results for `298a507`. See [release status](docs/RELEASE_STATUS.md) for the verified results and remaining gates.
 
 ## How it works
 
 - **Curves.** Each bend in the road data has a radius and a turn angle. The app screens the road ahead of the phone against a curve database stored on the device, so a trip never waits on a network. The dataset has 10,492,379 curve records. That is a count of records from several conflated sources, not of distinct bends on the ground; see [data, counts and licenses](docs/DATA_AND_LICENSES.md).
 - **Speed.** The suggested speed comes from the standard design relation V = √(15R(e + f)), with the radius R, banking e and side friction f. Unpaved roads use a lower friction value. The formula lives in `ios/RydAR/Screening.swift`. RydAR does not read posted limits or advisory signs.
-- **Timing.** A warning is spoken about 12 seconds before the bend, clamped to between 100 and 450 meters. It stays silent when there is too little road left to be useful.
+- **Timing.** The engine looks ahead based on speed, position and heading. Actual warning lead time varies, and a warning can be skipped when there is too little road left.
 - **Driver mode** shows the curve on screen and can run an optional camera check of the road surface (paved or unpaved, plus water, snow or rough road) with a model that runs on the phone. Camera frames are shown, never saved or uploaded.
 - **Teen driver mode** speaks the same warnings, buzzes twice before each one, and has no camera and no curve display, so the screen can sleep.
 
@@ -25,11 +25,11 @@ What RydAR computes itself and what it takes from outside: it extracts curves fr
 > See the tight bends before you leave. Hear them coming even when you lose signal.
 
 - **Ready.** Home blocks **Start trip** until location permission, Precise Location, a fix and coverage are in place, and notes when the phone's media volume is low on its own speaker or wired headphones. "Parked" on Home means no trip is running; the app does not detect that the car is stopped.
-- **Prepare (Curve Brief).** Import a GPX route, or open a saved one or the demo route. RydAR ranks the bends on it with BendAhead, from the curve data on the phone: which bends to review first and where the pace may change. Two equally sharp bends can rank differently because of the road before them.
-- **Drive (Offline Drive).** Home shows the brief before **Start trip**. The trip and its voice alerts are the 2.0.1 ones, unchanged.
+- **Prepare (Curve Brief).** Import a GPX route, or open a saved one or the demo route. RydAR uses a fixed rule to rank matched bends using the route and its on-device curve data. The brief estimates where the selected planning pace may change; it does not predict how a particular driver will drive.
+- **Drive (Offline Drive).** Home shows the brief before **Start trip**. The v2.0.1 warning engine, decisions and advisory values are unchanged in replay. In English speech, the app now reads speed units as words; the banner and warning data are unchanged.
 - **Learn (Trip Recap).** After the trip, on the phone: the forecast against what was actually cued, priority bends reached and cued, and every miss.
 
-There is no turn-by-turn navigation, and nothing in v3 learns speeds or alters a live alert. The shipped BendAhead forecast is a fixed rule, not the research model in `ml/bendahead`, which did not beat a fixed rule in its sealed test. Warnings, the brief and the recap need no network; the Driver-mode map background (Apple MapKit) may. Design and the parity check against 2.0.1: [docs/V3_PRODUCT_LOOP.md](docs/V3_PRODUCT_LOOP.md). Behavior with lost GPS, background, low volume, junctions and other edge cases: [docs/DRIVING_CONDITIONS.md](docs/DRIVING_CONDITIONS.md).
+There is no turn-by-turn navigation, and the brief neither learns driver speeds nor changes live warnings. The candidate BendAhead forecast is a fixed rule, not the research model in `ml/bendahead`, which did not beat a fixed rule in its sealed test. Warnings, the brief and the recap need no network; the Driver-mode map background (Apple MapKit) may. Design and the parity check against 2.0.1: [docs/V3_PRODUCT_LOOP.md](docs/V3_PRODUCT_LOOP.md). Behavior with lost GPS, background, low volume, junctions and other edge cases: [docs/DRIVING_CONDITIONS.md](docs/DRIVING_CONDITIONS.md).
 
 ### Build and run v3
 
@@ -56,7 +56,7 @@ bash tools/brief/parity.sh --full                                        # v2.0.
 (cd tools/replay && RYDAR_CURVES_SQLITE=$PWD/../../ios/RydAR/curves.sqlite swift test --filter BendAheadTests)
 ```
 
-Every command here was run on a clean checkout of the candidate; the exit codes and outputs are in [docs/maintainers/docs-verification-1b83d0c.md](docs/maintainers/docs-verification-1b83d0c.md).
+Earlier clean-checkout results are recorded in [the historical verification receipt](docs/maintainers/docs-verification-1b83d0c.md). For the current candidate and gate status, see [release status](docs/RELEASE_STATUS.md).
 
 ## Privacy
 

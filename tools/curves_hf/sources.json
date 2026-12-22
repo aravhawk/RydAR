@@ -75,9 +75,10 @@
     "state": "NJ",
     "source_name": "NJ Office of Information Technology, Office of GIS (NJOGIS), with NJDOT Bureau of Transportation Data and Safety, NJOETS and the 21 counties",
     "layer": "Road Centerlines of NJ (NG9-1-1, Tran_road)",
-    "license_summary": "Acknowledgement of NJOGIS is requested for products derived from this service. Data and metadata provided as is with no warranty; no explicit redistribution grant.",
+    "license_summary": "NJGIN permits redistribution of derived content with source acknowledgement. These are derived curve geometries, not original NJ centerlines. Data and metadata are provided as is.",
     "license_url": "https://www.arcgis.com/sharing/rest/content/items/fc3d0a95921b4026b386643eef5ff088?f=json",
-    "redistribution_grant": false,
+    "redistribution_grant": true,
+    "terms_url": "https://www.nj.gov/njgin/edata/roads/",
     "included_by_default": true
   },
   {

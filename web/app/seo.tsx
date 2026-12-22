@@ -71,7 +71,7 @@ export function StructuredData({page}: {page: Page}) {
     graph.push({
       '@type': 'WebApplication', '@id': `${url(page.path)}#calculator`, name: 'RydAR Curve Speed Calculator',
       url: url(page.path), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', isAccessibleForFree: true,
-      description: 'Suggested safe speed for a road curve from its radius and surface.',
+      description: 'Estimated advisory speed for a road curve from its radius and surface.',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: ref('org'),
     });
   }

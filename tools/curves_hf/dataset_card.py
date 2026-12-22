@@ -29,7 +29,8 @@ def render_card(manifest):
     )
     lines = [
         "---",
-        "license: odbl",
+        "license: other",
+        "license_name: Mixed source terms (see Data sources and licenses)",
         "pretty_name: RydAR Road Curves",
         "tags:",
         "- geospatial",
@@ -61,14 +62,18 @@ def render_card(manifest):
         "- U.S. Census Bureau TIGER/Line: public domain.",
         "- © OpenStreetMap contributors, [Open Database License (ODbL) 1.0]"
         "(https://opendatacommons.org/licenses/odbl/1-0/). ODbL requires attribution and "
-        "share-alike for derived databases; this dataset is a derived database released under ODbL 1.0.",
+        "share-alike for OpenStreetMap-derived data. Other data retain their source-specific terms.",
     ]
-    lines.extend(
-        f'- **{source["state"]}:** {source["source_name"]}, '
-        f'[{source["layer"]}]({source["license_url"]}). {source["license_summary"]}'
-        for source in sources
-        if source["state"] in included
-    )
+    for source in sources:
+        if source["state"] not in included:
+            continue
+        credit = (
+            f'- **{source["state"]}:** {source["source_name"]}, '
+            f'[{source["layer"]}]({source["license_url"]}). {source["license_summary"]}'
+        )
+        if terms_url := source.get("terms_url"):
+            credit += f" [Publisher terms]({terms_url})."
+        lines.append(credit)
     lines.extend((
         "",
         "## Limitations",

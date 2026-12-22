@@ -36,7 +36,7 @@ export type InfoPage = Page & {
 export const home: Page = {
   path: '/',
   title: 'RydAR: Curve Map & Curve Warning App for iPhone',
-  description: `RydAR’s dataset has ${fmt(datasetCurves)} curves on roads across the United States, each with a suggested speed. Open the map, or get spoken curve warnings on iPhone.`,
+  description: `Explore ${fmt(datasetCurves)} U.S. curve records and suggested speeds, or get spoken bend warnings on iPhone.`,
   heading: 'RydAR',
   label: 'Curve map',
 };
@@ -53,7 +53,7 @@ export const pages: InfoPage[] = [
     action: ['Download on the App Store', site.appStore],
     blocks: [
       { type: 'tiles', items: [
-        ['speaker', 'Spoken warnings', '“Slow to 25 mph for the curve ahead.”'],
+        ['speaker', 'Spoken warnings', '“Slow to 25 miles per hour for the curve ahead.”'],
         ['database', 'Curves on the phone', 'The curve data for the whole US lives inside the app. Nothing to download.'],
         ['wheel', 'Driver mode', 'Curve info on screen, plus an optional camera road check.'],
         ['person', 'Teen driver mode', 'Spoken warnings and two buzzes. No screen, no camera.'],
@@ -73,7 +73,7 @@ export const pages: InfoPage[] = [
   },
   {
     path: '/how-it-works',
-    title: 'How RydAR Calculates a Safe Curve Speed | RydAR',
+    title: 'How RydAR Estimates Curve Speeds | RydAR',
     description: 'How RydAR finds curves in public road data, calculates a suggested curve speed from radius, banking, and friction, and times each warning.',
     heading: 'What goes into a curve warning.',
     label: 'How it works',
@@ -84,13 +84,13 @@ export const pages: InfoPage[] = [
       { type: 'steps', items: [
         ['Road data', `Bends are measured from public road lines: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> for most states and the Arkansas GIS Office <a href="https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18">road lines</a> for Arkansas. The iPhone app bundles curve data for the whole US from public sources, including OpenStreetMap, US Census TIGER/Line, and FHWA HPMS.`],
         ['Suggested speed', 'Radius, banking, and friction give a range.'],
-        ['Timing', 'The app speaks up about 12 seconds ahead. It stays quiet if the bend is behind you or too close.'],
+        ['Timing', 'Warning timing varies with speed, position and direction. The app may stay quiet if a bend is behind you or too close.'],
       ] },
       { type: 'formula', formula: 'V = √(15 · R · (e + f))', terms: ['V speed, mph', 'R radius, ft', 'e banking', 'f friction'], text: 'A 300 ft paved curve gives about 24–27 mph.' },
       { type: 'faq', items: [
         ['Why a range and not one number?', 'Banking is rarely recorded, so the formula runs from −2% to +2%. The app speaks the low end, rounded down.'],
         ['What friction does RydAR use?', '0.15 on paved roads and 0.10 on unpaved roads. Worn tires lower both.'],
-        ['How early does the warning come?', 'About 12 seconds of travel ahead, kept between 100 and 450 m. With less than 3 seconds left, it stays quiet.'],
+        ['How early does the warning come?', 'The engine looks ahead based on speed, position and direction. Some bends get no warning, and lead time can vary.'],
         ['Where did RydAR start?', 'RydAR began as a map of Arkansas roads and now covers all 50 states and DC.'],
         ['How current is the road data?', 'It is a snapshot, not live, and the app does not show the date it was built from. Roads change, and construction and closures are not in it, so treat the suggested speed as a guide and drive for what you see.'],
         ['Can I try the formula?', 'Yes. The <a href="/curve-speed-calculator">curve speed calculator</a> uses the same one.'],
@@ -101,8 +101,8 @@ export const pages: InfoPage[] = [
   },
   {
     path: '/curve-speed-calculator',
-    title: 'Curve Speed Calculator: Safe Speed from Radius | RydAR',
-    description: 'Free curve speed calculator. Enter a curve’s radius to get a suggested safe speed in mph for paved or unpaved roads, from V = √(15R(e + f)).',
+    title: 'Curve Speed Calculator: Estimate from Radius | RydAR',
+    description: 'Free curve speed calculator. Enter a curve’s radius to get a estimated advisory speed in mph for paved or unpaved roads, from V = √(15R(e + f)).',
     heading: 'How fast for this curve?',
     label: 'Curve speed calculator',
     card: { title: 'How fast for this curve?', sub: 'A suggested speed from a curve’s radius' },
@@ -114,7 +114,7 @@ export const pages: InfoPage[] = [
         head: ['Radius', 'Paved', 'Unpaved'], numeric: [0, 1, 2],
         rows: [50, 75, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000].map((r) => [`${fmt(r)} ft`, speedText(r, 'paved'), speedText(r, 'unpaved')]) },
       { type: 'faq', items: [
-        ['How is a safe curve speed calculated?', 'V = √(15 · R · (e + f)), with V in mph, R the radius in feet, e the banking, and f the side friction. Engineers use the same relation to design curves.'],
+        ['How is the advisory speed estimate calculated?', 'V = √(15 · R · (e + f)), with V in mph, R the radius in feet, e the banking, and f the side friction. Engineers use the same relation to design curves.'],
         ['How do I find a curve’s radius?', 'Each curve in the RydAR data has a radius. In the field, measure a chord C and the middle ordinate M; then R = C² ÷ 8M + M ÷ 2.'],
         ['Why is unpaved slower?', 'Gravel and dirt grip less, so the formula uses 0.10 friction instead of 0.15.'],
         ['Is this the advisory speed on the yellow sign?', 'Not necessarily. Posted advisory speeds are set by the road agency. Use this as a guide, and drive slower in rain, on gravel, or with worn tires.'],

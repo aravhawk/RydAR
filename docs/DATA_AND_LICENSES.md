@@ -1,6 +1,6 @@
 # Data, counts and licenses
 
-This page says which numbers to quote, where the road data comes from, and which license covers which part of the repository and the app. Checked 2026-12-22 against `main` `82205d4` and candidate `1b83d0c`; the data files are the same in both.
+This page explains the curve counts, source terms and license boundaries. The candidate `298a507` uses the documented pinned nationwide file and legacy Arkansas store. A source listing or attribution is not legal clearance.
 
 ## Which curve count to quote
 
@@ -23,12 +23,14 @@ The licensing gate and the per-state decisions are in [app licensing](results/ap
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, through Geofabrik extracts | ODbL 1.0: attribution and share-alike for the database | Every state except Arkansas |
 | [US Census Bureau TIGER/Line](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html) | US government work, public domain | Every state except Arkansas; county boundaries |
 | [FHWA HPMS](https://www.fhwa.dot.gov/policyinformation/hpms.cfm) | US government work, public domain | Most states |
-| State or district agency centerlines: AK DOT&PF, CDOT (CO), DDOT (DC), Iowa DOT, KYTC (KY), MassDOT, MDOT via MARIS (MS), NJOGIS (NJ), SDDOT (SD), UGRC (UT) | Varies: CC BY 4.0 (DC, IA, UT), CC BY-SA 4.0 (CO), CC0 (KY), public domain (MA, MS), stated redistribution permission (AK, SD), acknowledgement requested (NJ). Wording per state: [states.json](data-sources/states.json) | Those ten jurisdictions |
+| State or district agency centerlines: AK DOT&PF, CDOT (CO), DDOT (DC), Iowa DOT, KYTC (KY), MassDOT, MDOT via MARIS (MS), NJOGIS (NJ), SDDOT (SD), UGRC (UT) | Varies: CC BY 4.0 (DC, IA, UT), CC BY-SA 4.0 (CO), CC0 (KY), public domain (MA, MS), stated redistribution permission (AK, SD), derived-content redistribution with source acknowledgement ([NJGIN terms](https://www.nj.gov/njgin/edata/roads/)). Wording per state: [states.json](data-sources/states.json) | Those ten jurisdictions |
 | [Arkansas GIS Office](https://gis.arkansas.gov/) road centerlines (ROADS_ACF) | No license stated by the publisher | The legacy Arkansas store, unchanged since v1 |
 
 State layers that were restrictive or had no reuse grant were left out, and the build used OSM, TIGER and HPMS for those states instead. Virginia's VDOT inputs were used for evaluation only. A source being listed here is a recorded decision, not legal clearance.
 
-**Attribution (fixed in candidate commit 27f1390).** Settings → About → Credits (`RoadDataCredits` and `AgencyCredit` in `ios/RydAR/DashCreditsScreen.swift`) lists OpenStreetMap, TIGER/Line, HPMS and each of the 11 agencies, with its license or terms and a note that RydAR derived and modified the data. `V3CandidateCopyTests` fails if `national-provenance.md` gains an agency source the screen does not credit. Open: whether CDOT's CC BY-SA 4.0 ShareAlike reaches the derived curve records is a legal question for the owners; this is not legal clearance.
+**Attribution (fixed in candidate commit 27f1390).** Settings → About → Credits (`RoadDataCredits` and `AgencyCredit` in `ios/RydAR/DashCreditsScreen.swift`) lists OpenStreetMap, TIGER/Line, HPMS and each of the 11 agencies, with its license or terms and a note that RydAR derived and modified the data. `V3CandidateCopyTests` fails if `national-provenance.md` gains an agency source the screen does not credit.
+
+**Open distribution review.** Arkansas ACF provides no explicit grant for the legacy store and its derivatives. Colorado cites CC BY-SA 4.0 for [CDOT Local Roads](https://www.arcgis.com/sharing/rest/content/items/f031695aeaeb42a0b86e4887108d03c8?f=json), [CDOT Major Roads](https://www.arcgis.com/sharing/rest/content/items/4bb02ea6e92246e49e7dfcb70d86bbf1?f=json), and [CDOT Highways](https://www.arcgis.com/sharing/rest/content/items/c4950c389d0e4c759c821993d9c38e98?f=json). The source terms are explicit; whether and how ShareAlike applies to the mixed derivative and its packaging remains a separate question. Attribution alone does not resolve this question. NJGIN's permission for credited derivatives does not relicense any other source.
 
 ## What RydAR computes from the data
 

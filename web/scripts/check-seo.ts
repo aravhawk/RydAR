@@ -255,7 +255,7 @@ for (const [where, text] of quoted) {
   }
 }
 const total = fmt(datasetCurves);
-assert(home.description.includes(`${total} curves`), `/: description should quote ${total} curves`);
+assert(home.description.includes(`${total} U.S. curve records`), `/: description should quote ${total} U.S. curve records`);
 assert(htmlByPath.get('/').includes(`Showing ${total} curves in the United States`), '/: the map page should state the dataset count before scripts run');
 const llms = quoted.get('llms.txt');
 assert(llms.includes(`${total} curves in the RydAR dataset, on roads across the United States`), 'llms.txt: dataset count');
