@@ -18,7 +18,7 @@ All 483 catalog keys pass the rules `LocalizationTests` enforces: same placehold
 | under N mph | **a menos de N** | Natural for a speed limit. The draft's "por debajo de" is correct but heavier |
 | open road | **carretera despejada** | The catalog says "carretera" for road. "Camino abierto" reads as "open path" |
 | Passenger | **vista de pasajero** | v2's name for the mode |
-| Register | **tú** on screen and in the read-aloud brief | Matches the app's UI ("Elige", "Escribe", "Puedes"). Only the live voice warnings use usted ("Reduzca", "Mantenga"), and v3 does not touch them |
+| Register | **tú** on screen | Matches the app's UI ("Elige", "Escribe", "Puedes"). Only the live voice warnings use usted ("Reduzca", "Mantenga"), and v3 does not touch them |
 
 ## Changed
 
@@ -26,7 +26,6 @@ All 483 catalog keys pass the rules `LocalizationTests` enforces: same placehold
 |---|---|---|
 | Curve Brief | Resumen de curvas | Repaso de curvas |
 | Brief ready | Resumen listo | Repaso listo |
-| Read brief aloud | Leer el resumen en voz alta | Leer el repaso en voz alta |
 | Use this brief for the next trip | Usar este resumen en el próximo viaje | Usar este repaso en el próximo viaje |
 | Curve brief for %@. Bends with curve data: %lld. | Resumen de curvas para %@. … | Repaso de curvas para %@. … |
 | Trip Recap | Resumen del viaje | Balance del viaje |
@@ -54,3 +53,7 @@ The import footer ("Importa una ruta GPX…") also had "El resumen usa", now "El
 - Is "Repaso de curvas" right for a pre-trip briefing in US Spanish? The alternative is "Informe de curvas".
 - Is "Balance del viaje" natural for a post-trip recap, or does it read as financial? The alternative is "Recuento del viaje".
 - Download line: "Mira las curvas cerradas antes de salir. Escúchalas llegar aunque pierdas la señal."
+
+## Candidate changes after this review
+
+The read-aloud brief was removed in the v3 candidate, because RydAR cannot confirm the car is parked while Home is open. Its strings are gone. New strings are the Drive Ready low-volume line, the no-bends line, the agency credit line and four license labels, and saved routes in the two reset texts. All are machine-drafted and pending native review.

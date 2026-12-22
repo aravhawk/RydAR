@@ -78,27 +78,6 @@ enum BriefCopy {
 
     static let assumptions = String(localized: "Forecasts assume you cruise at the speed above on open road, slow to each bend's advice, and speed up gently after it. They come from road shape only. Live warnings are the same with or without a brief.")
 
-    /// The pre-departure briefing, read aloud while parked.
-    static func spoken(_ brief: CurveBrief) -> String {
-        let name = brief.routeName
-        let count = brief.bends.count
-        var parts = [String(localized: "Curve brief for \(name). Bends with curve data: \(count).")]
-        let priority = brief.priority
-        if priority.isEmpty {
-            parts.append(String(localized: "No bends to review on this route."))
-        } else {
-            parts.append(String(localized: "Review first"))
-            for row in priority {
-                let name = road(row.curve)
-                let at = distance(row.bend.entryMeters)
-                let from = SpokenCopy.current.speed(mph: row.arrivalMPH, spoken: true)
-                let to = SpokenCopy.current.speed(mph: Double(row.adviceMPH), down: true, spoken: true)
-                parts.append(String(localized: "\(name) at \(at), slow from about \(from) to \(to)."))
-            }
-        }
-        return parts.joined(separator: " ")
-    }
-
     static func importError(_ error: Error) -> String {
         if let error = error as? RouteImportError, error == .tooLarge || error == .tooManyPoints {
             return String(localized: "That route is too large to import.")

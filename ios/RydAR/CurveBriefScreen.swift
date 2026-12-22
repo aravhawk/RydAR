@@ -9,7 +9,6 @@ struct CurveBriefScreen: View {
     let store: any CurveStore
     @ObservedObject var trip: TripScreenBridge
     @StateObject private var library = RouteLibrary.shared
-    @StateObject private var speaker = BriefSpeaker()
     @AppStorage(BriefSettingsStore.cruiseKey) private var cruiseMPH = BendAhead.Settings.defaultCruiseMPH
     @Environment(\.dismiss) private var dismiss
     @State private var route: RouteTrack?
@@ -74,11 +73,9 @@ struct CurveBriefScreen: View {
         .onChange(of: cruiseMPH) { _, _ in
             if let route { compute(route) }
         }
-        .onDisappear { speaker.stop() }
         .rydarBottomBar {
             if let brief, !working {
                 Button {
-                    speaker.stop()
                     trip.brief = brief
                     dismiss()
                 } label: {
@@ -147,18 +144,11 @@ struct CurveBriefScreen: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("briefSummary")
-            Button {
-                if speaker.speaking { speaker.stop() } else { speaker.speak(BriefCopy.spoken(brief)) }
-            } label: {
-                Label(speaker.speaking ? String(localized: "Stop reading") : String(localized: "Read brief aloud"),
-                      systemImage: speaker.speaking ? "stop.fill" : "speaker.wave.2")
-            }
-            .accessibilityIdentifier("readBrief")
         }
 
         if brief.bends.isEmpty {
             Section {
-                Text(String(localized: "No bends with curve data on this route."))
+                Text(String(localized: "RydAR found no bends it would warn for on this route. The road may be gentle, or RydAR's curve data may be missing or out of date here. Drive for what you see."))
                     .foregroundStyle(.secondary)
             }
         } else {
@@ -191,7 +181,6 @@ struct CurveBriefScreen: View {
     }
 
     private func open(_ route: RouteTrack) {
-        speaker.stop()
         self.route = route
         compute(route)
     }

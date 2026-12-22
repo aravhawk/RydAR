@@ -1,4 +1,3 @@
-import AVFoundation
 import Foundation
 
 /// Routes the driver imported, kept as the original GPX files in Application Support. They never leave
@@ -94,43 +93,5 @@ final class RouteLibrary: ObservableObject {
         guard let indexURL, let data = try? JSONEncoder().encode(entries) else { return }
         try? ensureDirectory()
         try? data.write(to: indexURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-    }
-}
-
-/// Reads the brief aloud while parked. It uses its own audio session (`usesApplicationAudioSession = false`),
-/// so the app session that live warnings configure is never touched, and it is stopped before a trip starts.
-@MainActor
-final class BriefSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
-    @Published private(set) var speaking = false
-    private let synthesizer = AVSpeechSynthesizer()
-
-    override init() {
-        super.init()
-        synthesizer.usesApplicationAudioSession = false
-        synthesizer.delegate = self
-    }
-
-    func speak(_ text: String) {
-        stop()
-        let utterance = AVSpeechUtterance(string: text)
-        let language = SpokenLanguage.current
-        utterance.voice = AVSpeechSynthesisVoice(language: Locale.current.identifier.replacingOccurrences(of: "_", with: "-"))
-            .flatMap { $0.language.hasPrefix(language.rawValue) ? $0 : nil }
-            ?? AVSpeechSynthesisVoice(language: language.fallbackVoiceTag)
-        synthesizer.speak(utterance)
-        speaking = true
-    }
-
-    func stop() {
-        if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
-        speaking = false
-    }
-
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.speaking = false }
-    }
-
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.speaking = false }
     }
 }

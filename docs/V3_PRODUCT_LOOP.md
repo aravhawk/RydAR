@@ -7,7 +7,7 @@ v3 adds one model, BendAhead, and three screens around the v2 drive. Every v2 vo
 | Screen | What it does | Code |
 |---|---|---|
 | 1. Curve Brief | Pick a saved route, import a GPX file, or open the demo route. Shows the bends ranked by BendAhead, where the pace may change, and which bends to review first. **Use this brief for the next trip** hands it to the next trip. | `CurveBriefScreen.swift`, `BriefCopy.swift`, `RouteLibrary.swift` |
-| 2. Offline Drive | Home shows the **Brief ready** card with the priority bends before **Start trip**, and the brief can be read aloud while parked. The trip is the unchanged v2 trip. | `HomeScreen.swift` (card and entry point), v2 `DriveScreen.swift` untouched |
+| 2. Offline Drive | Home shows the **Brief ready** card with the priority bends before **Start trip**. The trip is the unchanged v2 trip. | `HomeScreen.swift` (card and entry point), v2 `DriveScreen.swift` untouched |
 | 3. Trip Recap | After a briefed trip, before the v2 Review: priority bends reached and cued, forecast cues against actual cues, and every difference, misses first. | `TripRecap.swift`, `TripRecapScreen.swift` |
 
 The model and the GPX reader are pure Swift with no UI (`BendAhead.swift`, `RouteTrack.swift`, `TripRecap.swift`). The Linux replay compiles them next to the real engine, so every number in this document can be reproduced without a Mac.

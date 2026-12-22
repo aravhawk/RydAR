@@ -3,10 +3,10 @@ import SwiftUI
 /// The plain-language account of what RydAR keeps, what it shares, and what deleting does. The same
 /// facts are on rydar.org/data-and-privacy; this screen works offline.
 enum PrivacyCopy {
-    static let staysOnThisPhone = "Your trips, the curves you passed and how fast, what RydAR learned about when you tend to brake, road reports you wrote, and the teen lock if you set one. None of it has your name, and none of it leaves this iPhone unless you share it."
+    static let staysOnThisPhone = "Your trips, the curves you passed and how fast, what RydAR learned about when you tend to brake, road reports you wrote, routes you imported for Curve Brief, and the teen lock if you set one. None of it has your name, and none of it leaves this iPhone unless you share it."
     static let whatSharingSends = "Only after you tap Share on the Help map curves step or turn on Share anonymous curve data in Settings, and never from a Teen driver trip: after an adult trip, the curve ID, the direction, your speed, the hour of day, and the app version, signed by a key that Apple vouches for. No name, no route, no GPS points, no start or end time."
     static let teenTrips = "Trips in Teen driver mode are never shared, whatever the switch says. Their data stays on this iPhone."
-    static let resetRemoves = "Reset all data deletes your trips and passes, what RydAR learned about your braking, passes waiting to be shared, the key that signs shared passes, your road reports, the teen lock, and your tire, sharing, and camera choices. RydAR then starts over. Road data stays, because it is not about you."
+    static let resetRemoves = "Reset all data deletes your trips and passes, what RydAR learned about your braking, passes waiting to be shared, the key that signs shared passes, your road reports, your saved routes, the teen lock, and your tire, sharing, and camera choices. RydAR then starts over. Road data stays, because it is not about you."
     static let alreadyShared = "Passes you already shared carry no name or device ID. They are counters on the server, so RydAR cannot find the ones that came from you and cannot delete them one by one. Turning sharing off stops all further collection."
     static let serverKeys = "The server also holds a hash of the signing key and its public key, with a replay counter. Those records are deleted after 180 days without use, and sooner is not possible per person because they are not linked to you."
 }

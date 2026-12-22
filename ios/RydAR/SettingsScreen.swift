@@ -214,7 +214,7 @@ struct SettingsScreen: View {
                 Text("On this iPhone")
                     .textCase(nil)
             } footer: {
-                Text("Reset all settings keeps your trips. Reset all data deletes trips, history, what RydAR learned, road reports, and the signing key, and starts RydAR over. Road data stays. See Privacy and your data for what cannot be deleted.")
+                Text("Reset all settings keeps your trips. Reset all data deletes trips, history, what RydAR learned, road reports, saved routes, and the signing key, and starts RydAR over. Road data stays. See Privacy and your data for what cannot be deleted.")
             }
 
             Section {

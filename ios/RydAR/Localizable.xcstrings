@@ -2027,17 +2027,6 @@
         }
       }
     },
-    "Reset all data deletes your trips and passes, what RydAR learned about your braking, passes waiting to be shared, the key that signs shared passes, your road reports, the teen lock, and your tire, sharing, and camera choices. RydAR then starts over. Road data stays, because it is not about you.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restablecer todos los datos elimina tus viajes y pases, lo que RydAR aprendió sobre tu frenado, los pases en espera de ser compartidos, la clave que firma los pases compartidos, tus reportes de carreteras, el bloqueo para adolescentes y tus opciones de neumáticos, compartir y cámara. Después RydAR vuelve a empezar. Los datos de carreteras se conservan porque no tratan de ti."
-          }
-        }
-      }
-    },
     "Reset all data?": {
       "extractionState": "manual",
       "localizations": {
@@ -2067,17 +2056,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restablecer todos los ajustes conserva tus viajes. Restablecer todos los datos elimina los viajes y el historial y reinicia RydAR. Los datos de carreteras se conservan."
-          }
-        }
-      }
-    },
-    "Reset all settings keeps your trips. Reset all data deletes trips, history, what RydAR learned, road reports, and the signing key, and starts RydAR over. Road data stays. See Privacy and your data for what cannot be deleted.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restablecer todos los ajustes conserva tus viajes. Restablecer todos los datos elimina los viajes, el historial, lo que RydAR aprendió, los reportes de carreteras y la clave de firma, y reinicia RydAR. Los datos de carreteras se conservan. Consulta Privacidad y tus datos para saber qué no se puede eliminar."
           }
         }
       }
@@ -3858,17 +3836,6 @@
         }
       }
     },
-    "Your trips, the curves you passed and how fast, what RydAR learned about when you tend to brake, road reports you wrote, and the teen lock if you set one. None of it has your name, and none of it leaves this iPhone unless you share it.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus viajes, las curvas que recorriste y a qué velocidad, lo que RydAR aprendió sobre cuándo sueles frenar, los reportes de carreteras que escribiste y el bloqueo para adolescentes si lo definiste. Nada de esto lleva tu nombre y nada sale de este iPhone a menos que lo compartas."
-          }
-        }
-      }
-    },
     "Zoom in, or search.": {
       "extractionState": "manual",
       "localizations": {
@@ -5063,18 +5030,6 @@
         }
       }
     },
-    "Curve brief for %@. Bends with curve data: %lld.": {
-      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repaso de curvas para %@. Curvas con datos: %lld."
-          }
-        }
-      }
-    },
     "Demo route": {
       "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
       "extractionState": "manual",
@@ -5231,18 +5186,6 @@
         }
       }
     },
-    "%@ at %@, slow from about %@ to %@.": {
-      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@, a %@ del inicio: reduce de unos %@ a %@."
-          }
-        }
-      }
-    },
     "No bends to review on this route.": {
       "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
       "extractionState": "manual",
@@ -5251,18 +5194,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No hay curvas que revisar en esta ruta."
-          }
-        }
-      }
-    },
-    "No bends with curve data on this route.": {
-      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hay curvas con datos en esta ruta."
           }
         }
       }
@@ -5363,18 +5294,6 @@
         }
       }
     },
-    "Read brief aloud": {
-      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leer el repaso en voz alta"
-          }
-        }
-      }
-    },
     "Reading the route…": {
       "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
       "extractionState": "manual",
@@ -5431,18 +5350,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Precauciones por curva cerrada: %lld"
-          }
-        }
-      }
-    },
-    "Stop reading": {
-      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dejar de leer"
           }
         }
       }
@@ -5539,6 +5446,114 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sube el volumen multimedia mientras estás estacionado."
+          }
+        }
+      }
+    },
+    "Reset all settings keeps your trips. Reset all data deletes trips, history, what RydAR learned, road reports, saved routes, and the signing key, and starts RydAR over. Road data stays. See Privacy and your data for what cannot be deleted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer todos los ajustes conserva tus viajes. Restablecer todos los datos elimina los viajes, el historial, lo que RydAR aprendió, los reportes de carreteras, las rutas guardadas y la clave de firma, y reinicia RydAR. Los datos de carreteras se conservan. Consulta Privacidad y tus datos para saber qué no se puede eliminar."
+          }
+        }
+      },
+      "comment": "Saved routes added in the v3 candidate; Spanish edit pending native review."
+    },
+    "Reset all data deletes your trips and passes, what RydAR learned about your braking, passes waiting to be shared, the key that signs shared passes, your road reports, your saved routes, the teen lock, and your tire, sharing, and camera choices. RydAR then starts over. Road data stays, because it is not about you.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer todos los datos elimina tus viajes y pases, lo que RydAR aprendió sobre tu frenado, los pases en espera de ser compartidos, la clave que firma los pases compartidos, tus reportes de carreteras, tus rutas guardadas, el bloqueo para adolescentes y tus opciones de neumáticos, compartir y cámara. Después RydAR vuelve a empezar. Los datos de carreteras se conservan porque no tratan de ti."
+          }
+        }
+      },
+      "comment": "Saved routes added in the v3 candidate; Spanish edit pending native review."
+    },
+    "Your trips, the curves you passed and how fast, what RydAR learned about when you tend to brake, road reports you wrote, routes you imported for Curve Brief, and the teen lock if you set one. None of it has your name, and none of it leaves this iPhone unless you share it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus viajes, las curvas que recorriste y a qué velocidad, lo que RydAR aprendió sobre cuándo sueles frenar, los reportes de carreteras que escribiste, las rutas que importaste para el Repaso de curvas y el bloqueo para adolescentes si lo definiste. Nada de esto lleva tu nombre y nada sale de este iPhone a menos que lo compartas."
+          }
+        }
+      },
+      "comment": "Saved routes added in the v3 candidate; Spanish edit pending native review."
+    },
+    "RydAR found no bends it would warn for on this route. The road may be gentle, or RydAR's curve data may be missing or out of date here. Drive for what you see.": {
+      "comment": "v3 candidate. Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR no encontró curvas en esta ruta para las que daría un aviso. Puede que la carretera sea suave, o que los datos de curvas de RydAR falten o estén desactualizados aquí. Conduce según lo que veas."
+          }
+        }
+      }
+    },
+    "Public domain": {
+      "comment": "v3 candidate. Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dominio público"
+          }
+        }
+      }
+    },
+    "Redistribution allowed with credit to the agency": {
+      "comment": "v3 candidate. Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redistribución permitida dando crédito a la agencia"
+          }
+        }
+      }
+    },
+    "Acknowledgement requested by the agency": {
+      "comment": "v3 candidate. Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La agencia pide que se le reconozca"
+          }
+        }
+      }
+    },
+    "No license stated; credited as the source": {
+      "comment": "v3 candidate. Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin licencia indicada; se reconoce como fuente"
+          }
+        }
+      }
+    },
+    "Road centerlines for %@ from %@. %@. RydAR derived curve records from this data, so it is modified.": {
+      "comment": "v3 candidate. Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejes viales de %@ de %@. %@. RydAR derivó registros de curvas de estos datos, así que están modificados."
           }
         }
       }
