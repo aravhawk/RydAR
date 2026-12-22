@@ -29,11 +29,13 @@ test('every curve count on the site is the dataset total from curve-totals.json'
     assert(!text.includes(old), `${name} still quotes the older count ${old}`);
   }
   const html = await read('index.html');
-  assert(html.match(/RydAR’s dataset has ([\d,]+) curves/g)!.length >= 3, 'meta, Open Graph and Twitter descriptions');
+  for (const tag of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+    assert(html.includes(`<meta ${tag} content="${home.description}">`), `homepage ${tag} description`);
+  }
   assert(html.includes(`Showing ${total} curves in the United States</p>`));
   assert(html.includes(`Free map of the ${total} curves in the RydAR dataset`), 'JSON-LD WebApplication description');
-  assert(home.description.includes(`${total} curves`));
-  assert(appStoreCopy().includes(`${total} curves`));
+  assert(home.description.includes(`${total} U.S. curve records`));
+  assert(appStoreCopy().includes(`${total} curve records`));
   assert(!appStoreCopy().includes(old));
 });
 

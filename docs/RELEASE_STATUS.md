@@ -1,24 +1,24 @@
 # Release status: v2.0.1 public, v3 candidate
 
-Last checked 2026-12-22 against `main` `82205d4` and the v3 candidate in draft PR [#85](https://github.com/aravhawk/RydAR/pull/85), frozen head `a152319577d540e160f1872938d67db1c3f24b6d` (earlier receipts in this page cite `1b83d0c`). Update this page when a build is submitted, approved or released. Do not mark anything shipped until it is live on the App Store.
+The public version is 2.0.1. This page records checks against the 3.0 (10) app source at `9692ad9`, with earlier evidence tracked in draft PR [#87](https://github.com/aravhawk/RydAR/pull/87). Results below are labeled by revision. Update this page only when you have the corresponding submission, approval or public release receipt.
 
 | | What it is | Where |
 |---|---|---|
 | **Public** | RydAR **2.0.1 (build 9)**, nationwide spoken curve warnings | [App Store](https://apps.apple.com/us/app/id6827042655), source at `a9086bf` ([release notes](maintainers/release-2-0-1-build-9.md)) |
-| **Candidate** | RydAR **3.0 (10)**: Drive Ready, Curve Brief, Offline Drive, Trip Recap | Draft PR #85 (DO NOT MERGE), built from PRs [#81](https://github.com/aravhawk/RydAR/pull/81) `c93f7ea` and [#82](https://github.com/aravhawk/RydAR/pull/82) `e65b744`, the recorder isolation from CI-only PR #84 `5b7bd84`, and the Drive Ready commit `1b83d0c` |
-| **Not released** | v3 has not been submitted, approved or released. No v3 build has been used on a physical iPhone or on a real road in any recorded evidence. | |
+| **Candidate** | RydAR **3.0 (10)**: Drive Ready, Curve Brief, Offline Drive, Trip Recap | Draft PR [#87](https://github.com/aravhawk/RydAR/pull/87); staged app source `9692ad9` |
+| **Not released** | No App Store submission, approval or release is established by these checks. | |
 
-The final release SHA is chosen by the product lane. This page only records the candidate it was checked against.
+The candidate is not a production release. Require an exact final source and artifact receipt, on-device validation, performance acceptance, data-rights review, distribution signing and a verified production web preview.
 
 ## The v3 loop: Ready → Prepare → Drive → Learn
 
 All four steps run on the phone with the curve data built into the app. None of them needs a route API, an account or a network connection. A GPX file is the only route input.
 
-| Step | What the candidate does at `1b83d0c` | What it does not do |
+| Step | What the candidate does | What it does not do |
 |---|---|---|
 | **Ready** (Home, before a trip) | Home is titled "Parked." and is shown only when no trip is running. It blocks **Start trip** when location permission is missing or denied, when Precise Location is off, while it is still finding a fix, and outside curve-data coverage (`TripReadiness.swift`, from v2). New in v3: a text note when media volume is below the engine's own quiet threshold (0.15) on the iPhone speaker or wired headphones (`ReadyVolume.swift`). The note never blocks **Start trip**. | It does not detect that the car is stopped: "Parked" means "no trip running". It cannot read a car, Bluetooth or AirPlay volume, so it shows nothing for those routes. It never says the volume is fine or that a warning will be heard. |
-| **Prepare** (Curve Brief) | Import a GPX file (25 MB limit, external XML entities not resolved), open a saved route or the bundled demo route. BendAhead lists the bends on the route that have curve data, ranks them, and marks up to three "review first". **Read brief aloud** uses the phone's existing speech voices. | A route with no matched bends shows "No bends with curve data on this route." The same text appears for a route outside the United States and for a straight road inside coverage: the brief does not yet say which case it is. It does not list private roads or ramps, because the engine never warns on them (`canWarn`). It does not check that you are parked before reading aloud. |
-| **Drive** (Offline Drive) | Home shows a **Brief ready** card. The trip is the unchanged v2 trip: the same engine, the same spoken lines, the same Teen driver mode. | It is not turn-by-turn navigation and does not follow the GPX route. Warnings come from where the car is, not from the brief. |
+| **Prepare** (Curve Brief) | Import a GPX file (25 MB limit), open a saved route, or use the bundled demo. A fixed rule ranks matched bends and marks up to three for review first. | It does not read the brief aloud or verify that the vehicle is parked. Missing data, unsuitable roads and gentle routes can all yield no matches. |
+| **Drive** (Offline Drive) | Home shows a **Brief ready** card. The existing v2 warning engine uses local position and geometry, not the selected brief. The English utterance spells out speed units and respects assistive speech settings; canonical warning data are unchanged. | It is not turn-by-turn navigation and does not follow the GPX route. |
 | **Learn** (Trip Recap) | After a briefed trip, a local recap compares the forecast cues with the cues the engine actually spoke, lists misses first, and counts off-route cues. | It is not uploaded. It is not a score of the driver and does not judge driving. |
 
 Read the [v3 product loop](V3_PRODUCT_LOOP.md) for the design and the [demo recording guide](maintainers/v3-demo-recording.md) for the simulated demo.
@@ -38,9 +38,15 @@ The Driver-mode map background is Apple MapKit. Map tiles may need a network; th
 
 ## Evidence for the candidate, and what it does not show
 
-All of this is from Linux replays, simulators or hosted CI. None of it is a field measurement.
+These receipts are from Linux replays, simulators or hosted CI, not field measurements.
 
-- **v2 alerts unchanged.** `bash tools/brief/parity.sh --full` at `1b83d0c` against 2.0.1 build 9 (`a9086bf`): 121 spoken warnings on 65 GPX drives and 11,724 on 4,000 seeded drives, byte-identical, and 41 alert-path files unchanged. Receipts: [docs verification](maintainers/docs-verification-1b83d0c.md).
+- **Current app source `9692ad9`.** The Wet road switch has a trailing inset to keep its rounded edge inside the Drive scroll view. Two focused native iPhone 18 Pro simulator tests passed (English dark and Spanish large accessibility text); both reached and toggled the switch. The development-signed archive verified and installed in place on a physical iPhone; an offline launch attempt was denied by iOS security. The cause and a successful launch of this revision are not yet verified.
+- **Earlier candidate `298a507`.** [Hosted iOS and web/tools CI](https://github.com/aravhawk/RydAR/actions/runs/51050331206) passed; iOS executed 525 tests (524 passed, one skipped, none failed). Canonical output matched v2 byte-for-byte on 121 GPX warning records and 11,724 synthetic warning records. The intentional English utterance-only unit expansion and the assistive speech preference are not covered by canonical parity; [separate speech checks](https://github.com/aravhawk/RydAR/actions/runs/51071034130) verify simulated speech, not phone or car audio.
+- **Earlier `298a507` paired simulator performance is not a clearance.** [Run 51050719760](https://github.com/aravhawk/RydAR/actions/runs/51050719760) timed out after recovering four paired rounds. Three usable launch rounds showed a slower candidate first frame, 3.776 to 4.023 s pooled median; engine results were mixed by round. Do not extrapolate to an iPhone or infer battery use. The Netlify preview checks on #87 failed; GitHub web CI passing is not a working deploy preview.
+
+### Historical baselines
+
+- **Historical v2 alert comparison.** `bash tools/brief/parity.sh --full` at `1b83d0c` against 2.0.1 build 9 (`a9086bf`): 121 spoken warnings on 65 GPX drives and 11,724 on 4,000 seeded drives, byte-identical, and 41 alert-path files unchanged. Receipts: [docs verification](maintainers/docs-verification-1b83d0c.md).
 - **Hosted CI at `1b83d0c`.** [Run 51003944157](https://github.com/aravhawk/RydAR/actions/runs/51003944157): `web-and-tools` passed, and `ios` passed 511 tests with 1 skipped on an iPhone 17 Pro simulator, iOS 26.5, Xcode 26.6. The Netlify preview checks on the PR reported failure; no site deploy is part of this candidate.
 - **National audit and 10,000-episode simulation.** [Run 50994029433](https://github.com/aravhawk/RydAR/actions/runs/50994029433) (branch `wip/alfred-national-pilot-20261222`, v3 side `4afe62d`, v2 side `a9086bf`). It read every record in the shipped store composition and reconciled **10,492,379 warnable curves** with `web/content/curve-totals.json`, county by county, with 0 mismatches. In 10,000 simulated episodes per arm, v2 and v3 spoke identical cues in all 10,000. The simulator defined 13,405 cues as needed; **12,642** (94.3%) were covered in time, counting cues grouped into a range and cues covered by the bend before. **742** were missed and **21** were late. "Needed" is the simulator's own definition, from simulated drivers on simulated corridors. This is not a field miss rate, and it does not show that RydAR prevents crashes or improves safety. The run was against `4afe62d`, not `1b83d0c`; the alert path is the same in both (parity above).
 - **Not measured:** battery use on an iPhone, iPhone CPU and memory for v3, cold launch on an older iPhone, real GPS loss, audible speech in a car, App Store download size for 3.0, and native-speaker Spanish review of the 52 new strings.

@@ -38,11 +38,14 @@ def output_dir(tmp_path):
 def test_dataset_card_credits_only_included_states(output_dir):
     manifest = json.loads((output_dir / "manifest.json").read_bytes())
     card = dataset_card.render_card(manifest)
-    assert "license: odbl" in card
+    assert "license: other\n" in card and "license_name: Mixed source terms" in card
+    assert "license: odbl" not in card
+    assert "share-alike for OpenStreetMap-derived data. Other data retain their source-specific terms." in card
     assert "10M<n<100M" in card and "10,000,001" in card
     assert "**States included (9):** AK, CO, DC, IA, KY, MA, MS, SD, UT" in card
-    assert "**States excluded (2):** AR (no explicit redistribution grant), NJ (no explicit redistribution grant)" in card
+    assert "**States excluded (2):** AR (no explicit redistribution grant), NJ (omitted by the release configuration)" in card
     assert "Arkansas GIS Office" not in card and "NJOGIS" not in card
+    assert "https://www.nj.gov/njgin/edata/roads/" not in card
     assert "© OpenStreetMap contributors" in card
     assert "HPMS): public domain" in card and "TIGER/Line: public domain" in card
     for state in manifest["states"]:
@@ -58,7 +61,11 @@ def test_dataset_card_credits_only_included_states(output_dir):
     card = dataset_card.render_card(manifest)
     assert "**States excluded (1):** CO (omitted by the release configuration)" in card
     assert "- **AR:** Arkansas GIS Office" in card
-    assert "- **NJ:** NJ Office of Information Technology" in card
+    nj_credit = next(line for line in card.splitlines() if line.startswith("- **NJ:**"))
+    assert "NJ Office of Information Technology" in nj_credit
+    assert "fc3d0a95921b4026b386643eef5ff088" in nj_credit
+    assert "[Publisher terms](https://www.nj.gov/njgin/edata/roads/)" in nj_credit
+    assert "derived content with source acknowledgement" in nj_credit
     assert "Kentucky Transportation Cabinet" not in card
     assert "Colorado Department" not in card
 
@@ -72,7 +79,10 @@ def test_card_with_nothing_excluded_keeps_every_licence_caveat_visible(output_di
     assert "## Licence notes" in card
     assert "2026-12-09" in card and "unconfirmed" in card
     assert "- **AR:** Arkansas GIS Office" in card and "No license stated" in card
-    assert "- **NJ:** NJ Office of Information Technology" in card and "no explicit redistribution grant" in card
+    credits, notes = card.split("## Licence notes", 1)
+    assert "- **NJ:** NJ Office of Information Technology" in credits
+    assert "https://www.nj.gov/njgin/edata/roads/" in credits
+    assert "- **AR:** Arkansas GIS Office" in notes and "- **NJ:**" not in notes
     assert "Colorado's source layer is CC BY-SA 4.0" in card and "different share-alike licences" in card
     assert "AK:" in card
 
@@ -108,7 +118,7 @@ def test_dry_run_does_not_import_hub_or_make_network_calls(output_dir, monkeypat
     result = capsys.readouterr()
     assert "dataset <owner>/rydar-curves; 4 files" in result.out
     assert "No upload." in result.out and "Dataset card preview:" in result.out
-    assert "license: odbl" in result.out and not result.err
+    assert "license: other" in result.out and not result.err
 
 
 def test_stale_tile_detection_ignores_non_tile_paths():
@@ -163,7 +173,7 @@ def test_upload_plan_publishes_card_and_manifest_last(output_dir, monkeypatch, c
         assert Path(op.path_or_fileobj) == output_dir / op.path_in_repo
     stale, card, manifest = commits[-1]
     assert not hasattr(stale, "path_or_fileobj")
-    assert b"license: odbl" in card.path_or_fileobj
+    assert b"license: other" in card.path_or_fileobj
     assert manifest.path_or_fileobj == (output_dir / "manifest.json").read_bytes()
     result = capsys.readouterr()
     assert dummy_credential not in result.out + result.err

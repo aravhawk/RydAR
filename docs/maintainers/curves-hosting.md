@@ -19,11 +19,7 @@ country into a Netlify deploy. The dataset card records sources and licences.
 Federal HPMS and Census TIGER/Line are public domain; the OpenStreetMap-derived database carries ODbL 1.0 and
 attribution. The [state source table](../../tools/curves_hf/sources.json) records the official layers as well.
 
-**Decision (Arav, 2026-12-09): include everything, AR and NJ too.** The risk is accepted by the owner: Arkansas and
-New Jersey are *included by owner decision 2026-12-09* although no explicit redistribution grant was found for them.
-The workflow input `exclude_states` is blank by default, so a default run includes all 50 states and DC. The dataset card
-lists the caveats below under "Licence notes" and "Limitations" instead of hiding them. To leave a state out later,
-type its code in `exclude_states` (for example `AR,NJ`) and rerun.
+**Historical owner decision (2026-12-09):** the hosted build included Arkansas and New Jersey. That choice was not a license grant. NJGIN's current [road terms](https://www.nj.gov/njgin/edata/roads/) expressly allow redistribution of derived content with source acknowledgement. Arkansas still has no explicit grant, and mixed Colorado derivatives require ShareAlike review. To omit a state in a future separate build, use the publisher's `exclude_states` input; do not republish existing assets as part of a documentation change.
 
 | State | Official source | Redistribution grant | Default |
 |---|---|---|---|
@@ -35,7 +31,7 @@ type its code in `exclude_states` (for example `AR,NJ`) and rerun.
 | KY | Kentucky Transportation Cabinet | CC0 | In |
 | MA | MassDOT | Public domain | In |
 | MS | MDOT via MARIS | Public domain; credit requested | In |
-| NJ | NJ Office of Information Technology, Office of GIS | **No explicit grant**; disclaimer and attribution request only | In, owner decision |
+| NJ | NJ Office of Information Technology, Office of GIS | Derived-content redistribution with source acknowledgement ([NJGIN terms](https://www.nj.gov/njgin/edata/roads/)) | In |
 | SD | South Dakota DOT | Yes; cite source and mark modifications | In |
 | UT | Utah Geospatial Resource Center | CC BY 4.0 | In |
 
