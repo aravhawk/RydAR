@@ -1,0 +1,112 @@
+import AVFoundation
+import XCTest
+@testable import RydAR
+
+/// Drive Ready low-volume note. Unit tests of the rule and source checks of what it may not touch.
+/// These run under xcodebuild on a simulator; they do not prove what a person hears on an iPhone.
+final class ReadyVolumeTests: XCTestCase {
+    private static let sourceRoot = URL(fileURLWithPath: #filePath)
+        .resolvingSymlinksInPath()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .appendingPathComponent("RydAR")
+
+    private func source(_ name: String) throws -> String {
+        try String(contentsOf: Self.sourceRoot.appendingPathComponent(name), encoding: .utf8)
+    }
+
+    func testUsesTheLiveEnginesQuietThresholdExactly() {
+        let quiet = AlertAudioSession.quietVolume
+        XCTAssertEqual(quiet, 0.15)
+        XCTAssertTrue(ParkedVolumeAdvice.shows(volume: quiet.nextDown, ports: [.builtInSpeaker], enabled: true))
+        XCTAssertFalse(ParkedVolumeAdvice.shows(volume: quiet, ports: [.builtInSpeaker], enabled: true))
+        XCTAssertFalse(ParkedVolumeAdvice.shows(volume: 0.9, ports: [.builtInSpeaker], enabled: true))
+        XCTAssertTrue(ParkedVolumeAdvice.shows(volume: 0, ports: [.headphones], enabled: true))
+    }
+
+    func testOnlyConfirmedSpeakerOrWiredRoutesCanShowIt() {
+        for ports: [AVAudioSession.Port] in [[.builtInSpeaker], [.builtInReceiver], [.headphones], [.usbAudio], [.lineOut]] {
+            XCTAssertTrue(ParkedVolumeAdvice.shows(volume: 0.05, ports: ports, enabled: true), "\(ports)")
+        }
+        let unknown: [[AVAudioSession.Port]] = [[], [.carAudio], [.bluetoothA2DP], [.bluetoothHFP], [.bluetoothLE],
+                                                [.airPlay], [.HDMI], [.builtInSpeaker, .bluetoothA2DP],
+                                                [.headphones, .builtInSpeaker], [AVAudioSession.Port(rawValue: "SomeFuturePort")]]
+        for ports in unknown {
+            XCTAssertNil(ParkedAudioRoute.confirmed(ports), "\(ports)")
+            XCTAssertFalse(ParkedVolumeAdvice.shows(volume: 0.0, ports: ports, enabled: true), "no inference on \(ports)")
+        }
+    }
+
+    func testUnreadableVolumeOrKillSwitchShowsNothing() {
+        for volume: Float? in [nil, .nan, .infinity, -0.1, 1.5] {
+            XCTAssertFalse(ParkedVolumeAdvice.shows(volume: volume, ports: [.builtInSpeaker], enabled: true))
+        }
+        XCTAssertFalse(ParkedVolumeAdvice.shows(volume: 0.0, ports: [.builtInSpeaker], enabled: false))
+        let name = "rydar.readyvolume.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        XCTAssertTrue(ReadyVolumeFlag.isEnabled(defaults))
+        defaults.set(false, forKey: ReadyVolumeFlag.defaultsKey)
+        XCTAssertFalse(ReadyVolumeFlag.isEnabled(defaults))
+    }
+
+    @MainActor
+    func testMonitorFollowsReadingsAndClearsWhenStopped() {
+        var reading: (volume: Float?, ports: [AVAudioSession.Port]) = (0.05, [.builtInSpeaker])
+        let monitor = ParkedVolumeMonitor(read: { reading })
+        monitor.start(observeSystem: false)
+        XCTAssertTrue(monitor.showsLowVolume)
+        reading = (0.05, [.bluetoothA2DP])
+        monitor.refresh()
+        XCTAssertFalse(monitor.showsLowVolume, "an external route is not inferred")
+        reading = (0.5, [.builtInSpeaker])
+        monitor.refresh()
+        XCTAssertFalse(monitor.showsLowVolume)
+        reading = (0.05, [.builtInSpeaker])
+        monitor.refresh()
+        monitor.stop()
+        XCTAssertFalse(monitor.showsLowVolume)
+    }
+
+    /// The note is read-only: no session activation, category, sound, speech, alert or trip state.
+    func testTheNoteNeverTouchesTheAudioSessionOrTheAlertPath() throws {
+        // Code only: the doc comment names the types it must not use.
+        let text = try source("ReadyVolume.swift").split(separator: "\n")
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
+        for forbidden in ["setActive(", "setCategory(", "AVSpeechSynthesizer", "AVAudioPlayer", "AudioServicesPlay",
+                          "speakWarning", "playCurveTap", "SpeechPrompt(", "AlertAudioSession(", "AudioNotice.post",
+                          "TripEngine", "TripMatcher", "onStart", "beginTrip", ".disabled("] {
+            XCTAssertFalse(text.contains(forbidden), "ReadyVolume.swift must not use \(forbidden)")
+        }
+        XCTAssertTrue(text.contains("AlertAudioSession.quietVolume"), "reuse the engine's own threshold")
+    }
+
+    /// Home shows the note next to the other parked readiness lines and never gates Start trip with it.
+    func testHomeNeverGatesStartTripOnVolume() throws {
+        let home = try source("HomeScreen.swift")
+        XCTAssertTrue(home.contains("ReadyLowVolumeNote(monitor: parkedVolume)"))
+        let action = try XCTUnwrap(home.range(of: "private var tripAction: some View"))
+        XCTAssertFalse(String(home[action.lowerBound...]).contains("parkedVolume"), "Start trip must not read the volume note")
+        XCTAssertTrue(home.contains("parkedVolume.stop()"), "the monitor stops when Home goes away, so it never runs during a drive")
+    }
+
+    func testCopyIsCautiousAndTranslated() throws {
+        let data = try Data(contentsOf: Self.sourceRoot.appendingPathComponent("Localizable.xcstrings"))
+        let strings = try XCTUnwrap((try JSONSerialization.jsonObject(with: data) as? [String: Any])?["strings"] as? [String: Any])
+        for key in ["Phone volume is low. Spoken warnings may be hard to hear.", "Turn up the media volume while parked."] {
+            let entry = try XCTUnwrap(strings[key] as? [String: Any], key)
+            let es = ((entry["localizations"] as? [String: Any])?["es"] as? [String: Any])?["stringUnit"] as? [String: Any]
+            XCTAssertFalse((es?["value"] as? String ?? "").isEmpty, key)
+        }
+        let text = try source("ReadyVolume.swift")
+        let literal = try NSRegularExpression(pattern: "Text\\(\"([^\"]*)\"")
+        let shown = literal.matches(in: text, range: NSRange(text.startIndex..., in: text))
+            .map { (text as NSString).substring(with: $0.range(at: 1)).lowercased() }
+        XCTAssertEqual(shown.count, 2)
+        for line in shown {
+            for falseSafe in ["fine", "will hear", "safe", "audible", "ready to drive", "loud enough"] {
+                XCTAssertFalse(line.contains(falseSafe), "no false-safe copy: \(line)")
+            }
+        }
+    }
+}

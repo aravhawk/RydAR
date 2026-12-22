@@ -9,6 +9,8 @@ struct HomeScreen: View {
     @AppStorage(TreadStore.choiceKey) private var treadRaw = ""
     @StateObject private var readiness = TripReadinessMonitor()
     @StateObject private var statePacks = StatePackController()
+    /// Drive Ready: low media volume on the iPhone speaker or wired headphones. Parked Home only; read-only.
+    @StateObject private var parkedVolume = ParkedVolumeMonitor()
     @Environment(\.scenePhase) private var scenePhase
 
     private var tread: TreadChoice? { TreadChoice(rawValue: treadRaw) }
@@ -44,6 +46,7 @@ struct HomeScreen: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("tripReadiness")
                     }
+                    ReadyLowVolumeNote(monitor: parkedVolume)
                     if MultiStateFlag.isEnabled(), !OfflineUSFlag.isActive(), readiness.readiness == .outsideArkansas {
                         StatePackPrompt(controller: statePacks, coordinate: readiness.coordinate)
                     }
@@ -97,11 +100,18 @@ struct HomeScreen: View {
             guard MultiStateFlag.isEnabled(), !OfflineUSFlag.isActive(), readiness.readiness == .outsideArkansas else { return }
             await statePacks.refresh()
         }
-        .onAppear { readiness.refresh() }
+        .onAppear {
+            readiness.refresh()
+            parkedVolume.start()
+        }
         .onChange(of: statePacks.installed) { _, _ in readiness.refresh() }
-        .onDisappear { readiness.stop() }
+        .onDisappear {
+            readiness.stop()
+            parkedVolume.stop()
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { readiness.refresh() } else { readiness.stop() }
+            if phase == .active { parkedVolume.start() } else { parkedVolume.stop() }
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

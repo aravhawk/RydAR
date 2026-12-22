@@ -5530,6 +5530,18 @@
           }
         }
       }
+    },
+    "Turn up the media volume while parked.": {
+      "comment": "Drive Ready low-volume note on Home (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sube el volumen multimedia mientras estás estacionado."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
