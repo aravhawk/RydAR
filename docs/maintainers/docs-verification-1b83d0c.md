@@ -17,6 +17,7 @@ Run 2026-12-22 by the documentation lane. Every command in the README and the co
 |---|---:|---|
 | `bash tools/ci/fetch_us_rydu.sh` | 1 | `shasum: command not found`. The host has `sha256sum` but not `shasum`. The script then reports a failed size or SHA check. |
 | same, with a `shasum` wrapper that calls `sha256sum` first on `PATH` | 0 | `Downloaded and verified ios/RydAR/us.rydu (197717693 bytes)` |
+| the manual `curl` + `sha256sum --check` from CONTRIBUTING | 0 | `ios/RydAR/us.rydu: OK` |
 | `python -m pip install scipy matplotlib -r tools/requirements.txt` | 0 | |
 | `python -m pytest tools/{tests,stats,study,compact,rydu,sources} -q` (the old README command) | 1 | 4 failed, 244 passed, 8 skipped. `tools/stats/test_stats.py::NationalCounts` imports `states` and gets `tools/osm/states.py` when both folders run in one pytest process. |
 | `python -m pytest tools/tests tools/study tools/compact tools/rydu tools/sources -q` (what CI runs) | 0 | 238 passed, 8 skipped |
@@ -50,6 +51,10 @@ Four GPX files written for this check (not committed):
 | A file that is not XML | `skip …: not a usable route` |
 
 The brief cannot tell "outside coverage" from "no curves here". On the phone both show "No bends with curve data on this route." Recorded as an open issue in [release status](../RELEASE_STATUS.md).
+
+## This docs patch on top of `1b83d0c`
+
+With the docs commit applied on a clean checkout: `check_doc_links.py` 0, `check_release_privacy.py` 0, pytest (CI folders) 238 passed, `tools/stats` OK, `pnpm run check` 0, `pnpm lint` 0, `pnpm run build` 0 (the SEO check reads the new README and accepts its curve count), `pnpm test` 126 passed, 1 skipped. The patch touches only `README.md`, `CONTRIBUTING.md` and `docs/`.
 
 ## `main` `82205d4` and PR #84 `5b7bd84`
 
