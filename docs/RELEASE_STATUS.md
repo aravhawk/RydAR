@@ -1,6 +1,6 @@
 # Release status: v2.0.1 public, v3 candidate
 
-Last checked 2026-12-22 against `main` `82205d4` and the v3 candidate in draft PR [#85](https://github.com/aravhawk/RydAR/pull/85), head `1b83d0cf63dd645717e1061fa607daa0ae253fc9`. Update this page when a build is submitted, approved or released. Do not mark anything shipped until it is live on the App Store.
+Last checked 2026-12-22 against `main` `82205d4` and the v3 candidate in draft PR [#85](https://github.com/aravhawk/RydAR/pull/85), frozen head `a152319577d540e160f1872938d67db1c3f24b6d` (earlier receipts in this page cite `1b83d0c`). Update this page when a build is submitted, approved or released. Do not mark anything shipped until it is live on the App Store.
 
 | | What it is | Where |
 |---|---|---|
@@ -49,7 +49,7 @@ All of this is from Linux replays, simulators or hosted CI. None of it is a fiel
 
 There are two different things called BendAhead. Do not mix them up in copy.
 
-- **The research model (BendNet, PR #80, `ml/bendahead`)** was trained on Argoverse 2 and evaluated once on sealed cities. Reviewing the top 10% of bends by its rank caught **11.9%** of observed slowdowns. The best fixed rule caught **11.6%**, and the same model with road order removed caught **13.6%**. The target of +10 points was not met, and the order-removed control did better. This is a negative result. Its weights are research-only (CC BY-NC-SA 4.0 data terms) and nothing in `ios/` uses them. Full tables: [ml/bendahead/README.md](../ml/bendahead/README.md).
+- **The research model (BendNet, PR #80, `ml/bendahead`)** was trained on Argoverse 2 and scored on the sealed cities (Pittsburgh, Washington, D.C.) by one frozen model (run `14b4dd0c`). The seal was opened twice for that same model: eval run 50529221750, then an unintended re-score, 50530618037, started when the merge to main carried `trigger.json` (fixed by #83). Both produced identical tables, and nothing was retrained or tuned between them (`ml/bendahead/seal_log.jsonl`). Reviewing the top 10% of bends by its rank caught **11.9%** of observed slowdowns. The best fixed rule caught **11.6%**, and the same model with road order removed caught **13.6%**. The target of +10 points was not met, and the order-removed control did better. This is a negative result. Its weights are research-only (CC BY-NC-SA 4.0 data terms) and nothing in `ios/` uses them. Full tables: [ml/bendahead/README.md](../ml/bendahead/README.md).
 - **The forecast in the v3 app (`ios/RydAR/BendAhead.swift`)** has no weights and was not trained. It runs the engine's own advice and cue rules over the route, with a stated planning speed (Cruise, default 55 mph) and 1 m/s² acceleration. It is a deterministic forecast. It does not learn speeds and it was not validated against real drivers.
 
 ## How RydAR compares with other apps

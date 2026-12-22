@@ -50,10 +50,12 @@ RydAR’s roads are a saved snapshot. It does not know about construction, closu
 A GUIDE, NOT A POSTED LIMIT
 Suggested speeds are computed from the shape of the road. They are not speed limits or advisory signs. Gravel, weather, tires, or GPS error can call for slower. Set up while parked.
 
-## What's New in 3.0 (280/4000)
+## What's New in 3.0 (542/4000)
 
 Curve Brief: import a GPX route before you leave and see its tight bends ranked, which to review first, and where your pace may change. Works offline.
-Trip Recap: after a briefed trip, compare the forecast with the warnings you actually heard.
+Trip Recap: after a briefed trip, compare the forecast with the warnings that played.
+While you are on the Home screen before a trip, RydAR notes when media volume is low on the iPhone speaker or wired headphones, so you can turn it up. It does not check car, Bluetooth or AirPlay audio.
+Credits now list every state agency whose road data is in the app.
 Spoken curve warnings are unchanged.
 
 ## App Review notes
@@ -64,5 +66,6 @@ Draft sentences for the Review Notes field. The guideline-by-guideline mapping i
 - Teen mode and privacy: Teen driver mode never uploads anything. Sharing anonymous curve data starts only after the user taps Share on the Help map curves step (or turns it on in Settings) and never applies to teen trips. There are no accounts. Reset all data deletes everything on the phone.
 - Research: no study or research feature is present in this build.
 - Curve Brief (new in 3.0): the user picks a GPX file with the system Files picker, which needs no permission. The file is read on the phone, kept in the app's own storage, left out of backups and removed by Reset all data. Nothing about the route is uploaded. The bundled Demo route lets a reviewer try it without a file. Curve Brief ranks bends only. It gives no directions and does not change, delay or silence any warning.
+- Low-volume note (new in 3.0): on the Home screen only, before a trip, the app reads the current media volume and audio route. It shows a note when the volume is below 15% on the iPhone speaker or wired headphones. It plays no sound, changes no audio setting, never blocks Start trip, shows nothing for car, Bluetooth or AirPlay audio, and does not run during a trip. It cannot tell whether a warning will be heard.
 - Coverage: the road data for all 50 states and DC is built into the app and works offline. A reviewer can test at any US location; elsewhere the app says it has no curve data for the area. To test without driving, run a GPX route in Xcode or the Simulator (Features > Location), or use any route on a road with curves, and turn on Airplane Mode to confirm warnings need no network. Teen driver mode (Settings) plays the same warnings with two buzzes and no screen. Road data comes from OpenStreetMap contributors (ODbL), US Census TIGER/Line and FHWA HPMS (public domain), and the Arkansas GIS Office; credits are in Settings > About > Credits.
 - Server data: the server holds anonymous counters and a one-way hash of an App Attest key, deleted after 180 days without use. Neither is tied to a person, so per-person deletion is not possible; the privacy policy says so.

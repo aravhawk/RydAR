@@ -119,7 +119,14 @@ Release status and evidence: [docs/RELEASE_STATUS.md](docs/RELEASE_STATUS.md). E
 
 ## License
 
-The RydAR source code is open source under the [MIT license](LICENSE), Copyright (c) 2026 Arav Jain, Heram Nagabhairu, and Aarush Divakarla. The bundled RSCD-trained camera model weights are licensed under CC BY-NC for non-commercial use, not under MIT; see the [camera model notice](ios/RydAR/MODEL_NOTICE.md). Road data derived from OpenStreetMap carries ODbL obligations, and some agency sources require attribution; MIT does not cover the data. See [docs/DATA_AND_LICENSES.md](docs/DATA_AND_LICENSES.md#licenses-in-this-repository).
+The [MIT license](LICENSE), Copyright (c) 2026 Arav Jain, Heram Nagabhairu, and Aarush Divakarla, covers the RydAR source code, scripts and docs. It does not cover these, which keep their own terms:
+
+- **Camera model weights trained with RSCD** (`ios/RydAR/RoadSurfaceV2.mlpackage`, `ios/RydAR/RoadSurface.mlpackage`): CC BY-NC, non-commercial, with written permission for the free RydAR app only. See the [camera model notice](ios/RydAR/MODEL_NOTICE.md).
+- **Cleared-only camera model** (`ios/DashModels/RoadSurfaceCleared.mlpackage`, not in any app target): the CC BY 4.0, MIT and Apache 2.0 terms of its training data and backbone. See the [camera model credits](docs/camera-model-credits.md).
+- **National road and curve data** (`us.rydu`, release `data-us-exact-v1`; the site's `web/public/data/curves/`; the hosted Hugging Face tiles): ODbL 1.0 for the OpenStreetMap-derived database, plus the terms of US Census TIGER/Line and FHWA HPMS (public domain) and of the 10 state or district agency sources.
+- **Arkansas legacy data** (`ios/RydAR/curves.sqlite`, `ios/RydAR/curves.rydc`, `ios/RydAR/ArkansasCounties.json`, `data/arkansas-public-map/`, the site's `AR.json.gz`, the Arkansas part of the hosted tiles, and the demo route built from it): Arkansas GIS Office centerlines, with no license stated by the publisher.
+
+Details and per-source terms: [docs/DATA_AND_LICENSES.md](docs/DATA_AND_LICENSES.md#licenses-in-this-repository). This list records terms; it is not legal clearance.
 
 ## Team
 
