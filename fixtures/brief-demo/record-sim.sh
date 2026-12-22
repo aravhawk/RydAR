@@ -16,7 +16,7 @@
 #      Brief, Use this brief, the trip with the location played leg by leg, Pause, end trip, and Trip Recap
 #   5. stops the recording and checks every spoken cue against fixtures/brief-demo/README.md
 #
-# Output in build/brief-demo/: take-<take>.mov (video, no audio), take-<take>.srt (the spoken cues as captions, timed
+# Output in build/brief-demo/<take>-<kind>-<unique>/: take-<take>.mov (video, no audio), take-<take>.srt (the spoken cues as captions, timed
 # from the app's own log), events/brief-demo-<take>.jsonl, test.log, and PASS or FAIL at the end.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -32,10 +32,16 @@ for arg in "$@"; do
 done
 DEVICE="${RYDAR_DEMO_DEVICE:-iPhone 17 Pro}"
 PORT="${RYDAR_AGENT_PORT:-8765}"
-OUT="$ROOT/build/brief-demo"
-DD="$OUT/dd"
+OUTPUT_ROOT="$ROOT/build/brief-demo"
+DD="$OUTPUT_ROOT/dd"
 export DEVELOPER_DIR="${DEVELOPER_DIR:-$(xcode-select -p)}"
-mkdir -p "$OUT"
+mkdir -p "$OUTPUT_ROOT"
+# Xcode requires a new result bundle. Keep every take's evidence together while
+# reusing the shared DerivedData cache for repeat recordings.
+KIND=offline
+if [[ $REHEARSE == 1 ]]; then KIND=rehearsal; fi
+OUT=$(mktemp -d "$OUTPUT_ROOT/$TAKE-$KIND-XXXXXX")
+printf 'This take: %s\n' "$OUT"
 step() { printf '\n== %s\n' "$*"; }
 AGENT=""; REC=""
 stop_recording() {
@@ -96,7 +102,6 @@ ping = json.load(urllib.request.urlopen(f"http://127.0.0.1:{sys.argv[1]}/ping"))
 print(time.time() - ping["uptime"])
 PY
 )
-rm -f "$OUT/take-$TAKE.mov"
 # Captions are timed from this moment; simctl starts writing frames within about a second of it.
 VIDEO_START=$(python3 -c 'import time; print(time.time())')
 # A background job in a script starts with SIGINT ignored, and recordVideo only finalizes the file on SIGINT,
