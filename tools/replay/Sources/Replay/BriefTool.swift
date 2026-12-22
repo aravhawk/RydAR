@@ -149,7 +149,13 @@ func legsDrive(_ path: String) throws -> [DriveFix] {
     for leg in legs {
         let points = leg.points.map { ($0[0], $0[1]) }
         guard points.count >= 2 else { continue }
-        for fix in resample(points, speed: leg.speed_mps, name: "leg").fixes {
+        var legFixes = resample(points, speed: leg.speed_mps, name: "leg").fixes
+        // simctl plays a leg to its last point; resample stops one step short of it.
+        if let last = points.last, let previous = legFixes.last,
+           Geo.distanceMeters(fromLat: previous.latitude, fromLon: previous.longitude, toLat: last.0, toLon: last.1) > 1 {
+            legFixes.append(DriveFix(latitude: last.0, longitude: last.1, speed: leg.speed_mps, course: previous.course))
+        }
+        for fix in legFixes {
             var timed = fix
             timed.elapsed = t
             fixes.append(timed)

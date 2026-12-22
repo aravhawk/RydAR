@@ -11,6 +11,21 @@ final class BriefDemoRecordingUITests: RydARUITestCase {
     private static let bendA = "007-6676-7198"
     private static let bendB = "007-6676-7200"
 
+    private static func routeEnd() -> (Double, Double) {
+        let text = (try? String(contentsOf: Repo.url("ios/RydAR/DemoRoutes/shaffer-rd-two-bends.gpx"), encoding: .utf8)) ?? ""
+        let regex = try! NSRegularExpression(pattern: "<wpt lat=\"([-0-9.]+)\" lon=\"([-0-9.]+)\"")
+        guard let last = regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).last,
+              let lat = Double((text as NSString).substring(with: last.range(at: 1))),
+              let lon = Double((text as NSString).substring(with: last.range(at: 2))) else { return (0, 0) }
+        return (lat, lon)
+    }
+
+    private static func meters(_ lat1: Double, _ lon1: Double, _ lat2: Double, _ lon2: Double) -> Double {
+        let dy = (lat1 - lat2) * 111_320
+        let dx = (lon1 - lon2) * 111_320 * cos((lat1 + lat2) / 2 * .pi / 180)
+        return (dx * dx + dy * dy).squareRoot()
+    }
+
     func testTwoBendDemo() throws {
         try XCTSkipUnless(["brief", "steady"].contains(take), "Run fixtures/brief-demo/record-sim.sh")
         HostAgent.privacy("grant")
@@ -48,12 +63,23 @@ final class BriefDemoRecordingUITests: RydARUITestCase {
                                                  "speed": "15", "interval": "1"])
         XCTAssertEqual(playback["ok"] as? Bool, true, "\(playback)")
         defer { HostAgent.clearLocation() }
-        let seconds = take == "brief" ? (playback["seconds"] as? Double ?? 180) : 2930 / 15.0
-        let deadline = Date().addingTimeInterval(seconds + 20)
+        // Wait for the simulated car to reach the route end, not for a planned time: a hosted simulator can move
+        // the position at about half the requested speed (run 51006877311).
+        let end = take == "brief" ? (36.4245933, -93.903193) : Self.routeEnd()
+        let planned = take == "brief" ? (playback["seconds"] as? Double ?? 180) : 2930 / 15.0
+        let deadline = Date().addingTimeInterval(planned * 3 + 60)
+        var arrived = false
         while Date() < deadline {
-            if take == "brief", HostAgent.call("/location/status")["legs_done"] as? Bool == true { break }
+            let status = HostAgent.call("/location/status")
+            if let fix = status["last_fix"] as? [Double], fix.count == 2,
+               Self.meters(fix[0], fix[1], end.0, end.1) <= 25, take == "steady" || status["legs_done"] as? Bool == true {
+                arrived = true
+                break
+            }
             pause(2)
         }
+        XCTAssertTrue(arrived, "The simulated drive did not reach the route end in \(Int(planned * 3 + 60)) s")
+        XCTAssertEqual(HostAgent.call("/location/status")["leg_timeouts"] as? Int ?? 0, 0, "A leg never arrived; see the leg events")
         pause(8)
         snap("brief-demo-\(take)-drive-end")
 

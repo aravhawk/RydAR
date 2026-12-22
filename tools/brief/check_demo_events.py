@@ -2,8 +2,8 @@
 """Checks a recorded two-bend demo take against the expected cues and writes captions for the video.
 
 The debug build posts one JSON line per spoken cue to the host agent ({"type": "curve", "line": ..., "host_t": ...}).
-This reads that file, compares the advice numbers in order with the replay's expected list, and exits 1 on any
-difference. The expected lists come from `replay recap --profile legs` (brief take) and
+This reads that file and checks that every advice number in the replay's expected list was heard, in order. It exits 1
+if one is missing or out of order (or, with --strict, on any extra cue). The expected lists come from `replay recap --profile legs` (brief take) and
 `--profile constant --speed 15` (steady take); see fixtures/brief-demo/README.md.
 
     check_demo_events.py EVENTS.jsonl --take brief [--video-offset SECONDS --srt take.srt]
@@ -34,6 +34,7 @@ def main():
     parser.add_argument("--take", choices=sorted(EXPECTED), required=True)
     parser.add_argument("--video-offset", type=float)
     parser.add_argument("--srt")
+    parser.add_argument("--strict", action="store_true", help="fail on extra cues too")
     args = parser.parse_args()
 
     cues = []
@@ -54,8 +55,27 @@ def main():
     for cue, mph in zip(cues, heard):
         print(f"  t={cue.get('host_t', '?')}s  {cue['line']}")
     want = EXPECTED[args.take]
-    ok = heard == want
-    print(f"advice heard {heard}, expected {want}: {'PASS' if ok else 'FAIL'}")
+    # Every expected cue must be heard, in order. A simulator that delivers fixes more often than the replay can
+    # add a cue (for example the 15 mph bend at the route end); that is listed but is not a failure. A missing or
+    # reordered expected cue always fails, and with --strict any difference fails.
+    position, matched, extras = 0, [], []
+    for mph in heard:
+        if position < len(want) and mph == want[position]:
+            matched.append(mph)
+            position += 1
+        else:
+            extras.append(mph)
+    ok = position == len(want) and (not args.strict or not extras)
+    print(f"advice heard {heard}, expected in order {want}: {'PASS' if ok else 'FAIL'}")
+    from collections import Counter
+    missing = sorted((Counter(want) - Counter(heard)).elements())
+    added = sorted((Counter(heard) - Counter(want)).elements())
+    if added:
+        print(f"extra cues beyond the replay's list (not a failure unless --strict): {added}")
+    if missing:
+        print(f"missing expected cues (mph): {missing}")
+    elif position < len(want):
+        print("every expected cue was heard, but not in the expected order")
     if not ok:
         print("Do not keep this take. If a cue the replay speaks is missing, report it as a safety issue with the "
               "recording; do not change the expected list.", file=sys.stderr)
