@@ -79,3 +79,15 @@ jq -se '
   ([.[0][].line | capture("(?<mph>[0-9]+) mph").mph] == ["11", "11", "17"])
 ' "$OUT/sand-pond.jsonl"
 ```
+
+## Curve Brief and Trip Recap (v3)
+
+`BendAhead.swift`, `RouteTrack.swift` and `TripRecap.swift` are symlinked into both targets like the engine files. With the shipped store composition (`--rydu ios/RydAR/us.rydu --arkansas-legacy ios/RydAR/curves.sqlite --arkansas-outline ios/RydAR/ArkansasCounties.json`, or `--old curves.sqlite` alone):
+
+```
+$R brief  $SHIP [--cruise 55] [--alert-level standard] [--quiet 1] [--out brief.json] route.gpx ...
+$R recap  $SHIP --profile forecast|constant|legs [--speed 15] [--legs fixtures/brief-demo/legs.json] [--out recap.json] route.gpx ...
+$R drivebench $SHIP [--rounds 20] route.gpx ...
+```
+
+`brief` prints the BendAhead ranking with the compute time and RSS. `recap` drives the route through the real `TripEngine`: `forecast` follows the brief's planning driver, `constant` holds one speed, and `legs` replays what `fixtures/run-brief-demo.sh` plays. It collects cues from `onHandled` the way `LiveTripSession` does, then prints the Trip Recap and every spoken line. Set `RECAP_VERBOSE=1` for each fix. `drivebench` times `TripEngine.handle` with and without the recap collector, alternating runs, and checks that the spoken lines match. `tools/brief/parity.sh [--full]` builds this package at a reference commit (default `a9086bf`, 2.0.1 build 9) and at the working tree, and compares the `gpx` (and `synth`) warning dumps byte for byte. `swift test --filter BendAheadTests` runs `ios/RydARTests/BendAheadTests.swift`.

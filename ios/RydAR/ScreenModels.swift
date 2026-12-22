@@ -50,6 +50,8 @@ struct TripCurvePass: Identifiable {
     /// Direction and hour the anonymous upload contract accepts or rejects.
     var direction: String = ""
     var hourBucket: Int = 0
+    /// The engine marked this bend's approach as spoken. Read by the Trip Recap only.
+    var spoke: Bool = false
     var gapAboveLowEnd: Double { max(0, effectiveMPH - range.low) }
 }
 
@@ -170,6 +172,10 @@ final class TripScreenBridge: ObservableObject {
     @Published private(set) var driverMode: DriverMode?
     /// The newest warning the banner shows. Cleared when the banner times out or a new trip starts.
     @Published var alert: WarningAlert?
+    /// The Curve Brief waiting for the next trip. Nothing in the drive reads it.
+    @Published var brief: CurveBrief?
+    /// Set when a trip that started with a brief ends. The Trip Recap shows it before the Review.
+    @Published var recap: TripRecap?
 
     init() {
         WarningAlertRelay.shared.handler = { [weak self] alert in
@@ -203,6 +209,19 @@ final class TripScreenBridge: ObservableObject {
 
     func finish() { onFinish?() }
 
+    /// Called once the trip has ended and its passes are read. The brief is used up by this trip.
+    func completeRecap(cues: CueLog, passengerTrip: Bool) {
+        guard let brief else {
+            recap = nil
+            return
+        }
+        let passes = debrief.passes.map {
+            RecapPass(curveID: $0.curve.id, spoke: $0.spoke, effectiveMPH: $0.effectiveMPH, rangeLowMPH: $0.range.low)
+        }
+        recap = TripRecap.make(brief: brief, passes: passes, cues: cues, passengerTrip: passengerTrip)
+        self.brief = nil
+    }
+
     func resetPersonalization() throws {
         try onResetPersonalization?()
     }
@@ -214,6 +233,9 @@ final class TripScreenBridge: ObservableObject {
         try onDeleteAllData?()
         drive = DriveScreenSnapshot()
         debrief = TripScreenDebrief()
+        brief = nil
+        recap = nil
+        RouteLibrary.shared.deleteAll()
         timingNote = ""
         driverMode = nil
         onUploadPreference?(false)
