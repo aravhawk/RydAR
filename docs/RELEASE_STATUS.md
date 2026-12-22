@@ -1,0 +1,103 @@
+# Release status: v2.0.1 public, v3 candidate
+
+Last checked 2026-12-22 against `main` `82205d4` and the v3 candidate in draft PR [#85](https://github.com/aravhawk/RydAR/pull/85), head `1b83d0cf63dd645717e1061fa607daa0ae253fc9`. Update this page when a build is submitted, approved or released. Do not mark anything shipped until it is live on the App Store.
+
+| | What it is | Where |
+|---|---|---|
+| **Public** | RydAR **2.0.1 (build 9)**, nationwide spoken curve warnings | [App Store](https://apps.apple.com/us/app/id6827042655), source at `a9086bf` ([release notes](maintainers/release-2-0-1-build-9.md)) |
+| **Candidate** | RydAR **3.0 (10)**: Drive Ready, Curve Brief, Offline Drive, Trip Recap | Draft PR #85 (DO NOT MERGE), built from PRs [#81](https://github.com/aravhawk/RydAR/pull/81) `c93f7ea` and [#82](https://github.com/aravhawk/RydAR/pull/82) `e65b744`, the recorder isolation from CI-only PR #84 `5b7bd84`, and the Drive Ready commit `1b83d0c` |
+| **Not released** | v3 has not been submitted, approved or released. No v3 build has been used on a physical iPhone or on a real road in any recorded evidence. | |
+
+The final release SHA is chosen by the product lane. This page only records the candidate it was checked against.
+
+## The v3 loop: Ready → Prepare → Drive → Learn
+
+All four steps run on the phone with the curve data built into the app. None of them needs a route API, an account or a network connection. A GPX file is the only route input.
+
+| Step | What the candidate does at `1b83d0c` | What it does not do |
+|---|---|---|
+| **Ready** (Home, before a trip) | Home is titled "Parked." and is shown only when no trip is running. It blocks **Start trip** when location permission is missing or denied, when Precise Location is off, while it is still finding a fix, and outside curve-data coverage (`TripReadiness.swift`, from v2). New in v3: a text note when media volume is below the engine's own quiet threshold (0.15) on the iPhone speaker or wired headphones (`ReadyVolume.swift`). The note never blocks **Start trip**. | It does not detect that the car is stopped: "Parked" means "no trip running". It cannot read a car, Bluetooth or AirPlay volume, so it shows nothing for those routes. It never says the volume is fine or that a warning will be heard. |
+| **Prepare** (Curve Brief) | Import a GPX file (25 MB limit, external XML entities not resolved), open a saved route or the bundled demo route. BendAhead lists the bends on the route that have curve data, ranks them, and marks up to three "review first". **Read brief aloud** uses the phone's existing speech voices. | A route with no matched bends shows "No bends with curve data on this route." The same text appears for a route outside the United States and for a straight road inside coverage: the brief does not yet say which case it is. It does not list private roads or ramps, because the engine never warns on them (`canWarn`). It does not check that you are parked before reading aloud. |
+| **Drive** (Offline Drive) | Home shows a **Brief ready** card. The trip is the unchanged v2 trip: the same engine, the same spoken lines, the same Teen driver mode. | It is not turn-by-turn navigation and does not follow the GPX route. Warnings come from where the car is, not from the brief. |
+| **Learn** (Trip Recap) | After a briefed trip, a local recap compares the forecast cues with the cues the engine actually spoke, lists misses first, and counts off-route cues. | It is not uploaded. It is not a score of the driver and does not judge driving. |
+
+Read the [v3 product loop](V3_PRODUCT_LOOP.md) for the design and the [demo recording guide](maintainers/v3-demo-recording.md) for the simulated demo.
+
+## What RydAR computes and what it takes from others
+
+| RydAR computes | It uses, from outside |
+|---|---|
+| Curve extraction from road centerlines, each curve's radius and turn angle (`tools/osm`, `tools/sources`) | Road centerlines: OpenStreetMap (ODbL), US Census TIGER/Line, FHWA HPMS, ten state or district agency datasets, and the Arkansas GIS Office. See [Data, counts and licenses](DATA_AND_LICENSES.md). |
+| The suggested speed, V = √(15R(e + f)) (`ios/RydAR/Screening.swift`) | Nothing. No posted limits, no advisory signs, no speed-limit API. |
+| Lossless offline packaging into one 198 MB file, `us.rydu` (`tools/rydu`) | GitHub Releases hosts the pinned file for builds (`data-us-exact-v1`). The app never downloads it. |
+| Matching the phone to a curve, timing and grouping cues (`TripEngine.swift`) | iOS Core Location (GPS speed and position). Apple's speech voices (`AVSpeechSynthesizer`). |
+| Optional road-surface check (Driver mode) | The phone camera and a Core ML model trained on third-party datasets ([credits](camera-model-credits.md)). |
+| BendAhead ranking, Trip Recap | A GPX file you import. No route API, no Waze, Google or Apple routing. |
+
+The Driver-mode map background is Apple MapKit. Map tiles may need a network; the warnings do not. A blank map offline has not been tested on a device.
+
+## Evidence for the candidate, and what it does not show
+
+All of this is from Linux replays, simulators or hosted CI. None of it is a field measurement.
+
+- **v2 alerts unchanged.** `bash tools/brief/parity.sh --full` at `1b83d0c` against 2.0.1 build 9 (`a9086bf`): 121 spoken warnings on 65 GPX drives and 11,724 on 4,000 seeded drives, byte-identical, and 41 alert-path files unchanged. Receipts: [docs verification](maintainers/docs-verification-1b83d0c.md).
+- **Hosted CI at `1b83d0c`.** [Run 51003944157](https://github.com/aravhawk/RydAR/actions/runs/51003944157): `web-and-tools` passed, and `ios` passed 511 tests with 1 skipped on an iPhone 17 Pro simulator, iOS 26.5, Xcode 26.6. The Netlify preview checks on the PR reported failure; no site deploy is part of this candidate.
+- **National audit and 10,000-episode simulation.** [Run 50994029433](https://github.com/aravhawk/RydAR/actions/runs/50994029433) (branch `wip/alfred-national-pilot-20261222`, v3 side `4afe62d`, v2 side `a9086bf`). It read every record in the shipped store composition and reconciled **10,492,379 warnable curves** with `web/content/curve-totals.json`, county by county, with 0 mismatches. In 10,000 simulated episodes per arm, v2 and v3 spoke identical cues in all 10,000. The simulator defined 13,405 cues as needed; **12,642** (94.3%) were covered in time, counting cues grouped into a range and cues covered by the bend before. **742** were missed and **21** were late. "Needed" is the simulator's own definition, from simulated drivers on simulated corridors. This is not a field miss rate, and it does not show that RydAR prevents crashes or improves safety. The run was against `4afe62d`, not `1b83d0c`; the alert path is the same in both (parity above).
+- **Not measured:** battery use on an iPhone, iPhone CPU and memory for v3, cold launch on an older iPhone, real GPS loss, audible speech in a car, App Store download size for 3.0, and native-speaker Spanish review of the 52 new strings.
+
+## BendAhead: the learned model lost, the shipped forecast is a fixed rule
+
+There are two different things called BendAhead. Do not mix them up in copy.
+
+- **The research model (BendNet, PR #80, `ml/bendahead`)** was trained on Argoverse 2 and evaluated once on sealed cities. Reviewing the top 10% of bends by its rank caught **11.9%** of observed slowdowns. The best fixed rule caught **11.6%**, and the same model with road order removed caught **13.6%**. The target of +10 points was not met, and the order-removed control did better. This is a negative result. Its weights are research-only (CC BY-NC-SA 4.0 data terms) and nothing in `ios/` uses them. Full tables: [ml/bendahead/README.md](../ml/bendahead/README.md).
+- **The forecast in the v3 app (`ios/RydAR/BendAhead.swift`)** has no weights and was not trained. It runs the engine's own advice and cue rules over the route, with a stated planning speed (Cruise, default 55 mph) and 1 m/s² acceleration. It is a deterministic forecast. It does not learn speeds and it was not validated against real drivers.
+
+## How RydAR compares with other apps
+
+Other apps already warn about curves. RydAR is not the first or only one, and no claim of a full suite that nobody else has is supported.
+
+- **Waze** shows sharp-curve alerts among its road-feature alerts. Its help page says road features are added from partner and map-editor reports, and that Waze may not know about one that was not reported ([Waze Help](https://support.google.com/waze/answer/14964557)). Full Waze navigation uses a data connection ([Waze Help](https://support.google.com/waze/answer/6071177)). Do not say Waze has no curve warnings.
+- **Rods: Corner & Road Alerts** calls out corners as pace notes, previews a planned or imported GPX route, saves routes, works offline after a region download, and has a Free Roam mode ([App Store](https://apps.apple.com/us/app/rods-corner-road-alerts/id6758915466)).
+- **BMW's Curve Ahead View** with Mapbox analyzes road geometry and driving patterns and caches curves ([Mapbox blog](https://www.mapbox.com/blog/see-the-road-ahead-bmws-curve-ahead-view-with-ehorizon)).
+- **MotoCurve** has route and curve alerts and ride summaries ([App Store](https://apps.apple.com/us/app/motocurve-motorcycle-gps/id6819513677)). **CoRider** shows curve severity before a route and speaks it ([App Store](https://apps.apple.com/us/app/corider-moto/id6805353024)).
+
+What RydAR can say and back with this repository:
+
+- A precomputed pipeline from road geometry to a physics speed to an on-device cue engine, all of it in this repository.
+- All US curve records are inside the app. There is no region to pick and nothing to download before a trip.
+- The method is open and reproducible: the builders, the packing, the engine replay and the parity gates run from a clean checkout ([verification](maintainers/docs-verification-1b83d0c.md)).
+
+There is no evidence in this repository that RydAR improves safety, that drivers prefer it, or that the BendAhead model beats a fixed rule.
+
+## Compute, bandwidth and data updates
+
+- **During a trip:** GPS from Core Location, lookups in the memory-mapped curve file for each fix, and speech. Linux replay of the engine: p50 about 0.1 ms per fix on a server CPU ([v3 product loop](V3_PRODUCT_LOOP.md#performance)). That is a host number, not an iPhone number.
+- **Bandwidth:** warnings, the brief and the recap use none. The network is used only for the optional anonymous curve sharing (off until you tap Share; never for Teen trips), Driver-mode map tiles, road-report email if you send one, and the App Store download itself. The 3.0 download size has not been read from App Store Connect.
+- **Data updates:** the curve file ships inside the app and changes only with an app update. The file is a snapshot. It does not know about construction, closures, detours or new roads ([road data updates](DATA_UPDATES.md)).
+- **Battery:** not measured on an iPhone. In Low Power Mode or when the phone is hot, the camera check turns off and the screen redraws less often; warnings are unchanged (`PowerPolicy.swift`). Do not turn simulator or Linux numbers into battery claims.
+
+## What we must not say
+
+- That RydAR makes a road safe, prevents crashes, or that a silent stretch is safe. Silence can mean no curve data, a private road, a ramp, a curve the engine skipped, lost GPS, or a missed cue.
+- That v3 is released, or that any v3 screenshot shows a real drive, before it is true.
+- That the dataset has 10,492,379 unique bends. It has 10,492,379 warnable curve records; see [Data, counts and licenses](DATA_AND_LICENSES.md).
+- That RydAR is the first or only app with curve warnings, route previews or trip summaries.
+
+## Open issues found while checking the docs
+
+None of these block the candidate by themselves. App and copy changes belong to the product lane; this list only records them.
+
+| Issue | Where | Owner |
+|---|---|---|
+| The brief shows the same "No bends with curve data on this route." for a route outside coverage and for a straight road inside it. It does not mention private roads or ramps it skipped. | `CurveBriefScreen.swift` | Product |
+| **Read brief aloud** does not check that the car is stopped. | `CurveBriefScreen.swift` | Product |
+| The road-data credits screen does not list the ten agency sources, some of which are CC BY or CC BY-SA. | `DashCreditsScreen.swift` | Product |
+| The Reset all data footer lists trips, history, learning, road reports and the signing key, but not saved routes, which it also deletes. | `SettingsScreen.swift` | Product |
+| No screen shows a road-data date, for Arkansas or the national file. | `RoadDataFreshness.swift`, [road data updates](DATA_UPDATES.md) | Product |
+| The App Store name is "RydAR: Safe Driving". "Safe" can read as a safety promise. | `web/content/app-store.ts` | Owner |
+| What's New for 3.0 does not mention the Drive Ready low-volume note. | `web/content/app-store.ts` | Product |
+| `tools/ci/fetch_us_rydu.sh` fails on Linux hosts without `shasum`. CONTRIBUTING gives a workaround. | `tools/ci/fetch_us_rydu.sh` | Product |
+| [V3_PRODUCT_LOOP.md](V3_PRODUCT_LOOP.md) still has a "Dec 21 ship status" table with "what ships" wording. Bend B's radius is 220.7 ft: that doc rounds it to 221 ft, and `replay brief` truncates it to 220 ft. | product doc | Product |
+| `ios/RydAR/MODEL_NOTICE.md` still says "On `conrad/integration`". It is an app resource, so it was not edited here. | `ios/RydAR/MODEL_NOTICE.md` | Product |
+| The Netlify preview checks on PR #85 report failure. Production deploys are not part of this candidate. | PR #85 checks | Product |
+| Native-speaker Spanish review, physical-iPhone screenshots, audio in a car, battery, older-iPhone performance and the 3.0 download size are all unmeasured. | [asset checklist](maintainers/release-assets-checklist.md) | Product |
