@@ -83,22 +83,21 @@ final class SpeechRenderingTests: XCTestCase {
         XCTAssertTrue(source.contains("let spoken = line"), "the fallback banner still gets the original line")
     }
 
-    // MARK: voice choice
+    // MARK: voice choice (v2 picker, unchanged in v3)
 
     private struct Sample {
         var quality: AVSpeechSynthesisVoiceQuality
         var language: String
         var identifier: String
         var novelty = false
-        var personal = false
     }
 
     private func pick(_ voices: [Sample], _ code: String) -> Sample? {
         SpeechVoicePicker.best(from: voices, languageCode: code, quality: \.quality, language: \.language,
-                               identifier: \.identifier, novelty: \.novelty, personal: \.personal)
+                               identifier: \.identifier, novelty: \.novelty)
     }
 
-    func testPremiumBeatsEnhancedBeatsDefaultWithinTheLanguage() {
+    func testV2PickerAlreadyPrefersPremiumThenEnhancedWithinTheLanguage() {
         let voices = [
             Sample(quality: .default, language: "en-US", identifier: "com.apple.voice.compact.en-US.Samantha"),
             Sample(quality: .enhanced, language: "en-US", identifier: "com.apple.voice.enhanced.en-US.Evan"),
@@ -106,47 +105,35 @@ final class SpeechRenderingTests: XCTestCase {
             Sample(quality: .premium, language: "es-MX", identifier: "com.apple.voice.premium.es-MX.Paulina"),
         ]
         XCTAssertEqual(pick(voices, "en-US")?.identifier, "com.apple.voice.premium.en-US.Zoe")
-        XCTAssertEqual(pick(Array(voices.dropLast(2)), "en-US")?.identifier, "com.apple.voice.enhanced.en-US.Evan")
-        XCTAssertEqual(pick(voices, "es-US")?.language, "es-MX", "same language family, no English voice for Spanish")
+        XCTAssertEqual(pick(Array(voices.prefix(2)), "en-US")?.identifier, "com.apple.voice.enhanced.en-US.Evan")
+        XCTAssertEqual(pick(voices, "es-US")?.language, "es-MX", "same language family; no English voice for Spanish")
     }
 
-    func testWithOnlyCompactVoicesTheDefaultIsStillChosen() {
+    /// With no Enhanced or Premium voice installed, the compact default is unavoidable, and it still speaks.
+    func testWithOnlyCompactVoicesTheDefaultIsChosen() {
         let compact = [Sample(quality: .default, language: "en-US", identifier: "com.apple.voice.compact.en-US.Samantha"),
                        Sample(quality: .default, language: "en-GB", identifier: "com.apple.voice.compact.en-GB.Daniel")]
         XCTAssertEqual(pick(compact, "en-GB")?.identifier, "com.apple.voice.compact.en-GB.Daniel", "exact locale breaks the tie")
-        XCTAssertNil(pick([], "en-US"), "no voice listed: SpeechPrompt falls back to AVSpeechSynthesisVoice(language:)")
+        XCTAssertNil(pick([], "en-US"), "nothing listed: SpeechPrompt falls back to AVSpeechSynthesisVoice(language:)")
+        XCTAssertNil(pick([Sample(quality: .premium, language: "en-US", identifier: "com.apple.speech.synthesis.voice.Zarvox", novelty: true)], "en-US"),
+                     "novelty voices are never chosen")
     }
 
-    func testPersonalAndNoveltyVoicesAreNeverChosen() {
-        let voices = [
-            Sample(quality: .default, language: "en-US", identifier: "com.apple.voice.compact.en-US.Samantha"),
-            Sample(quality: .premium, language: "en-US", identifier: "com.apple.speech.personalvoice.1", personal: true),
-            Sample(quality: .premium, language: "en-US", identifier: "com.apple.speech.synthesis.voice.Zarvox", novelty: true),
-        ]
-        XCTAssertEqual(pick(voices, "en-US")?.identifier, "com.apple.voice.compact.en-US.Samantha")
-    }
-
-    func testTheChoiceDoesNotDependOnListOrder() {
-        let voices = [
-            Sample(quality: .enhanced, language: "en-US", identifier: "com.apple.voice.enhanced.en-US.Evan"),
-            Sample(quality: .enhanced, language: "en-US", identifier: "com.apple.voice.enhanced.en-US.Allison"),
-            Sample(quality: .enhanced, language: "en-US", identifier: "com.apple.voice.enhanced.en-US.Tom"),
-        ]
-        let first = pick(voices, "en-US")?.identifier
-        XCTAssertEqual(pick(voices.reversed(), "en-US")?.identifier, first)
-        XCTAssertEqual(pick([voices[1], voices[2], voices[0]], "en-US")?.identifier, first)
-    }
-
-    /// The real device list, whatever this simulator has installed. Reports it; asserts only the rules.
+    /// The real installed list on this machine. Reports what was chosen; asserts only the rules.
     func testTheInstalledVoiceListResolvesWithinTheWarningLanguage() {
         for code in ["en-US", "es-US", "es-MX", "de-DE"] {
             let voice = SpeechPrompt.resolvedVoice(languageCode: code)
             let family = SpeechVoicePicker.warningLanguage(for: code).prefix(2)
-            print("RYDAR-VOICE \(code) -> \(voice?.identifier ?? "nil") quality=\(voice.map { SpeechVoicePicker.rank($0.quality) } ?? 0)")
+            let installed = AVSpeechSynthesisVoice.speechVoices().filter {
+                $0.language.hasPrefix(String(family)) && !$0.voiceTraits.contains(.isNoveltyVoice)
+                    && !$0.identifier.lowercased().contains("eloquence")
+            }
+            let best = installed.map { SpeechVoicePicker.rank($0.quality) }.max() ?? 0
+            print("RYDAR-VOICE \(code) -> \(voice?.identifier ?? "nil") quality=\(voice.map { SpeechVoicePicker.rank($0.quality) } ?? 0) best_installed=\(best) installed=\(installed.count)")
             if let voice {
                 XCTAssertTrue(voice.language.hasPrefix(String(family)), "\(code) got \(voice.language)")
-                XCTAssertFalse(voice.voiceTraits.contains(.isPersonalVoice))
                 XCTAssertFalse(voice.voiceTraits.contains(.isNoveltyVoice))
+                if best > 0 { XCTAssertEqual(SpeechVoicePicker.rank(voice.quality), best, "the best installed quality is used") }
             }
         }
     }

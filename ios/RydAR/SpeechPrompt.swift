@@ -46,27 +46,11 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
     /// Incremented on release so an in-flight activation cannot speak after the trip ends.
     private var playbackGeneration = 0
 
-    private var voicesObserver: NSObjectProtocol?
-
     init(audio: AlertAudioSession = AlertAudioSession(), center: NotificationCenter = .default) {
         self.audio = audio
         self.center = center
         super.init()
         synthesizer.delegate = self
-        // A voice downloaded or removed in Settings changes the best choice. Re-pick then, off the main thread,
-        // instead of listing every voice for each warning.
-        voicesObserver = center.addObserver(
-            forName: AVSpeechSynthesizer.availableVoicesDidChangeNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            Self.voiceQueue.async {
-                let best = Self.resolvedVoice()
-                DispatchQueue.main.async { self?.voice = best }
-            }
-        }
-    }
-
-    deinit {
-        if let voicesObserver { center.removeObserver(voicesObserver) }
     }
 
     func holdForTrip() {
@@ -128,7 +112,7 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
                 // The line keeps "mph" for the banner, logs and replay; the voice reads full unit words.
                 let utterance = AVSpeechUtterance(string: SpeechRendering.utteranceText(for: spoken, language: .current))
                 utterance.voice = voice
-                // With VoiceOver or another assistive technology running, its voice and rate settings apply.
+                // Defaults to false. True lets a VoiceOver user's own voice and rate settings apply to warnings.
                 utterance.prefersAssistiveTechnologySettings = true
                 utterance.rate = Self.speechRate
                 utterance.preUtteranceDelay = delay
@@ -151,8 +135,7 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
             quality: { $0.quality },
             language: { $0.language },
             identifier: { $0.identifier },
-            novelty: { $0.voiceTraits.contains(.isNoveltyVoice) },
-            personal: { $0.voiceTraits.contains(.isPersonalVoice) }
+            novelty: { $0.voiceTraits.contains(.isNoveltyVoice) }
         ) {
             return best
         }
@@ -263,8 +246,7 @@ enum SpeechVoicePicker {
         quality: (Voice) -> AVSpeechSynthesisVoiceQuality,
         language: (Voice) -> String,
         identifier: (Voice) -> String = { _ in "" },
-        novelty: (Voice) -> Bool = { _ in false },
-        personal: (Voice) -> Bool = { _ in false }
+        novelty: (Voice) -> Bool = { _ in false }
     ) -> Voice? {
         let wanted = languageCode.replacingOccurrences(of: "_", with: "-")
         let family = wanted.split(separator: "-").first.map(String.init) ?? wanted
@@ -275,7 +257,7 @@ enum SpeechVoicePicker {
             let code = normalized(voice)
             let sameFamily = code.caseInsensitiveCompare(family) == .orderedSame
                 || code.lowercased().hasPrefix(family.lowercased() + "-")
-            return sameFamily && !personal(voice) && naturalScore(
+            return sameFamily && naturalScore(
                 quality: quality(voice),
                 language: code,
                 wanted: wanted,
@@ -283,14 +265,20 @@ enum SpeechVoicePicker {
                 novelty: novelty(voice)
             ) >= 0
         }
-        func score(_ voice: Voice) -> Int {
-            naturalScore(quality: quality(voice), language: normalized(voice), wanted: wanted,
-                         identifier: identifier(voice), novelty: novelty(voice))
-        }
-        // Highest score wins; equal scores fall back to the identifier, so the choice never depends on list order.
         return pool.max { lhs, rhs in
-            let (l, r) = (score(lhs), score(rhs))
-            return l != r ? l < r : identifier(lhs) > identifier(rhs)
+            naturalScore(
+                quality: quality(lhs),
+                language: normalized(lhs),
+                wanted: wanted,
+                identifier: identifier(lhs),
+                novelty: novelty(lhs)
+            ) < naturalScore(
+                quality: quality(rhs),
+                language: normalized(rhs),
+                wanted: wanted,
+                identifier: identifier(rhs),
+                novelty: novelty(rhs)
+            )
         }
     }
 
@@ -307,6 +295,7 @@ enum SpeechVoicePicker {
         if id.contains("premium"), id.contains("ava") { score += 40 }
         else if id.contains("premium"), id.contains("zoe") { score += 30 }
         else if id.contains("premium"), id.contains("noelle") { score += 20 }
+        else if id.contains("siri"), id.contains("premium") { score += 10 }
         if language.caseInsensitiveCompare(wanted) == .orderedSame { score += 1 }
         return score
     }
