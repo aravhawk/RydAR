@@ -96,6 +96,8 @@ struct WetRoadToggle: View {
             Label("Wet road", systemImage: wet ? "cloud.rain.fill" : "cloud.rain")
                 .font(.headline)
         }
+        // Keep the native switch's trailing artwork inside the Drive scroll viewport.
+        .padding(.trailing, 8)
         .accessibilityHint("Makes the suggested speed lower and warnings earlier.")
         .accessibilityIdentifier("wetRoad")
     }
