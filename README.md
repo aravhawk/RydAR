@@ -16,11 +16,45 @@ RydAR listens to your location during a trip you start and speaks a suggested sp
 - **Driver mode** shows the curve on screen and can run an optional camera check of the road surface (paved or unpaved, plus water, snow or rough road) with a model that runs on the phone. Camera frames are shown, never saved or uploaded.
 - **Teen driver mode** speaks the same warnings, buzzes twice before each one, and has no camera and no curve display, so the screen can sleep.
 
+## v3: Curve Brief, Offline Drive, Trip Recap
+
+> See the tight bends before you leave. Hear them coming even when you lose signal.
+
+- **Curve Brief.** Before you leave, import a GPX route (or open a saved one or the demo route). RydAR ranks the bends on it with BendAhead, from the curve data on the phone: which bends to review first and where the pace may change. Two equally sharp bends can rank differently because of the road before them.
+- **Offline Drive.** Home shows the brief before **Start trip**. The trip and its voice alerts are the v2 ones, unchanged.
+- **Trip Recap.** After the trip: the forecast against what was actually cued, priority bends reached and cued, and every miss.
+
+There is no turn-by-turn navigation, and nothing in v3 learns speeds or alters a live alert. Everything works in airplane mode. Design, the parity check against 2.0.1, performance numbers and the Dec 21 ship status: [docs/V3_PRODUCT_LOOP.md](docs/V3_PRODUCT_LOOP.md).
+
+### Build and run v3
+
+```bash
+bash tools/ci/fetch_us_rydu.sh                     # the nationwide curve file the app bundles (198 MB, pinned SHA-256)
+open ios/RydAR.xcodeproj                           # scheme RydAR, an iPhone or a simulator, Run
+xcodebuild test -project ios/RydAR.xcodeproj -scheme RydAR \
+  -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:RydARTests/BendAheadTests
+```
+
+In the app: Home → **Curve Brief** → **Demo route** (or **Import GPX**) → **Use this brief for the next trip** → **Start trip**. End the trip (Pause, then **I'm parked · end trip**) to see the Trip Recap. To record the airplane-mode demo in a simulator with no taps, run `bash fixtures/brief-demo/record-sim.sh` ([recording guide](docs/maintainers/v3-demo-recording.md) with exact iPhone steps, [expected cues](fixtures/brief-demo/README.md)).
+
+Without a Mac, the model, the recap and the v2 parity gate run on Linux:
+
+```bash
+cd tools/replay && swift build -c release --scratch-path build/replay && cd ../..
+R=tools/replay/build/replay/release/replay
+SHIP="--rydu ios/RydAR/us.rydu --arkansas-legacy ios/RydAR/curves.sqlite --arkansas-outline ios/RydAR/ArkansasCounties.json"
+$R brief $SHIP ios/RydAR/DemoRoutes/shaffer-rd-two-bends.gpx            # the ranked brief
+$R recap $SHIP --profile legs ios/RydAR/DemoRoutes/shaffer-rd-two-bends.gpx  # drive it through the real engine
+bash tools/brief/parity.sh --full                                        # v2.0.1 alerts, byte for byte
+(cd tools/replay && RYDAR_CURVES_SQLITE=$PWD/../../ios/RydAR/curves.sqlite swift test --filter BendAheadTests)
+```
+
 ## Privacy
 
 - No account and no ads. Location is used only while a trip is running, and only When In Use.
 - Sharing anonymous curve data after a trip starts only after you tap Share on the Help map curves step. Trips in Teen driver mode are never shared.
 - Camera frames never leave the phone.
+- Imported GPX routes stay on the phone, are left out of backups, and are removed by Reset all data.
 - What the server keeps, and the controls around it, are written down in [SECURITY.md](SECURITY.md) and [docs/privacy/teen-and-release.md](docs/privacy/teen-and-release.md).
 
 ## Safety

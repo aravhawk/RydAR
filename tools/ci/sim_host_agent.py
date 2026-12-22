@@ -10,6 +10,7 @@ and collect the JSON lines the debug build posts for every fix and every spoken 
 Endpoints (GET unless noted; every answer is JSON):
   /ping
   /location/start?route=NAME&speed=10&interval=1    plays a named GPX fixture, generated route, or absolute GPX path
+  /location/legs?file=PATH      plays fixtures/brief-demo/legs.json style legs, each at its own speed, in order
   /location/set?lat=..&lon=..   /location/clear
   /privacy?action=grant|revoke|reset&service=location&bundle=org.rydar.app
   /preferences/units            reads only the simulator app's persisted display-units preference
@@ -39,9 +40,9 @@ ROOT = Path(__file__).resolve().parents[2]
 UDID = os.environ.get("SIM_UDID", "booted")
 OUT = Path(os.environ.get("OUT_DIR", ROOT / "build" / "ws18")).resolve()
 GPX_DIRS = [ROOT / "fixtures", OUT / "gpx", ROOT / "fixtures" / "synthetic", ROOT / "fixtures" / "system"]
-STATE = {"player": None, "events": None, "lock": threading.Lock(), "started": time.time()}
+STATE = {"player": None, "events": None, "lock": threading.Lock(), "started": time.time(), "legs": None}
 SAFE = re.compile(r"^[A-Za-z0-9._/-]+$")
-SERVICES = {"location", "camera", "microphone", "photos", "all", "location-always"}
+SERVICES = {"location", "camera", "microphone", "motion", "photos", "all", "location-always"}
 APPEARANCES = {"light", "dark"}
 
 
@@ -71,6 +72,11 @@ def find_route(name):
 
 
 def stop_player():
+    legs = STATE.get("legs")
+    if legs:
+        legs["cancel"].set()
+        legs["thread"].join(timeout=5)
+        STATE["legs"] = None
     player = STATE["player"]
     STATE["player"] = None
     if player and player.poll() is None:
@@ -108,7 +114,7 @@ class Handler(BaseHTTPRequestHandler):
         query = {k: v[0] for k, v in parse_qs(url.query).items()}
         try:
             result = self.dispatch(method, url.path, query)
-            if url.path in ("/privacy", "/location/start", "/location/set", "/location/clear"):
+            if url.path in ("/privacy", "/location/start", "/location/legs", "/location/set", "/location/clear"):
                 print(f"{time.strftime('%H:%M:%S')} {url.path} {query} -> {str(result)[:160]}", flush=True)
             self.reply(200, result)
         except FileNotFoundError as error:
@@ -152,7 +158,44 @@ class Handler(BaseHTTPRequestHandler):
             return {"running": sampler is not None and sampler.poll() is None}
         if path == "/location/status":
             player = STATE.get("player")
-            return {"started": player is not None, "exit_code": player.poll() if player is not None else None}
+            legs = STATE.get("legs")
+            status = {"started": player is not None, "exit_code": player.poll() if player is not None else None}
+            if legs:
+                status.update({"legs": legs["count"], "leg": legs["index"], "legs_done": legs["done"].is_set()})
+            return status
+        if path == "/location/legs":
+            source = Path(query["file"])
+            if not source.is_absolute():
+                source = ROOT / source
+            legs = json.loads(source.read_text())["legs"]
+            stop_player()
+            simctl("location", UDID, "clear")
+            state = {"cancel": threading.Event(), "done": threading.Event(), "index": -1, "count": len(legs)}
+
+            def play():
+                # simctl plays one speed per call, so each leg is its own call, waited out before the next.
+                try:
+                    for index, leg in enumerate(legs):
+                        if state["cancel"].is_set():
+                            return
+                        state["index"] = index
+                        text = "".join(f"{lat:.7f},{lon:.7f}\n" for lat, lon in leg["points"])
+                        player = subprocess.Popen(
+                            ["xcrun", "simctl", "location", UDID, "start", f"--speed={leg['speed_mps']}", "--interval=1", "-"],
+                            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True)
+                        STATE["player"] = player
+                        player.stdin.write(text)
+                        player.stdin.close()
+                        if state["cancel"].wait(float(leg["seconds"])):
+                            return
+                finally:
+                    state["done"].set()
+
+            state["thread"] = threading.Thread(target=play, daemon=True)
+            STATE["legs"] = state
+            state["thread"].start()
+            return {"ok": True, "legs": len(legs), "seconds": round(sum(float(leg["seconds"]) for leg in legs), 1),
+                    "first": legs[0]["points"][0], "last": legs[-1]["points"][-1]}
         if path == "/events/first-curve":
             with STATE["lock"]:
                 log = STATE["events"]

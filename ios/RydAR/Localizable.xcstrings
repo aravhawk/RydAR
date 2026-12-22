@@ -4906,6 +4906,630 @@
           }
         }
       }
+    },
+    "About %@ to %@": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De unos %@ a %@"
+          }
+        }
+      }
+    },
+    "After %@ of open road you could arrive near %@.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tras %@ de carretera despejada podrías llegar a unos %@."
+          }
+        }
+      }
+    },
+    "All bends in route order": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las curvas en orden"
+          }
+        }
+      }
+    },
+    "Audio problems on this trip: %lld": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problemas de audio en este viaje: %lld"
+          }
+        }
+      }
+    },
+    "Brief ready": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repaso listo"
+          }
+        }
+      }
+    },
+    "Choose a route": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige una ruta"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar"
+          }
+        }
+      }
+    },
+    "Covered by the grouped cue at %@.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluida en el aviso agrupado de la curva a %@ del inicio."
+          }
+        }
+      }
+    },
+    "Cruise speed": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad de crucero"
+          }
+        }
+      }
+    },
+    "Cued, as forecast": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisada, como se previó"
+          }
+        }
+      }
+    },
+    "Cued, not forecast": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisada, sin estar prevista"
+          }
+        }
+      }
+    },
+    "Cues for bends off the briefed route: %lld": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos de curvas fuera de la ruta del repaso: %lld"
+          }
+        }
+      }
+    },
+    "Curve Brief": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repaso de curvas"
+          }
+        }
+      }
+    },
+    "Curve brief for %@. Bends with curve data: %lld.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repaso de curvas para %@. Curvas con datos: %lld."
+          }
+        }
+      }
+    },
+    "Demo route": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruta de demostración"
+          }
+        }
+      }
+    },
+    "Expect a cue: slow to %@.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espera un aviso: reduce a %@."
+          }
+        }
+      }
+    },
+    "Expect one grouped cue for %lld bends, under %@.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espera un aviso agrupado para %lld curvas, a menos de %@."
+          }
+        }
+      }
+    },
+    "First bend, %@ from the start. You could arrive near %@.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primera curva, a %@ del inicio. Podrías llegar a unos %@."
+          }
+        }
+      }
+    },
+    "Forecast cues: %lld · Cued on route: %lld": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos previstos: %lld · Avisados en la ruta: %lld"
+          }
+        }
+      }
+    },
+    "Forecast held on %lld of %lld bends reached.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El pronóstico acertó en %lld de %lld curvas alcanzadas."
+          }
+        }
+      }
+    },
+    "Forecasts assume you cruise at the speed above on open road, slow to each bend's advice, and speed up gently after it. They come from road shape only. Live warnings are the same with or without a brief.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El pronóstico supone que vas a la velocidad de arriba en carretera despejada, bajas al consejo de cada curva y aceleras con suavidad después. Sale solo de la forma de la carretera. Las advertencias en vivo son las mismas con o sin repaso."
+          }
+        }
+      }
+    },
+    "Import a GPX route, or open a saved one. The brief uses only the curve data on this iPhone, so it works offline. Routes stay on this iPhone.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa una ruta GPX o abre una guardada. El repaso usa solo los datos de curvas de este iPhone, así que funciona sin conexión. Las rutas se quedan en este iPhone."
+          }
+        }
+      }
+    },
+    "Import GPX": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar GPX"
+          }
+        }
+      }
+    },
+    "%@ · Bends: %lld · Cues expected: %lld": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Curvas: %lld · Avisos previstos: %lld"
+          }
+        }
+      }
+    },
+    "Likely quiet: you should already be under %@.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probablemente sin aviso: ya deberías ir a menos de %@."
+          }
+        }
+      }
+    },
+    "Missed: no cue, though you reached %@ near it (over %@)": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitida: sin aviso, aunque ibas a %@ cerca de ella (más de %@)"
+          }
+        }
+      }
+    },
+    "%@ at %@": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (a %@ del inicio)"
+          }
+        }
+      }
+    },
+    "%@ at %@, slow from about %@ to %@.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, a %@ del inicio: reduce de unos %@ a %@."
+          }
+        }
+      }
+    },
+    "No bends to review on this route.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay curvas que revisar en esta ruta."
+          }
+        }
+      }
+    },
+    "No bends with curve data on this route.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay curvas con datos en esta ruta."
+          }
+        }
+      }
+    },
+    "No cue: you were already under %@": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin aviso: ya ibas a menos de %@"
+          }
+        }
+      }
+    },
+    "Not reached": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No alcanzada"
+          }
+        }
+      }
+    },
+    "Only %@ after a %@ bend, so you will likely still be near %@.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo %@ después de una curva de %@, así que probablemente aún irás a unos %@."
+          }
+        }
+      }
+    },
+    "Passenger trips speak no cues, so there is nothing to compare.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La vista de pasajero no da avisos, así que no hay nada que comparar."
+          }
+        }
+      }
+    },
+    "Priority bends cued: %lld of %lld": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curvas prioritarias avisadas: %lld de %lld"
+          }
+        }
+      }
+    },
+    "Priority bends reached: %lld of %lld": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curvas prioritarias alcanzadas: %lld de %lld"
+          }
+        }
+      }
+    },
+    "Quiet, as forecast": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin aviso, como se previó"
+          }
+        }
+      }
+    },
+    "Radius %@ · advice %@": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radio %@ · consejo %@"
+          }
+        }
+      }
+    },
+    "Read brief aloud": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer el repaso en voz alta"
+          }
+        }
+      }
+    },
+    "Reading the route…": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyendo la ruta…"
+          }
+        }
+      }
+    },
+    "Review first": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa primero"
+          }
+        }
+      }
+    },
+    "Saved routes": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rutas guardadas"
+          }
+        }
+      }
+    },
+    "See the tight bends before you leave. Hear them coming even when you lose signal.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira las curvas cerradas antes de salir. Escúchalas llegar aunque pierdas la señal."
+          }
+        }
+      }
+    },
+    "Sharp-turn cautions: %lld": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precauciones por curva cerrada: %lld"
+          }
+        }
+      }
+    },
+    "Stop reading": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejar de leer"
+          }
+        }
+      }
+    },
+    "That file has no route RydAR can read.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese archivo no tiene una ruta que RydAR pueda leer."
+          }
+        }
+      }
+    },
+    "That route is too large to import.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esa ruta es demasiado grande para importarla."
+          }
+        }
+      }
+    },
+    "The bend just before it was cued.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La curva justo antes sí tuvo aviso."
+          }
+        }
+      }
+    },
+    "Trip Recap": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balance del viaje"
+          }
+        }
+      }
+    },
+    "Use this brief for the next trip": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar este repaso en el próximo viaje"
+          }
+        }
+      }
+    },
+    "Where pace may change": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dónde puede cambiar el ritmo"
+          }
+        }
+      }
+    },
+    "Where the drive differed": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En qué fue distinto el viaje"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
