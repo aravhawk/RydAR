@@ -1,1 +1,1 @@
-{"stage": "eval", "extract_run": 50526010089, "train_run": 50527114514}
+{"stage": "none", "note": "inert on work branches: no extract, train or eval job matches this stage; the sealed AV2 holdout must not be re-run"}
