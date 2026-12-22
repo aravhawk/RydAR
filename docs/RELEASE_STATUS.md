@@ -89,10 +89,10 @@ None of these block the candidate by themselves. App and copy changes belong to 
 
 | Issue | Where | Owner |
 |---|---|---|
-| The brief shows the same "No bends with curve data on this route." for a route outside coverage and for a straight road inside it. It does not mention private roads or ramps it skipped. | `CurveBriefScreen.swift` | Product |
-| **Read brief aloud** does not check that the car is stopped. | `CurveBriefScreen.swift` | Product |
-| The road-data credits screen does not list the ten agency sources, some of which are CC BY or CC BY-SA. | `DashCreditsScreen.swift` | Product |
-| The Reset all data footer lists trips, history, learning, road reports and the signing key, but not saved routes, which it also deletes. | `SettingsScreen.swift` | Product |
+| ~~Ambiguous no-bends copy~~ **Fixed in 27f1390:** the brief now says it found no bends it would warn for, that the road may be gentle or the curve data missing or out of date, and to drive for what you see. It still does not list skipped private roads or ramps. | `CurveBriefScreen.swift` | Product |
+| ~~Read brief aloud did not check that the car is stopped~~ **Removed in 27f1390.** RydAR cannot confirm a parked car on Home, so the brief is no longer spoken. | `CurveBriefScreen.swift` | Product |
+| ~~Credits omit the agency sources~~ **Fixed in 27f1390:** Credits list the 11 agencies (10 in the national file, plus the Arkansas GIS Office) with license or terms and a modification note. CC BY-SA 4.0 (CDOT) ShareAlike scope for derived curve records is still an open legal question. | `DashCreditsScreen.swift` | Product, owner |
+| ~~Reset footer omits saved routes~~ **Fixed in 27f1390:** footer and privacy text name saved routes. The website's privacy page list still omits them (web change, not made on this candidate). | `SettingsScreen.swift`, `web/content/pages.ts` | Product |
 | No screen shows a road-data date, for Arkansas or the national file. | `RoadDataFreshness.swift`, [road data updates](DATA_UPDATES.md) | Product |
 | The App Store name is "RydAR: Safe Driving". "Safe" can read as a safety promise. | `web/content/app-store.ts` | Owner |
 | What's New for 3.0 does not mention the Drive Ready low-volume note. | `web/content/app-store.ts` | Product |

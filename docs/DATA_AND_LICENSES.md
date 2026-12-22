@@ -28,7 +28,7 @@ The licensing gate and the per-state decisions are in [app licensing](results/ap
 
 State layers that were restrictive or had no reuse grant were left out, and the build used OSM, TIGER and HPMS for those states instead. Virginia's VDOT inputs were used for evaluation only. A source being listed here is a recorded decision, not legal clearance.
 
-**Open attribution gap (not fixed here).** The app's road-data credits screen (`RoadDataCredits` in `ios/RydAR/DashCreditsScreen.swift`) lists OpenStreetMap, TIGER/Line and HPMS. It does not list the ten agency sources, several of which are CC BY or CC BY-SA and require credit. Fixing it is an app change and belongs to the product lane.
+**Attribution (fixed in candidate commit 27f1390).** Settings → About → Credits (`RoadDataCredits` and `AgencyCredit` in `ios/RydAR/DashCreditsScreen.swift`) lists OpenStreetMap, TIGER/Line, HPMS and each of the 11 agencies, with its license or terms and a note that RydAR derived and modified the data. `V3CandidateCopyTests` fails if `national-provenance.md` gains an agency source the screen does not credit. Open: whether CDOT's CC BY-SA 4.0 ShareAlike reaches the derived curve records is a legal question for the owners; this is not legal clearance.
 
 ## What RydAR computes from the data
 
