@@ -30,14 +30,14 @@ bash fixtures/brief-demo/record-sim.sh steady     # optional second take, see be
 The script:
 
 1. checks Xcode and the pinned `us.rydu`, downloading it once if missing (this needs network)
-2. picks or creates and boots an iPhone 17 Pro simulator (`RYDAR_DEMO_DEVICE` to change it), then builds the app and the UI tests (`build/brief-demo/build.log`)
+2. picks or creates and boots an iPhone 17 Pro simulator (`RYDAR_DEMO_DEVICE` to change it), then builds the app and the UI tests (`build.log` in the printed take folder)
 3. asks you to turn off the Mac's Wi-Fi and unplug Ethernet, then **refuses to continue while apple.com or github.com is reachable**
 4. starts the host agent and `simctl io recordVideo`, and runs `BriefDemoRecordingUITests`. The test launches a fresh app (onboarded, tire "Not sure", camera off, Standard alerts, mph, wet off) parked at the route start. It opens Curve Brief → Demo route, holds on Bend A and Bend B, taps **Use this brief for the next trip**, holds on **Brief ready**, and starts a Driver trip. The agent plays the drive leg by leg. Then the test taps Pause → **I'm parked · end trip**, holds on Trip Recap, and taps Continue and Done.
 5. stops the recording and compares every spoken cue with the expected list
 
 The test **fails the take** in any of these cases: Bend A does not say "Expect a cue: slow to 20 mph", Bend B does not say "Likely quiet", or the recap does not show Bend A "Cued, as forecast" and Bend B "Quiet, as forecast" (steady take: "Cued, not forecast"). The cue check fails it if the advice numbers differ from 24, 23, 20, 13, 28 (steady: 24, 23, 20, 13, 20, 15).
 
-Output in `build/brief-demo/`:
+Each run prints a new output folder under `build/brief-demo/`. Rehearsal and offline takes never overwrite each other. The build cache stays in `build/brief-demo/dd`. Run one take at a time for the shared simulator/cache. Files in the printed take folder:
 
 | File | What |
 |---|---|
@@ -103,4 +103,4 @@ The steady take holds 33 mph through the hairpin. With the same brief, the recap
 - **A cue is missing that the replay speaks:** stop. File it as a safety issue with the recording, `events/*.jsonl` and `test.log`. Do not edit the expected list.
 - **The cue numbers match but a screen assertion failed:** the UI changed. Fix the test or the copy, then re-record.
 - **"The Mac can still reach the internet":** some interface is still up, for example Ethernet, a USB tether or a VPN. Turn it off.
-- **The build failed:** see `build/brief-demo/build.log`. The build runs before the offline gate, so it never needs network after that point.
+- **The build failed:** see `build.log` in the printed take folder. The build runs before the offline gate, so it never needs network after that point.
