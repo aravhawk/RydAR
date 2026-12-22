@@ -70,10 +70,20 @@ paths=()
 for f in "${alert_files[@]}"; do paths+=("ios/RydAR/$f.swift"); done
 paths+=(ios/RydAR/curves.sqlite ios/RydAR/curves.rydc ios/RydAR/ArkansasCounties.json ios/RydAR/RoadSurface.mlpackage
         ios/RydAR/RoadSurfaceV2.mlpackage ios/DashModels ios/RydAR/Info.plist ios/RydAR/RydAR.entitlements
-        ios/RydAR/PrivacyInfo.xcprivacy ios/RydAR.xcodeproj tools/ci/fetch_us_rydu.sh)
+        ios/RydAR/PrivacyInfo.xcprivacy tools/ci/fetch_us_rydu.sh)
 changed=$(git diff --name-only "$REF" -- "${paths[@]}")
+# The Xcode project may differ only in its version numbers (MARKETING_VERSION, CURRENT_PROJECT_VERSION).
+project=ios/RydAR.xcodeproj/project.pbxproj
+strip_versions() { grep -v -E '^[[:space:]]*(MARKETING_VERSION|CURRENT_PROJECT_VERSION) = ' ; }
+if ! diff -q <(git show "$REF:$project" | strip_versions) <(strip_versions < "$project") >/dev/null; then
+  changed+=$'\n'"$project (beyond version numbers)"
+fi
+if [[ -n "$(git diff --name-only "$REF" -- ios/RydAR.xcodeproj ':!'"$project")" ]]; then
+  changed+=$'\n'"ios/RydAR.xcodeproj (shared schemes or workspace)"
+fi
+changed=$(sed '/^$/d' <<<"$changed")
 if [[ -z "$changed" ]]; then
-  echo "alert-path sources and data: ${#paths[@]} paths unchanged since $REF"
+  echo "alert-path sources and data: $((${#paths[@]} + 1)) paths unchanged since $REF (Xcode project: version numbers only)"
 else
   echo "alert-path sources changed since $REF:"; echo "$changed"; status=1
 fi

@@ -5,7 +5,7 @@
 - [Parent features and Teen mode](PARENT_FEATURES.md)
 - [On-device personalization](PERSONALIZATION.md)
 - [Pilot study protocol](STUDY_PROTOCOL.md)
-- [v3 product loop: Curve Brief, Offline Drive, Trip Recap](V3_PRODUCT_LOOP.md) and the [two-bend demo recording script](maintainers/v3-demo-recording.md)
+- [v3 product loop: Curve Brief, Offline Drive, Trip Recap](V3_PRODUCT_LOOP.md), the [two-bend demo recording guide](maintainers/v3-demo-recording.md), and the [v3 Spanish review](maintainers/v3-spanish-review.md)
 
 ## Road data and nationwide coverage
 
@@ -39,6 +39,7 @@ The project code is under the [MIT license](../LICENSE). The [bundled RSCD-train
 - [Topic reports and former names](results/README.md)
 - [iOS drive system behavior](results/ios-system-behavior.md)
 - [Simulator memory safety and iPhone headroom estimate](results/memory-safety.md)
+- [Why v2 stays quiet on two bends at a constant 56 mph](results/v3-quiet-bends-56mph.md)
 
 ## Maintainers
 

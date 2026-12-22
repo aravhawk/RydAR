@@ -159,11 +159,12 @@ func legsDrive(_ path: String) throws -> [DriveFix] {
     return fixes
 }
 
-func recapDrive(route: RouteTrack, brief: CurveBrief, profile: String, speedMps: Double) -> [DriveFix] {
+func recapDrive(route: RouteTrack, brief: CurveBrief, profile: String, speedMps: Double, lateralG: Double = 0.8) -> [DriveFix] {
     let cruise = brief.settings.cruiseMPH / 2.23694
     let acceleration = brief.settings.accelerationMps2
     let braking = 2.5
     func speed(at s: Double) -> Double {
+        if profile == "grip" { return gripSpeed(at: s) }
         guard profile == "forecast" else { return speedMps }
         var v = cruise
         var lastExit = 0.0
@@ -186,6 +187,18 @@ func recapDrive(route: RouteTrack, brief: CurveBrief, profile: String, speedMps:
             v = min(v, (exitSpeed * exitSpeed + 2 * acceleration * (s - lastExit)).squareRoot())
         }
         return max(2, min(cruise, v))
+    }
+    // "grip": the fastest a car could plausibly go if it ignored every cue. Inside a bend, the speed that bend
+    // allows at `lateralG`; before it, hard braking (4 m/s^2) down to that; after it, 2 m/s^2 back up to cruise.
+    func gripSpeed(at s: Double) -> Double {
+        var v = cruise
+        for row in brief.bends {
+            let limit = (lateralG * 9.81 * row.curve.radiusFeet * 0.3048).squareRoot()
+            if s >= row.bend.entryMeters && s <= row.bend.exitMeters { v = min(v, limit) }
+            if s < row.bend.entryMeters { v = min(v, (limit * limit + 2 * 4.0 * (row.bend.entryMeters - s)).squareRoot()) }
+            if s > row.bend.exitMeters { v = min(v, (limit * limit + 2 * 2.0 * (s - row.bend.exitMeters)).squareRoot()) }
+        }
+        return max(2, v)
     }
     var fixes: [DriveFix] = []
     var s = 0.0
@@ -270,7 +283,8 @@ func runRecap(options: [String: String], paths: [String], scratch: String) throw
         let brief = BendAhead.brief(route: route, store: store, settings: briefSettings(options))
         let fixes = profile == "legs"
             ? try legsDrive(options["legs"] ?? "fixtures/brief-demo/legs.json")
-            : recapDrive(route: route, brief: brief, profile: profile, speedMps: speed)
+            : recapDrive(route: route, brief: brief, profile: profile, speedMps: speed,
+                         lateralG: Double(options["lateral-g"] ?? "0.8") ?? 0.8)
         let run = try driveForRecap(store: store, fixes: fixes, brief: brief, scratch: scratch)
         let recap = run.recap
         print("Trip Recap: \(recap.routeName) (\(profile)\(profile == "constant" ? " \(speed) m/s" : ""), \(fixes.count) fixes)")
