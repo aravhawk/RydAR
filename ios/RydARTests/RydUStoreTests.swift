@@ -272,6 +272,39 @@ final class RydUStoreTests: XCTestCase {
         XCTAssertTrue(reader.curves(nearLatitude: 38.9, longitude: -77, radiusMeters: 0).isEmpty)
     }
 
+    #if DEBUG
+    /// The page index only skips pages no block could meet: every query must return exactly what checking every block does.
+    /// Uses the Delaware fixture (many pages); with RYDAR_US_RYDU set, also the full national file.
+    func testPageIndexReturnsExactlyWhatCheckingEveryBlockReturns() throws {
+        var stores = [try store(RydUFixtures.delaware)]
+        if let path = ProcessInfo.processInfo.environment["RYDAR_US_RYDU"] { stores.append(try RydUStore(fileURL: URL(fileURLWithPath: path))) }
+        var state: UInt64 = 7
+        func unit() -> Double { state = state &* 6364136223846793005 &+ 1442695040888963407; return Double(state >> 11) / Double(1 << 53) }
+        for store in stores {
+            let seeds = store.curves(minLatitude: 18, maxLatitude: 72, minLongitude: -180, maxLongitude: -64, limit: 4000, includeCoordinates: false)
+            XCTAssertFalse(seeds.isEmpty)
+            var checked = 0
+            for (i, seed) in seeds.enumerated() where i % max(1, seeds.count / 400) == 0 {
+                let half = [0.0, 0.0005, 0.01, 0.2][i % 4] + unit() * 0.001
+                let boxes = [(seed.minLatitude, seed.maxLatitude, seed.minLongitude, seed.maxLongitude),   // exactly a curve's own box
+                             (seed.latitude - half, seed.latitude + half, seed.longitude - half, seed.longitude + half)]
+                for (a, b, c, d) in boxes {
+                    let paged = store.curves(minLatitude: a, maxLatitude: b, minLongitude: c, maxLongitude: d, limit: 500, includeCoordinates: true)
+                    let every = store.curvesCheckingEveryBlock(minLatitude: a, maxLatitude: b, minLongitude: c, maxLongitude: d, limit: 500, includeCoordinates: true)
+                    XCTAssertEqual(paged, every, "box \(a) \(b) \(c) \(d)")
+                    checked += 1
+                }
+            }
+            for (a, b, c, d) in [(30.0, 31.0, -40.0, -39.0), (0.0, 0.0, 0.0, 0.0), (38.4, 39.9, -75.8, -75.0)] {
+                XCTAssertEqual(store.curves(minLatitude: a, maxLatitude: b, minLongitude: c, maxLongitude: d, limit: 10_000, includeCoordinates: true),
+                               store.curvesCheckingEveryBlock(minLatitude: a, maxLatitude: b, minLongitude: c, maxLongitude: d, limit: 10_000, includeCoordinates: true))
+            }
+            XCTAssertGreaterThan(checked, 20)
+        }
+    }
+
+    #endif
+
     func testCountiesCoverageAndSearch() throws {
         let reader = try store(RydUFixtures.mini)
         let counties = reader.counties()
