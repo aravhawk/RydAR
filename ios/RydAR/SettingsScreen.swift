@@ -4,6 +4,7 @@ struct SettingsScreen: View {
     @ObservedObject var trip: TripScreenBridge
     @AppStorage("rydar.appearance") private var appearance = AppearancePreference.system.rawValue
     @AppStorage(UploadConsent.optInKey) private var uploadOptIn = false
+    @AppStorage(PendingPassStore.cleanupFailureKey) private var passCleanupFailed = false
     @AppStorage(UnitSystem.key) private var units = UnitSystem.imperial.rawValue
     @AppStorage(UnitSystem.distanceKey) private var distanceUnits = ""
     @AppStorage(WarningStyle.key) private var warningStyle = WarningStyle.standard.rawValue
@@ -140,6 +141,11 @@ struct SettingsScreen: View {
             Section {
                 Toggle("Share anonymous curve data", isOn: $uploadOptIn)
                     .accessibilityIdentifier("settingsUpload")
+                if passCleanupFailed {
+                    Text("Sharing is paused. RydAR could not remove earlier waiting passes or their signing key. Use Reset all data to retry.")
+                        .font(.footnote)
+                        .accessibilityIdentifier("passCleanupFailure")
+                }
                 Link("Privacy policy", destination: RydarLinks.privacyPolicy)
                     .accessibilityIdentifier("privacyPolicy")
             } header: {

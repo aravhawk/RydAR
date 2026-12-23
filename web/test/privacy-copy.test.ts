@@ -20,6 +20,8 @@ test('the privacy page states sharing starts off and teen trips never share', as
   assert.doesNotMatch(page, /You choose during setup/);
   assert.match(page, /Trips in Teen driver mode are never sent/);
   assert.doesNotMatch(page, /Teen trips follow the same sharing switch/);
+  assert.match(page, /It does not request this in Teen driver mode, while paused, or in the background/);
+  assert.match(page, /ask Apple to turn your position into a street and town name/);
 });
 
 test('the app page is honest about construction and parents', async () => {
@@ -29,9 +31,10 @@ test('the app page is honest about construction and parents', async () => {
 });
 
 test('no copy source still says teen trips share on the same switch or that sharing is pre-set', async () => {
-  for (const f of ['../../README.md', '../../SECURITY.md', '../../docs/app-store-copy.md', '../content/pages.ts', '../content/app-store.ts']) {
+  for (const f of ['../../README.md', '../../SECURITY.md', '../../docs/app-store-copy.md', '../../docs/maintainers/app-store-checklist.md', '../content/pages.ts', '../content/app-store.ts']) {
     const body = await read(f);
     assert.doesNotMatch(body, /Teen trips follow the same sharing switch|follows the same switch as any other trip/i, f);
+    assert.doesNotMatch(body, /Teen driver mode never uploads anything/i, f);
   }
 });
 
