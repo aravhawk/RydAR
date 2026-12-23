@@ -43,6 +43,26 @@ final class LiveTripTests: XCTestCase {
         XCTAssertNil(harness.bridge.drive.advisoryNotice)
     }
 
+    func testTeenScreenWaitsForFreshFixAtStartAndResume() throws {
+        let harness = try makeHarness()
+        harness.bridge.start(mode: .under18, uploadOptIn: false)
+        defer { harness.bridge.finish() }
+        XCTAssertEqual(harness.bridge.drive.warningAvailability, .waitingForLocation)
+        let start = date(hour: 14)
+        var coarse = fix(speed: 12, at: start)
+        coarse.horizontalAccuracyMeters = 100
+        harness.engine.handle(fix: coarse, nearby: [], now: start)
+        XCTAssertEqual(harness.bridge.drive.warningAvailability, .waitingForLocation)
+        let goodTime = start.addingTimeInterval(1)
+        harness.engine.handle(fix: fix(speed: 12, at: goodTime), nearby: [], now: goodTime)
+        XCTAssertEqual(harness.bridge.drive.warningAvailability, .on)
+        harness.bridge.setPaused(true)
+        harness.bridge.setPaused(false)
+        XCTAssertEqual(harness.bridge.drive.warningAvailability, .waitingForLocation)
+        XCTAssertNil(harness.bridge.drive.nextCurve)
+        XCTAssertNil(harness.bridge.drive.measuredSpeedMPH)
+    }
+
     func testLocationUpdatePublishesTheMatchedCurveOnTheBridge() throws {
         let harness = try makeHarness()
         let start = date(hour: 14)

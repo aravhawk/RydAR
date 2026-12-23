@@ -432,6 +432,48 @@ final class EngineContextTests: XCTestCase {
         return out
     }
 
+    func testInitialNoFixNeverClaimsWarningsOnAndTimesOutWithoutAudio() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        var machine = DriveNoticeMachine()
+        machine.reset(at: start)
+        XCTAssertEqual(machine.availability(), .waitingForLocation)
+        XCTAssertEqual(warningStatusLine(paused: false, availability: machine.availability()), "Warnings paused.")
+        XCTAssertTrue(machine.tick(at: start.addingTimeInterval(5.999)).isEmpty)
+        XCTAssertEqual(machine.availability(), .waitingForLocation)
+        XCTAssertTrue(machine.tick(at: start.addingTimeInterval(6)).isEmpty)
+        XCTAssertEqual(machine.availability(), .initialFixUnavailable)
+        XCTAssertEqual(machine.screenLine(at: start.addingTimeInterval(6)), "No GPS signal. Warnings paused.")
+        XCTAssertTrue(machine.noteFix(good: false, at: start.addingTimeInterval(7)).isEmpty)
+        XCTAssertEqual(machine.availability(), .initialFixUnavailable)
+        // Precise stationary position, but no usable speed/course, is not protection yet.
+        XCTAssertTrue(machine.noteFix(good: true, usable: false, at: start.addingTimeInterval(8)).isEmpty)
+        XCTAssertEqual(machine.availability(), .waitingForLocation)
+        XCTAssertTrue(machine.noteFix(good: true, usable: true, at: start.addingTimeInterval(9)).isEmpty)
+        XCTAssertEqual(machine.availability(), .on)
+    }
+
+    func testPermissionLossAndReturnRequireFreshUsableFixWithoutSpuriousRestoredNotice() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        var machine = DriveNoticeMachine()
+        machine.reset(at: start, permissionAvailable: false)
+        XCTAssertTrue(machine.tick(at: start.addingTimeInterval(7)).isEmpty)
+        XCTAssertTrue(machine.noteFix(good: true, at: start.addingTimeInterval(8)).isEmpty)
+        XCTAssertEqual(machine.availability(), .waitingForLocation)
+        machine.setLocationPermission(available: true, at: start.addingTimeInterval(9))
+        XCTAssertEqual(machine.availability(), .waitingForLocation)
+        XCTAssertTrue(machine.noteFix(good: true, at: start.addingTimeInterval(10)).isEmpty)
+        XCTAssertEqual(machine.availability(), .on)
+        machine.setLocationPermission(available: false, at: start.addingTimeInterval(11))
+        XCTAssertEqual(machine.availability(), .waitingForLocation)
+        XCTAssertTrue(machine.noteFix(good: true, at: start.addingTimeInterval(12)).isEmpty)
+        XCTAssertEqual(machine.availability(), .waitingForLocation)
+        machine.setLocationPermission(available: true, at: start.addingTimeInterval(13))
+        XCTAssertTrue(machine.tick(at: start.addingTimeInterval(19)).isEmpty)
+        XCTAssertEqual(machine.availability(), .initialFixUnavailable)
+        XCTAssertTrue(machine.noteFix(good: true, at: start.addingTimeInterval(20)).isEmpty)
+        XCTAssertEqual(machine.availability(), .on)
+    }
+
     func testGPSLossIsAnnouncedOnceAfterTheDebounceAndAgainOnlyAfterRecovery() {
         var events: [(second: Double, good: Bool?, inside: Bool?)] = []
         for s in 0..<10 { events.append((Double(s), true, nil)) }
@@ -831,7 +873,7 @@ final class EngineContextTests: XCTestCase {
         let notices: [DriveNotice] = [.gpsLost, .gpsRestored, .leftCoverage, .enteredCoverage]
         for notice in notices { sentences += [notice.screenLine] + (notice.spokenLine.map { [$0] } ?? []) }
         for paused in [true, false] {
-            for availability in [WarningAvailability.on, .gpsLost, .outsideCoverage] {
+            for availability in [WarningAvailability.waitingForLocation, .initialFixUnavailable, .on, .gpsLost, .outsideCoverage] {
                 sentences.append(warningStatusLine(paused: paused, availability: availability))
             }
         }

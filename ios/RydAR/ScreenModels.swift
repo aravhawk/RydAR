@@ -33,7 +33,7 @@ struct DriveScreenSnapshot {
     /// The last fix is past the Arkansas line, where there is no curve data.
     var outsideArkansas = false
     /// Whether warnings can run right now. A lost GPS signal or no road data pauses them.
-    var warningAvailability: WarningAvailability = .on
+    var warningAvailability: WarningAvailability = .waitingForLocation
     /// The notice the driver was last told, while it still applies.
     var noticeLine: String? = nil
 }

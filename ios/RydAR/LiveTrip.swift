@@ -223,7 +223,13 @@ final class LiveTripSession {
             }
             self.lastHandledAt = nil
             self.syncCamera(mode: self.engine.snapshot.driverMode, paused: paused)
-            self.publishPause()
+            if paused {
+                self.publishPause()
+            } else {
+                // A pre-pause curve/speed isn't current after resuming.
+                self.clearDisplayFix()
+                self.publishIdle()
+            }
         }
         let onFinish: () -> Void = { [weak self] in
             self?.finish()
@@ -288,9 +294,13 @@ final class LiveTripSession {
         engine.onLocationAuthorization = { [weak self] in
             guard let self, self.engine.snapshot.tripID != nil, !self.engine.snapshot.paused else { return }
             let banner = self.engine.waitingStatus()
-            guard banner != "Waiting for location" else { return }
-            guard self.lastUpdate?.gpsGood != true else { return }
-            self.publishIdle()
+            if banner != "Waiting for location" || self.engine.warningAvailability == .waitingForLocation {
+                self.clearDisplayFix()
+                self.publishIdle()
+            } else if self.lastUpdate == nil {
+                self.publishIdle()
+            }
+            self.publishNotice()
         }
         let configured = (uploader as? PassUpload)?.isConfigured ?? true
         MainActor.assumeIsolated {
@@ -362,7 +372,20 @@ final class LiveTripSession {
         gpsWatchdog = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             self?.engine.tickNotices()
             self?.checkGPSSilence()
+            // First-fix timeout changes state without an audible lost-signal notice.
+            self?.publishNotice()
         }
+    }
+
+    private func clearDisplayFix() {
+        lastUpdate = nil
+        lastCurve = nil
+        lastHandledAt = nil
+        lastGoodDisplayAt = nil
+        showingFix = false
+        announcedSignalLoss = false
+        camera.noteMatchedSurface(nil)
+        camera.noteCurveApproach(nil)
     }
 
     private func stopGPSWatchdog() {
@@ -548,8 +571,12 @@ final class LiveTripSession {
         let line = engine.noticeLine()
         let availability = engine.warningAvailability
         hop {
-            self.bridge.drive.noticeLine = line
-            self.bridge.drive.warningAvailability = availability
+            if self.bridge.drive.noticeLine != line {
+                self.bridge.drive.noticeLine = line
+            }
+            if self.bridge.drive.warningAvailability != availability {
+                self.bridge.drive.warningAvailability = availability
+            }
         }
     }
 
