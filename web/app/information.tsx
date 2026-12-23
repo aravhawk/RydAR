@@ -73,10 +73,13 @@ function Arrow({down = false}) {
 
 type ContentPage = Pick<InfoPage, "heading" | "intro" | "action" | "blocks"> & Partial<Pick<InfoPage, "path" | "label">>;
 
-export function Information({page}: {page: ContentPage}) {
+// The root not-found page is part of every route's server tree, so a React <link> there makes every page, the map
+// included, preload information.css. The not-found page passes hoist={false} and gets a plain, parser-blocking link.
+export function Information({page, hoist = true}: {page: ContentPage; hoist?: boolean}) {
   const links = [["/", "Map"], ...pages.map(item => [item.path, item.label])];
   return <>
-    <link rel="stylesheet" href="/information.css" />
+    {hoist ? <link rel="stylesheet" href="/information.css" />
+      : <div hidden dangerouslySetInnerHTML={{__html: '<link rel="stylesheet" href="/information.css">'}} />}
     <header className="top">
       <a className="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="" />RydAR</a>
     </header>
