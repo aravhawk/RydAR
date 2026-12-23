@@ -64,6 +64,7 @@ final class ParkedVolumeMonitor: ObservableObject {
     private var volumeObservation: NSKeyValueObservation?
     /// Bumped by stop(); readings and observers from an earlier start are discarded.
     private var generation = 0
+    private var running = false
 
     static let systemReader: Reader = parkedVolumeSystemReader
 
@@ -75,36 +76,50 @@ final class ParkedVolumeMonitor: ObservableObject {
     }
 
     func start(observeSystem: Bool = true) {
-        refresh()
-        guard observeSystem, routeObserver == nil else { return }
+        guard !running else { return }
+        running = true
+        guard observeSystem else { refresh(); return }
+
+        let started = generation
         routeObserver = center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refresh() }
+            MainActor.assumeIsolated { self?.refreshFromObservation(generation: started) }
         }
         let observe: @Sendable () -> NSKeyValueObservation = { [weak self] in
             AVAudioSession.sharedInstance().observe(\.outputVolume, options: [.new]) { [weak self] _, _ in
-                DispatchQueue.main.async { MainActor.assumeIsolated { self?.refresh() } }
+                DispatchQueue.main.async {
+                    MainActor.assumeIsolated { self?.refreshFromObservation(generation: started) }
+                }
             }
         }
         guard let readQueue else {
             volumeObservation = observe()
+            refresh()
             return
         }
-        let started = generation
         readQueue.async {
             let observation = observe()
             DispatchQueue.main.async { [weak self] in
                 MainActor.assumeIsolated {
-                    guard let self, self.generation == started, self.routeObserver != nil, self.volumeObservation == nil else {
+                    guard let self, self.running, self.generation == started else {
                         observation.invalidate()
                         return
                     }
                     self.volumeObservation = observation
+                    self.refresh()
                 }
             }
         }
     }
 
+    // The callback can arrive after stop and even after a subsequent start.
+    func refreshFromObservation(generation observed: Int) {
+        guard running, generation == observed else { return }
+        refresh()
+    }
+
     func stop() {
+        guard running else { return }
+        running = false
         generation += 1
         if let routeObserver { center.removeObserver(routeObserver) }
         routeObserver = nil
@@ -114,6 +129,7 @@ final class ParkedVolumeMonitor: ObservableObject {
     }
 
     func refresh() {
+        guard running else { return }
         guard let readQueue else {
             apply(read())
             return
@@ -124,7 +140,7 @@ final class ParkedVolumeMonitor: ObservableObject {
             let reading = read()
             DispatchQueue.main.async { [weak self] in
                 MainActor.assumeIsolated {
-                    guard let self, self.generation == started else { return }
+                    guard let self, self.running, self.generation == started else { return }
                     self.apply(reading)
                 }
             }

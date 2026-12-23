@@ -181,3 +181,34 @@ extension ReadyVolumeTests {
     }
 }
 
+
+extension ReadyVolumeTests {
+    @MainActor
+    func testDuplicateStartAndOldObserverCannotPublishAcrossRestart() {
+        var reads = 0
+        var volume: Float = 0.8
+        let monitor = ParkedVolumeMonitor(read: {
+            reads += 1
+            return (volume, [.builtInSpeaker])
+        })
+        monitor.start(observeSystem: false)
+        monitor.start(observeSystem: false)
+        XCTAssertEqual(reads, 1)
+        monitor.stop()
+        volume = 0.05
+        monitor.refreshFromObservation(generation: 0)
+        XCTAssertEqual(reads, 1)
+        XCTAssertFalse(monitor.showsLowVolume)
+
+        monitor.start(observeSystem: false)
+        XCTAssertTrue(monitor.showsLowVolume)
+        volume = 0.9
+        monitor.refreshFromObservation(generation: 0)
+        XCTAssertEqual(reads, 2)
+        XCTAssertTrue(monitor.showsLowVolume)
+        monitor.refreshFromObservation(generation: 1)
+        XCTAssertEqual(reads, 3)
+        XCTAssertFalse(monitor.showsLowVolume)
+        monitor.stop()
+    }
+}
