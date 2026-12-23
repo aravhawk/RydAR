@@ -4,7 +4,7 @@ import Foundation
 /// Spanish (machine-drafted, pending native review). Only String and Int are interpolated, so each key is
 /// exactly the catalog key. Speeds and distances use the app's own unit formatting.
 enum BriefCopy {
-    static let downloadLine = String(localized: "See the tight bends before you leave. Hear them coming even when you lose signal.")
+    static let downloadLine = String(localized: "See the tight bends before you leave. Hear them coming even without cell service.")
 
     static func speed(_ mph: Double) -> String { speedText(mph: mph) }
     static func advice(_ mph: Int) -> String { speedText(mph: Double(mph), down: true) }

@@ -1,6 +1,6 @@
 # RydAR v3 product loop: Curve Brief, Offline Drive, Trip Recap
 
-> See the tight bends before you leave. Hear them coming even when you lose signal.
+> See the tight bends before you leave. Hear them coming even without cell service.
 
 v3 adds one model, BendAhead, and three screens around the v2 drive. Every v2 voice alert is unchanged, byte for byte. There is no turn-by-turn navigation, no learned speed, and nothing in v3 can delay, change or silence a live alert.
 
