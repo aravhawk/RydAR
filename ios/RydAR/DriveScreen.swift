@@ -168,7 +168,12 @@ struct DriveScreen: View {
                 Text(localizedText(warningStatusLine(paused: trip.drive.isPaused, availability: trip.drive.warningAvailability)))
                     .font(.title2.weight(.semibold))
                     .accessibilityIdentifier("warningStatus")
-                if let line = trip.drive.noticeLine {
+                if !trip.drive.isPaused, trip.drive.warningAvailability == .waitingForLocation {
+                    Text(localizedText(trip.drive.gpsStatus))
+                        .font(.title3)
+                        .accessibilityIdentifier("driveLocationStatus")
+                } else if let line = trip.drive.noticeLine,
+                          line != warningStatusLine(paused: trip.drive.isPaused, availability: trip.drive.warningAvailability) {
                     Text(localizedText(line))
                         .font(.title3)
                         .accessibilityIdentifier("driveNotice")
