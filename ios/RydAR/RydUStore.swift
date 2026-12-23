@@ -135,6 +135,13 @@ final class RydUStore: CurveStore {
     private let blockMaxX: [Int32]
     private let blockMinY: [Int32]
     private let blockMaxY: [Int32]
+    /// Conservative bounds of each run of `pageSize` consecutive blocks (min of their mins, max of their maxes), so a
+    /// rectangle query skips whole pages that no block in them could meet. Derived at open; the file format is unchanged.
+    private static let pageSize = 64
+    private let pageMinX: [Int32]
+    private let pageMaxX: [Int32]
+    private let pageMinY: [Int32]
+    private let pageMaxY: [Int32]
     private let wordOffset: [Int]
     private let nameOffset: [Int]
     private let nameStreamFirstBlock: [Int]
@@ -249,6 +256,15 @@ final class RydUStore: CurveStore {
         blockMaxX = maxXs
         blockMinY = minYs
         blockMaxY = maxYs
+        let pages = (layout.blocks + Self.pageSize - 1) / Self.pageSize
+        var pMinX = [Int32](repeating: .max, count: pages), pMaxX = [Int32](repeating: .min, count: pages)
+        var pMinY = [Int32](repeating: .max, count: pages), pMaxY = [Int32](repeating: .min, count: pages)
+        for b in 0..<layout.blocks {
+            let page = b / Self.pageSize
+            pMinX[page] = min(pMinX[page], minXs[b]); pMaxX[page] = max(pMaxX[page], maxXs[b])
+            pMinY[page] = min(pMinY[page], minYs[b]); pMaxY[page] = max(pMaxY[page], maxYs[b])
+        }
+        pageMinX = pMinX; pageMaxX = pMaxX; pageMinY = pMinY; pageMaxY = pMaxY
 
         let wordStreamCount = (layout.dictionaryWords + layout.wordsPerStream - 1) / layout.wordsPerStream
         let nameStreamCount = (layout.names + layout.namesPerStream - 1) / layout.namesPerStream
@@ -290,6 +306,10 @@ final class RydUStore: CurveStore {
         self.blockMaxX = source.blockMaxX
         self.blockMinY = source.blockMinY
         self.blockMaxY = source.blockMaxY
+        self.pageMinX = source.pageMinX
+        self.pageMaxX = source.pageMaxX
+        self.pageMinY = source.pageMinY
+        self.pageMaxY = source.pageMaxY
         self.wordOffset = source.wordOffset
         self.nameOffset = source.nameOffset
         self.nameStreamFirstBlock = source.nameStreamFirstBlock
@@ -450,11 +470,22 @@ final class RydUStore: CurveStore {
         for c in curves { blockOfCurve[Self.curveKey(group: c.group, zone: c.zone, index: c.index)] = Int32(block) }
     }
 
-    private func collect(minLatitude: Double, maxLatitude: Double, minLongitude: Double, maxLongitude: Double, limit: Int, includeCoordinates: Bool) -> [Curve] {
+    #if DEBUG
+    /// Test oracle: the same query with every block checked, as before the page index.
+    func curvesCheckingEveryBlock(minLatitude: Double, maxLatitude: Double, minLongitude: Double, maxLongitude: Double, limit: Int, includeCoordinates: Bool) -> [Curve] {
+        collect(minLatitude: minLatitude, maxLatitude: maxLatitude, minLongitude: minLongitude, maxLongitude: maxLongitude,
+                limit: limit, includeCoordinates: includeCoordinates, usePages: false)
+    }
+    #endif
+
+    private func collect(minLatitude: Double, maxLatitude: Double, minLongitude: Double, maxLongitude: Double, limit: Int, includeCoordinates: Bool, usePages: Bool = true) -> [Curve] {
         let qMinX = Int((minLongitude * 1e5).rounded(.down)), qMaxX = Int((maxLongitude * 1e5).rounded(.up))
         let qMinY = Int((minLatitude * 1e5).rounded(.down)), qMaxY = Int((maxLatitude * 1e5).rounded(.up))
         var found: [Curve] = []
-        for b in 0..<layout.blocks {
+        for page in 0..<pageMinX.count {
+            guard !usePages || (Int(pageMinX[page]) <= qMaxX && Int(pageMaxX[page]) >= qMinX
+                  && Int(pageMinY[page]) <= qMaxY && Int(pageMaxY[page]) >= qMinY) else { continue }
+        for b in (page * Self.pageSize)..<min(layout.blocks, (page + 1) * Self.pageSize) {
             guard Int(blockMinX[b]) <= qMaxX, Int(blockMaxX[b]) >= qMinX, Int(blockMinY[b]) <= qMaxY, Int(blockMaxY[b]) >= qMinY else { continue }
             for c in decoded(b).curves {
                 guard let lowX = c.x.min(), let highX = c.x.max(), let lowY = c.y.min(), let highY = c.y.max(),
@@ -463,6 +494,7 @@ final class RydUStore: CurveStore {
                 guard lowLat <= maxLatitude, highLat >= minLatitude, lowLon <= maxLongitude, highLon >= minLongitude else { continue }
                 found.append(makeCurve(c, includeCoordinates: includeCoordinates))
             }
+        }
         }
         found.sort { ($0.minLatitude, $0.id) < ($1.minLatitude, $1.id) }
         return found.count > limit ? Array(found.prefix(limit)) : found
