@@ -47,6 +47,12 @@ struct HomeScreen: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("tripReadiness")
                     }
+                    if trip.drive.gpsStatus == "Trip did not start" {
+                        // Set by LiveTripSession when beginTrip throws; Start trip stays available to retry.
+                        Text(localizedText(trip.drive.gpsStatus))
+                            .font(.subheadline.weight(.semibold))
+                            .accessibilityIdentifier("tripStartFailed")
+                    }
                     ReadyLowVolumeNote(monitor: parkedVolume)
                     if MultiStateFlag.isEnabled(), !OfflineUSFlag.isActive(), readiness.readiness == .outsideArkansas {
                         StatePackPrompt(controller: statePacks, coordinate: readiness.coordinate)

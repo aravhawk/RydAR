@@ -162,6 +162,19 @@ struct DriveNoticeMachine {
 }
 
 /// The sentence a trip that has no map shows, and the one the adult screen adds under the speed.
+/// Whether the drive screen's distance, curve, advice and speed describe a current fix. Once the signal is
+/// announced lost (or no fix arrived in time), the last values are not current and are not shown as such.
+/// `.waitingForLocation` keeps showing what arrives: a parked phone's place is current, and a permission
+/// change already clears the old fix (LiveTripSession.clearDisplayFix). Display only: warnings and their
+/// scheduling do not read this.
+func driveFixIsCurrent(paused: Bool, availability: WarningAvailability) -> Bool {
+    if paused { return true }
+    switch availability {
+    case .on, .outsideCoverage, .waitingForLocation: return true
+    case .gpsLost, .initialFixUnavailable: return false
+    }
+}
+
 func warningStatusLine(paused: Bool, availability: WarningAvailability) -> String {
     if paused { return "Warnings paused." }
     switch availability {

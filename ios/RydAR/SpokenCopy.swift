@@ -20,6 +20,15 @@ enum SpokenLanguage: String, CaseIterable {
     var fallbackVoiceTag: String {
         self == .spanish ? "es-US" : "en-US"
     }
+
+    /// The voice language for a warning written in this language. The device's own region is kept when it is
+    /// the same language ("es-MX" for Spanish text); otherwise the text's own fallback, so Spanish text is never
+    /// read by an English voice (for example a pt-BR device, where the app falls back to Spanish).
+    func voiceLanguage(deviceCode: String) -> String {
+        let normalized = deviceCode.replacingOccurrences(of: "_", with: "-")
+        let family = normalized.split(separator: "-").first?.lowercased()
+        return family == rawValue ? normalized : fallbackVoiceTag
+    }
 }
 
 /// Builds every sentence the app speaks or shows with numbers in it. The words, the units

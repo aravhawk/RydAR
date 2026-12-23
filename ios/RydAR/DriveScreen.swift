@@ -44,6 +44,10 @@ struct DriveScreen: View {
     private var warningColor: Color {
         DrivePalette.warning(dark: colorScheme == .dark, highContrast: contrast.highContrast)
     }
+    /// False once GPS is announced lost or never arrived: the last curve and speed are not shown as current.
+    private var fixIsCurrent: Bool {
+        driveFixIsCurrent(paused: trip.drive.isPaused, availability: trip.drive.warningAvailability)
+    }
     /// Curve name, or the rider's place while stopped. A stop does not repeat "Standing still".
     private var readout: DriveReadout {
         driveReadout(
@@ -218,9 +222,13 @@ struct DriveScreen: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("driveNotice")
             }
-            curveReadout
+            if fixIsCurrent {
+                curveReadout
+            } else {
+                unavailableCurveReadout
+            }
             HStack(alignment: .firstTextBaseline) {
-                if let mph = readout.speedMPH {
+                if fixIsCurrent, let mph = readout.speedMPH {
                     Text(speedText(mph: mph))
                         .font(.title3.monospacedDigit().bold())
                         .accessibilityIdentifier("measuredSpeed")
@@ -233,7 +241,7 @@ struct DriveScreen: View {
                         .foregroundStyle(secondary)
                 }
                 Spacer()
-                if let pin = readout.locationPin, pin != trip.drive.gpsStatus {
+                if fixIsCurrent, let pin = readout.locationPin, pin != trip.drive.gpsStatus {
                     Label(localizedText(pin), systemImage: "location")
                         .font(.subheadline)
                         .foregroundStyle(secondary)
@@ -244,7 +252,7 @@ struct DriveScreen: View {
                 }
             }
             WetRoadToggle()
-            if let measured = trip.drive.measuredSpeedMPH,
+            if fixIsCurrent, let measured = trip.drive.measuredSpeedMPH,
                let prompt = trip.drive.promptSpeedMPH,
                measured - prompt > 3 {
                 Text("GPS speed is shaky. Using \(speedText(mph: prompt)).")
@@ -252,6 +260,18 @@ struct DriveScreen: View {
                     .foregroundStyle(secondary)
             }
         }
+    }
+
+    /// No current fix: the notice above says why; no old distance, curve or advice is shown.
+    private var unavailableCurveReadout: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            RydarEyebrow(text: "Next curve")
+            Text("—")
+                .font(.system(size: distanceSize, weight: .bold, design: .rounded))
+                .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("driveReadoutUnavailable")
     }
 
     /// The curve, its distance, and its advice as one VoiceOver element, so a swipe reads it in order.

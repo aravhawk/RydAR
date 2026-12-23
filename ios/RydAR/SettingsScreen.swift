@@ -43,6 +43,7 @@ struct SettingsScreen: View {
         distanceUnits = regionUnits.distance?.rawValue ?? ""
         warningStyle = WarningStyle.standard.rawValue
         driveHighContrast = DriveContrast.defaultEnabled
+        BriefSettingsStore.reset()
         if clearTread {
             TreadStore.clear()
             treadRaw = ""
