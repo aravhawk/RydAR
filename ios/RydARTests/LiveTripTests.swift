@@ -104,7 +104,7 @@ final class LiveTripTests: XCTestCase {
         harness.bridge.start(mode: .adult, uploadOptIn: false)
         let now = date(hour: 14)
         let still = LocationFix(
-            latitude: baseLat, longitude: baseLon, speedMps: -1, speedAccuracyMps: -1,
+            latitude: baseLat, longitude: baseLon, speedMps: 0, speedAccuracyMps: 0.5,
             courseDegrees: -1, horizontalAccuracyMeters: 5, timestamp: now
         )
         harness.engine.handle(fix: still, nearby: [], now: now)
@@ -136,6 +136,23 @@ final class LiveTripTests: XCTestCase {
         XCTAssertNil(harness.bridge.drive.placeTitle)
         XCTAssertNil(harness.bridge.drive.placeDetail)
         XCTAssertGreaterThan(harness.bridge.drive.measuredSpeedMPH ?? 0, 10)
+    }
+
+    func testUnknownMotionDoesNotInventStoppedSpeedInTheDriveReadout() throws {
+        let harness = try makeHarness()
+        harness.bridge.start(mode: .adult, uploadOptIn: false)
+        defer { harness.bridge.finish() }
+        let now = date(hour: 14)
+        let unknown = LocationFix(
+            latitude: baseLat, longitude: baseLon, speedMps: -1, speedAccuracyMps: -1,
+            courseDegrees: -1, horizontalAccuracyMeters: 5, timestamp: now
+        )
+        let update = harness.engine.handle(fix: unknown, nearby: [], now: now)
+        XCTAssertEqual(update.gpsStatus, "Standing still", "preserve the existing internal signal policy")
+        XCTAssertEqual(harness.bridge.drive.gpsStatus, "Speed unknown")
+        XCTAssertNil(harness.bridge.drive.measuredSpeedMPH)
+        XCTAssertEqual(harness.bridge.drive.latitude, baseLat)
+        XCTAssertTrue(harness.speech.spoken.isEmpty)
     }
 
     func testAShortLocationGapDoesNotCountAsALostSignal() {

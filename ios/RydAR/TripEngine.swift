@@ -340,14 +340,11 @@ func readableCoordinate(_ fix: LocationFix) -> (latitude: Double, longitude: Dou
     return (fix.latitude, fix.longitude)
 }
 
-/// Speed for the drive screen. A stopped phone reports speed as unknown, which is 0 mph,
-/// not a missing reading. A fix with no position still has no speed.
+/// Display only a measured speed. A missing speed is not proof of a stop.
+/// The engine retains its existing match/notice policy; this only changes the readout.
 func displayedSpeedMPH(for fix: LocationFix, now: Date) -> Double? {
-    if let measured = measuredSpeedMPH(speedMps: fix.speedMps) {
-        return measured
-    }
-    if isStationaryFix(fix, now: now) { return 0 }
-    return nil
+    guard fix.speedAccuracyMps.isFinite, fix.speedAccuracyMps >= 0 else { return nil }
+    return measuredSpeedMPH(speedMps: fix.speedMps)
 }
 
 /// What to show before a usable fix arrives. A denied or reduced-accuracy

@@ -102,7 +102,7 @@ enum BriefCopy {
     static func cueTotals(_ recap: TripRecap) -> String {
         let forecast = recap.forecastCues
         let cued = recap.actualCuedOnRoute
-        return String(localized: "Forecast cues: \(forecast) · Cued on route: \(cued)")
+        return String(localized: "Forecast cues: \(forecast) · Issued on route: \(cued)")
     }
 
     static func held(_ recap: TripRecap) -> String {

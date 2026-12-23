@@ -5078,6 +5078,28 @@
         }
       }
     },
+    "Forecast cues: %lld · Issued on route: %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos previstos: %lld · Emitidos en la ruta: %lld"
+          }
+        }
+      }
+    },
+    "Counts show cues issued by RydAR, not confirmation that you heard them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los recuentos muestran los avisos emitidos por RydAR, no confirman que los hayas oído."
+          }
+        }
+      }
+    },
     "Forecast cues: %lld · Cued on route: %lld": {
       "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
       "extractionState": "manual",

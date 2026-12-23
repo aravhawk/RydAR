@@ -549,7 +549,8 @@ final class LiveTripSession {
             cameraEvidence: reading.camera,
             cameraThreshold: DriveRules.materialConfidence,
             cameraStatus: cameraStatus,
-            gpsStatus: gps,
+            // Internal stationary handling is unchanged; the display must not invent zero speed.
+            gpsStatus: gps == "Standing still" && measured == nil ? "Speed unknown" : gps,
             measuredSpeedMPH: measured,
             placeTitle: placeTitle,
             placeDetail: placeDetail,
