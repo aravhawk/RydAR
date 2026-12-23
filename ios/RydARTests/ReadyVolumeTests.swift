@@ -1,3 +1,4 @@
+import Combine
 import AVFoundation
 import XCTest
 @testable import RydAR
@@ -108,5 +109,28 @@ final class ReadyVolumeTests: XCTestCase {
                 XCTAssertFalse(line.contains(falseSafe), "no false-safe copy: \(line)")
             }
         }
+    }
+}
+
+extension ReadyVolumeTests {
+    @MainActor
+    func testUnchangedVolumeDoesNotRepublish() {
+        var level: Float = 0.9
+        let monitor = ParkedVolumeMonitor(read: { (level, [.builtInSpeaker]) })
+        var emitted: [Bool] = []
+        let token = monitor.$showsLowVolume.dropFirst().sink { emitted.append($0) }
+        monitor.start(observeSystem: false)
+        monitor.refresh()
+        XCTAssertEqual(emitted, [])
+        level = 0.05
+        monitor.refresh()
+        monitor.refresh()
+        XCTAssertEqual(emitted, [true])
+        monitor.stop()
+        monitor.stop()
+        XCTAssertEqual(emitted, [true, false])
+        monitor.start(observeSystem: false)
+        XCTAssertEqual(emitted, [true, false, true])
+        withExtendedLifetime(token) {}
     }
 }

@@ -83,12 +83,13 @@ final class ParkedVolumeMonitor: ObservableObject {
         routeObserver = nil
         volumeObservation?.invalidate()
         volumeObservation = nil
-        showsLowVolume = false
+        if showsLowVolume { showsLowVolume = false }
     }
 
     func refresh() {
         let reading = read()
-        showsLowVolume = ParkedVolumeAdvice.shows(volume: reading.volume, ports: reading.ports)
+        let next = ParkedVolumeAdvice.shows(volume: reading.volume, ports: reading.ports)
+        if next != showsLowVolume { showsLowVolume = next }
     }
 }
 

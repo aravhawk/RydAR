@@ -311,3 +311,48 @@ final class RydUStoreTests: XCTestCase {
         #endif
     }
 }
+
+extension RydUStoreTests {
+    func testIsolatedSiblingPreservesConcurrentFixtureQueries() throws {
+        for data in [RydUFixtures.mini, RydUFixtures.miniExactRadius] {
+            let ui = try store(data), reference = try store(data), engine = ui.isolatedSibling()
+            XCTAssertFalse(ui === engine)
+            let road = reference.searchRoads("road", limit: 40)
+            let all = reference.curves(minLatitude: -90, maxLatitude: 90, minLongitude: -180, maxLongitude: 180, limit: 40, includeCoordinates: true)
+            XCTAssertEqual(all.count, 40)
+            let first = try XCTUnwrap(all.first)
+            let nearby = reference.curves(nearLatitude: first.latitude, longitude: first.longitude, radiusMeters: 250)
+            let lock = NSLock()
+            var failures = 0
+            DispatchQueue.concurrentPerform(iterations: 64) { index in
+                let matches: Bool
+                if index % 2 == 0 {
+                    ui.warmSearchIndex()
+                    matches = ui.searchRoads("road", limit: 40) == road &&
+                        ui.curve(id: first.id) == first
+                } else {
+                    matches = engine.curves(nearLatitude: first.latitude, longitude: first.longitude, radiusMeters: 250) == nearby &&
+                        engine.curves(minLatitude: -90, maxLatitude: 90, minLongitude: -180, maxLongitude: 180, limit: 40, includeCoordinates: true) == all
+                }
+                if !matches { lock.lock(); failures += 1; lock.unlock() }
+            }
+            XCTAssertEqual(failures, 0)
+        }
+    }
+
+    func testBundledFactoryCreatesIndependentNationalSibling() throws {
+        let name = "rydar.optimized.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.set(true, forKey: OfflineUSFlag.defaultsKey)
+        let first = try XCTUnwrap(BundledCurveStore.open(defaults: defaults, packs: nil) as? OfflineNationalCurveStore)
+        let second = try XCTUnwrap(BundledCurveStore.open(defaults: defaults, packs: nil, sharingNationalIndexFrom: first) as? OfflineNationalCurveStore)
+        let a = try XCTUnwrap(first.national as? RydUStore), b = try XCTUnwrap(second.national as? RydUStore)
+        XCTAssertFalse(a === b)
+        XCTAssertEqual(a.curveCount, b.curveCount)
+        XCTAssertEqual(first.counties(), second.counties())
+        for (lat, lon) in [(38.9,-77.04), (36.319,-94.23), (40.71,-74.0)] {
+            XCTAssertEqual(first.curves(nearLatitude: lat, longitude: lon, radiusMeters: 450), second.curves(nearLatitude: lat, longitude: lon, radiusMeters: 450))
+        }
+    }
+}

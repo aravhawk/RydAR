@@ -1117,9 +1117,9 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     }
 
     /// Opens the bundled curve file. Does not query every row, load Core ML, or start sensors.
-    static func bundled() throws -> TripEngine {
+    static func bundled(sharingNationalIndexFrom source: (any CurveStore)? = nil) throws -> TripEngine {
         TripEngine(
-            store: try BundledCurveStore.open(),
+            store: try BundledCurveStore.open(sharingNationalIndexFrom: source),
             passLog: try PassLog(databaseURL: BundledCurves.prepareUserData()),
             speech: StyledPrompt(inner: SpeechPrompt()),
             studyStore: StudyBuild.isAvailable ? StudyStore.shared : nil
