@@ -74,6 +74,88 @@ final class BendAheadTests: XCTestCase {
         }
     }
 
+    func testValidPointsDoNotRescueTruncatedOrNonGPXXML() {
+        let points = line(from: (36, -94), meters: 300)
+        let malformed = Data("<gpx><trk><trkseg>\(points)".utf8)
+        XCTAssertThrowsError(try GPXReader.read(malformed, fallbackName: "broken")) {
+            XCTAssertEqual($0 as? RouteImportError, .unreadable)
+        }
+        let notGPX = Data("<root><trk><trkseg>\(points)</trkseg></trk></root>".utf8)
+        XCTAssertThrowsError(try GPXReader.read(notGPX, fallbackName: "other XML")) {
+            XCTAssertEqual($0 as? RouteImportError, .unreadable)
+        }
+    }
+
+    func testGPXSegmentsCanRejoinButMustNotInventAConnectingRoad() throws {
+        let first = line(from: (36, -94), meters: 200)
+        let end = 36 + 200 / Geo.metersPerDegreeLatitude
+        let second = line(from: (end, -94), meters: 200)
+        let contiguous = gpx("<trk><trkseg>" + first + "</trkseg><trkseg>" + second + "</trkseg></trk>")
+        let route = try GPXReader.read(contiguous, fallbackName: "contiguous")
+        XCTAssertEqual(route.lengthMeters, 400, accuracy: 1)
+
+        let distant = line(from: (end + 100 / Geo.metersPerDegreeLatitude, -94), meters: 200)
+        let disconnected = gpx("<trk><trkseg>" + first + "</trkseg><trkseg>" + distant + "</trkseg></trk>")
+        XCTAssertThrowsError(try GPXReader.read(disconnected, fallbackName: "disconnected")) {
+            XCTAssertEqual($0 as? RouteImportError, .disconnected)
+        }
+        let separateTracks = gpx("<trk><trkseg>" + first + "</trkseg></trk><trk><trkseg>" + distant + "</trkseg></trk>")
+        XCTAssertThrowsError(try GPXReader.read(separateTracks, fallbackName: "separate tracks")) {
+            XCTAssertEqual($0 as? RouteImportError, .disconnected)
+        }
+    }
+
+    func testWorldSpanningGPXIsRejectedBeforeIndexing() {
+        let a = RouteTrack.Point(latitude: -80, longitude: -170)
+        let b = RouteTrack.Point(latitude: 80, longitude: 170)
+        let route = RouteTrack(name: "not a road", points: [a, b])
+        XCTAssertNotNil(RouteIndex.validationError(route))
+        // A tiny input previously attempted billions of cell allocations. Never construct that rectangle.
+        let index = RouteIndex(route: route)
+        XCTAssertFalse(index.isUsable)
+        XCTAssertNil(index.project(latitude: 0, longitude: 0))
+        let data = gpx("<trk><trkseg><trkpt lat=\"-80\" lon=\"-170\"/><trkpt lat=\"80\" lon=\"170\"/></trkseg></trk>")
+        XCTAssertThrowsError(try GPXReader.read(data, fallbackName: "world"))
+    }
+
+    func testSparsePointsAndDateLineJumpsAreRejected() {
+        let sparse = gpx("<rte><rtept lat=\"36\" lon=\"-94\"/><rtept lat=\"36.2\" lon=\"-94\"/></rte>")
+        XCTAssertThrowsError(try GPXReader.read(sparse, fallbackName: "sparse")) {
+            XCTAssertEqual($0 as? RouteImportError, .oversparse)
+        }
+        let dateLine = gpx("<trk><trkseg><trkpt lat=\"52\" lon=\"179.999\"/><trkpt lat=\"52\" lon=\"-179.999\"/></trkseg></trk>")
+        XCTAssertThrowsError(try GPXReader.read(dateLine, fallbackName: "date line"))
+    }
+
+    func testAggregateCellBudgetRejectsSmallPathologicalInput() {
+        // At high latitude, longitude cells cover little distance: many overlapping bounding boxes
+        // are possible with valid short segments. Only 501 points, each segment under 10 km.
+        let a = RouteTrack.Point(latitude: 80, longitude: 0)
+        let b = RouteTrack.Point(latitude: 80.04, longitude: 0.4)
+        let points = (0...500).map { $0.isMultiple(of: 2) ? a : b }
+        let route = RouteTrack(name: "many overlapping boxes", points: points)
+        XCTAssertLessThan(route.lengthMeters, RouteIndex.maximumRouteMeters)
+        XCTAssertEqual(RouteIndex.validationError(route), .tooComplex)
+        XCTAssertFalse(RouteIndex(route: route).isUsable)
+    }
+
+    func testDenseLongRouteRemainsSupported() throws {
+        let data = gpx("<trk><trkseg>" + line(from: (36, -94), meters: 300_000, step: 150) + "</trkseg></trk>")
+        let route = try GPXReader.read(data, fallbackName: "long")
+        XCTAssertGreaterThan(route.lengthMeters, 299_000)
+        XCTAssertTrue(RouteIndex(route: route).isUsable)
+    }
+
+    func testComputeGenerationRejectsOldSameRouteCruiseChanges() {
+        var generation = BriefComputationGeneration()
+        let old = generation.begin()
+        let latest = generation.begin()
+        XCTAssertFalse(generation.isCurrent(old))
+        XCTAssertTrue(generation.isCurrent(latest))
+        generation.invalidate() // e.g. navigating away before the task returned
+        XCTAssertFalse(generation.isCurrent(latest))
+    }
+
     func testExternalEntitiesAreNeverResolved() throws {
         let data = Data("""
         <?xml version="1.0"?><!DOCTYPE gpx [<!ENTITY x SYSTEM "file:///etc/passwd">]>

@@ -57,10 +57,12 @@ enum BendAhead {
     static func bends(on route: RouteTrack, store: any CurveStore) -> [RouteBend] {
         guard route.points.count >= 2 else { return [] }
         let index = RouteIndex(route: route)
+        guard index.isUsable else { return [] }
         var seen = Set<String>()
         var found: [RouteBend] = []
         var along = 0.0
         while true {
+            if Task.isCancelled { return [] }
             let point = route.point(atMeters: along)
             for curve in store.curves(nearLatitude: point.latitude, longitude: point.longitude, radiusMeters: sampleRadiusMeters)
             where seen.insert(curve.id).inserted {
