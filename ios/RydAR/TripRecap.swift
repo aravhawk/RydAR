@@ -10,8 +10,8 @@ struct RecapPass: Equatable {
     var rangeLowMPH: Double
 }
 
-/// What the drive actually cued, collected after the engine has already played each cue. Reading it
-/// cannot delay, change or silence a warning.
+/// What the engine issued, collected after it requested playback. This is not a receipt of
+/// audible delivery. Reading it cannot delay, change or silence a warning.
 struct CueLog: Equatable {
     /// Every bend a played cue covered, including the later members of a grouped cue.
     var cuedCurveIDs: Set<String> = []
@@ -22,8 +22,8 @@ struct CueLog: Equatable {
 
     mutating func reset() { self = CueLog() }
 
-    /// Called with each update after the engine spoke it. `played` is false for a paused or passenger
-    /// trip, where the engine plays nothing.
+    /// Called with each update after the engine issued it. `played` is false for a paused or passenger
+    /// trip, where the engine issues nothing. It does not attest that sound was heard.
     mutating func note(prompt: DrivePrompt?, spokenLine: String?, warned: [String], played: Bool) {
         guard played, prompt == .speak, spokenLine != nil else { return }
         cueCount += 1

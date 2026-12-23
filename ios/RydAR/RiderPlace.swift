@@ -180,7 +180,8 @@ func driveReadout(
     placeDetail: String?,
     outsideArkansas: Bool = false
 ) -> DriveReadout {
-    let standingStill = gpsStatus == "Standing still"
+    // A precise position can still name the place when motion is unavailable.
+    let standingStill = gpsStatus == "Standing still" || gpsStatus == "Speed unknown"
     let title = standingStill ? nonempty(placeTitle) : nil
     let detail = standingStill ? nonempty(placeDetail) : nil
     let road = nonempty(roadName)

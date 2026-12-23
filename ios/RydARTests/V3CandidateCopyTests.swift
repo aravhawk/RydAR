@@ -62,6 +62,16 @@ final class V3CandidateCopyTests: XCTestCase {
         }
     }
 
+    func testRecapClearlySeparatesIssuedCuesFromAudibleDelivery() throws {
+        let copy = try text("ios/RydAR/BriefCopy.swift")
+        XCTAssertTrue(copy.contains("Issued on route:"))
+        let screen = try text("ios/RydAR/TripRecapScreen.swift")
+        XCTAssertTrue(screen.contains("not confirmation that you heard them"))
+        let catalog = try text("ios/RydAR/Localizable.xcstrings")
+        XCTAssertTrue(catalog.contains("Emitidos en la ruta: %lld"))
+        XCTAssertTrue(catalog.contains("no confirman que los hayas oído"))
+    }
+
     func testResetCopyNamesSavedRoutesAndResetDeletesThem() throws {
         XCTAssertTrue(PrivacyCopy.resetRemoves.contains("your saved routes"))
         XCTAssertTrue(PrivacyCopy.staysOnThisPhone.contains("routes you imported for Curve Brief"))
