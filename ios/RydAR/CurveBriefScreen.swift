@@ -16,6 +16,7 @@ struct CurveBriefScreen: View {
     @State private var brief: CurveBrief?
     @State private var working = false
     @State private var importing = false
+    @State private var showsRouteHelp = false
     @State private var importMessage: String?
     @State private var computation = BriefComputationGeneration()
     @State private var workTask: Task<Void, Never>?
@@ -101,9 +102,27 @@ struct CurveBriefScreen: View {
             Button {
                 importing = true
             } label: {
-                Label(String(localized: "Import GPX"), systemImage: "square.and.arrow.down")
+                Label(RouteHelpCopy.importButton, systemImage: "square.and.arrow.down")
             }
             .accessibilityIdentifier("importGPX")
+            .accessibilityHint(RouteHelpCopy.importHint)
+            DisclosureGroup(isExpanded: $showsRouteHelp) {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(Array(RouteHelpCopy.steps.enumerated()), id: \.offset) { index, step in
+                        Text(verbatim: "\(index + 1). " + step)
+                    }
+                    Text(RouteHelpCopy.notNavigation)
+                        .foregroundStyle(.secondary)
+                }
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 4)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("routeHelpSteps")
+            } label: {
+                Text(RouteHelpCopy.question)
+            }
+            .accessibilityIdentifier("routeHelp")
             if let demo = RouteLibrary.demoRoute {
                 Button {
                     open(demo)
@@ -121,7 +140,7 @@ struct CurveBriefScreen: View {
         } header: {
             Text(String(localized: "Choose a route"))
         } footer: {
-            Text(String(localized: "Import a GPX route, or open a saved one. The brief uses only the curve data on this iPhone, so it works offline. Routes stay on this iPhone."))
+            Text(RouteHelpCopy.footer)
         }
 
         if !library.entries.isEmpty {

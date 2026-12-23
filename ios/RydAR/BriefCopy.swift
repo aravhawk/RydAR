@@ -87,9 +87,9 @@ enum BriefCopy {
         case .tooLarge, .tooManyPoints:
             return String(localized: "That route is too large to import.")
         case .disconnected:
-            return String(localized: "This GPX contains disconnected routes. Export one continuous route and import it again.")
+            return String(localized: "This route file has separate pieces. Export one continuous route and import it again.")
         case .oversparse:
-            return String(localized: "This route has large gaps. Export a GPX track that follows the road, with more points.")
+            return String(localized: "This route file has too few points to follow the road. Export it again as a GPX track with more points.")
         case .tooLong, .tooComplex:
             return String(localized: "This route is too long or complex to preview. Split it into shorter routes and import them separately.")
         case .unreadable, .noPoints, .tooShort:
@@ -157,4 +157,18 @@ enum BriefCopy {
     static func sharpTurns(_ count: Int) -> String {
         String(localized: "Sharp-turn cautions: \(count)")
     }
+}
+
+/// Plain-language help for Curve Brief's optional route file. A GPX file is only the format; drivers never need one to drive.
+enum RouteHelpCopy {
+    static let importButton = String(localized: "Import a route file")
+    static let importHint = String(localized: "Opens Files to pick a GPX route file saved on this iPhone.")
+    static let footer = String(localized: "Optional. Preview the tight bends on a drive you plan before you leave. Import a route file (a GPX file is a saved path from a route-planning app), open a saved route, or try the demo route. You don't need a route file to get warnings while driving. Routes stay on this iPhone, and the preview works offline.")
+    static let question = String(localized: "How do I get a route file?")
+    static let steps = [
+        String(localized: "While parked, plan the drive in a route planner that exports GPX, such as Ride with GPS."),
+        String(localized: "Export or share the route as a GPX file, then choose Save to Files."),
+        String(localized: "Come back here, tap Import a route file, and pick the file."),
+    ]
+    static let notNavigation = String(localized: "The preview is a forecast of the bends on that route. RydAR does not give turn-by-turn directions.")
 }
