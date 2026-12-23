@@ -138,7 +138,7 @@ export const pages: InfoPage[] = [
       { type: 'policy', updated: 'December 2, 2026', sections: [
         ['What the app sends', [
           'Only after you tap <strong>Share</strong> on the <strong>Help map curves</strong> step that follows setup, or turn on <strong>Share anonymous curve data</strong> in Settings. It starts off, and nothing is sent until you agree. You can change it anytime in Settings. Trips in Teen driver mode are never sent, whatever this switch says.',
-          'After each trip, for each curve you passed, the app sends:',
+          'After an eligible Driver trip with sharing on, the app may send these fields for qualifying curve passes:',
           { list: [
             'the curve’s ID in the road data',
             'your direction of travel (N, NE, E, and so on)',
@@ -147,7 +147,7 @@ export const pages: InfoPage[] = [
             'the app version',
           ] },
           'They go in one batch, in random order, after the trip ends. Nothing is sent during a drive.',
-          'Never sent: your name, contact details, route, GPS coordinates, trip start or end times, camera frames, motion data, or an advertising identifier. RydAR has no accounts.',
+          'Not sent to RydAR by the app: your name, contact details, raw GPS traces, imported GPX files, route names, trip start or end times, camera frames, motion data, or an advertising identifier. Curve IDs identify road locations. RydAR has no accounts.',
         ]],
         ['How the server knows a batch came from RydAR', [
           'The first time the app shares, it makes a signing key inside your iPhone’s Secure Enclave, and Apple’s App Attest confirms the key belongs to the genuine RydAR app on a real iPhone. Each trip’s batch is then signed with that key, which shows nothing in it was changed and that it isn’t a copy of an earlier batch.',
@@ -173,7 +173,7 @@ export const pages: InfoPage[] = [
           'These providers handle data only to provide their service to RydAR, and they are expected to protect it at least as well as this policy does. Nobody else receives it.',
         ]],
         ['What stays on your iPhone', [
-          'Your trips, the curves you passed, where you tend to brake (used to time later warnings), your tire answer, and your settings stay on the phone. They are not uploaded.',
+          'Your full trip history, imported GPX files and route names, learned braking behavior, tire answer, and settings stay on your phone. With curve sharing on, eligible pass records may be uploaded as described above.',
           'The camera check reads frames in memory and never saves them. Motion data is used during a trip only to notice braking. Location is used for the trip and for the map.',
           'If you tap Report a wrong or missing curve, the report (a curve ID, a kind of problem, a note you write, and the day) is saved on the phone only. The app never sends it. You can email or share the list yourself from Settings, or delete it.',
           'If a trip’s batch can’t be sent right away, it waits on the phone and is tried again later. It is deleted once sent, after five tries, or after 14 days, whichever comes first. It is never included in backups.',
@@ -193,7 +193,7 @@ export const pages: InfoPage[] = [
             '<strong>Permissions:</strong> change location, camera, and motion access anytime in the iPhone’s Settings → RydAR.',
           ] },
           '<strong>What Reset all data removes:</strong> your trips and passes, what RydAR learned about your braking, passes waiting to be shared, the signing key, your road reports, the teen lock, and your tire, sharing, and camera choices. From version 3.0, it also deletes the GPX routes you imported for Curve Brief. Road data stays, because it isn’t about you. Deleting the app removes the same things.',
-          '<strong>What it can’t remove:</strong> passes that were already sent carry no name or device ID. They are counters on the server, so they can’t be linked to you, found, or deleted one by one. The server also keeps a one-way fingerprint of your signing key and its public key, with a replay counter, and deletes that record after 180 days without use. Turning sharing off stops all further collection.',
+          '<strong>What it can’t remove:</strong> passes that were already sent carry no name or device ID. The server adds them to counters and does not keep individual pass records it can retrieve or delete one by one. The server also keeps a one-way fingerprint of your signing key and its public key, with a replay counter, and deletes that record after 180 days without use. Turning sharing off stops all further collection.',
         ]],
         ['Children and teens', [
           'Teen driver mode is meant for learners and new drivers. RydAR has no accounts and doesn’t knowingly collect personal information from anyone, including children under 13. Trips in Teen driver mode are never uploaded: their data stays on the phone, and the sharing switch does not apply to them.',

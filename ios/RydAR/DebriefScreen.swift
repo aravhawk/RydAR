@@ -21,7 +21,7 @@ struct DebriefScreen: View {
             return String(localized: "No curves to share.")
         }
         if trip.debrief.passes.contains(where: anonymousPassAccepted) {
-            return String(localized: "Shared anonymously.")
+            return String(localized: "Curve sharing is on. Eligible passes may be uploaded.")
         }
         return String(localized: "Saved on this iPhone.")
     }

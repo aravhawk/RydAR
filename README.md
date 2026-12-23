@@ -61,9 +61,9 @@ Earlier clean-checkout results are recorded in [the historical verification rece
 ## Privacy
 
 - No account and no ads. Location is used only When In Use: on Home to check that a trip can start, and during a trip you start.
-- Sharing anonymous curve data after a trip starts only after you tap Share on the Help map curves step. Trips in Teen driver mode are never shared.
+- Curve sharing is off by default. Opt in on the Help map curves step or in Settings. After an eligible Driver trip, RydAR may send curve ID, direction, approach speed, hour, and app version in a shuffled batch. Turning sharing off discards pending uploads. Teen driver trips are never shared.
 - Camera frames never leave the phone.
-- Imported GPX routes (v3 candidate) stay on the phone and are left out of backups. Swipe a saved route to delete it; Reset all data removes them all.
+- Imported GPX files and route names (v3 candidate) stay on the phone and are left out of backups. The app does not send raw GPS traces to RydAR. Swipe a saved route to delete it; Reset all data removes them all.
 - The Trip Recap is computed and kept on the phone.
 - What the server keeps, and the controls around it, are written down in [SECURITY.md](SECURITY.md) and [docs/privacy/teen-and-release.md](docs/privacy/teen-and-release.md).
 
