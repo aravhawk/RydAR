@@ -52,7 +52,7 @@ The import footer ("Importa una ruta GPX…") also had "El resumen usa", now "El
 
 - Is "Repaso de curvas" right for a pre-trip briefing in US Spanish? The alternative is "Informe de curvas".
 - Is "Balance del viaje" natural for a post-trip recap, or does it read as financial? The alternative is "Recuento del viaje".
-- Download line: "Mira las curvas cerradas antes de salir. Escúchalas llegar aunque pierdas la señal."
+- Download line: "Mira las curvas cerradas antes de salir. Escúchalas llegar incluso sin cobertura móvil."
 
 ## Candidate changes after this review
 

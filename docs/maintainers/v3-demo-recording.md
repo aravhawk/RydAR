@@ -4,7 +4,7 @@ A 4 to 5 minute recording of the v3 loop on the bundled Shaffer Rd demo route, w
 
 Title card, also shown at the top of Curve Brief:
 
-> See the tight bends before you leave. Hear them coming even when you lose signal.
+> See the tight bends before you leave. Hear them coming even without cell service.
 
 | | Rig B: simulator (default) | Rig A: iPhone |
 |---|---|---|

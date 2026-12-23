@@ -22,7 +22,7 @@ What RydAR computes itself and what it takes from outside: it extracts curves fr
 
 ## v3 candidate: Ready, Prepare, Drive, Learn
 
-> See the tight bends before you leave. Hear them coming even when you lose signal.
+> See the tight bends before you leave. Hear them coming even without cell service.
 
 - **Ready.** Home blocks **Start trip** until location permission, Precise Location, a fix and coverage are in place, and notes when the phone's media volume is low on its own speaker or wired headphones. "Parked" on Home means no trip is running; the app does not detect that the car is stopped.
 - **Prepare (Curve Brief).** Import a GPX route, or open a saved one or the demo route. RydAR uses a fixed rule to rank matched bends using the route and its on-device curve data. The brief estimates where the selected planning pace may change; it does not predict how a particular driver will drive.
