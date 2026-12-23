@@ -276,6 +276,29 @@ final class RydUStore: CurveStore {
 
     // MARK: CurveStore
 
+    private init(sharingImmutableIndex source: RydUStore) {
+        self.data = source.data
+        self.layout = source.layout
+        self.params = source.params
+        self.groups = source.groups
+        self.blockOffset = source.blockOffset
+        self.blockCount = source.blockCount
+        self.blockNameBase = source.blockNameBase
+        self.blockMinGroup = source.blockMinGroup
+        self.blockMaxGroup = source.blockMaxGroup
+        self.blockMinX = source.blockMinX
+        self.blockMaxX = source.blockMaxX
+        self.blockMinY = source.blockMinY
+        self.blockMaxY = source.blockMaxY
+        self.wordOffset = source.wordOffset
+        self.nameOffset = source.nameOffset
+        self.nameStreamFirstBlock = source.nameStreamFirstBlock
+        cache.countLimit = 96
+    }
+
+    /// Same immutable mapped index, independent query caches and locks.
+    func isolatedSibling() -> RydUStore { RydUStore(sharingImmutableIndex: self) }
+
     func curves(nearLatitude latitude: Double, longitude: Double, radiusMeters: Double) -> [Curve] {
         guard radiusMeters > 0, latitude.isFinite, longitude.isFinite else { return [] }
         let span = Geo.degreeSpan(latitude: latitude, radiusMeters: radiusMeters)

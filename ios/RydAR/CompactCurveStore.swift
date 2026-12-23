@@ -705,9 +705,19 @@ private struct RydcBits {
 enum BundledCurveStore {
     static func open(
         defaults: UserDefaults = .standard,
-        packs: StatePackStore? = StatePackStore.shared
+        packs: StatePackStore? = StatePackStore.shared,
+        sharingNationalIndexFrom source: (any CurveStore)? = nil
     ) throws -> any CurveStore {
-        let offline = OfflineUSFlag.isEnabled(defaults) ? try? RydUStore.openBundled() : nil
+        let offline: RydUStore?
+        if OfflineUSFlag.isEnabled(defaults) {
+            if let prior = (source as? OfflineNationalCurveStore)?.national as? RydUStore {
+                offline = prior.isolatedSibling()
+            } else {
+                offline = try? RydUStore.openBundled()
+            }
+        } else {
+            offline = nil
+        }
         let bundled: any CurveStore
         if CompactCurveStore.isEnabled, let compact = try? CompactCurveStore.openBundled() {
             bundled = compact
