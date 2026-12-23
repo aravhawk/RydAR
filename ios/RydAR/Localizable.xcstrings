@@ -2447,13 +2447,13 @@
         }
       }
     },
-    "Shared anonymously.": {
+    "Curve sharing is on. Eligible passes may be uploaded.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compartido de forma anónima."
+            "value": "La opción de compartir está activada. Se pueden enviar los datos de las curvas que cumplan los requisitos."
           }
         }
       }
