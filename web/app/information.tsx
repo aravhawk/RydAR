@@ -1,5 +1,6 @@
 import { pages, site, type Block, type InfoPage } from "../content/pages";
 import { Calculator } from "./calculator";
+import { Lab } from "./lab";
 
 const icons: Record<string, string> = {
   pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -20,6 +21,7 @@ function Paragraph({html}: {html: string}) {
 function Content({block}: {block: Block}) {
   switch (block.type) {
     case "calculator": return <Calculator radius={block.radius} />;
+    case "lab": return <Lab />;
     case "steps": return <ol className="card steps">{block.items.map(([title, text]) =>
       <li key={title}><div><h2>{title}</h2><Paragraph html={text} /></div></li>)}</ol>;
     case "tiles": return <div className="tiles" data-count={block.items.length}>
