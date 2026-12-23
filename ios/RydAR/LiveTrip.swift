@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// Builds the parked debrief from this trip's saved rows. Timing stays in lookAheadMeters.
 enum LiveTripDebrief {
@@ -106,6 +107,11 @@ final class LiveTripSession {
     private var announcedSignalLoss = false
     private var gpsWatchdog: Timer?
     private let places: RiderPlaceLookup
+    private let placeForeground: () -> Bool
+    private let placeNotifications: NotificationCenter
+    private var placeLifecycleObservers: [NSObjectProtocol] = []
+    private var placeSuspended = true
+    private var placeFixEligible = false
     private let power: PowerMonitor
     private var powerPlan = PowerPlan.full
     private var hudThrottle = HUDThrottle()
@@ -122,6 +128,10 @@ final class LiveTripSession {
         camera: DashRunning? = nil,
         uploader: PassSending = PassUpload(),
         places: RiderPlaceLookup = RiderPlaceLookup(),
+        placeForeground: @escaping () -> Bool = {
+            MainActor.assumeIsolated { UIApplication.shared.applicationState == .active }
+        },
+        placeNotifications: NotificationCenter = .default,
         power: PowerMonitor = PowerMonitor()
     ) {
         self.engine = engine
@@ -131,6 +141,8 @@ final class LiveTripSession {
         self.camera = camera ?? DashCamera()
         self.uploader = uploader
         self.places = places
+        self.placeForeground = placeForeground
+        self.placeNotifications = placeNotifications
         self.power = power
         connect()
         connectPower()
@@ -176,6 +188,8 @@ final class LiveTripSession {
 
     deinit {
         if let audioObserver { NotificationCenter.default.removeObserver(audioObserver) }
+        for observer in placeLifecycleObservers { placeNotifications.removeObserver(observer) }
+        places.clear()
         bannerClear?.invalidate()
     }
 
@@ -186,6 +200,7 @@ final class LiveTripSession {
         }
         let onStart: (DriverMode, Bool) -> Void = { [weak self] mode, upload in
             guard let self else { return }
+            self.stopPlaceLifecycle()
             self.engine.uploadOptIn = UploadConsent.mayUpload(mode: mode, optIn: upload) && mode != .passenger
             self.engine.dashEnabled = mode == .adult ? DashPreference.isOn : false
             self.hudThrottle.reset()
@@ -210,12 +225,15 @@ final class LiveTripSession {
                 ))
                 return
             }
+            if mode != .under18 { self.startPlaceLifecycle() }
             self.syncCamera(mode: mode, paused: false)
             self.publishIdle()
             self.startGPSWatchdog()
         }
         let onPause: (Bool) -> Void = { [weak self] paused in
             guard let self else { return }
+            self.placeFixEligible = false
+            self.places.clear()
             if paused {
                 self.engine.pause()
             } else {
@@ -246,8 +264,10 @@ final class LiveTripSession {
             self.camera.stop()
             self.reading = DashReading(camera: nil, vision: .quiet, state: .off, acceptedAt: nil)
             self.pendingUploads = []
-            self.uploader.discardPending()
+            guard self.uploader.discardPending() else { throw PassDiscardError.cleanupFailed }
+            self.places.clear()
             try self.engine.deletePassHistory()
+            self.stopPlaceLifecycle()
             self.publishTiming()
         }
         #if DEBUG
@@ -280,6 +300,11 @@ final class LiveTripSession {
                         self.pendingUploads.append(body)
                     }
                 }
+            }
+            // Camera redraws and callbacks may reuse lastUpdate; only a new eligible GPS fix
+            // may authorize a network-backed place request. Unknown motion is not proof of a stop.
+            if Thread.isMainThread {
+                self.placeFixEligible = self.placeAllowed(for: update) && update.measuredSpeedMPH != nil
             }
             self.publishDrive(update, curve: curve)
             // TripEngine.handle has already played this update's cue. The recap only reads it afterwards.
@@ -341,6 +366,7 @@ final class LiveTripSession {
     }
 
     private func finish() {
+        stopPlaceLifecycle()
         stopGPSWatchdog()
         flushUploads()
         camera.stop()
@@ -378,6 +404,8 @@ final class LiveTripSession {
     }
 
     private func clearDisplayFix() {
+        placeFixEligible = false
+        places.clear()
         lastUpdate = nil
         lastCurve = nil
         lastHandledAt = nil
@@ -407,6 +435,8 @@ final class LiveTripSession {
               !engine.snapshot.paused,
               DriveDisplayHold.signalIsMissing(lastFix: last, now: Date()) else { return }
         announcedSignalLoss = true
+        placeFixEligible = false
+        places.clear()
         lastUpdate = nil
         lastCurve = nil
         camera.noteMatchedSurface(nil)
@@ -444,6 +474,7 @@ final class LiveTripSession {
 
     private func publishDrive(_ update: TripUpdate, curve: Curve?) {
         if !DriveDisplayHold.canShow(update.gpsStatus), holdingLastGoodFix() {
+            places.cancelPending()
             return
         }
         lastUpdate = update
@@ -489,21 +520,72 @@ final class LiveTripSession {
         return !DriveDisplayHold.signalIsMissing(lastFix: lastGoodDisplayAt, now: Date())
     }
 
+    /// Place labels are optional display data, not warning inputs. Core Location can send
+    /// coordinates to Apple for reverse geocoding, so only an active, visible non-teen trip qualifies.
+    private func placeAllowed(for update: TripUpdate) -> Bool {
+        guard Thread.isMainThread, update.gpsStatus == "Standing still",
+              !placeSuspended, engine.snapshot.tripID != nil, !engine.snapshot.paused,
+              let mode = engine.snapshot.driverMode, mode != .under18,
+              placeForeground() else { return false }
+        return true
+    }
+
+    private func startPlaceLifecycle() {
+        placeSuspended = false
+        placeLifecycleObservers = [
+            placeNotifications.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                guard let self else { return }
+                self.placeSuspended = true
+                self.placeFixEligible = false
+                self.places.clear()
+                self.hop {
+                    self.bridge.drive.placeTitle = nil
+                    self.bridge.drive.placeDetail = nil
+                }
+            },
+            placeNotifications.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                self?.placeSuspended = false
+            }
+        ]
+    }
+
+    private func stopPlaceLifecycle() {
+        placeSuspended = true
+        placeFixEligible = false
+        for observer in placeLifecycleObservers { placeNotifications.removeObserver(observer) }
+        placeLifecycleObservers.removeAll()
+        places.clear()
+    }
+
     private func standingPlace(for update: TripUpdate) -> RiderPlace? {
-        guard update.gpsStatus == "Standing still",
+        guard placeAllowed(for: update),
               let latitude = update.latitude,
               let longitude = update.longitude else { return nil }
+        guard placeFixEligible, update.measuredSpeedMPH != nil else {
+            return coordinatePlace(latitude: latitude, longitude: longitude)
+        }
         return places.immediate(latitude: latitude, longitude: longitude)
     }
 
     /// Replaces the coordinate with a street and town when the geocoder answers.
     /// A second pass finds the saved name and does not ask again.
     private func refreshStandingPlace(for update: TripUpdate) {
-        guard update.gpsStatus == "Standing still",
+        guard placeAllowed(for: update), placeFixEligible, update.measuredSpeedMPH != nil,
+              let tripID = engine.snapshot.tripID,
               let latitude = update.latitude,
-              let longitude = update.longitude else { return }
-        places.resolve(latitude: latitude, longitude: longitude) { [weak self] in
-            guard let self, let last = self.lastUpdate, last.gpsStatus == "Standing still" else { return }
+              let longitude = update.longitude else {
+            places.cancelPending()
+            return
+        }
+        let isAllowed = { [weak self] in
+            guard let self, self.engine.snapshot.tripID == tripID,
+                  let last = self.lastUpdate, self.placeAllowed(for: last),
+                  self.placeFixEligible, last.measuredSpeedMPH != nil,
+                  let lat = last.latitude, let lon = last.longitude else { return false }
+            return Geo.distanceMeters(fromLat: latitude, fromLon: longitude, toLat: lat, toLon: lon) <= RiderPlaceLookup.reuseMeters
+        }
+        places.resolve(latitude: latitude, longitude: longitude, isAllowed: isAllowed) { [weak self] in
+            guard let self, isAllowed(), let last = self.lastUpdate else { return }
             self.publishDrive(last, curve: self.lastCurve)
         }
     }

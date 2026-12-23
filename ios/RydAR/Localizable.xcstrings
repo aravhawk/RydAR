@@ -1,6 +1,17 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Sharing is paused. RydAR could not remove earlier waiting passes or their signing key. Use Reset all data to retry.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha pausado el envío de datos. RydAR no pudo eliminar los registros de curvas pendientes de antes ni su clave de firma. Usa Restablecer todos los datos para volver a intentarlo."
+          }
+        }
+      }
+    },
     "Saved routes are unavailable right now. Try again or use Reset all data.": {
       "extractionState": "manual",
       "localizations": {
@@ -1161,6 +1172,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estoy estacionado · terminar viaje"
+          }
+        }
+      }
+    },
+    "Separate from curve sharing, RydAR may ask Apple for a street or town name using your current position when it detects a stop or near-stop with a measured speed during a foreground Driver or Passenger trip. It does not do this in Teen driver mode, while paused, or in the background. Apple’s privacy policy covers these requests.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Independientemente de compartir datos de curvas, RydAR puede solicitar a Apple el nombre de una calle o localidad usando tu posición actual cuando detecta una parada o una velocidad muy baja con una velocidad medida, durante un viaje en primer plano en modo Conductor o Pasajero. No lo hace en modo Conductor adolescente, durante una pausa ni en segundo plano. La política de privacidad de Apple cubre estas solicitudes."
           }
         }
       }

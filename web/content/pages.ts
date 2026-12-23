@@ -164,9 +164,9 @@ export const pages: InfoPage[] = [
         ['share', 'Anonymous curve data, your choice', 'Off until you tap Share on the Help map curves step in the app. After a trip: curve, direction, speed, and hour. Never from Teen driver mode. Change it anytime in Settings.'],
         ['pin', 'Map location is optional', 'Your browser may offer to center the map on you. It stays in your browser.'],
       ] },
-      { type: 'policy', updated: 'December 2, 2026', sections: [
+      { type: 'policy', updated: 'December 23, 2026', sections: [
         ['What the app sends', [
-          'Only after you tap <strong>Share</strong> on the <strong>Help map curves</strong> step that follows setup, or turn on <strong>Share anonymous curve data</strong> in Settings. It starts off, and nothing is sent until you agree. You can change it anytime in Settings. Trips in Teen driver mode are never sent, whatever this switch says.',
+          'Only after you tap <strong>Share</strong> on the <strong>Help map curves</strong> step that follows setup, or turn on <strong>Share anonymous curve data</strong> in Settings, can RydAR receive curve-pass batches. It starts off, and no curve-pass batches are sent until you agree. You can change it anytime in Settings. Trips in Teen driver mode are never sent to RydAR, whatever this switch says. Apple’s separate place-name service is described below.',
           'After an eligible Driver trip with sharing on, the app may send these fields for qualifying curve passes:',
           { list: [
             'the curve’s ID in the road data',
@@ -175,7 +175,7 @@ export const pages: InfoPage[] = [
             'the hour of day (0 to 23)',
             'the app version',
           ] },
-          'They go in one batch, in random order, after the trip ends. Nothing is sent during a drive.',
+          'The passes from a trip go in one batch, in random order, after that trip ends.',
           'Not sent to RydAR by the app: your name, contact details, raw GPS traces, imported GPX files, route names, trip start or end times, camera frames, motion data, or an advertising identifier. Curve IDs identify road locations. RydAR has no accounts.',
         ]],
         ['How the server knows a batch came from RydAR', [
@@ -195,7 +195,7 @@ export const pages: InfoPage[] = [
           { list: [
             '<strong>Netlify</strong> hosts this site and the upload service. It handles network connections, including IP addresses, to deliver requests.',
             '<strong>Neon</strong> hosts the database of anonymous passes.',
-            '<strong>Apple</strong> provides App Attest and Apple Maps. During a trip, when you’re stopped, the app asks Apple to turn your position into a street and town name for the screen. Apple’s privacy policy covers those requests.',
+            '<strong>Apple</strong> provides App Attest and Apple Maps. In a foreground Driver or Passenger trip, when a measured speed indicates a stop or near-stop, the app may ask Apple to turn your position into a street and town name for the screen. It does not request this in Teen driver mode, while paused, or in the background. Apple’s privacy policy covers those requests.',
             '<strong>OpenFreeMap</strong> serves the map tiles on this site.',
             '<strong>Hugging Face</strong> hosts the curve tiles that the map on this site loads from huggingface.co. It sees your IP address and the tiles you request. We set no cookies there and have no accounts.',
           ] },
@@ -225,7 +225,7 @@ export const pages: InfoPage[] = [
           '<strong>What it can’t remove:</strong> passes that were already sent carry no name or device ID. The server adds them to counters rather than keeping individual pass records. A pass cannot be retrieved or deleted one by one. The server also keeps a one-way fingerprint of your signing key and its public key, with a replay counter, and deletes that record after 180 days without use. Turning sharing off stops all further collection.',
         ]],
         ['Children and teens', [
-          'Teen driver mode is meant for learners and new drivers. RydAR has no accounts and doesn’t knowingly collect personal information from anyone, including children under 13. Trips in Teen driver mode are never uploaded: their data stays on the phone, and the sharing switch does not apply to them.',
+          'Teen driver mode is meant for learners and new drivers. RydAR has no accounts and doesn’t knowingly collect personal information from anyone, including children under 13. Trips in Teen driver mode are never uploaded to RydAR: their data stays on the phone, and the sharing switch does not apply to them. The app also does not request Apple place names in Teen driver mode.',
           'A parent can optionally set a passcode in Settings that keeps the phone on Teen driver mode. It works only on that phone. RydAR has no parent account and shows a parent no map, trip list, or live location. A teen can choose to share a weekly summary of counts through the share sheet. It has no places, roads, or times.',
         ]],
         ['This website', [
