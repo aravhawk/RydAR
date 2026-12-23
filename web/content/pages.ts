@@ -181,7 +181,7 @@ export const pages: InfoPage[] = [
         ['How the server knows a batch came from RydAR', [
           'The first time the app shares, it makes a signing key inside your iPhone’s Secure Enclave, and Apple’s App Attest confirms the key belongs to the genuine RydAR app on a real iPhone. Each trip’s batch is then signed with that key, which shows nothing in it was changed and that it isn’t a copy of an earlier batch.',
           'For each key, the server keeps a one-way fingerprint of the key’s ID, its public key, a counter that blocks replays, and the week it was last used (not the day). That record is never stored with or linked to your passes, and it is deleted after 180 days without use. The key itself never leaves your iPhone and isn’t backed up.',
-          'Turning sharing off or resetting all data deletes the key. If you share again, the app makes a new one, so later trips can’t be connected to earlier ones.',
+          'Turning sharing off or resetting all data removes the old signing key. If local cleanup fails, curve sharing stays paused until you successfully retry Reset all data. When you share again after cleanup, the app makes a new key, so later trips can’t be connected to earlier ones.',
         ]],
         ['What the server keeps', [
           'The server doesn’t keep passes as separate rows. For each pass it adds one to a counter for that exact combination of curve, direction, hour of day, speed (rounded to the nearest mph), app version, and the day it arrived (the day, not the time). Passes from different trips on the same day land in the same counter, so no stored row belongs to one trip, and the database holds no trip, batch, key, or timestamp that could join rows back together. To keep the physical order of the rows from showing which arrived together, the server periodically rewrites the table sorted by curve.',
@@ -217,12 +217,12 @@ export const pages: InfoPage[] = [
         ]],
         ['Your choices', [
           { list: [
-            '<strong>Stop sharing:</strong> turn off Share anonymous curve data in Settings. Future trips aren’t shared, and batches still waiting on your phone and the signing key are deleted.',
+            '<strong>Stop sharing:</strong> turn off Share anonymous curve data in Settings. No new uploads start. A request already started may finish. The app removes waiting batches and the signing key; if cleanup fails, sharing remains paused until Reset all data succeeds.',
             '<strong>Delete what’s on your phone:</strong> Settings → Reset all data (this also deletes the signing key), or delete the app.',
             '<strong>Permissions:</strong> change location, camera, and motion access anytime in the iPhone’s Settings → RydAR.',
           ] },
           '<strong>What Reset all data removes:</strong> your trips and passes, what RydAR learned about your braking, passes waiting to be shared, the signing key, your road reports, the teen lock, and your tire, sharing, and camera choices. From version 3.0, it also deletes the GPX routes you imported for Curve Brief. Road data stays, because it isn’t about you. Deleting the app removes the same things.',
-          '<strong>What it can’t remove:</strong> passes that were already sent carry no name or device ID. The server adds them to counters rather than keeping individual pass records. A pass cannot be retrieved or deleted one by one. The server also keeps a one-way fingerprint of your signing key and its public key, with a replay counter, and deletes that record after 180 days without use. Turning sharing off stops all further collection.',
+          '<strong>What it can’t remove:</strong> passes that were already sent carry no name or device ID. The server adds them to counters rather than keeping individual pass records. A pass cannot be retrieved or deleted one by one. The server also keeps a one-way fingerprint of your signing key and its public key, with a replay counter, and deletes that record after 180 days without use. Turning curve sharing off prevents new uploads; an already-started request may finish.',
         ]],
         ['Children and teens', [
           'Teen driver mode is meant for learners and new drivers. RydAR has no accounts and doesn’t knowingly collect personal information from anyone, including children under 13. Trips in Teen driver mode are never uploaded to RydAR: their data stays on the phone, and the sharing switch does not apply to them. The app also does not request Apple place names in Teen driver mode.',

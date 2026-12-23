@@ -191,6 +191,7 @@ final class TripScreenBridge: ObservableObject {
     var onPause: ((Bool) -> Void)?
     var onFinish: (() -> Void)?
     var onUploadPreference: ((Bool) -> Void)?
+    var onPrepareDeleteAllData: (() throws -> Void)?
     var onDeleteAllData: (() throws -> Void)?
     var onResetPersonalization: (() throws -> Void)?
     var isConnected: Bool { onStart != nil && onPause != nil && onFinish != nil }
@@ -234,6 +235,8 @@ final class TripScreenBridge: ObservableObject {
         if isConnected && onDeleteAllData == nil {
             throw ScreenDataError.deleteUnavailable
         }
+        // Revoke sharing even when a later local delete fails or the reset is interrupted.
+        try onPrepareDeleteAllData?()
         // Do not proceed with the remaining reset if saved-route deletion failed. If a later
         // operation fails, the successfully removed route and its in-memory plan stay removed.
         try RouteLibrary.shared.deleteAll()
@@ -244,7 +247,6 @@ final class TripScreenBridge: ObservableObject {
         debrief = TripScreenDebrief()
         timingNote = ""
         driverMode = nil
-        onUploadPreference?(false)
     }
 }
 

@@ -461,6 +461,7 @@ final class LiveTripTests: XCTestCase {
             }
         }
         XCTAssertTrue(store.isCleanupBlocked, "the real uploader blocks sharing while cleanup has failed")
+        XCTAssertFalse(harness.engine.uploadOptIn, "reset revokes sharing before any local deletion")
         XCTAssertEqual(harness.engine.snapshot.tripID, tripID)
         XCTAssertEqual(try harness.log.passes(forTrip: tripID).count, 1)
         XCTAssertEqual(harness.curves.curve(id: "kept")?.roadName, "Test Rd")
