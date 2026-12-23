@@ -57,6 +57,7 @@ export default function Home() {
         <a href="/iphone-app">iPhone app</a>
         <a href="/how-it-works">How it works</a>
         <a href="/curve-speed-calculator">Speed calculator</a>
+        <a href="/validation-lab">Validation Lab</a>
         <a href="/data-and-privacy">Privacy</a>
         <a href="https://github.com/aravhawk/RydAR/issues" rel="noopener">Support</a>
       </nav>
