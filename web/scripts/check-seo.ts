@@ -6,6 +6,7 @@ import { home, pages, site } from '../content/pages.ts';
 import { stats, fmt } from '../content/stats.ts';
 import { totals, datasetCurves } from '../content/totals.ts';
 import { appStoreCopy } from '../content/app-store.ts';
+import { lab } from '../content/lab.ts';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const entries = [home, ...pages];
@@ -241,6 +242,12 @@ collect(stats.states);
 collect(stats.total);
 collect(totals.total);
 everyNumber.delete(stats.total.curves);
+const labNumbers = new Set<number>();
+const collectLab = (value: unknown) => {
+  if (typeof value === 'number') labNumbers.add(value);
+  else if (value && typeof value === 'object') Object.values(value).forEach(collectLab);
+};
+collectLab(lab);
 const quotable = new Set([datasetCurves, ...totalStates.map((state) => state.curves)]);
 const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
 const quoted = new Map([...htmlByPath].map(([path, html]) => [path, html.replace(/<(script|style)\b(?![^>]*ld\+json)[\s\S]*?<\/\1>/g, '')]));
@@ -251,7 +258,10 @@ for (const [where, text] of quoted) {
     assert(quotable.has(Number(digits.replaceAll(',', ''))), `${where}: "${digits} curves" is not a curve count in curve-totals.json`);
   }
   for (const [digits] of text.matchAll(/\b\d{1,3}(?:,\d{3}){2,}\b|\b\d{2,3},\d{3}\b/g)) {
-    assert(everyNumber.has(Number(digits.replaceAll(',', ''))), `${where}: ${digits} matches no count in curve-totals.json or stats.json`);
+    // The Validation Lab page quotes lab counts, which come from lab-summary.json (written by tools/validation-lab).
+    const n = Number(digits.replaceAll(',', ''));
+    if (where === '/validation-lab' && labNumbers.has(n)) continue;
+    assert(everyNumber.has(n), `${where}: ${digits} matches no count in curve-totals.json or stats.json`);
   }
 }
 const total = fmt(datasetCurves);

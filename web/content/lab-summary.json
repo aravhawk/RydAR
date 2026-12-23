@@ -1,0 +1,107 @@
+{
+ "aggregate_sha256": "416bd44d67501b3f473366c489b2b90496357f1e701af54810d8ff407572dead",
+ "by_label": {
+  "must-silence": {
+   "episodes": 3280,
+   "independent_roads_by_pool": {
+    "ineligible-isolated": 40,
+    "silence-line": 40
+   },
+   "outcomes": {
+    "correct-no-alert": 3156,
+    "out-of-inventory": 44,
+    "path-cue": 80
+   }
+  },
+  "must-warn": {
+   "episodes": 3284,
+   "independent_roads_by_pool": {
+    "adjacent": 40,
+    "tight-isolated": 40
+   },
+   "outcomes": {
+    "correct-alert": 3262,
+    "duplicate": 11,
+    "miss": 8,
+    "wrong-road": 3
+   }
+  },
+  "parity-only": {
+   "episodes": 3436,
+   "independent_roads_by_pool": {
+    "gpx-fixture": 13,
+    "mid-radius": 40,
+    "parallel-offset": 40
+   },
+   "outcomes": {
+    "indeterminate": 3436
+   }
+  }
+ },
+ "cand_commit": "298a5075c07bbf8537f087c65cc6a74dc869bfe5",
+ "episodes_per_arm": 10000,
+ "episodes_sha256": "2616655dff16153100256f88ac8cff7201bde0d4b6ee17ef722dec03aa43221f",
+ "families": [
+  "clean",
+  "gauss",
+  "corr",
+  "dropout",
+  "reverse",
+  "varspeed"
+ ],
+ "fixes_per_arm": 430935,
+ "gates": {
+  "cand_1_vs_8_workers_identical": true,
+  "cand_rerun_identical": true,
+  "engine_executed": true,
+  "injected_delay15_detected": true,
+  "injected_delay2_detected": true,
+  "injected_drop-first_detected": true,
+  "injected_engine-mut_detected": true,
+  "injected_wrong-id_detected": true,
+  "ref_1_vs_8_workers_identical": true,
+  "ref_rerun_identical": true
+ },
+ "generated_utc": "2026-12-22T21:12:45Z",
+ "host": {
+  "cpus": 8,
+  "swift": "Swift version 6.4.3 (swift-6.4.3-RELEASE)"
+ },
+ "independent_roads": {
+  "adjacent": 40,
+  "gpx-fixture": 13,
+  "ineligible-isolated": 40,
+  "mid-radius": 40,
+  "silence-line": 40,
+  "tight-isolated": 40
+ },
+ "lab_commit": "2371c17996bcbf936a16f918d02f26f4b0daa34d",
+ "matched_road_in_curve": {
+  "in_curve_fixes": 7466,
+  "matched_target": 7462
+ },
+ "note": "Aggregate counts only, from the Arkansas-curve study run full-seed1 (tools/validation-lab on branch lab/validation-lab). No traces or geometry from that run are published.",
+ "parity": {
+  "identical": 10000
+ },
+ "ref_commit": "a9086bf556146c132175d6be822bd8a03828044c",
+ "repeats": 7,
+ "run": "full-seed1",
+ "schema": "rydar-validation-lab/web-summary-v1",
+ "seed": 1,
+ "store": "ship",
+ "throughput": {
+  "1": {
+   "episodes_per_s": 147.19,
+   "fixes_per_s": 6342.8,
+   "wall_s": 67.94,
+   "workers": 1
+  },
+  "8": {
+   "episodes_per_s": 560.06,
+   "fixes_per_s": 24134.9,
+   "wall_s": 17.855,
+   "workers": 8
+  }
+ }
+}

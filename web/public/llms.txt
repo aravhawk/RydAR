@@ -12,4 +12,5 @@
 - [RydAR for iPhone: Curve Warning App for Drivers](https://rydar.org/iphone-app): RydAR is a free iPhone app that speaks a suggested speed before tight curves. Works across the US with the curve data on the phone, plus a Teen driver mode.
 - [How RydAR Calculates a Safe Curve Speed | RydAR](https://rydar.org/how-it-works): How RydAR finds curves in public road data, calculates a suggested curve speed from radius, banking, and friction, and times each warning.
 - [Curve Speed Calculator: Safe Speed from Radius | RydAR](https://rydar.org/curve-speed-calculator): Free curve speed calculator. Enter a curve’s radius to get a suggested safe speed in mph for paved or unpaved roads, from V = √(15R(e + f)).
+- [RydAR Validation Lab: Replays of the Warning Engine](https://rydar.org/validation-lab): Replays of RydAR’s real warning code on invented test bends: the true path, the noisy GPS it was fed, and the cue text it produced.
 - [RydAR Privacy Policy | Camera, Location & Anonymous Sharing](https://rydar.org/data-and-privacy): RydAR’s privacy policy: what the iPhone app and curve map collect, how anonymous curve passes are signed and kept, and how to turn sharing off.
