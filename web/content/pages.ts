@@ -1,6 +1,7 @@
 import { datasetCurves } from './totals.ts';
 import { fmt } from './stats.ts';
 import { speedText } from './counties.ts';
+import { lab, labRows, labGitHub } from './lab.ts';
 
 export const site = {
   origin: 'https://rydar.org',
@@ -22,6 +23,7 @@ export type Block =
   | {type: 'faq'; items: [string, string, string?][]; title?: string}
   | {type: 'table'; title: string; text: string; head: string[]; rows: string[][]; numeric?: number[]}
   | {type: 'calculator'; radius: number}
+  | {type: 'lab'}
   | {type: 'formula'; formula: string; terms: string[]; text: string}
   | {type: 'policy'; sections: [string, Paragraph[]][]; updated: string}
   | {type: 'note'; text: string};
@@ -119,6 +121,31 @@ export const pages: InfoPage[] = [
         ['Why is unpaved slower?', 'Gravel and dirt grip less, so the formula uses 0.10 friction instead of 0.15.'],
         ['Is this the advisory speed on the yellow sign?', 'Not necessarily. Posted advisory speeds are set by the road agency. Use this as a guide, and drive slower in rain, on gravel, or with worn tires.'],
       ] },
+    ],
+  },
+  {
+    path: '/validation-lab',
+    title: 'RydAR Validation Lab: Replays of the Warning Engine',
+    description: 'Replays of RydAR’s real warning code on invented test bends: the true path, the noisy GPS it was fed, and the cue text it produced.',
+    heading: 'Watch the warning engine drive.',
+    label: 'Validation Lab',
+    card: { title: 'Watch the warning engine drive.', sub: ['Simulated replays of RydAR’s', 'real warning code'] },
+    intro: 'Replays of the real RydAR warning code on invented test roads, with the true path, the noisy GPS it was fed, and the cue text it produced.',
+    script: true,
+    blocks: [
+      { type: 'lab' },
+      { type: 'table', title: `A separate study: ${fmt(lab.episodes_per_arm)} simulated episodes per build`,
+        text: `Not the replays above. This lab run (seed ${lab.seed}) drove simulated GPS along stored curves from the Arkansas GIS Office centerlines in the app’s first curve file. Both builds, ${lab.ref_commit.slice(0, 7)} (2.0.1) and ${lab.cand_commit.slice(0, 7)} (3.0 candidate), got the same ${fmt(lab.fixes_per_arm)} fixes and gave identical output on ${fmt(lab.parity.identical ?? 0)} of ${fmt(lab.episodes_per_arm)} episodes. Only these counts are published. Episodes repeat roads with new noise, so count roads for coverage.`,
+        head: ['Outcome', 'What the lab expected', 'Episodes'], numeric: [2],
+        rows: labRows },
+      { type: 'faq', title: 'About the lab', items: [
+        ['Is this a real drive?', 'No. The roads above are invented: quarter-circle bends of 70, 120 and 180 ft radius and a straight road, at made-up positions with no real place behind them. The drives are simulated, one GPS fix per second, with generated noise. The cues are what two pinned builds of the real engine code produced for those fixes on a Linux computer. Nothing here was measured in a car or on a phone.'],
+        ['Is the cue spoken?', 'No. The page shows the engine’s cue text. Speech, sound and haptics are not part of these replays.'],
+        ['What did the larger study find?', `With drifting GPS the engine missed ${lab.by_label['must-warn'].outcomes.miss ?? 0} of ${fmt(lab.by_label['must-warn'].episodes)} warnings the lab required, and cued the wrong bend ${lab.by_label['must-warn'].outcomes['wrong-road'] ?? 0} times. Its drives are not shown here. On the invented bends above, the engine cued every bend in every profile.`],
+        ['Who decides what is correct in the study?', 'A rule written before the engine runs. Isolated, eligible bends of 200 ft radius or less, approached at 45 mph or faster, must get a cue at least 2 seconds before the bend. Straight lines far from any curve, and bends the data rule excludes, must stay silent. No label comes from the engine’s own output.'],
+        ['Does this show RydAR is safe?', 'No. It is a software check of how the warning code behaves on simulated input. It is not a field test, a safety rating, or a substitute for a driving simulator, and it does not cover speech audio, the camera, or braking. Drive for what you see.'],
+      ] },
+      { type: 'note', text: `Simulated replays of software, not road tests. Study run ${lab.run}, aggregate sha256 ${lab.aggregate_sha256.slice(0, 12)}. <a href="${labGitHub}">Code and how to reproduce the replays</a>.` },
     ],
   },
   {
