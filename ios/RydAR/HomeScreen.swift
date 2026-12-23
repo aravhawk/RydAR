@@ -10,7 +10,8 @@ struct HomeScreen: View {
     @StateObject private var readiness = TripReadinessMonitor()
     @StateObject private var statePacks = StatePackController()
     /// Drive Ready: low media volume on the iPhone speaker or wired headphones. Parked Home only; read-only.
-    @StateObject private var parkedVolume = ParkedVolumeMonitor()
+    /// The audio-session reads run off the main thread, so they are not on the launch path to the first frame.
+    @StateObject private var parkedVolume = ParkedVolumeMonitor(readQueue: DispatchQueue(label: "rydar.parked-volume", qos: .userInitiated))
     @Environment(\.scenePhase) private var scenePhase
 
     private var tread: TreadChoice? { TreadChoice(rawValue: treadRaw) }
