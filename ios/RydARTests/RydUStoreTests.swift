@@ -7,6 +7,63 @@ import Foundation
 /// (13,334 curves) used to measure lookup latency and memory; the numbers are printed as "RYDU-MEASURE" lines in the test log.
 /// The same file is compiled and run on Linux by tools/replay (swift test).
 final class RydUStoreTests: XCTestCase {
+    func testGammaWindowMatchesScalarIncludingTruncationAndCap() {
+        func verify(_ input: [UInt8], count: Int) {
+            input.withUnsafeBufferPointer { buffer in
+                var reader = RydUBitReader(bytes: buffer)
+                var position = 0
+                func bit() -> Int {
+                    defer { position += 1 }
+                    let byte = position >> 3
+                    guard byte < input.count else { return 0 }
+                    return Int(input[byte] >> UInt8(7 - (position & 7))) & 1
+                }
+                for i in 0..<count {
+                    var zeros = 0
+                    while bit() == 0, zeros < 40 { zeros += 1 }
+                    var value = 1
+                    for _ in 0..<zeros { value = value << 1 | bit() }
+                    let gamma = value - 1
+                    let signed = i.isMultiple(of: 2)
+                    let expected = signed ? (gamma & 1 == 0 ? gamma / 2 : -(gamma + 1) / 2) : gamma
+                    let actual = signed ? reader.signed() : reader.gamma()
+                    if actual != expected {
+                        XCTFail("gamma mismatch after \(i) reads: \(input); expected \(expected), got \(actual)")
+                        return
+                    }
+                }
+            }
+        }
+        verify([], count: 4)
+        for short in 0...UInt16.max {
+            let first = UInt8(short >> 8)
+            let second = UInt8(truncatingIfNeeded: short)
+            verify([first, second], count: 3)
+            verify([first, second, 0x37, 0xBC, 0x52, 0xE4, 0x7F, 0xAD], count: 9)
+        }
+        for byte in UInt8.min...UInt8.max { verify([byte], count: 3) }
+        // Prefix lengths around the 40-zero cap, all bit alignments, and incomplete tails.
+        for zeros in 35...44 {
+            for offset in 0...7 {
+                let prefix = Array(repeating: UInt8(1), count: offset)
+                    + Array(repeating: UInt8(0), count: zeros) + [1]
+                let bits = prefix + (0..<64).map { UInt8(($0 * 13 + $0 / 3) & 1) }
+                var packed = [UInt8](repeating: 0, count: (bits.count + 7) / 8)
+                for (i, bit) in bits.enumerated() { packed[i >> 3] |= bit << UInt8(7 - (i & 7)) }
+                for end in 0...packed.count { verify(Array(packed.prefix(end)), count: 24) }
+            }
+        }
+        var state: UInt64 = 0x72D0_5EED
+        for index in 0..<1024 {
+            var bytes: [UInt8] = []
+            for _ in 0..<(index % 64 + 1) {
+                state = state &* 6_364_136_223_846_793_005 &+ 1
+                bytes.append(UInt8(truncatingIfNeeded: state >> 32))
+            }
+            verify(bytes, count: 32)
+        }
+    }
+
     private struct Line {
         var id: String
         var county: String

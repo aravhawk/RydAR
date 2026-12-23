@@ -635,6 +635,19 @@ struct RydUBitReader {
     }
 
     mutating func gamma() -> Int {
+        let byte = position >> 3
+        let offset = position & 7
+        if bytes.count - byte >= MemoryLayout<UInt64>.size {
+            let raw = UnsafeRawBufferPointer(bytes)
+            let word = UInt64(bigEndian: raw.loadUnaligned(fromByteOffset: byte, as: UInt64.self))
+            let aligned = word << offset
+            let width = 2 * aligned.leadingZeroBitCount + 1
+            if width <= UInt64.bitWidth - offset {
+                position += width
+                return Int(aligned >> (UInt64.bitWidth - width)) - 1
+            }
+        }
+        // Keep the scalar reader for incomplete windows and the historical cap/EOF semantics.
         var zeros = 0
         while bit() == 0, zeros < 40 { zeros += 1 }
         var value = 1
