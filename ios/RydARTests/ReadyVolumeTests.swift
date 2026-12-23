@@ -134,3 +134,50 @@ extension ReadyVolumeTests {
         withExtendedLifetime(token) {}
     }
 }
+
+extension ReadyVolumeTests {
+    private func drain(_ queue: DispatchQueue) {
+        queue.sync {}
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+    }
+
+    /// Home's monitor reads on a background queue; the result still reaches the note, on the main thread.
+    @MainActor
+    func testOffMainReadingStillShowsAndClearsTheNote() {
+        let queue = DispatchQueue(label: "test.parked-volume")
+        var level: Float = 0.05
+        let lock = NSLock()
+        var readOnMain: [Bool] = []
+        let monitor = ParkedVolumeMonitor(read: {
+            lock.lock(); readOnMain.append(Thread.isMainThread); lock.unlock()
+            return (level, [.builtInSpeaker])
+        }, readQueue: queue)
+        monitor.start(observeSystem: false)
+        drain(queue)
+        XCTAssertTrue(monitor.showsLowVolume)
+        level = 0.9
+        monitor.refresh()
+        drain(queue)
+        XCTAssertFalse(monitor.showsLowVolume)
+        XCTAssertEqual(readOnMain, [false, false], "the system read must not run on the main thread")
+    }
+
+    /// A reading that lands after the monitor stopped (Home went away, or a trip started) is dropped.
+    @MainActor
+    func testOffMainReadingAfterStopIsDropped() {
+        let queue = DispatchQueue(label: "test.parked-volume.stop")
+        let gate = DispatchSemaphore(value: 0)
+        let monitor = ParkedVolumeMonitor(read: { gate.wait(); return (0.05, [.builtInSpeaker]) }, readQueue: queue)
+        monitor.start(observeSystem: false)
+        monitor.stop()
+        gate.signal()
+        drain(queue)
+        XCTAssertFalse(monitor.showsLowVolume)
+    }
+
+    func testHomeKeepsTheSystemReadOffTheMainThread() throws {
+        let home = try source("HomeScreen.swift")
+        XCTAssertTrue(home.contains("ParkedVolumeMonitor(readQueue:"), "Home must not read the audio session on the main thread")
+    }
+}
+

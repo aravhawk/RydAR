@@ -47,6 +47,11 @@ enum ParkedVolumeAdvice {
 /// Reads the shared session's current volume and route when Home appears, when the app returns to the
 /// foreground, on a route change, and when the system reports a volume change. Reading these properties does
 /// not activate the session.
+///
+/// With `readQueue` set (Home passes one), the first `AVAudioSession.sharedInstance()`, the volume and route
+/// reads and the volume observer registration run on that queue instead of the main thread, so they are not on
+/// the launch path to Home's first frame. The result is published on the main thread. A reading that arrives
+/// after `stop()` is dropped. Without `readQueue` everything is synchronous, as before.
 @MainActor
 final class ParkedVolumeMonitor: ObservableObject {
     @Published private(set) var showsLowVolume = false
@@ -54,17 +59,19 @@ final class ParkedVolumeMonitor: ObservableObject {
     typealias Reader = () -> (volume: Float?, ports: [AVAudioSession.Port])
     private let read: Reader
     private let center: NotificationCenter
+    private let readQueue: DispatchQueue?
     private var routeObserver: NSObjectProtocol?
     private var volumeObservation: NSKeyValueObservation?
+    /// Bumped by stop(); readings and observers from an earlier start are discarded.
+    private var generation = 0
 
-    static let systemReader: Reader = {
-        let session = AVAudioSession.sharedInstance()
-        return (session.outputVolume, session.currentRoute.outputs.map(\.portType))
-    }
+    static let systemReader: Reader = parkedVolumeSystemReader
 
-    init(read: @escaping Reader = ParkedVolumeMonitor.systemReader, center: NotificationCenter = .default) {
+    init(read: @escaping Reader = ParkedVolumeMonitor.systemReader, center: NotificationCenter = .default,
+         readQueue: DispatchQueue? = nil) {
         self.read = read
         self.center = center
+        self.readQueue = readQueue
     }
 
     func start(observeSystem: Bool = true) {
@@ -73,12 +80,32 @@ final class ParkedVolumeMonitor: ObservableObject {
         routeObserver = center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.refresh() }
         }
-        volumeObservation = AVAudioSession.sharedInstance().observe(\.outputVolume, options: [.new]) { [weak self] _, _ in
-            DispatchQueue.main.async { MainActor.assumeIsolated { self?.refresh() } }
+        let observe: @Sendable () -> NSKeyValueObservation = { [weak self] in
+            AVAudioSession.sharedInstance().observe(\.outputVolume, options: [.new]) { [weak self] _, _ in
+                DispatchQueue.main.async { MainActor.assumeIsolated { self?.refresh() } }
+            }
+        }
+        guard let readQueue else {
+            volumeObservation = observe()
+            return
+        }
+        let started = generation
+        readQueue.async {
+            let observation = observe()
+            DispatchQueue.main.async { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self, self.generation == started, self.routeObserver != nil, self.volumeObservation == nil else {
+                        observation.invalidate()
+                        return
+                    }
+                    self.volumeObservation = observation
+                }
+            }
         }
     }
 
     func stop() {
+        generation += 1
         if let routeObserver { center.removeObserver(routeObserver) }
         routeObserver = nil
         volumeObservation?.invalidate()
@@ -87,10 +114,33 @@ final class ParkedVolumeMonitor: ObservableObject {
     }
 
     func refresh() {
-        let reading = read()
+        guard let readQueue else {
+            apply(read())
+            return
+        }
+        let read = self.read
+        let started = generation
+        readQueue.async {
+            let reading = read()
+            DispatchQueue.main.async { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self, self.generation == started else { return }
+                    self.apply(reading)
+                }
+            }
+        }
+    }
+
+    private func apply(_ reading: (volume: Float?, ports: [AVAudioSession.Port])) {
         let next = ParkedVolumeAdvice.shows(volume: reading.volume, ports: reading.ports)
         if next != showsLowVolume { showsLowVolume = next }
     }
+}
+
+/// Written at file scope so the closure is not main-actor isolated: Home calls it from a background queue.
+private let parkedVolumeSystemReader: ParkedVolumeMonitor.Reader = {
+    let session = AVAudioSession.sharedInstance()
+    return (session.outputVolume, session.currentRoute.outputs.map(\.portType))
 }
 
 /// The note on Home. Text only: it never disables or replaces Start trip.
