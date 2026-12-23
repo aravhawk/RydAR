@@ -443,8 +443,40 @@ final class LiveTripTests: XCTestCase {
         XCTAssertEqual(harness.curves.curve(id: "kept")?.roadName, "Test Rd")
     }
 
+    func testDeleteReportsCleanupFailureAndRetainsPassHistoryUntilRetry() throws {
+        let store = PendingPassStore(url: nil)
+        let keys = LiveTripTestKeys()
+        let uploader = PassUpload(endpoint: nil, store: store, keys: keys, isConsented: { true })
+        let harness = try makeHarness(uploader: uploader)
+        harness.bridge.start(mode: .adult, uploadOptIn: true)
+        let tripID = try XCTUnwrap(harness.engine.snapshot.tripID)
+        try insertCurve(harness.writer, line(id: "kept", north: 10))
+        try harness.log.record(latePass(key: "paved|150-300|day"), tripID: tripID)
+        XCTAssertEqual(try harness.log.passes(forTrip: tripID).count, 1)
+
+        keys.failClear = true
+        XCTAssertThrowsError(try harness.bridge.deleteAllData()) { error in
+            guard let discardError = error as? PassDiscardError, case .cleanupFailed = discardError else {
+                return XCTFail("Expected the reported sharing cleanup failure, got \(error)")
+            }
+        }
+        XCTAssertTrue(store.isCleanupBlocked, "the real uploader blocks sharing while cleanup has failed")
+        XCTAssertEqual(harness.engine.snapshot.tripID, tripID)
+        XCTAssertEqual(try harness.log.passes(forTrip: tripID).count, 1)
+        XCTAssertEqual(harness.curves.curve(id: "kept")?.roadName, "Test Rd")
+
+        keys.failClear = false
+        try harness.bridge.deleteAllData()
+        XCTAssertFalse(store.isCleanupBlocked)
+        XCTAssertNil(harness.engine.snapshot.tripID)
+        XCTAssertFalse(harness.engine.uploadOptIn)
+        XCTAssertTrue(try harness.log.passes(forTrip: tripID).isEmpty)
+        XCTAssertEqual(try harness.log.contexts().count, 0)
+        XCTAssertEqual(harness.curves.curve(id: "kept")?.roadName, "Test Rd")
+    }
+
     private func makeHarness(
-        uploader: PassSending = PassUpload(endpoint: nil),
+        uploader: PassSending = PassUpload(endpoint: nil, store: PendingPassStore(url: nil), keys: LiveTripTestKeys()),
         places: RiderPlaceLookup = RiderPlaceLookup(),
         placeForeground: @escaping () -> Bool = { true },
         placeNotifications: NotificationCenter = NotificationCenter()
@@ -625,6 +657,20 @@ private final class DeferredPlaceGeocoder: PlaceGeocoding {
     func complete(_ index: Int, street: String) {
         guard requests.indices.contains(index) else { XCTFail("missing request \(index)"); return }
         requests[index](PlaceParts(thoroughfare: street, locality: "Bentonville", administrativeArea: "AR"))
+    }
+}
+
+/// The unsigned simulator has no App Attest/Keychain entitlement. Keep LiveTrip's reset
+/// tests deterministic and exercise real uploader cleanup against injected storage.
+private final class LiveTripTestKeys: SigningKeyStoring {
+    private var key: SigningKey?
+    var failClear = false
+    func load() -> SigningKey? { key }
+    func save(_ key: SigningKey) { self.key = key }
+    @discardableResult func clear() -> Bool {
+        guard !failClear else { return false }
+        key = nil
+        return true
     }
 }
 
