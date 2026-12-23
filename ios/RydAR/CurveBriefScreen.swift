@@ -12,6 +12,7 @@ struct CurveBriefScreen: View {
     @AppStorage(BriefSettingsStore.cruiseKey) private var cruiseMPH = BendAhead.Settings.defaultCruiseMPH
     @Environment(\.dismiss) private var dismiss
     @State private var route: RouteTrack?
+    @State private var savedRouteID: String?
     @State private var brief: CurveBrief?
     @State private var working = false
     @State private var importing = false
@@ -63,7 +64,7 @@ struct CurveBriefScreen: View {
             case .success(let url):
                 do {
                     let imported = try library.importFile(at: url)
-                    open(imported.1)
+                    open(imported.1, savedID: imported.0.id)
                 } catch {
                     failImport(error)
                 }
@@ -82,6 +83,7 @@ struct CurveBriefScreen: View {
             if let brief, !working {
                 Button {
                     trip.brief = brief
+                    trip.briefSourceRouteID = savedRouteID
                     dismiss()
                 } label: {
                     Text(String(localized: "Use this brief for the next trip"))
@@ -127,7 +129,7 @@ struct CurveBriefScreen: View {
                 ForEach(library.entries) { entry in
                     Button {
                         if let saved = library.route(entry) {
-                            open(saved)
+                            open(saved, savedID: entry.id)
                         } else {
                             failImport(RouteImportError.unreadable)
                         }
@@ -137,7 +139,18 @@ struct CurveBriefScreen: View {
                 }
                 .onDelete { offsets in
                     let selected = offsets.map { library.entries[$0] }
-                    for entry in selected { library.delete(entry) }
+                    importMessage = nil
+                    for entry in selected {
+                        do {
+                            try library.delete(entry)
+                            clearDeletedRoute(entry.id)
+                        } catch {
+                            // This distinct failure means the GPX is gone even though its index row is not.
+                            if error as? RouteLibraryError == .indexAfterDelete { clearDeletedRoute(entry.id) }
+                            importMessage = BriefCopy.importError(error)
+                            break
+                        }
+                    }
                 }
             }
         }
@@ -190,10 +203,21 @@ struct CurveBriefScreen: View {
         }
     }
 
-    private func open(_ route: RouteTrack) {
+    private func open(_ route: RouteTrack, savedID: String? = nil) {
         importMessage = nil
         self.route = route
+        savedRouteID = savedID
         compute(route)
+    }
+
+    private func clearDeletedRoute(_ id: String) {
+        if savedRouteID == id {
+            cancelComputation()
+            route = nil
+            savedRouteID = nil
+            brief = nil
+        }
+        if trip.briefSourceRouteID == id { trip.brief = nil }
     }
 
     private func cancelComputation() {
@@ -206,6 +230,7 @@ struct CurveBriefScreen: View {
     private func failImport(_ error: Error) {
         cancelComputation()
         route = nil
+        savedRouteID = nil
         brief = nil
         importMessage = BriefCopy.importError(error)
     }

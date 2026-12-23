@@ -1,5 +1,31 @@
 import Foundation
 
+enum RouteLibraryError: LocalizedError, Equatable {
+    case storageUnavailable
+    case saveFailed
+    case importCleanupFailed
+    case deleteFailed
+    case indexAfterDelete
+    case resetFailed
+
+    var errorDescription: String? {
+        switch self {
+        case .storageUnavailable:
+            return String(localized: "Saved routes are unavailable right now. Try again or use Reset all data.")
+        case .saveFailed:
+            return String(localized: "RydAR could not save the route. Try importing it again.")
+        case .importCleanupFailed:
+            return String(localized: "RydAR could not save or remove a local route copy. Use Reset all data to try to remove it.")
+        case .deleteFailed:
+            return String(localized: "RydAR could not remove this saved route. Try again.")
+        case .indexAfterDelete:
+            return String(localized: "The route file was removed, but the saved routes list could not be updated. Try deleting it again.")
+        case .resetFailed:
+            return String(localized: "RydAR could not finish removing saved routes. Some files may remain. Try Reset all data again.")
+        }
+    }
+}
+
 /// Routes the driver imported, kept as the original GPX files in Application Support. They never leave
 /// the iPhone and are left out of backups. Reset all data in Settings removes them.
 @MainActor
@@ -14,11 +40,37 @@ final class RouteLibrary: ObservableObject {
     static let shared = RouteLibrary()
     static let bundledDemoName = "shaffer-rd-two-bends"
 
+    /// A narrow local file-system seam for deterministic failure tests. Production writes are atomic and
+    /// protected, and no GPX is written until its directory is excluded from backups.
+    struct Storage {
+        var prepare: (URL) throws -> Void
+        var read: (URL) throws -> Data
+        var write: (Data, URL) throws -> Void
+        var remove: (URL) throws -> Void
+
+        static let live = Storage(
+            prepare: { url in
+                var directory = url
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                var values = URLResourceValues()
+                values.isExcludedFromBackup = true
+                try directory.setResourceValues(values)
+            },
+            read: { try Data(contentsOf: $0) },
+            write: { try $0.write(to: $1, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]) },
+            remove: { try FileManager.default.removeItem(at: $0) }
+        )
+    }
+
     @Published private(set) var entries: [Entry] = []
     private let directory: URL?
+    private let storage: Storage
+    // An unreadable index is not an empty library. Never overwrite it with a new list.
+    private var indexReadFailed = false
 
-    init(directory: URL? = RouteLibrary.defaultDirectory()) {
+    init(directory: URL? = RouteLibrary.defaultDirectory(), storage: Storage = .live) {
         self.directory = directory
+        self.storage = storage
         entries = loadIndex()
     }
 
@@ -44,29 +96,71 @@ final class RouteLibrary: ObservableObject {
         let fallback = url.deletingPathExtension().lastPathComponent
         let route = try GPXReader.read(data, fallbackName: fallback)
         let entry = Entry(id: UUID().uuidString, name: route.name, lengthMeters: route.lengthMeters, importedAt: Date())
-        if let file = fileURL(entry.id) {
-            try ensureDirectory()
-            try data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-            entries.insert(entry, at: 0)
-            saveIndex()
+        guard !indexReadFailed, let directory, let file = fileURL(entry.id) else {
+            throw RouteLibraryError.storageUnavailable
         }
+        do {
+            try storage.prepare(directory)
+            try storage.write(data, file)
+        } catch {
+            throw RouteLibraryError.saveFailed
+        }
+        let next = [entry] + entries
+        do {
+            try saveIndex(next)
+        } catch {
+            // Keep the old index and in-memory list. A failed import must not quietly leave a new GPX.
+            do { try removeIfPresent(file) }
+            catch { throw RouteLibraryError.importCleanupFailed }
+            throw RouteLibraryError.saveFailed
+        }
+        entries = next
         return (entry, route)
     }
 
     func route(_ entry: Entry) -> RouteTrack? {
-        guard let file = fileURL(entry.id), let data = try? Data(contentsOf: file) else { return nil }
+        guard let file = fileURL(entry.id), let data = try? storage.read(file) else { return nil }
         return try? GPXReader.read(data, fallbackName: entry.name)
     }
 
-    func delete(_ entry: Entry) {
-        if let file = fileURL(entry.id) { try? FileManager.default.removeItem(at: file) }
-        entries.removeAll { $0.id == entry.id }
-        saveIndex()
+    func delete(_ entry: Entry) throws {
+        guard !indexReadFailed, let file = fileURL(entry.id) else { throw RouteLibraryError.storageUnavailable }
+        // Delete the actual GPX first. A crash between these steps may leave a stale index entry,
+        // but cannot hide a surviving GPX by removing its index first.
+        do { try removeIfPresent(file) }
+        catch { throw RouteLibraryError.deleteFailed }
+        let next = entries.filter { $0.id != entry.id }
+        do { try saveIndex(next) }
+        catch {
+            // The old atomic index stays; keep the row visible so a retry can remove its metadata.
+            // The error explicitly distinguishes file deletion from the failed index update.
+            throw RouteLibraryError.indexAfterDelete
+        }
+        entries = next
     }
 
-    func deleteAll() {
-        if let directory { try? FileManager.default.removeItem(at: directory) }
+    func deleteAll() throws {
+        guard let directory else { throw RouteLibraryError.storageUnavailable }
+        do { try removeIfPresent(directory) }
+        catch {
+            // Recursive removal can be partial. Keep the visible list and report the real failure.
+            throw RouteLibraryError.resetFailed
+        }
         entries = []
+        indexReadFailed = false
+    }
+
+    private func removeIfPresent(_ url: URL) throws {
+        do { try storage.remove(url) }
+        catch {
+            if !Self.isMissing(error) { throw error }
+        }
+    }
+
+    private static func isMissing(_ error: Error) -> Bool {
+        let e = error as NSError
+        return (e.domain == NSCocoaErrorDomain && (e.code == NSFileNoSuchFileError || e.code == NSFileReadNoSuchFileError))
+            || (e.domain == NSPOSIXErrorDomain && e.code == 2)
     }
 
     private func fileURL(_ id: String) -> URL? {
@@ -76,22 +170,20 @@ final class RouteLibrary: ObservableObject {
 
     private var indexURL: URL? { directory?.appendingPathComponent("routes.json") }
 
-    private func ensureDirectory() throws {
-        guard var directory else { return }
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try? directory.setResourceValues(values)
-    }
-
     private func loadIndex() -> [Entry] {
-        guard let indexURL, let data = try? Data(contentsOf: indexURL) else { return [] }
-        return (try? JSONDecoder().decode([Entry].self, from: data)) ?? []
+        guard let indexURL else { indexReadFailed = true; return [] }
+        do {
+            return try JSONDecoder().decode([Entry].self, from: storage.read(indexURL))
+        } catch {
+            if !Self.isMissing(error) { indexReadFailed = true }
+            return []
+        }
     }
 
-    private func saveIndex() {
-        guard let indexURL, let data = try? JSONEncoder().encode(entries) else { return }
-        try? ensureDirectory()
-        try? data.write(to: indexURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    private func saveIndex(_ next: [Entry]) throws {
+        guard let directory, let indexURL else { throw RouteLibraryError.storageUnavailable }
+        let data = try JSONEncoder().encode(next)
+        try storage.prepare(directory)
+        try storage.write(data, indexURL)
     }
 }

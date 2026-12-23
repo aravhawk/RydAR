@@ -173,7 +173,11 @@ final class TripScreenBridge: ObservableObject {
     /// The newest warning the banner shows. Cleared when the banner times out or a new trip starts.
     @Published var alert: WarningAlert?
     /// The Curve Brief waiting for the next trip. Nothing in the drive reads it.
-    @Published var brief: CurveBrief?
+    @Published var brief: CurveBrief? {
+        didSet { if brief == nil { briefSourceRouteID = nil } }
+    }
+    // Local-only reference used to clear an armed brief when its saved GPX is deleted.
+    var briefSourceRouteID: String?
     /// Set when a trip that started with a brief ends. The Trip Recap shows it before the Review.
     @Published var recap: TripRecap?
 
@@ -230,12 +234,14 @@ final class TripScreenBridge: ObservableObject {
         if isConnected && onDeleteAllData == nil {
             throw ScreenDataError.deleteUnavailable
         }
+        // Do not proceed with the remaining reset if saved-route deletion failed. If a later
+        // operation fails, the successfully removed route and its in-memory plan stay removed.
+        try RouteLibrary.shared.deleteAll()
+        brief = nil
+        recap = nil
         try onDeleteAllData?()
         drive = DriveScreenSnapshot()
         debrief = TripScreenDebrief()
-        brief = nil
-        recap = nil
-        RouteLibrary.shared.deleteAll()
         timingNote = ""
         driverMode = nil
         onUploadPreference?(false)

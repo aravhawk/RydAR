@@ -79,6 +79,7 @@ enum BriefCopy {
     static let assumptions = String(localized: "Forecasts assume you cruise at the speed above on open road, slow to each bend's advice, and speed up gently after it. They come from road shape only. Live warnings are the same with or without a brief.")
 
     static func importError(_ error: Error) -> String {
+        if let storageError = error as? RouteLibraryError { return storageError.localizedDescription }
         guard let error = error as? RouteImportError else {
             return String(localized: "That file has no route RydAR can read.")
         }
