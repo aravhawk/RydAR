@@ -1,6 +1,72 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Saved routes are unavailable right now. Try again or use Reset all data.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las rutas guardadas no están disponibles en este momento. Vuelve a intentarlo o usa Restablecer todos los datos."
+          }
+        }
+      }
+    },
+    "RydAR could not save the route. Try importing it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR no pudo guardar la ruta. Vuelve a importarla."
+          }
+        }
+      }
+    },
+    "RydAR could not save or remove a local route copy. Use Reset all data to try to remove it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR no pudo guardar ni eliminar una copia local de la ruta. Usa Restablecer todos los datos para intentar eliminarla."
+          }
+        }
+      }
+    },
+    "RydAR could not remove this saved route. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR no pudo eliminar esta ruta guardada. Vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "The route file was removed, but the saved routes list could not be updated. Try deleting it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminó el archivo de la ruta, pero no se pudo actualizar la lista de rutas guardadas. Intenta eliminarla de nuevo."
+          }
+        }
+      }
+    },
+    "RydAR could not finish removing saved routes. Some files may remain. Try Reset all data again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR no pudo terminar de eliminar las rutas guardadas. Es posible que queden algunos archivos. Vuelve a intentar Restablecer todos los datos."
+          }
+        }
+      }
+    },
     "This GPX contains disconnected routes. Export one continuous route and import it again.": {
       "extractionState": "manual",
       "localizations": {
