@@ -62,6 +62,10 @@ enum RouteImportError: Error, Equatable {
     case noPoints
     case tooShort
     case tooManyPoints
+    case disconnected
+    case oversparse
+    case tooLong
+    case tooComplex
 }
 
 /// Reads GPX 1.0 and 1.1. Track points win over route points, which win over waypoints, because a
@@ -80,15 +84,18 @@ enum GPXReader {
         let parser = XMLParser(data: data)
         parser.shouldResolveExternalEntities = false
         parser.delegate = delegate
-        guard parser.parse() || delegate.pointCount > 0 else { throw RouteImportError.unreadable }
+        let parsed = parser.parse()
         guard !delegate.overflow else { throw RouteImportError.tooManyPoints }
-        let raw = [delegate.track, delegate.route, delegate.waypoints].first { $0.count >= 2 } ?? []
+        // Never claim a partially parsed or non-GPX file describes a route.
+        guard parsed, delegate.isGPXRoot else { throw RouteImportError.unreadable }
+        let raw = try delegate.routePoints()
         guard raw.count >= 2 else { throw RouteImportError.noPoints }
         let kept = thin(raw)
         guard kept.count >= 2 else { throw RouteImportError.tooShort }
         let name = delegate.name?.trimmingCharacters(in: .whitespacesAndNewlines)
         let route = RouteTrack(name: (name?.isEmpty == false ? name! : fallbackName), points: kept)
         guard route.lengthMeters >= minimumLengthMeters else { throw RouteImportError.tooShort }
+        if let error = RouteIndex.validationError(route) { throw error }
         return route
     }
 
@@ -111,21 +118,49 @@ enum GPXReader {
 }
 
 private final class GPXCollector: NSObject, XMLParserDelegate {
-    var track: [RouteTrack.Point] = []
-    var route: [RouteTrack.Point] = []
-    var waypoints: [RouteTrack.Point] = []
+    private var trackSegments: [[RouteTrack.Point]] = []
+    private var routeSegments: [[RouteTrack.Point]] = []
+    private var waypoints: [RouteTrack.Point] = []
     var name: String?
     var overflow = false
+    private(set) var isGPXRoot = false
     private var depth: [String] = []
     private var text = ""
 
-    var pointCount: Int { track.count + route.count + waypoints.count }
+    private var pointCount = 0
+
+    // Do not invent a road between disconnected tracks, track segments, or separate routes.
+    // Rejoins at the same coordinate (within the existing 5 m thinning tolerance) are harmless.
+    private func continuous(_ segments: [[RouteTrack.Point]]) throws -> [RouteTrack.Point] {
+        var joined: [RouteTrack.Point] = []
+        joined.reserveCapacity(segments.reduce(0) { $0 + $1.count })
+        for segment in segments where !segment.isEmpty {
+            if let previous = joined.last, let first = segment.first,
+               Geo.distanceMeters(fromLat: previous.latitude, fromLon: previous.longitude,
+                                  toLat: first.latitude, toLon: first.longitude) > GPXReader.minimumSpacingMeters {
+                throw RouteImportError.disconnected
+            }
+            joined.append(contentsOf: segment)
+        }
+        return joined
+    }
+
+    func routePoints() throws -> [RouteTrack.Point] {
+        if trackSegments.reduce(0, { $0 + $1.count }) >= 2 { return try continuous(trackSegments) }
+        if routeSegments.reduce(0, { $0 + $1.count }) >= 2 { return try continuous(routeSegments) }
+        return waypoints
+    }
 
     func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?,
                 qualifiedName qName: String?, attributes: [String: String] = [:]) {
         let local = elementName.split(separator: ":").last.map(String.init) ?? elementName
+        if depth.isEmpty { isGPXRoot = local == "gpx" }
         depth.append(local)
         text = ""
+        guard isGPXRoot else { return }
+        // Track groups are separated even if a track omits trkseg. Empty segments are ignored.
+        if depth == ["gpx", "trk"] || depth == ["gpx", "trk", "trkseg"] { trackSegments.append([]) }
+        if depth == ["gpx", "rte"] { routeSegments.append([]) }
         guard local == "trkpt" || local == "rtept" || local == "wpt" else { return }
         guard let lat = attributes["lat"].flatMap(Double.init), let lon = attributes["lon"].flatMap(Double.init),
               lat.isFinite, lon.isFinite, (-90...90).contains(lat), (-180...180).contains(lon) else { return }
@@ -135,15 +170,23 @@ private final class GPXCollector: NSObject, XMLParserDelegate {
             return
         }
         let point = RouteTrack.Point(latitude: lat, longitude: lon)
-        switch local {
-        case "trkpt": track.append(point)
-        case "rtept": route.append(point)
-        default: waypoints.append(point)
+        // Only read points belonging to their declared GPX geometry, not lookalike extension elements.
+        if depth == ["gpx", "trk", "trkseg", "trkpt"] || depth == ["gpx", "trk", "trkpt"] {
+            guard !trackSegments.isEmpty else { return }
+            trackSegments[trackSegments.count - 1].append(point)
+        } else if depth == ["gpx", "rte", "rtept"] {
+            guard !routeSegments.isEmpty else { return }
+            routeSegments[routeSegments.count - 1].append(point)
+        } else if depth == ["gpx", "wpt"] {
+            waypoints.append(point)
+        } else {
+            return
         }
+        pointCount += 1
     }
 
     func parser(_ parser: XMLParser, foundCharacters string: String) {
-        if text.count < 200 { text += string }
+        if text.count < 200 { text += String(string.prefix(200 - text.count)) }
     }
 
     func parser(_ parser: XMLParser, didEndElement elementName: String, namespaceURI: String?, qualifiedName qName: String?) {
@@ -164,31 +207,71 @@ struct RouteIndex {
     }
 
     private let route: RouteTrack
-    private let cellLatitude = 0.002
-    private let cellLongitude = 0.0025
+    private static let cellLatitude = 0.002
+    private static let cellLongitude = 0.0025
+    // Even with just two legal XML coordinates, a diagonal segment could otherwise allocate billions of
+    // cells. Bound all work before inserting the first cell. 8,000 km allows dense coast-to-coast tracks;
+    // 10 km is a deliberately generous upper bound for consecutive road points, not invented directions.
+    static let maximumRouteMeters = 8_000_000.0
+    static let maximumSegmentMeters = 10_000.0
+    // Twice the 200,000-point input cap. Each short ordinary segment contributes about one or
+    // two cells; do not allow long diagonal boxes to multiply the mobile memory budget.
+    static let maximumIndexCells = GPXReader.maximumPoints * 2
     private var cells: [Int64: [Int]] = [:]
+    private(set) var isUsable = false
+
+    static func validationError(_ route: RouteTrack) -> RouteImportError? {
+        guard route.points.count >= 2,
+              route.points.count == route.cumulativeMeters.count,
+              route.points.count <= GPXReader.maximumPoints else { return .tooManyPoints }
+        guard route.lengthMeters.isFinite, route.lengthMeters <= maximumRouteMeters else { return .tooLong }
+        guard route.points.allSatisfy({ $0.latitude.isFinite && $0.longitude.isFinite
+            && (-90...90).contains($0.latitude) && (-180...180).contains($0.longitude) }) else {
+            return .unreadable
+        }
+        var memberships = 0
+        for i in 0..<(route.points.count - 1) {
+            let a = route.points[i], b = route.points[i + 1]
+            let segmentMeters = route.cumulativeMeters[i + 1] - route.cumulativeMeters[i]
+            // The current projection uses unwrapped longitude: reject date-line jumps rather than
+            // drawing a false chord across the world or indexing an enormous rectangle.
+            guard segmentMeters.isFinite, segmentMeters <= maximumSegmentMeters,
+                  abs(a.longitude - b.longitude) < 180 else { return .oversparse }
+            let rows = abs(cell(latitude: a.latitude) - cell(latitude: b.latitude)) + 1
+            let columns = abs(cell(longitude: a.longitude) - cell(longitude: b.longitude)) + 1
+            // Divide before multiplying, then subtract before adding; no unchecked size arithmetic.
+            let remaining = maximumIndexCells - memberships
+            guard rows <= remaining / columns else { return .tooComplex }
+            memberships += rows * columns
+        }
+        return nil
+    }
 
     init(route: RouteTrack) {
         self.route = route
         let points = route.points
-        guard points.count >= 2 else { return }
+        guard Self.validationError(route) == nil else { return }
         for index in 0..<(points.count - 1) {
+            if Task.isCancelled { cells.removeAll(); return }
             let a = points[index]
             let b = points[index + 1]
-            let rows = cell(latitude: min(a.latitude, b.latitude))...cell(latitude: max(a.latitude, b.latitude))
-            let columns = cell(longitude: min(a.longitude, b.longitude))...cell(longitude: max(a.longitude, b.longitude))
+            let rows = Self.cell(latitude: min(a.latitude, b.latitude))...Self.cell(latitude: max(a.latitude, b.latitude))
+            let columns = Self.cell(longitude: min(a.longitude, b.longitude))...Self.cell(longitude: max(a.longitude, b.longitude))
             for row in rows { for column in columns { cells[key(row, column), default: []].append(index) } }
         }
+        isUsable = true
     }
 
-    private func cell(latitude: Double) -> Int { Int((latitude / cellLatitude).rounded(.down)) }
-    private func cell(longitude: Double) -> Int { Int((longitude / cellLongitude).rounded(.down)) }
+    private static func cell(latitude: Double) -> Int { Int((latitude / cellLatitude).rounded(.down)) }
+    private static func cell(longitude: Double) -> Int { Int((longitude / cellLongitude).rounded(.down)) }
     private func key(_ row: Int, _ column: Int) -> Int64 { Int64(row) << 32 ^ Int64(UInt32(bitPattern: Int32(truncatingIfNeeded: column))) }
 
     /// The nearest route point within about 200 m, or nil. Ties go to the earliest place on the route.
     func project(latitude: Double, longitude: Double) -> Projection? {
-        let row = cell(latitude: latitude)
-        let column = cell(longitude: longitude)
+        guard isUsable, latitude.isFinite, longitude.isFinite,
+              (-90...90).contains(latitude), (-180...180).contains(longitude) else { return nil }
+        let row = Self.cell(latitude: latitude)
+        let column = Self.cell(longitude: longitude)
         var candidates = Set<Int>()
         for r in (row - 1)...(row + 1) {
             for c in (column - 1)...(column + 1) {
@@ -216,4 +299,17 @@ struct RouteIndex {
         }
         return best
     }
+}
+
+// A distinct request identifier is needed even if the route is identical and only cruise speed changed.
+struct BriefComputationGeneration {
+    private var token: UInt64 = 0
+
+    mutating func begin() -> UInt64 {
+        token &+= 1
+        return token
+    }
+
+    mutating func invalidate() { token &+= 1 }
+    func isCurrent(_ candidate: UInt64) -> Bool { candidate == token }
 }

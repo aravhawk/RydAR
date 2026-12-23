@@ -1,6 +1,39 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "This GPX contains disconnected routes. Export one continuous route and import it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este GPX contiene rutas desconectadas. Exporta una sola ruta continua y vuelve a importarla."
+          }
+        }
+      }
+    },
+    "This route has large gaps. Export a GPX track that follows the road, with more points.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta ruta tiene grandes tramos sin puntos. Exporta un recorrido GPX que siga la carretera y tenga más puntos."
+          }
+        }
+      }
+    },
+    "This route is too long or complex to preview. Split it into shorter routes and import them separately.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta ruta es demasiado larga o compleja para previsualizarla. Divídela en rutas más cortas e impórtalas por separado."
+          }
+        }
+      }
+    },
     "%@ County": {
       "extractionState": "manual",
       "localizations": {

@@ -16,6 +16,8 @@ struct CurveBriefScreen: View {
     @State private var working = false
     @State private var importing = false
     @State private var importMessage: String?
+    @State private var computation = BriefComputationGeneration()
+    @State private var workTask: Task<Void, Never>?
 
     private static let gpxTypes: [UTType] = [UTType(filenameExtension: "gpx", conformingTo: .xml), .xml].compactMap { $0 }
 
@@ -61,15 +63,18 @@ struct CurveBriefScreen: View {
             case .success(let url):
                 do {
                     let imported = try library.importFile(at: url)
-                    importMessage = nil
                     open(imported.1)
                 } catch {
-                    importMessage = BriefCopy.importError(error)
+                    failImport(error)
                 }
             case .failure:
-                importMessage = BriefCopy.importError(RouteImportError.unreadable)
+                failImport(RouteImportError.unreadable)
             }
         }
+        .onAppear {
+            if let route, brief == nil, !working { compute(route) }
+        }
+        .onDisappear { cancelComputation() }
         .onChange(of: cruiseMPH) { _, _ in
             if let route { compute(route) }
         }
@@ -121,13 +126,18 @@ struct CurveBriefScreen: View {
             Section(String(localized: "Saved routes")) {
                 ForEach(library.entries) { entry in
                     Button {
-                        if let saved = library.route(entry) { open(saved) }
+                        if let saved = library.route(entry) {
+                            open(saved)
+                        } else {
+                            failImport(RouteImportError.unreadable)
+                        }
                     } label: {
                         LabeledContent(entry.name, value: BriefCopy.distance(entry.lengthMeters))
                     }
                 }
                 .onDelete { offsets in
-                    for index in offsets { library.delete(library.entries[index]) }
+                    let selected = offsets.map { library.entries[$0] }
+                    for entry in selected { library.delete(entry) }
                 }
             }
         }
@@ -181,20 +191,41 @@ struct CurveBriefScreen: View {
     }
 
     private func open(_ route: RouteTrack) {
+        importMessage = nil
         self.route = route
         compute(route)
     }
 
+    private func cancelComputation() {
+        computation.invalidate()
+        workTask?.cancel()
+        workTask = nil
+        working = false
+    }
+
+    private func failImport(_ error: Error) {
+        cancelComputation()
+        route = nil
+        brief = nil
+        importMessage = BriefCopy.importError(error)
+    }
+
     private func compute(_ route: RouteTrack) {
+        workTask?.cancel()
+        let token = computation.begin()
         working = true
+        brief = nil
         let settings = BriefSettingsStore.settings(cruiseMPH: cruiseMPH)
         let store = self.store
-        Task.detached(priority: .userInitiated) {
+        workTask = Task.detached(priority: .userInitiated) {
+            guard !Task.isCancelled else { return }
             let result = BendAhead.brief(route: route, store: store, settings: settings)
+            guard !Task.isCancelled else { return }
             await MainActor.run {
-                guard self.route == route else { return }
+                guard self.computation.isCurrent(token) else { return }
                 brief = result
                 working = false
+                workTask = nil
             }
         }
     }

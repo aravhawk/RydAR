@@ -79,10 +79,21 @@ enum BriefCopy {
     static let assumptions = String(localized: "Forecasts assume you cruise at the speed above on open road, slow to each bend's advice, and speed up gently after it. They come from road shape only. Live warnings are the same with or without a brief.")
 
     static func importError(_ error: Error) -> String {
-        if let error = error as? RouteImportError, error == .tooLarge || error == .tooManyPoints {
-            return String(localized: "That route is too large to import.")
+        guard let error = error as? RouteImportError else {
+            return String(localized: "That file has no route RydAR can read.")
         }
-        return String(localized: "That file has no route RydAR can read.")
+        switch error {
+        case .tooLarge, .tooManyPoints:
+            return String(localized: "That route is too large to import.")
+        case .disconnected:
+            return String(localized: "This GPX contains disconnected routes. Export one continuous route and import it again.")
+        case .oversparse:
+            return String(localized: "This route has large gaps. Export a GPX track that follows the road, with more points.")
+        case .tooLong, .tooComplex:
+            return String(localized: "This route is too long or complex to preview. Split it into shorter routes and import them separately.")
+        case .unreadable, .noPoints, .tooShort:
+            return String(localized: "That file has no route RydAR can read.")
+        }
     }
 
     // MARK: Recap
