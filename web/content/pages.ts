@@ -1,7 +1,7 @@
 import { datasetCurves } from './totals.ts';
 import { fmt } from './stats.ts';
 import { speedText } from './counties.ts';
-import { lab, labRows, labGitHub } from './lab.ts';
+import { lab, labRows, labGitHub, batch } from './lab.ts';
 
 export const site = {
   origin: 'https://rydar.org',
@@ -135,6 +135,7 @@ export const pages: InfoPage[] = [
     script: true,
     blocks: [
       { type: 'lab' },
+      { type: 'note', text: `<strong>Batch run, separate from the replays above:</strong> ${fmt(batch.paired_episodes)} paired synthetic simulations, ${fmt(batch.engine_runs)} runs of the real engine code (2.0.1 ${batch.ref_commit.slice(0, 7)} and 3.0 candidate ${batch.cand_commit.slice(0, 7)}), ${batch.parity.mismatch} paired-output mismatches, ${batch.wall_minutes} min on ${batch.workers} workers. Invented geometry only. It checks that both builds give identical output; it has no independent labels and is not evidence of warning accuracy or field safety. Plan sha256 ${batch.config_sha256.slice(0, 12)}, receipts chain ${batch.receipts_chain_sha256.slice(0, 12)}.` },
       { type: 'table', title: `A separate study: ${fmt(lab.episodes_per_arm)} simulated episodes per build`,
         text: `Not the replays above. This lab run (seed ${lab.seed}) drove simulated GPS along stored curves from the Arkansas GIS Office centerlines in the app’s first curve file. Both builds, ${lab.ref_commit.slice(0, 7)} (2.0.1) and ${lab.cand_commit.slice(0, 7)} (3.0 candidate), got the same ${fmt(lab.fixes_per_arm)} fixes and gave identical output on ${fmt(lab.parity.identical ?? 0)} of ${fmt(lab.episodes_per_arm)} episodes. Only these counts are published. Episodes repeat roads with new noise, so count roads for coverage.`,
         head: ['Outcome', 'What the lab expected', 'Episodes'], numeric: [2],
