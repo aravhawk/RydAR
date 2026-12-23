@@ -19,6 +19,14 @@ struct DriveScreen: View {
     private var audioOnly: Bool { trip.driverMode == .under18 }
     private var passenger: Bool { trip.driverMode == .passenger }
     private var showsCamera: Bool { !audioOnly && !passenger }
+    private var mergesSurfaceWithCamera: Bool {
+        showsCamera && soundAllowed && !trip.drive.isPaused && trip.drive.cameraRunning && trip.drive.nextCurve != nil
+    }
+    private var driveSurface: DriveSurfacePresentation? {
+        DriveSurfacePresentation.make(fileSurface: trip.drive.nextCurve?.surface,
+                                      camera: trip.drive.cameraEvidence, threshold: trip.drive.cameraThreshold,
+                                      cameraLive: showsCamera && soundAllowed && trip.drive.cameraRunning && !trip.drive.isPaused)
+    }
     private var showsMap: Bool { (soundAllowed || passenger) && !audioOnly && !trip.drive.isPaused }
     private var landscape: Bool { verticalSizeClass == .compact }
     /// At the largest text sizes the camera card moves into the scrolling readout so Pause keeps its room.
@@ -93,12 +101,12 @@ struct DriveScreen: View {
                     TripStatusNotices(trip: trip, onEndTrip: onFinish)
                     glanceMap
                     mainBlock
-                    if largeType && showsCamera { cameraCard }
+                    if showsCamera && (largeType || mergesSurfaceWithCamera) { cameraCard }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
-            if showsCamera && !largeType { cameraCard }
+            if showsCamera && !largeType && !mergesSurfaceWithCamera { cameraCard }
             controls
         }
     }
@@ -112,6 +120,7 @@ struct DriveScreen: View {
                     VStack(alignment: .leading, spacing: 12) {
                         TripStatusNotices(trip: trip, onEndTrip: onFinish)
                         mainBlock
+                        if mergesSurfaceWithCamera { cameraCard }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -119,7 +128,7 @@ struct DriveScreen: View {
             }
             VStack(spacing: 12) {
                 Spacer(minLength: 0)
-                if showsCamera { cameraCard }
+                if showsCamera && !mergesSurfaceWithCamera { cameraCard }
                 controls
             }
             .frame(maxWidth: 320)
@@ -271,9 +280,10 @@ struct DriveScreen: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("advisorySpeed")
             }
-            if let curve = trip.drive.nextCurve {
-                SurfaceBadge(fileSurface: curve.surface, camera: trip.drive.cameraEvidence,
-                             threshold: trip.drive.cameraThreshold)
+            if trip.drive.nextCurve != nil {
+                if !mergesSurfaceWithCamera, let surface = driveSurface {
+                    SurfaceBadge(surface: surface)
+                }
                 if let range = trip.drive.screeningRange {
                     ScreeningRangeLabel(range: range)
                 }
@@ -288,10 +298,11 @@ struct DriveScreen: View {
     private func curveSummary(distance: String?) -> String {
         var surface: String?
         var range: String?
-        if let curve = trip.drive.nextCurve {
-            let fused = fuseSurface(fileLabel: curve.surface, camera: trip.drive.cameraEvidence,
-                                    threshold: trip.drive.cameraThreshold).0
-            surface = localizedText(fused == .paved ? "Paved" : "Unpaved")
+        if trip.drive.nextCurve != nil {
+            if !mergesSurfaceWithCamera, let presentation = driveSurface {
+                surface = ([presentation.label] + (presentation.source.map { [$0] } ?? []))
+                    .map(localizedText).joined(separator: ". ")
+            }
             if let screening = trip.drive.screeningRange {
                 let text = suggestedSpeedRangeText(low: screening.low, high: screening.high)
                 range = String(localized: "Suggested range \(text)")
@@ -311,7 +322,8 @@ struct DriveScreen: View {
             DashCameraCard(
                 status: soundAllowed && !trip.drive.isPaused ? trip.drive.cameraStatus : "Camera off",
                 session: trip.cameraPreview,
-                camera: trip.drive.cameraEvidence,
+                surface: (mergesSurfaceWithCamera || (trip.drive.nextCurve == nil && trip.drive.cameraRunning))
+                    && !trip.drive.isPaused ? driveSurface : nil,
                 live: trip.drive.cameraRunning
             )
         }

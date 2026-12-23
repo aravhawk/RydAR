@@ -80,33 +80,57 @@ struct ScreeningRangeLabel: View {
     }
 }
 
-struct SurfaceBadge: View {
-    var fileSurface: RoadSurface
-    var camera: CameraEvidence? = nil
-    var threshold: Double = 1
-    private var fused: (RoadSurface, SurfaceUI) {
-        fuseSurface(fileLabel: fileSurface, camera: camera, threshold: threshold)
+/// Presentation only: the engine remains the authority on how camera evidence and records combine.
+struct DriveSurfacePresentation {
+    var label: String
+    var source: String?
+
+    static func make(fileSurface: RoadSurface?, camera: CameraEvidence?, threshold: Double,
+                     cameraLive: Bool) -> Self? {
+        guard let fileSurface else {
+            return cameraLive ? Self(label: liveRoadLabel(camera: camera), source: nil) : nil
+        }
+        let (surface, status) = fuseSurface(fileLabel: fileSurface,
+                                            camera: cameraLive ? camera : nil, threshold: threshold)
+        let source: String
+        switch status {
+        case .unconfirmed: source = "From road records"
+        case .cameraLowered: source = "Camera sees gravel"
+        case .conflictKeptUnpaved: source = "Records say gravel; kept cautious"
+        case .confirmed: source = "Records and camera agree"
+        }
+        return Self(label: surface == .paved ? "Paved" : "Unpaved", source: source)
     }
+}
+
+private struct DriveSurfaceLines: View {
+    var surface: DriveSurfacePresentation
+
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Label(LocalizedStringKey(fused.0 == .paved ? "Paved" : "Unpaved"), systemImage: "road.lanes")
+            Label(localizedText(surface.label), systemImage: "road.lanes")
                 .font(.subheadline.weight(.semibold))
-            Text(LocalizedStringKey(source))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let source = surface.source {
+                Text(localizedText(source))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .rydarGlassChip()
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("liveRoadSurface")
     }
-    private var source: String {
-        switch fused.1 {
-        case .unconfirmed: return "From road records"
-        case .cameraLowered: return "Camera sees gravel"
-        case .conflictKeptUnpaved: return "Records say gravel; kept cautious"
-        case .confirmed: return "Records and camera agree"
-        }
+}
+
+struct SurfaceBadge: View {
+    var surface: DriveSurfacePresentation
+
+    var body: some View {
+        DriveSurfaceLines(surface: surface)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .rydarGlassChip()
     }
 }
 
@@ -285,17 +309,19 @@ struct CameraPreviewView: UIViewRepresentable {
     }
 }
 
-/// Camera indicator with a small live thumbnail and the current road surface.
+/// Camera status and a single road-surface assessment. Keep the preview decorative.
 struct DashCameraCard: View {
     var status: String
     var session: AVCaptureSession?
-    var camera: CameraEvidence?
+    var surface: DriveSurfacePresentation?
     var live: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(spacing: 14) {
-            if live, let session {
+        HStack(alignment: .top, spacing: 12) {
+            if live, !typeSize.isAccessibilitySize, let session {
                 CameraPreviewView(session: session, cornerRadius: RydarShape.nestedRadius)
-                    .frame(width: 84, height: 84)
+                    .frame(width: 64, height: 64)
                     .clipShape(RoundedRectangle(cornerRadius: RydarShape.nestedRadius, style: .continuous))
                     .accessibilityHidden(true)
             }
@@ -303,13 +329,12 @@ struct DashCameraCard: View {
                 Label(localizedText(status), systemImage: "camera")
                     .font(.subheadline.weight(.semibold))
                     .symbolRenderingMode(.monochrome)
-                if live {
-                    Label(localizedText(liveRoadLabel(camera: camera)), systemImage: "road.lanes")
-                        .font(.title3.weight(.bold))
-                        .accessibilityIdentifier("liveRoadSurface")
+                    .fixedSize(horizontal: false, vertical: true)
+                if let surface {
+                    DriveSurfaceLines(surface: surface)
                 }
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
