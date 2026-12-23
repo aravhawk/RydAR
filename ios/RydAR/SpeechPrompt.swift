@@ -125,7 +125,7 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
     /// Warning text is English or Spanish. Prefer the user's own locale in those languages,
     /// or US English when the device uses another language.
     static func resolvedVoice(
-        languageCode: String = AVSpeechSynthesisVoice.currentLanguageCode()
+        languageCode: String = SpokenLanguage.current.voiceLanguage(deviceCode: AVSpeechSynthesisVoice.currentLanguageCode())
     ) -> AVSpeechSynthesisVoice? {
         let languageCode = SpeechVoicePicker.warningLanguage(for: languageCode)
         let voices = AVSpeechSynthesisVoice.speechVoices()

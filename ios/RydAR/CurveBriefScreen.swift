@@ -321,6 +321,11 @@ enum CurveBriefFlag {
 enum BriefSettingsStore {
     static let cruiseKey = "rydar.brief.cruiseMPH"
 
+    /// Back to the default cruise speed. Called by Settings' confirmed resets.
+    static func reset(_ defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: cruiseKey)
+    }
+
     static func settings(cruiseMPH: Double) -> BendAhead.Settings {
         var settings = BendAhead.Settings()
         settings.cruiseMPH = cruiseMPH
