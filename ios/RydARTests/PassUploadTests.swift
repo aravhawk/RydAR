@@ -342,6 +342,31 @@ final class PassUploadTests: XCTestCase {
         XCTAssertEqual(decoded.passes.map(\.curve_id), ["143-9-1"])
     }
 
+    func testPreparedResetBlocksAReopenedStoreBeforeDeletingAnything() async throws {
+        let suite = "rydar-pass-reset-preparation-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = PendingPassStore(url: storeURL, defaults: defaults)
+        let keys = MemoryKeys()
+        keys.save(SigningKey(keyID: "old-key", registered: true))
+        let upload = makeUpload(signer: FakeSigner(), keys: keys, store: store)
+        store.append([pass("007-2-3")])
+        XCTAssertTrue(upload.prepareForDiscard())
+        XCTAssertTrue(FileManager.default.fileExists(atPath: storeURL.path), "the local erase has not started")
+        XCTAssertEqual(keys.load()?.keyID, "old-key")
+        let reopenedDefaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let reopened = PendingPassStore(url: storeURL, defaults: reopenedDefaults)
+        XCTAssertTrue(reopened.isCleanupBlocked)
+        XCTAssertTrue(reopened.batches().isEmpty)
+        let next = makeUpload(signer: FakeSigner(), keys: keys, store: reopened)
+        StubProtocol.respond = Self.server()
+        await next.flush(generation: 0)
+        XCTAssertTrue(StubProtocol.posts.isEmpty)
+        XCTAssertTrue(next.discardPending())
+        XCTAssertFalse(reopened.isCleanupBlocked)
+        XCTAssertNil(keys.load())
+    }
+
     private static let challenge = "v1.1700000000.abcdefghijklmnop.signature"
 
     private static func server() -> (URLRequest) -> (Int, Data) {

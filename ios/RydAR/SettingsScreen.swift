@@ -64,20 +64,19 @@ struct SettingsScreen: View {
     }
 
     private func deleteEverything() {
+        // A confirmed reset revokes sharing first, even if a later local delete fails.
+        uploadOptIn = false
         do {
             try trip.deleteAllData()
             SignLogStore.shared.deleteAll()
             applyDefaults(clearTread: true)
             // Nothing is shared and the camera stays closed until onboarding asks again.
-            uploadOptIn = false
             dashEnabled = false
-            trip.onUploadPreference?(false)
             CurveReportStore.shared.removeAll()
             TeenLock().clear()
             onboarded = false
         } catch {
             let message = error.localizedDescription
-            trip.onUploadPreference?(uploadOptIn)
             DispatchQueue.main.async { ask(.failed(message)) }
         }
     }
@@ -139,7 +138,13 @@ struct SettingsScreen: View {
             }
 
             Section {
-                Toggle("Share anonymous curve data", isOn: $uploadOptIn)
+                Toggle("Share anonymous curve data", isOn: Binding(
+                    get: { uploadOptIn },
+                    set: { value in
+                        uploadOptIn = value
+                        trip.onUploadPreference?(value)
+                    }
+                ))
                     .accessibilityIdentifier("settingsUpload")
                 if passCleanupFailed {
                     Text("Sharing is paused. RydAR could not remove earlier waiting passes or their signing key. Use Reset all data to retry.")
@@ -247,7 +252,6 @@ struct SettingsScreen: View {
         }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.large)
-        .onChange(of: uploadOptIn) { _, value in trip.onUploadPreference?(value) }
         .sheet(isPresented: $showResetPasscode) {
             PasscodeSheet(title: "Reset all data", message: "A parent passcode is needed to reset this iPhone.", purpose: .verify, onSubmit: { code, _ in
                 if let problem = TeenLockMessages.problem(TeenLock().verify(code)) { return problem }

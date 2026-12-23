@@ -1,6 +1,17 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Sharing is paused until cleanup succeeds.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El envío de datos está en pausa hasta que se complete la eliminación."
+          }
+        }
+      }
+    },
     "Sharing is paused. RydAR could not remove earlier waiting passes or their signing key. Use Reset all data to retry.": {
       "extractionState": "manual",
       "localizations": {
@@ -1818,13 +1829,13 @@
         }
       }
     },
-    "Passes you already shared carry no name or device ID. They are counters on the server, so RydAR cannot find the ones that came from you and cannot delete them one by one. Turning sharing off stops all further collection.": {
+    "Passes you already shared carry no name or device ID. They are counters on the server, so RydAR cannot find the ones that came from you and cannot delete them one by one. Turning curve sharing off prevents new uploads. A request already started may finish.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los pases que ya compartiste no llevan nombre ni ID de dispositivo. Son contadores en el servidor, así que RydAR no puede encontrar los que vinieron de ti ni eliminarlos uno por uno. Desactivar compartir detiene toda recopilación posterior."
+            "value": "Los pases que ya compartiste no llevan nombre ni ID de dispositivo. Son contadores en el servidor, así que RydAR no puede encontrar los que vinieron de ti ni eliminarlos uno por uno. Desactivar el envío de datos de curvas impide nuevos envíos. Una solicitud ya iniciada puede completarse."
           }
         }
       }
@@ -5559,13 +5570,13 @@
       },
       "comment": "Saved routes added in the v3 candidate; Spanish edit pending native review."
     },
-    "Reset all data deletes your trips and passes, what RydAR learned about your braking, passes waiting to be shared, the key that signs shared passes, your road reports, your saved routes, the teen lock, and your tire, sharing, and camera choices. RydAR then starts over. Road data stays, because it is not about you.": {
+    "Reset all data deletes your trips and passes, what RydAR learned about your braking, passes waiting to be shared, the key that signs shared passes, your road reports, your saved routes, the teen lock, and your tire, sharing, and camera choices. RydAR then starts over. Road data stays, because it is not about you. If cleanup fails, RydAR reports it and pauses curve sharing until cleanup succeeds.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restablecer todos los datos elimina tus viajes y pases, lo que RydAR aprendió sobre tu frenado, los pases en espera de ser compartidos, la clave que firma los pases compartidos, tus reportes de carreteras, tus rutas guardadas, el bloqueo para adolescentes y tus opciones de neumáticos, compartir y cámara. Después RydAR vuelve a empezar. Los datos de carreteras se conservan porque no tratan de ti."
+            "value": "Restablecer todos los datos elimina tus viajes y pases, lo que RydAR aprendió sobre tu frenado, los pases en espera de ser compartidos, la clave que firma los pases compartidos, tus reportes de carreteras, tus rutas guardadas, el bloqueo para adolescentes y tus opciones de neumáticos, compartir y cámara. Después RydAR vuelve a empezar. Los datos de carreteras se conservan porque no tratan de ti. Si la eliminación falla, RydAR lo indica y pausa el envío de datos de curvas hasta que se complete."
           }
         }
       },

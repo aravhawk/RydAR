@@ -69,12 +69,16 @@ protocol PassSending: AnyObject {
     func retryPending()
     /// Deletes every batch still waiting on this iPhone and the signing key, so later trips
     /// cannot be linked to earlier ones.
-    @discardableResult func discardPending() -> Bool
+    /// Invalidate sharing before a multi-step reset starts; do not erase the files yet.
+    @discardableResult func prepareForDiscard() -> Bool
+    @discardableResult func discardPending(durable: Bool) -> Bool
 }
 
 extension PassSending {
     func retryPending() {}
-    @discardableResult func discardPending() -> Bool { true }
+    @discardableResult func prepareForDiscard() -> Bool { true }
+    @discardableResult func discardPending(durable: Bool) -> Bool { true }
+    @discardableResult func discardPending() -> Bool { discardPending(durable: true) }
 }
 
 enum PassDiscardError: LocalizedError {
@@ -111,6 +115,7 @@ final class PendingPassStore {
     private let removeFile: (URL) throws -> Void
     private var consentEpoch: String?
     private var cleanupBlocked: Bool
+    private var revocationPersisted: Bool
 
     init(url: URL?, defaults: UserDefaults? = nil,
          removeFile: @escaping (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) {
@@ -118,7 +123,9 @@ final class PendingPassStore {
         self.defaults = defaults
         self.removeFile = removeFile
         self.consentEpoch = defaults?.string(forKey: Self.consentEpochKey)
-        self.cleanupBlocked = defaults?.bool(forKey: Self.cleanupFailureKey) ?? false
+        let blocked = defaults?.bool(forKey: Self.cleanupFailureKey) ?? false
+        self.cleanupBlocked = blocked
+        self.revocationPersisted = blocked
     }
 
     static func bundled() -> PendingPassStore {
@@ -137,15 +144,38 @@ final class PendingPassStore {
         return cleanupBlocked
     }
 
+    /// Explicit revocation persists the block before any file or key deletion. The startup
+    /// cleanup for an already-off preference need not synchronously flush defaults on every launch.
+    @discardableResult func prepareRevocation(durable: Bool) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        if !cleanupBlocked {
+            consentEpoch = UUID().uuidString
+            cleanupBlocked = true
+            revocationPersisted = false
+            defaults?.set(consentEpoch, forKey: Self.consentEpochKey)
+            defaults?.set(true, forKey: Self.cleanupFailureKey)
+        }
+        if durable && !revocationPersisted {
+            revocationPersisted = defaults?.synchronize() ?? true
+        }
+        return !durable || revocationPersisted
+    }
+
     func noteCleanup(succeeded: Bool) {
         lock.lock()
         defer { lock.unlock() }
-        cleanupBlocked = !succeeded
-        defaults?.set(cleanupBlocked, forKey: Self.cleanupFailureKey)
-        // Only the rare physical deletion failure needs an immediate persistence attempt:
-        // both the epoch boundary and the fail-closed flag should survive relaunch.
-        if cleanupBlocked, let defaults, !defaults.synchronize() {
-            debugLog("Saving the pass cleanup block failed; sharing remains blocked in this process")
+        if succeeded {
+            cleanupBlocked = false
+            revocationPersisted = false
+            defaults?.set(false, forKey: Self.cleanupFailureKey)
+        } else if !revocationPersisted {
+            // If startup cleanup or an explicit persistence attempt failed, keep the
+            // in-process block and make another best-effort persistence attempt.
+            revocationPersisted = defaults?.synchronize() ?? true
+            if !revocationPersisted {
+                debugLog("Saving the pass cleanup block failed; sharing remains blocked in this process")
+            }
         }
     }
 
@@ -184,13 +214,16 @@ final class PendingPassStore {
     }
 
     @discardableResult func removeAll() -> Bool {
+        prepareRevocation(durable: true)
+        let removed = eraseWaitingFile()
+        noteCleanup(succeeded: removed)
+        return removed
+    }
+
+    // The uploader keeps the block until both this deletion and signing-key deletion finish.
+    fileprivate func eraseWaitingFile() -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        // Invalidate the previous consent before attempting deletion. If file or keychain
-        // cleanup fails, records from that epoch remain ineligible after a restart or re-opt-in.
-        let newEpoch = UUID().uuidString
-        consentEpoch = newEpoch
-        defaults?.set(newEpoch, forKey: Self.consentEpochKey)
         guard let url else { return defaults == nil }
         do {
             try removeFile(url)
@@ -528,13 +561,20 @@ final class PassUpload: PassSending {
         stateLock.unlock()
     }
 
-    @discardableResult func discardPending() -> Bool {
+    @discardableResult func prepareForDiscard() -> Bool {
         stateLock.lock()
-        generation += 1
-        flushingGeneration = nil
-        let requests = Array(activeRequests.values)
-        activeRequests.removeAll()
-        let removedBatches = store.removeAll()
+        let requests = invalidateLocked()
+        let persisted = store.prepareRevocation(durable: true)
+        stateLock.unlock()
+        requests.forEach { $0.cancel() }
+        return persisted
+    }
+
+    @discardableResult func discardPending(durable: Bool = true) -> Bool {
+        stateLock.lock()
+        let requests = invalidateLocked()
+        store.prepareRevocation(durable: durable)
+        let removedBatches = store.eraseWaitingFile()
         let removedKey = keys.clear()
         let succeeded = removedBatches && removedKey
         store.noteCleanup(succeeded: succeeded)
@@ -543,6 +583,14 @@ final class PassUpload: PassSending {
         // Bytes already sent before revocation cannot be recalled.
         requests.forEach { $0.cancel() }
         return succeeded
+    }
+
+    private func invalidateLocked() -> [URLSessionDataTask] {
+        generation += 1
+        flushingGeneration = nil
+        let requests = Array(activeRequests.values)
+        activeRequests.removeAll()
+        return requests
     }
 
     /// Every asynchronous continuation and state mutation shares the same consent boundary.

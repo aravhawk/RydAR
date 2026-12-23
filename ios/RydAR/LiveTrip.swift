@@ -259,6 +259,12 @@ final class LiveTripSession {
                 self?.uploader.discardPending()
             }
         }
+        let onPrepareDelete: () throws -> Void = { [weak self] in
+            guard let self else { return }
+            self.engine.uploadOptIn = false
+            self.pendingUploads = []
+            guard self.uploader.prepareForDiscard() else { throw PassDiscardError.cleanupFailed }
+        }
         let onDelete: () throws -> Void = { [weak self] in
             guard let self else { return }
             self.camera.stop()
@@ -334,6 +340,7 @@ final class LiveTripSession {
             bridge.onPause = onPause
             bridge.onFinish = onFinish
             bridge.onUploadPreference = onUpload
+            bridge.onPrepareDeleteAllData = onPrepareDelete
             bridge.onDeleteAllData = onDelete
             bridge.onResetPersonalization = { [weak self] in try self?.engine.resetPersonalization() }
         }
@@ -342,7 +349,7 @@ final class LiveTripSession {
         if UserDefaults.standard.bool(forKey: UploadConsent.optInKey) {
             uploader.retryPending()
         } else {
-            uploader.discardPending()
+            uploader.discardPending(durable: false)
         }
     }
 
