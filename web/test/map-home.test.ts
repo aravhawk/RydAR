@@ -37,8 +37,8 @@ test('the map keeps data credit and the privacy and support links', async () => 
   assert.match(html, /apps\.apple\.com\/us\/app\/rydar-safe-driving\/id6827042655/);
 });
 
-test('the page set is the v1 set: map, iPhone app, how it works, calculator, privacy', () => {
-  assert.deepEqual(pages.map((page) => page.path), ['/iphone-app', '/how-it-works', '/curve-speed-calculator', '/data-and-privacy']);
+test('the page set is the v1 set plus the Validation Lab: map, iPhone app, how it works, calculator, lab, privacy', () => {
+  assert.deepEqual(pages.map((page) => page.path), ['/iphone-app', '/how-it-works', '/curve-speed-calculator', '/validation-lab', '/data-and-privacy']);
 });
 
 test('v1 and v2 addresses redirect to the map', async () => {
