@@ -68,3 +68,17 @@ test('the lab page labels itself as simulated, reads without JavaScript, and is 
   assert.doesNotMatch(html, /maplibre|api[_-]?key|isaac|carla|scenarios-v1/i);
   assert.match(await read('index.html'), /<a href="\/validation-lab">Validation Lab<\/a>/);
 });
+
+test('the batch note matches its summary and says what it is not', async () => {
+  const { batch } = await import('../content/lab.ts');
+  assert.equal(batch.engine_runs, 2 * batch.paired_episodes);
+  assert.equal(batch.parity.identical + batch.parity.mismatch, batch.paired_episodes);
+  assert.equal(batch.shards_sealed, batch.shards_planned);
+  assert(Object.values(batch.integrity).every((n) => n === 0));
+  assert.doesNotMatch(JSON.stringify(batch), /SYN-|"(lat|lon|id|key)"|\/projects|\/root/);
+  const text = (await read('validation-lab.html')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert(text.includes('1,000,000 paired synthetic simulations, 2,000,000 runs of the real engine code'));
+  assert(text.includes('0 paired-output mismatches, 49.6 min on 8 workers'));
+  assert(text.includes('not evidence of warning accuracy or field safety'));
+  assert.doesNotMatch(text, /\d+(\.\d+)?\s?% (cue|warn|success|accura)/i);
+});

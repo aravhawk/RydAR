@@ -6,7 +6,7 @@ import { home, pages, site } from '../content/pages.ts';
 import { stats, fmt } from '../content/stats.ts';
 import { totals, datasetCurves } from '../content/totals.ts';
 import { appStoreCopy } from '../content/app-store.ts';
-import { lab } from '../content/lab.ts';
+import { lab, batch } from '../content/lab.ts';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const entries = [home, ...pages];
@@ -248,6 +248,7 @@ const collectLab = (value: unknown) => {
   else if (value && typeof value === 'object') Object.values(value).forEach(collectLab);
 };
 collectLab(lab);
+collectLab(batch);
 const quotable = new Set([datasetCurves, ...totalStates.map((state) => state.curves)]);
 const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
 const quoted = new Map([...htmlByPath].map(([path, html]) => [path, html.replace(/<(script|style)\b(?![^>]*ld\+json)[\s\S]*?<\/\1>/g, '')]));
