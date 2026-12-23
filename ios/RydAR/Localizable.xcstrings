@@ -67,28 +67,6 @@
         }
       }
     },
-    "This GPX contains disconnected routes. Export one continuous route and import it again.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este GPX contiene rutas desconectadas. Exporta una sola ruta continua y vuelve a importarla."
-          }
-        }
-      }
-    },
-    "This route has large gaps. Export a GPX track that follows the road, with more points.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta ruta tiene grandes tramos sin puntos. Exporta un recorrido GPX que siga la carretera y tenga más puntos."
-          }
-        }
-      }
-    },
     "This route is too long or complex to preview. Split it into shorter routes and import them separately.": {
       "extractionState": "manual",
       "localizations": {
@@ -5235,30 +5213,6 @@
         }
       }
     },
-    "Import a GPX route, or open a saved one. The brief uses only the curve data on this iPhone, so it works offline. Routes stay on this iPhone.": {
-      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importa una ruta GPX o abre una guardada. El repaso usa solo los datos de curvas de este iPhone, así que funciona sin conexión. Las rutas se quedan en este iPhone."
-          }
-        }
-      }
-    },
-    "Import GPX": {
-      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importar GPX"
-          }
-        }
-      }
-    },
     "%@ · Bends: %lld · Cues expected: %lld": {
       "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
       "extractionState": "manual",
@@ -5675,6 +5629,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ejes viales de %@ de %@. %@. RydAR derivó registros de curvas de estos datos, así que están modificados."
+          }
+        }
+      }
+    },
+    "Import a route file": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar un archivo de ruta"
+          }
+        }
+      }
+    },
+    "Opens Files to pick a GPX route file saved on this iPhone.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Archivos para elegir un archivo de ruta GPX guardado en este iPhone."
+          }
+        }
+      }
+    },
+    "Optional. Preview the tight bends on a drive you plan before you leave. Import a route file (a GPX file is a saved path from a route-planning app), open a saved route, or try the demo route. You don't need a route file to get warnings while driving. Routes stay on this iPhone, and the preview works offline.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional. Revisa las curvas cerradas de un viaje que planeas antes de salir. Importa un archivo de ruta (un archivo GPX es un recorrido guardado desde una app para planear rutas), abre una ruta guardada o prueba la ruta de demostración. No necesitas un archivo de ruta para recibir avisos mientras conduces. Las rutas se quedan en este iPhone y el repaso funciona sin conexión."
+          }
+        }
+      }
+    },
+    "How do I get a route file?": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo consigo un archivo de ruta?"
+          }
+        }
+      }
+    },
+    "While parked, plan the drive in a route planner that exports GPX, such as Ride with GPS.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras estás estacionado, planea el viaje en una app para planear rutas que exporte GPX, como Ride with GPS."
+          }
+        }
+      }
+    },
+    "Export or share the route as a GPX file, then choose Save to Files.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporta o comparte la ruta como archivo GPX y elige Guardar en Archivos."
+          }
+        }
+      }
+    },
+    "Come back here, tap Import a route file, and pick the file.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve aquí, toca Importar un archivo de ruta y elige el archivo."
+          }
+        }
+      }
+    },
+    "The preview is a forecast of the bends on that route. RydAR does not give turn-by-turn directions.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El repaso es un pronóstico de las curvas de esa ruta. RydAR no da indicaciones paso a paso."
+          }
+        }
+      }
+    },
+    "This route file has separate pieces. Export one continuous route and import it again.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo de ruta tiene partes separadas. Exporta una sola ruta continua y vuelve a importarla."
+          }
+        }
+      }
+    },
+    "This route file has too few points to follow the road. Export it again as a GPX track with more points.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo de ruta tiene muy pocos puntos para seguir la carretera. Expórtalo de nuevo como recorrido GPX con más puntos."
           }
         }
       }

@@ -42,7 +42,7 @@ xcodebuild test -project ios/RydAR.xcodeproj -scheme RydAR \
 
 `fetch_us_rydu.sh` needs `shasum` (macOS has it; on Linux install your distribution's Perl `Digest::SHA` package, or download the file with the command in [CONTRIBUTING.md](CONTRIBUTING.md#the-curve-file)). Use any simulator name that `xcrun simctl list devices` shows; hosted CI uses an iPhone 17 Pro on iOS 26.5.
 
-In the app: Home → **Curve Brief** → **Demo route** (or **Import GPX**) → **Use this brief for the next trip** → **Start trip**. End the trip (Pause, then **I'm parked · end trip**) to see the Trip Recap. The demo route is a simulated drive built from the curve file, not a recorded trip. To record the demo in a simulator with no taps, run `bash fixtures/brief-demo/record-sim.sh` ([recording guide](docs/maintainers/v3-demo-recording.md), [expected cues](fixtures/brief-demo/README.md)).
+In the app: Home → **Curve Brief** → **Demo route** (or **Import a route file**) → **Use this brief for the next trip** → **Start trip**. End the trip (Pause, then **I'm parked · end trip**) to see the Trip Recap. The demo route is a simulated drive built from the curve file, not a recorded trip. To record the demo in a simulator with no taps, run `bash fixtures/brief-demo/record-sim.sh` ([recording guide](docs/maintainers/v3-demo-recording.md), [expected cues](fixtures/brief-demo/README.md)).
 
 Without a Mac, the model, the recap and the v2 parity gate run on Linux:
 
