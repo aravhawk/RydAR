@@ -103,13 +103,13 @@ enum DriveLiveActivity {
         }
         return DriveActivityAttributes.ContentState(
             headline: "Listening",
-            detail: "Watching for curves.",
-            compact: "On",
+            detail: "Waiting for location",
+            compact: "Paused",
             alerting: false
         )
     }
 
-    private static func content(_ drive: DriveScreenSnapshot, speaks: Bool) -> DriveActivityAttributes.ContentState {
+    static func content(_ drive: DriveScreenSnapshot, speaks: Bool) -> DriveActivityAttributes.ContentState {
         if !speaks { return waiting(speaks: false) }
         if drive.isPaused {
             return DriveActivityAttributes.ContentState(
@@ -118,6 +118,17 @@ enum DriveLiveActivity {
                 compact: "Paused",
                 alerting: false
             )
+        }
+        if !driveFixIsCurrent(paused: false, availability: drive.warningAvailability) {
+            return DriveActivityAttributes.ContentState(
+                headline: "Warnings paused.",
+                detail: warningStatusLine(paused: false, availability: drive.warningAvailability),
+                compact: "Paused",
+                alerting: false
+            )
+        }
+        if drive.warningAvailability == .waitingForLocation, drive.gpsStatus == "Waiting for location" {
+            return waiting(speaks: speaks)
         }
         if let curve = drive.nextCurve {
             let road = curve.roadName.isEmpty ? "Curve ahead" : curve.roadName

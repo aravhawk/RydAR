@@ -163,6 +163,22 @@ final class DriveSystemBehaviorTests: XCTestCase {
         XCTAssertNil(bridge.powerNotice)
     }
 
+    func testLostFixDoesNotDisplayPreviousActivitySpeedOrDistance() {
+        var snapshot = DriveScreenSnapshot()
+        snapshot.measuredSpeedMPH = 45
+        snapshot.distanceMeters = 300
+        snapshot.advisoryNotice = "Old advisory"
+        snapshot.advisoryWarning = true
+        for availability in [WarningAvailability.gpsLost, .initialFixUnavailable] {
+            snapshot.warningAvailability = availability
+            let card = DriveLiveActivity.content(snapshot, speaks: true)
+            XCTAssertEqual(card.compact, "Paused")
+            XCTAssertEqual(card.headline, "Warnings paused.")
+            XCTAssertEqual(card.detail, warningStatusLine(paused: false, availability: availability))
+            XCTAssertFalse(card.alerting)
+        }
+    }
+
     func testActivityKitUpdatesAndEndsTheSameActivity() async throws {
         try XCTSkipUnless(ActivityAuthorizationInfo().areActivitiesEnabled, "ActivityKit is disabled on this simulator")
         DriveLiveActivity.begin(speaks: true)

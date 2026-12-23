@@ -577,6 +577,9 @@ final class LiveTripSession {
             }
             if self.bridge.drive.warningAvailability != availability {
                 self.bridge.drive.warningAvailability = availability
+                if self.engine.snapshot.driverMode == .adult {
+                    DriveLiveActivity.render(self.bridge.drive, speaks: true)
+                }
             }
         }
     }
