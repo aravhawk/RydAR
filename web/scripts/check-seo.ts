@@ -122,6 +122,11 @@ for (const page of entries) {
   for (const [, attr, raw] of html.matchAll(/\b(href|src)="([^"]+)"/g)) {
     const value = decode(raw);
     if (/^(https?:|data:)/.test(value)) continue;
+    if (value.startsWith('mailto:')) {
+      assert.equal(attr, 'href', `${page.path}: email link must use href`);
+      assert.equal(value, `mailto:${site.supportEmail}`, `${page.path}: unexpected email address`);
+      continue;
+    }
     const target = new URL(value, `${site.origin}${page.path}`);
     if (knownPaths.has(target.pathname)) {
       if (attr === 'href') destinations.push(target.pathname);
