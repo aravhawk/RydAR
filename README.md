@@ -130,4 +130,4 @@ Details and per-source terms: [docs/DATA_AND_LICENSES.md](docs/DATA_AND_LICENSES
 
 ## Team
 
-RydAR is built by Arav Jain ([@aravhawk](https://github.com/aravhawk)), Heram Nagabhairu, and Aarush Divakarla. To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as described in [SECURITY.md](SECURITY.md).
+RydAR is built by Arav Jain ([@aravhawk](https://github.com/aravhawk)), Heram Nagabhairu ([@heramn](https://github.com/heramn)), and Aarush Divakarla ([@GamerXVerse](https://github.com/GamerXVerse)). To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as described in [SECURITY.md](SECURITY.md).
