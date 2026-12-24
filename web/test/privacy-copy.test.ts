@@ -57,6 +57,8 @@ test('support email is private and voluntarily sent reports are described separa
   assert.match(readable, /sender email address and the message content/);
   assert.match(readable, /up to 20 recent reports/);
   assert.match(readable, /does not send automatically/);
+  assert.match(readable, /precise locations and may be associated with your sender email address/);
+  assert.match(readable, /Optional pass counters are not linked to your support messages/);
   assert.match(readable, /does not recall an email you sent/);
   assert.match(readable, /Do not post private messages or road reports to public GitHub Issues/);
 });
