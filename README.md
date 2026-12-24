@@ -8,7 +8,7 @@ RydAR listens to your location during a trip you start and speaks a suggested sp
 
 **Launch coverage: nationwide.** The public version, **2.0.1**, warns across the United States, 50 states and DC, offline: the curve data is built into the app, with no download and no account. Warnings play where RydAR has curve data for the road. The website at [rydar.org](https://rydar.org) has a page for each state with its curve count and how it was built.
 
-**Version 3.0 (10) is a candidate, not a release.** Draft PR [#88](https://github.com/aravhawk/RydAR/pull/88) contains the pre-release candidate: iOS source `84008f3`, web `c18bf44`. See [release status](docs/RELEASE_STATUS.md) for the verified results and remaining gates.
+**Version 3.0 (10) is the next App Store release candidate.** Its archive was built from `7c2f73b` (unchanged source tree now `63b66a4`), integrated in [#88](https://github.com/aravhawk/RydAR/pull/88); the signed build was uploaded to Apple and is processing, not yet submitted for App Review. See [release status](docs/RELEASE_STATUS.md) for verified results and limitations.
 
 ## How it works
 
