@@ -14,6 +14,8 @@ final class PrivacyCopyTests: XCTestCase {
         XCTAssertTrue(PrivacyCopy.alreadyShared.contains("request already started may finish"))
         XCTAssertTrue(PrivacyCopy.resetRemoves.contains("pauses curve sharing until cleanup succeeds"))
         XCTAssertTrue(PrivacyCopy.serverKeys.contains("180 days"))
+        XCTAssertTrue(PrivacyCopy.supportEmail.contains("your email address and message are visible"))
+        XCTAssertTrue(PrivacyCopy.supportEmail.contains("cannot recall an email you sent"))
         XCTAssertTrue(PrivacyCopy.teenTrips.contains("never shared"))
         XCTAssertTrue(PrivacyCopy.placeLookup.contains("ask Apple"))
         XCTAssertTrue(PrivacyCopy.placeLookup.contains("your current position"))

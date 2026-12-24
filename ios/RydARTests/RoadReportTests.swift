@@ -57,18 +57,21 @@ final class RoadReportTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
     }
 
-    func testTheEmailTemplateNamesTheConfiguredAddressAndCarriesNoLocation() throws {
+    func testTheEmailTemplateNamesTheSupportAddressAndDisclosesLocationRisk() throws {
         let store = CurveReportStore(url: url)
         try store.add(kind: .wrongCurve, curveID: "007-2-3", note: "No curve here", appVersion: "1.0.0")
         let reports = store.all()
         let body = CurveReportMail.body(reports, appVersion: "1.0.0")
         XCTAssertTrue(body.contains("Curve ID: 007-2-3"))
         XCTAssertTrue(body.contains("No curve here"))
-        XCTAssertTrue(body.contains("no GPS trail"))
+        XCTAssertTrue(body.contains("RydAR adds no name, route, or GPS trail to this draft."))
         let link = try XCTUnwrap(CurveReportMail.mailtoURL(reports, appVersion: "1.0.0"))
         XCTAssertEqual(link.scheme, "mailto")
         XCTAssertTrue(link.absoluteString.hasPrefix("mailto:\(CurveReportMail.recipient)"))
-        XCTAssertTrue(CurveReportMail.recipient.hasSuffix("@rydar.org"))
+        XCTAssertEqual(CurveReportMail.recipient, "support@rydar.org")
+        XCTAssertTrue(link.absoluteString.hasPrefix("mailto:support@rydar.org"))
+        XCTAssertTrue(body.contains("sender address is visible"))
+        XCTAssertTrue(body.contains("Curve IDs and notes may reveal locations"))
     }
 
     func testTheEmailKeepsOnlyTheNewestReports() throws {

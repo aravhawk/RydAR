@@ -955,13 +955,24 @@
         }
       }
     },
-    "Email opens your mail app addressed to %@. If you have no mail app, use Share.": {
+    "Email prepares a draft to %@. Review it before sending: your email address and report details are visible to the recipient. If you have no mail app, use Share.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El correo abre tu app de correo dirigida a %@. Si no tienes una app de correo, usa Compartir."
+            "value": "El correo prepara un borrador para %@. Revísalo antes de enviarlo: el destinatario verá tu dirección de correo y los detalles del reporte. Si no tienes una app de correo, usa Compartir."
+          }
+        }
+      }
+    },
+    "Email support": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar correo a soporte"
           }
         }
       }
@@ -5582,13 +5593,13 @@
       },
       "comment": "Saved routes added in the v3 candidate; Spanish edit pending native review."
     },
-    "Your trips, the curves you passed and how fast, what RydAR learned about when you tend to brake, road reports you wrote, routes you imported for Curve Brief, and the teen lock if you set one. None of it has your name, and none of it leaves this iPhone unless you share it.": {
+    "Your trips, the curves you passed and how fast, what RydAR learned about when you tend to brake, road reports you wrote, routes you imported for Curve Brief, and the teen lock if you set one. RydAR does not add your name to these records. They stay on this iPhone unless you share or email them.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tus viajes, las curvas que recorriste y a qué velocidad, lo que RydAR aprendió sobre cuándo sueles frenar, los reportes de carreteras que escribiste, las rutas que importaste para el Repaso de curvas y el bloqueo para adolescentes si lo definiste. Nada de esto lleva tu nombre y nada sale de este iPhone a menos que lo compartas."
+            "value": "Tus viajes, las curvas que recorriste y a qué velocidad, lo que RydAR aprendió sobre cuándo sueles frenar, los reportes de carreteras que escribiste, las rutas que importaste para el Repaso de curvas y el bloqueo para adolescentes si lo definiste. RydAR no añade tu nombre a estos registros. Se quedan en este iPhone a menos que los compartas o los envíes por correo."
           }
         }
       },
@@ -5662,6 +5673,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ejes viales de %@ de %@. %@. RydAR derivó registros de curvas de estos datos, así que están modificados."
+          }
+        }
+      }
+    },
+    "If you send a road report or support email, your email address and message are visible to RydAR. Resetting the app cannot recall an email you sent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si envías un reporte de carretera o un correo a soporte, RydAR verá tu dirección de correo y tu mensaje. Restablecer la app no puede recuperar un correo que ya enviaste."
           }
         }
       }

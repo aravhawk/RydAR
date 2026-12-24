@@ -33,7 +33,7 @@ test('the map keeps data credit and the privacy and support links', async () => 
   assert.match(html, /© OpenStreetMap contributors \(ODbL\)/);
   assert.match(html, /U\.S\. Census Bureau/);
   assert.match(html, /href="\/data-and-privacy">Privacy</);
-  assert.match(html, /href="https:\/\/github\.com\/aravhawk\/RydAR\/issues"[^>]*>Support</);
+  assert.match(html, /href="mailto:support@rydar\.org"[^>]*>Support</);
   assert.match(html, /apps\.apple\.com\/us\/app\/rydar-safe-driving\/id6827042655/);
 });
 

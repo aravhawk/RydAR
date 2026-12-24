@@ -96,6 +96,7 @@ export function Information({page, hoist = true}: {page: ContentPage; hoist?: bo
       <nav aria-label="Footer">{links.filter(([path]) => path !== page.path).map(([path, label]) =>
         <a key={path} href={path}>{label}</a>)}
         <a href={site.appStore} rel="noopener">RydAR on the App Store</a>
+        <a href={`mailto:${site.supportEmail}`}>Support</a>
         <a href={site.source}>GitHub</a>
       </nav>
       <p className="brandline"><strong>RydAR</strong> · {site.tagline} · This site is powered by <a href="https://www.netlify.com">Netlify</a>.</p>

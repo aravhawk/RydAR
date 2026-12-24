@@ -64,7 +64,7 @@ In-app **Privacy and your data** screen (offline), a longer "Reset all data" con
 
 See docs/DATA_UPDATES.md. Settings, About shows the Arkansas data date ("built into RydAR on Nov 28, 2026. The source's own date was not recorded." because the build never recorded an extract date) and each installed pack's `sourceExtractDate`. A footer and site copy say roads are a snapshot with no construction or closure data. "Road reports" saves a wrong or missing curve report on the phone (curve id optional, kind, note up to 280 characters, the day) and offers an email to `CurveReportMail.recipient` and the share sheet; nothing is uploaded by the app. Reset all data deletes the reports. Tests: `RoadReportTests`.
 
-**Open item for Arav**: `CurveReportMail.recipient` is `road-reports@rydar.org`. I invented that address; it must exist and be read by a person, or change the constant. The Share button works without it.
+**Historical v2 note:** The original `CurveReportMail.recipient` was `road-reports@rydar.org`, an unprovisioned placeholder. The v3 candidate uses the unified `support@rydar.org` address; verify delivery and reply before release. The Share button works without a fixed inbox.
 
 ## App Store compliance
 

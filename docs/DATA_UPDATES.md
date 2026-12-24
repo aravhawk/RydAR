@@ -13,7 +13,7 @@ Gap G2 in issue #17. RydAR's road data is a **snapshot**. This plan says how fre
 ## What the app tells the rider
 
 - **Settings, About**: the road data sources (`CoverageCopy.roadDataSource`), one line per installed state pack with its data date (no packs are installed in the shipping configuration), plus a footer: "RydAR's roads are a saved snapshot. It does not know about construction, closures, detours, or new or re-aligned roads, so a curve can differ from what RydAR says. Drive for what you see." (`RoadDataFreshness`.)
-- **Road reports** (Settings): "Report a wrong or missing curve" stores a curve id (optional), a kind of problem, a short note, and the day, on the phone. The rider can email the list to `CurveReportMail.recipient` or share it. Nothing is uploaded by the app.
+- **Road reports** (Settings): "Report a wrong or missing curve" stores a curve id (optional), a kind of problem, a short note, and the day, on the phone. The rider can open a draft to `support@rydar.org` (`CurveReportMail.recipient`) or share it. Nothing is sent by the app. If the rider sends an email, the message and sender address are visible to support; review the draft and avoid unnecessary personal details.
 - **Site**: the iPhone app and How it works pages say the data is a snapshot and name construction, closures, detours, and new roads (`web/content/pages.ts`).
 
 ## Refresh plan
