@@ -8,6 +8,9 @@
     "Aarush Divakarla"
   ],
   "type": "module",
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "dev": "pnpm assets && next dev",
     "check": "tsc --noEmit",
