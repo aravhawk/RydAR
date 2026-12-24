@@ -8,14 +8,14 @@
 	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
-		<!-- An anonymous pass names the curve that was driven, which is a place on the map. Sent only
-		     after the rider taps Share on the Help map curves step or turns sharing on in Settings,
-		     and never from teen-mode trips. -->
+		<!-- Optional pass counters name map locations without linking them to identity.
+		     A user-sent support email can include a precise curve ID and sender address.
+		     The combined declaration is linked; neither channel is used for tracking. -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypePreciseLocation</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
+			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>
@@ -51,6 +51,31 @@
 			<array>
 				<string>NSPrivacyCollectedDataPurposeAppFunctionality</string>
 				<string>NSPrivacyCollectedDataPurposeAnalytics</string>
+			</array>
+		</dict>
+		<!-- Voluntary support email via the user’s mail app. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeEmailAddress</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataPurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCustomerSupport</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataPurposeAppFunctionality</string>
 			</array>
 		</dict>
 	</array>

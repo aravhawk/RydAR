@@ -210,7 +210,7 @@ export const pages: InfoPage[] = [
         ]],
         ['Email and road reports you choose to send', [
           `For private support, privacy questions, or road reports, email <a href="mailto:${site.supportEmail}">${site.supportEmail}</a>. If you send a message, RydAR receives your sender email address and the message content. Your email provider and RydAR’s email service process the message to deliver it.`,
-          'The in-app road report email opens a draft in your mail app containing the app version and up to 20 recent reports (problem category, optional curve ID, date, and optional note). It does not send automatically. Curve IDs and notes may reveal locations. Review the draft and omit unnecessary personal information before sending. RydAR uses messages to respond to requests and investigate reports, separately from optional anonymous curve sharing.',
+          'The in-app road report email opens a draft in your mail app containing the app version and up to 20 recent reports (problem category, optional curve ID, date, and optional note). It does not send automatically. Curve IDs and notes may reveal precise locations and may be associated with your sender email address. Optional pass counters are not linked to your support messages. Review the draft and omit unnecessary personal information before sending. RydAR uses messages to respond to requests and investigate reports, separately from optional anonymous curve sharing.',
           'Deleting a report or resetting the app does not recall an email you sent. Support correspondence may be retained to handle the request. You can contact support about deletion. Do not post private messages or road reports to public GitHub Issues.',
         ]],
         ['How long data is kept', [
