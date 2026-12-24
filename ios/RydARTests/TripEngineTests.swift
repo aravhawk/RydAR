@@ -30,7 +30,13 @@ final class TripEngineTests: XCTestCase {
             courseDegrees: 90, horizontalAccuracyMeters: 8, timestamp: now
         )
         XCTAssertEqual(gpsStatusText(for: still, now: now), "Standing still")
-        XCTAssertEqual(displayedSpeedMPH(for: still, now: now), 0)
+        XCTAssertNil(displayedSpeedMPH(for: still, now: now), "a negative speed sentinel is not zero")
+        var stopped = still
+        stopped.speedMps = 0
+        stopped.speedAccuracyMps = 0.5
+        XCTAssertEqual(displayedSpeedMPH(for: stopped, now: now), 0)
+        stopped.speedAccuracyMps = -1
+        XCTAssertNil(displayedSpeedMPH(for: stopped, now: now))
         XCTAssertEqual(readableCoordinate(still)?.latitude, baseLat)
         XCTAssertEqual(readableCoordinate(still)?.longitude, baseLon)
         XCTAssertFalse(gpsIsGood(still, now: now))
@@ -61,7 +67,7 @@ final class TripEngineTests: XCTestCase {
         var matcher = TripMatcher()
         matcher.begin(driverMode: .adult)
         let still = LocationFix(
-            latitude: baseLat, longitude: baseLon, speedMps: -1, speedAccuracyMps: -1,
+            latitude: baseLat, longitude: baseLon, speedMps: 0, speedAccuracyMps: 0.5,
             courseDegrees: -1, horizontalAccuracyMeters: 5, timestamp: now
         )
         let update = matcher.ingest(fix: still, nearby: [], now: now)

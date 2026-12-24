@@ -49,7 +49,11 @@ struct ContentView: View {
                         phase = .debrief
                     }
                 case .debrief:
-                    DebriefScreen(trip: trip) { phase = .home }
+                    if let recap = trip.recap {
+                        TripRecapScreen(recap: recap) { trip.recap = nil }
+                    } else {
+                        DebriefScreen(trip: trip) { phase = .home }
+                    }
                 }
             }
         }

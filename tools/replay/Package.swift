@@ -37,6 +37,16 @@ let package = Package(
             path: "Tests/CompactCurveStoreTests"
         ),
         .testTarget(
+            name: "SpeechRenderingTests",
+            dependencies: ["RydAR"],
+            path: "Tests/SpeechRenderingTests"
+        ),
+        .testTarget(
+            name: "BendAheadTests",
+            dependencies: ["RydAR"],
+            path: "Tests/BendAheadTests"
+        ),
+        .testTarget(
             name: "PlatformTests",
             dependencies: ["RydAR"],
             path: "Tests/PlatformTests"

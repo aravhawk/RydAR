@@ -22,9 +22,11 @@ Verification: the only Swift compile and test run is the temporary macOS CI (`.g
 
 The onboarding toggle is replaced by one dedicated screen, **Help map curves**, shown once after setup. It says what is sent (curve ID, direction, speed, hour of day, app version), what never is (name, route, GPS points; teen trips are never shared), and has two buttons of equal standing: **Share** (primary) and **Not now** (a labelled, 44 pt, full-contrast button). Nothing is pre-selected, there is no timer, and nothing is shared until the person taps Share. Either tap ends the step; the answer is not asked again. The one-time v1 re-consent prompt now uses the same screen and copy instead of an alert. The step is never shown while the teen lock is on, `UploadConsent.mayUpload` still gates every upload and still returns false for teen trips whatever the answer, and the Settings toggle still withdraws consent at any time. Existing 2.0.0 installs are not asked again.
 
-**Privacy label**: unchanged. Sharing already existed. The data types (Precise Location, Device ID, Other Usage Data), their purposes, "not linked" and "no tracking" are the same, and `PrivacyInfo.xcprivacy` declarations are untouched (only a comment changed).
+**Historical v2 privacy label**: unchanged at that time. Sharing already existed. The data types (Precise Location, Device ID, Other Usage Data), their purposes, "not linked" and "no tracking" are the same, and `PrivacyInfo.xcprivacy` declarations are untouched (only a comment changed).
 
 **Tests**: `UploadConsentTests` (Share records consent, Not now leaves it off, either answer ends the step, same step for the upgrade prompt, teen lock never asks), `HelpMapCurvesUITests`.
+
+**V3 candidate privacy label update**: optional support email may contain a mapped curve ID with the identifiable sender address. Disclose Precise Location as linked to the user (app functionality and analytics), Email Address and Customer Support as linked (app functionality), and Device ID and Other Usage Data as unlinked with existing purposes. All remain non-tracking. Optional pass counters remain separate from identifying support correspondence. Confirm the live App Store privacy answers before submission.
 
 ## E4: one launch state (Arkansas only)
 
@@ -64,7 +66,7 @@ In-app **Privacy and your data** screen (offline), a longer "Reset all data" con
 
 See docs/DATA_UPDATES.md. Settings, About shows the Arkansas data date ("built into RydAR on Nov 28, 2026. The source's own date was not recorded." because the build never recorded an extract date) and each installed pack's `sourceExtractDate`. A footer and site copy say roads are a snapshot with no construction or closure data. "Road reports" saves a wrong or missing curve report on the phone (curve id optional, kind, note up to 280 characters, the day) and offers an email to `CurveReportMail.recipient` and the share sheet; nothing is uploaded by the app. Reset all data deletes the reports. Tests: `RoadReportTests`.
 
-**Open item for Arav**: `CurveReportMail.recipient` is `road-reports@rydar.org`. I invented that address; it must exist and be read by a person, or change the constant. The Share button works without it.
+**Historical v2 note:** The original `CurveReportMail.recipient` was `road-reports@rydar.org`, an unprovisioned placeholder. The v3 candidate uses the unified `support@rydar.org` address; verify delivery and reply before release. The Share button works without a fixed inbox.
 
 ## App Store compliance
 

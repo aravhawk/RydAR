@@ -17,7 +17,7 @@ type Data = { schema: string; scenarios: Scenario[] };
 type V3 = [number, number, number];
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const canvas = $<HTMLCanvasElement>("lab-canvas");
+let canvas = $<HTMLCanvasElement>("lab-canvas");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const MPH = 2.236936;
 const PROFILE: Record<string, string> = { clean: "clean GPS", gauss: "GPS noise", corr: "drifting GPS and heading",
@@ -224,7 +224,7 @@ function ringMesh(r0: number, r1: number): Mesh {
 }
 
 // ---------- WebGL ----------
-type Buf = { vao: WebGLVertexArrayObject; count: number };
+type Buf = { vao: WebGLVertexArrayObject; bufs: WebGLBuffer[]; count: number };
 let gl: WebGL2RenderingContext | null = null;
 let prog: WebGLProgram, skyProg: WebGLProgram, U: Record<string, WebGLUniformLocation | null> = {};
 let scene: Buf | null = null, carBuf: Buf, ringBuf: Buf;
@@ -255,23 +255,26 @@ function compile(vs: string, fs: string) {
   if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p) ?? "link");
   return p;
 }
-function upload(m: Mesh, old?: Buf | null): Buf {
+// Re-uploading into an existing Buf reuses its vertex array and buffers, so a per-frame overlay or a new scenario
+// never allocates new GL objects (deleting only the vertex array used to leave its three buffers behind).
+function upload(m: Mesh, old?: Buf | null, usage: number = WebGL2RenderingContext.STATIC_DRAW): Buf {
   const g = gl!;
-  if (old) g.deleteVertexArray(old.vao);
-  const vao = g.createVertexArray()!; g.bindVertexArray(vao);
-  for (const [name, arr] of [["aP", m.p], ["aN", m.n], ["aC", m.c]] as [string, number[]][]) {
-    const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array(arr), g.STATIC_DRAW);
-    const loc = g.getAttribLocation(prog, name); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 3, g.FLOAT, false, 0, 0);
-  }
+  const vao = old?.vao ?? g.createVertexArray()!, bufs = old?.bufs ?? [];
+  g.bindVertexArray(vao);
+  ([["aP", m.p], ["aN", m.n], ["aC", m.c]] as [string, number[]][]).forEach(([name, arr], i) => {
+    const b = bufs[i] ??= g.createBuffer()!; g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array(arr), usage);
+    if (!old) { const loc = g.getAttribLocation(prog, name); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 3, g.FLOAT, false, 0, 0); }
+  });
   g.bindVertexArray(null);
-  return { vao, count: m.p.length / 3 };
+  return { vao, bufs, count: m.p.length / 3 };
 }
-let skyVao: WebGLVertexArrayObject;
+let skyVao: WebGLVertexArrayObject, skyHz: WebGLUniformLocation | null, skyFog: WebGLUniformLocation | null;
 function initGL() {
   gl = canvas.getContext("webgl2", { antialias: true });
   if (!gl) return false;
   prog = compile(VS, FS); skyProg = compile(SKY_VS, SKY_FS);
   for (const u of ["uVP", "uM", "uEye", "uSun", "uFog", "uA", "uFlat"]) U[u] = gl.getUniformLocation(prog, u);
+  skyHz = gl.getUniformLocation(skyProg, "uHz"); skyFog = gl.getUniformLocation(skyProg, "uFog");
   carBuf = upload(carMesh()); ringBuf = upload(ringMesh(0.85, 1.0));
   skyVao = gl.createVertexArray()!; gl.bindVertexArray(skyVao);
   const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -319,7 +322,7 @@ function drawGL(w: number, h: number) {
   g.viewport(0, 0, canvas.width, canvas.height);
   g.clearColor(0.72, 0.80, 0.84, 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
   const s = sAt(t), [car, hd] = pointAt(s), cam = camera(car, hd, w / h), fog: V3 = [0.72, 0.80, 0.84];
-  g.disable(g.DEPTH_TEST); g.useProgram(skyProg); g.uniform1f(g.getUniformLocation(skyProg, "uHz"), cam.hz); g.uniform3fv(g.getUniformLocation(skyProg, "uFog"), fog);
+  g.disable(g.DEPTH_TEST); g.useProgram(skyProg); g.uniform1f(skyHz, cam.hz); g.uniform3fv(skyFog, fog);
   g.bindVertexArray(skyVao); g.drawArrays(g.TRIANGLES, 0, 3);
   g.enable(g.DEPTH_TEST); g.useProgram(prog);
   g.uniformMatrix4fv(U.uVP, false, cam.vp); g.uniform3fv(U.uEye, cam.eye); g.uniform3fv(U.uSun, norm([-0.45, -0.55, 0.7])); g.uniform3fv(U.uFog, fog);
@@ -341,7 +344,7 @@ function drawGL(w: number, h: number) {
       const [p, h2] = pointAt(sv), nx = Math.cos(h2), ny = -Math.sin(h2), tx = Math.sin(h2) * 0.4, ty = Math.cos(h2) * 0.4;
       m.quad([p[0] - nx * 3.7 - tx, p[1] - ny * 3.7 - ty, 0.11], [p[0] + nx * 3.7 - tx, p[1] + ny * 3.7 - ty, 0.11], [p[0] + nx * 3.7 + tx, p[1] + ny * 3.7 + ty, 0.11], [p[0] - nx * 3.7 + tx, p[1] - ny * 3.7 + ty, 0.11], col, [0, 0, 1]);
     }
-    if (m.p.length) { dyn = upload(m, dyn); g.uniform1f(U.uFlat, 1); drawBuf(dyn, I); g.uniform1f(U.uFlat, 0); }
+    if (m.p.length) { dyn = upload(m, dyn, g.DYNAMIC_DRAW); g.uniform1f(U.uFlat, 1); drawBuf(dyn, I); g.uniform1f(U.uFlat, 0); }
   }
   // the moment a cue is produced: a ring that spreads on the road for 2.5 s
   const cue = sc.cues.filter(c => sc.fixes[c.fix].t <= t).at(-1);
@@ -360,7 +363,7 @@ function drawGL(w: number, h: number) {
 // ---------- 2D fallback (no WebGL): overhead line drawing ----------
 function draw2D(w: number, h: number) {
   const c = canvas.getContext("2d")!, dpr = Math.min(devicePixelRatio || 1, 2);
-  if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = "#5d7f48"; c.fillRect(0, 0, w, h);
   const [car] = pointAt(sAt(t)), k = Math.min(w, h) / 220, P = (p: XY): XY => [w / 2 + (p[0] - car[0]) * k, h / 2 - (p[1] - car[1]) * k];
   c.lineCap = "round"; c.lineJoin = "round";
@@ -378,7 +381,15 @@ function verdict(s: Scenario): [string, string] {
   if (!first) return ["No cue", "bad"];
   return s.fixes[first.fix].to_entry_m! >= 2 * s.base_speed_mps ? ["Cue before the bend", "ok"] : ["Cue under 2 s before entry", "bad"];
 }
+// Input, resize and toggles ask for a redraw; at most one runs per animation frame. Playback draws from tick().
+let redrawId: number | null = null, onScreen = true, stale = false;
+function requestDraw() {
+  if (redrawId === null) redrawId = requestAnimationFrame(() => { redrawId = null; if (sc) draw(); });
+}
 function draw() {
+  // Off screen, only the timeline and the text readouts advance; the scene is drawn again when it scrolls back in.
+  if (!onScreen) { stale = true; hud(); return; }
+  stale = false;
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (gl) drawGL(w, h); else draw2D(w, h);
   hud();
@@ -470,6 +481,12 @@ function setView(v: "chase" | "overhead") {
 
 async function main() {
   const ok = (() => { try { return initGL(); } catch { gl = null; return false; } })();
+  // A canvas that already handed out a WebGL context can never give a 2D one. If WebGL started and then failed
+  // (shader compile or link), swap in a fresh copy of the canvas, with the same id and attributes, for the 2D drawing.
+  if (!ok && canvas.getContext("2d") === null) {
+    const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
+    canvas.replaceWith(fresh); canvas = fresh;
+  }
   if (!ok) { view = "overhead"; document.documentElement.classList.add("lab-2d"); }
   data = await (await fetch("/lab/demo-v1.json")).json();
   if (data.schema !== "rydar-validation-lab/synthetic-demo-v1") throw new Error(`unknown schema ${data.schema}`);
@@ -477,7 +494,7 @@ async function main() {
   $("lab-back").addEventListener("click", () => step(-1));
   $("lab-fwd").addEventListener("click", () => step(1));
   $("lab-scrub").addEventListener("input", e => { setPlaying(false); seek(Number((e.target as HTMLInputElement).value)); });
-  $("lab-gps").addEventListener("change", e => { showGps = (e.target as HTMLInputElement).checked; draw(); });
+  $("lab-gps").addEventListener("change", e => { showGps = (e.target as HTMLInputElement).checked; requestDraw(); });
   document.querySelectorAll<HTMLButtonElement>("[data-road]").forEach((b) => b.addEventListener("click", () => pick(b.dataset.road)));
   document.querySelectorAll<HTMLButtonElement>("[data-cond]").forEach((b) => b.addEventListener("click", () => pick(undefined, b.dataset.cond)));
   document.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view as "chase" | "overhead")));
@@ -498,16 +515,17 @@ async function main() {
       pts.set(e.pointerId, [e.clientX, e.clientY]);
       const [a2, b2] = [...pts.values()], d2 = Math.hypot(a2[0] - b2[0], a2[1] - b2[1]);
       if (pinch) zoom = Math.max(0.5, Math.min(3, zoom * d / d2));
-      pinch = d2; draw(); return;
+      pinch = d2; requestDraw(); return;
     }
     yawOffset -= (e.clientX - p[0]) * 0.006;
     pitchOffset = Math.max(-0.2, Math.min(1, pitchOffset + (e.clientY - p[1]) * 0.003));
-    pts.set(e.pointerId, [e.clientX, e.clientY]); draw();
+    pts.set(e.pointerId, [e.clientX, e.clientY]); requestDraw();
   });
   const up = (e: PointerEvent) => { pts.delete(e.pointerId); pinch = 0; };
   canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
-  canvas.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.max(0.5, Math.min(3, zoom * (1 + e.deltaY * 0.001))); draw(); }, { passive: false });
-  new ResizeObserver(() => { if (sc) draw(); }).observe(canvas);
+  canvas.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.max(0.5, Math.min(3, zoom * (1 + e.deltaY * 0.001))); requestDraw(); }, { passive: false });
+  new ResizeObserver(() => requestDraw()).observe(canvas);
+  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; if (onScreen && stale) requestDraw(); }).observe(canvas);
   setView(view);
   const start = location.hash.slice(1);
   select(data.scenarios.some(s => s.slug === start) ? start : "bend-b-clean", !reduce.matches);

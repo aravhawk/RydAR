@@ -414,6 +414,15 @@ case "trace":
 case "corpus":
     try runCorpus(options: cli.options, scratch: scratch)
 
+case "brief":
+    try runBrief(options: cli.options, paths: cli.positional)
+
+case "drivebench":
+    try runDriveBench(options: cli.options, paths: cli.positional, scratch: scratch)
+
+case "recap":
+    try runRecap(options: cli.options, paths: cli.positional, scratch: scratch)
+
 case "gpx":
     let stores = try openStores(cli.options)
     let speeds = (cli.options["speeds"] ?? "6,10,15,20,25").split(separator: ",").compactMap { Double($0) }

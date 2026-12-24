@@ -73,10 +73,13 @@ function Arrow({down = false}) {
 
 type ContentPage = Pick<InfoPage, "heading" | "intro" | "action" | "blocks"> & Partial<Pick<InfoPage, "path" | "label">>;
 
-export function Information({page}: {page: ContentPage}) {
+// The root not-found page is part of every route's server tree, so a React <link> there makes every page, the map
+// included, preload information.css. The not-found page passes hoist={false} and gets a plain, parser-blocking link.
+export function Information({page, hoist = true}: {page: ContentPage; hoist?: boolean}) {
   const links = [["/", "Map"], ...pages.map(item => [item.path, item.label])];
   return <>
-    <link rel="stylesheet" href="/information.css" />
+    {hoist ? <link rel="stylesheet" href="/information.css" />
+      : <div hidden dangerouslySetInnerHTML={{__html: '<link rel="stylesheet" href="/information.css">'}} />}
     <header className="top">
       <a className="wordmark" href="/" aria-label="RydAR home"><img src="/logo.svg" width="40" height="40" alt="" />RydAR</a>
     </header>
@@ -93,6 +96,7 @@ export function Information({page}: {page: ContentPage}) {
       <nav aria-label="Footer">{links.filter(([path]) => path !== page.path).map(([path, label]) =>
         <a key={path} href={path}>{label}</a>)}
         <a href={site.appStore} rel="noopener">RydAR on the App Store</a>
+        <a href={`mailto:${site.supportEmail}`}>Support</a>
         <a href={site.source}>GitHub</a>
       </nav>
       <p className="brandline"><strong>RydAR</strong> · {site.tagline} · This site is powered by <a href="https://www.netlify.com">Netlify</a>.</p>

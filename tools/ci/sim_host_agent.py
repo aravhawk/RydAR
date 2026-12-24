@@ -10,6 +10,8 @@ and collect the JSON lines the debug build posts for every fix and every spoken 
 Endpoints (GET unless noted; every answer is JSON):
   /ping
   /location/start?route=NAME&speed=10&interval=1    plays a named GPX fixture, generated route, or absolute GPX path
+  /location/legs?file=PATH[&within=20][&max_wait=S]  plays legs.json legs in order; each next leg waits until the app
+                                reports a fix within `within` m of the leg's end (or max_wait s, then counts a timeout)
   /location/set?lat=..&lon=..   /location/clear
   /privacy?action=grant|revoke|reset&service=location&bundle=org.rydar.app
   /preferences/units            reads only the simulator app's persisted display-units preference
@@ -39,9 +41,25 @@ ROOT = Path(__file__).resolve().parents[2]
 UDID = os.environ.get("SIM_UDID", "booted")
 OUT = Path(os.environ.get("OUT_DIR", ROOT / "build" / "ws18")).resolve()
 GPX_DIRS = [ROOT / "fixtures", OUT / "gpx", ROOT / "fixtures" / "synthetic", ROOT / "fixtures" / "system"]
-STATE = {"player": None, "events": None, "lock": threading.Lock(), "started": time.time()}
+STATE = {"player": None, "events": None, "lock": threading.Lock(), "started": time.time(), "legs": None, "last_fix": None}
+
+
+def meters(a, b):
+    """Equirectangular distance in meters between (lat, lon) pairs; fine at leg-end scales."""
+    import math
+    dy = (a[0] - b[0]) * 111320
+    dx = (a[1] - b[1]) * 111320 * math.cos(math.radians((a[0] + b[0]) / 2))
+    return math.hypot(dx, dy)
+
+
+def record_host_event(event):
+    """Writes one host-side event into the open events file, next to the app's own events."""
+    event["host_t"] = round(time.time() - STATE["started"], 3)
+    with STATE["lock"]:
+        if STATE["events"] is not None:
+            STATE["events"].write(json.dumps(event, sort_keys=True) + "\n")
 SAFE = re.compile(r"^[A-Za-z0-9._/-]+$")
-SERVICES = {"location", "camera", "microphone", "photos", "all", "location-always"}
+SERVICES = {"location", "camera", "microphone", "motion", "photos", "all", "location-always"}
 APPEARANCES = {"light", "dark"}
 
 
@@ -71,6 +89,11 @@ def find_route(name):
 
 
 def stop_player():
+    legs = STATE.get("legs")
+    if legs:
+        legs["cancel"].set()
+        legs["thread"].join(timeout=5)
+        STATE["legs"] = None
     player = STATE["player"]
     STATE["player"] = None
     if player and player.poll() is None:
@@ -108,7 +131,7 @@ class Handler(BaseHTTPRequestHandler):
         query = {k: v[0] for k, v in parse_qs(url.query).items()}
         try:
             result = self.dispatch(method, url.path, query)
-            if url.path in ("/privacy", "/location/start", "/location/set", "/location/clear"):
+            if url.path in ("/privacy", "/location/start", "/location/legs", "/location/set", "/location/clear"):
                 print(f"{time.strftime('%H:%M:%S')} {url.path} {query} -> {str(result)[:160]}", flush=True)
             self.reply(200, result)
         except FileNotFoundError as error:
@@ -152,7 +175,68 @@ class Handler(BaseHTTPRequestHandler):
             return {"running": sampler is not None and sampler.poll() is None}
         if path == "/location/status":
             player = STATE.get("player")
-            return {"started": player is not None, "exit_code": player.poll() if player is not None else None}
+            legs = STATE.get("legs")
+            status = {"started": player is not None, "exit_code": player.poll() if player is not None else None}
+            if legs:
+                status.update({"legs": legs["count"], "leg": legs["index"], "legs_done": legs["done"].is_set(),
+                               "leg_timeouts": legs.get("timeouts", 0)})
+            if STATE.get("last_fix"):
+                status["last_fix"] = list(STATE["last_fix"][:2])
+            return status
+        if path == "/location/legs":
+            source = Path(query["file"])
+            if not source.is_absolute():
+                source = ROOT / source
+            legs = json.loads(source.read_text())["legs"]
+            stop_player()
+            simctl("location", UDID, "clear")
+            state = {"cancel": threading.Event(), "done": threading.Event(), "index": -1, "count": len(legs)}
+
+            within = float(query.get("within", 20))
+            state["timeouts"] = 0
+
+            def play():
+                # simctl plays one speed per call, so each leg is its own call. The next leg starts only when the
+                # app has reported a fix near this leg's last point. A hosted simulator can deliver positions at
+                # half the requested speed, and switching on wall-clock time alone then teleports the car past
+                # bends (seen in run 51006877311). A leg that never arrives is logged and fails the take.
+                try:
+                    for index, leg in enumerate(legs):
+                        if state["cancel"].is_set():
+                            return
+                        state["index"] = index
+                        end = tuple(leg["points"][-1])
+                        started = time.time()
+                        text = "".join(f"{lat:.7f},{lon:.7f}\n" for lat, lon in leg["points"])
+                        player = subprocess.Popen(
+                            ["xcrun", "simctl", "location", UDID, "start", f"--speed={leg['speed_mps']}", "--interval=1", "-"],
+                            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True)
+                        STATE["player"] = player
+                        player.stdin.write(text)
+                        player.stdin.close()
+                        limit = float(query["max_wait"]) if "max_wait" in query else max(3 * float(leg["seconds"]), float(leg["seconds"]) + 30)
+                        arrived = False
+                        while not state["cancel"].wait(0.25):
+                            fix = STATE.get("last_fix")
+                            if fix and fix[2] >= started and meters(fix[:2], end) <= within:
+                                arrived = True
+                                break
+                            if time.time() - started > limit:
+                                break
+                        if state["cancel"].is_set():
+                            return
+                        if not arrived:
+                            state["timeouts"] += 1
+                        record_host_event({"type": "leg", "index": index, "arrived": arrived,
+                                "seconds": round(time.time() - started, 2), "planned_seconds": leg["seconds"]})
+                finally:
+                    state["done"].set()
+
+            state["thread"] = threading.Thread(target=play, daemon=True)
+            STATE["legs"] = state
+            state["thread"].start()
+            return {"ok": True, "legs": len(legs), "seconds": round(sum(float(leg["seconds"]) for leg in legs), 1),
+                    "first": legs[0]["points"][0], "last": legs[-1]["points"][-1]}
         if path == "/events/first-curve":
             with STATE["lock"]:
                 log = STATE["events"]
@@ -249,6 +333,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/event":
             record = json.loads(self.body() or b"{}")
             record["host_t"] = round(time.time() - STATE["started"], 3)
+            if record.get("type") == "fix" and isinstance(record.get("lat"), (int, float)) and isinstance(record.get("lon"), (int, float)):
+                STATE["last_fix"] = (record["lat"], record["lon"], time.time())
             with STATE["lock"]:
                 if STATE["events"] is None:
                     target = OUT / "events" / "unscoped.jsonl"

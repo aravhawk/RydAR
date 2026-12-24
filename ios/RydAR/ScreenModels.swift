@@ -33,7 +33,7 @@ struct DriveScreenSnapshot {
     /// The last fix is past the Arkansas line, where there is no curve data.
     var outsideArkansas = false
     /// Whether warnings can run right now. A lost GPS signal or no road data pauses them.
-    var warningAvailability: WarningAvailability = .on
+    var warningAvailability: WarningAvailability = .waitingForLocation
     /// The notice the driver was last told, while it still applies.
     var noticeLine: String? = nil
 }
@@ -50,6 +50,8 @@ struct TripCurvePass: Identifiable {
     /// Direction and hour the anonymous upload contract accepts or rejects.
     var direction: String = ""
     var hourBucket: Int = 0
+    /// The engine marked this bend's approach as spoken. Read by the Trip Recap only.
+    var spoke: Bool = false
     var gapAboveLowEnd: Double { max(0, effectiveMPH - range.low) }
 }
 
@@ -170,6 +172,14 @@ final class TripScreenBridge: ObservableObject {
     @Published private(set) var driverMode: DriverMode?
     /// The newest warning the banner shows. Cleared when the banner times out or a new trip starts.
     @Published var alert: WarningAlert?
+    /// The Curve Brief waiting for the next trip. Nothing in the drive reads it.
+    @Published var brief: CurveBrief? {
+        didSet { if brief == nil { briefSourceRouteID = nil } }
+    }
+    // Local-only reference used to clear an armed brief when its saved GPX is deleted.
+    var briefSourceRouteID: String?
+    /// Set when a trip that started with a brief ends. The Trip Recap shows it before the Review.
+    @Published var recap: TripRecap?
 
     init() {
         WarningAlertRelay.shared.handler = { [weak self] alert in
@@ -181,6 +191,7 @@ final class TripScreenBridge: ObservableObject {
     var onPause: ((Bool) -> Void)?
     var onFinish: (() -> Void)?
     var onUploadPreference: ((Bool) -> Void)?
+    var onPrepareDeleteAllData: (() throws -> Void)?
     var onDeleteAllData: (() throws -> Void)?
     var onResetPersonalization: (() throws -> Void)?
     var isConnected: Bool { onStart != nil && onPause != nil && onFinish != nil }
@@ -203,6 +214,19 @@ final class TripScreenBridge: ObservableObject {
 
     func finish() { onFinish?() }
 
+    /// Called once the trip has ended and its passes are read. The brief is used up by this trip.
+    func completeRecap(cues: CueLog, passengerTrip: Bool) {
+        guard let brief else {
+            recap = nil
+            return
+        }
+        let passes = debrief.passes.map {
+            RecapPass(curveID: $0.curve.id, spoke: $0.spoke, effectiveMPH: $0.effectiveMPH, rangeLowMPH: $0.range.low)
+        }
+        recap = TripRecap.make(brief: brief, passes: passes, cues: cues, passengerTrip: passengerTrip)
+        self.brief = nil
+    }
+
     func resetPersonalization() throws {
         try onResetPersonalization?()
     }
@@ -211,12 +235,18 @@ final class TripScreenBridge: ObservableObject {
         if isConnected && onDeleteAllData == nil {
             throw ScreenDataError.deleteUnavailable
         }
+        // Revoke sharing even when a later local delete fails or the reset is interrupted.
+        try onPrepareDeleteAllData?()
+        // Do not proceed with the remaining reset if saved-route deletion failed. If a later
+        // operation fails, the successfully removed route and its in-memory plan stay removed.
+        try RouteLibrary.shared.deleteAll()
+        brief = nil
+        recap = nil
         try onDeleteAllData?()
         drive = DriveScreenSnapshot()
         debrief = TripScreenDebrief()
         timingNote = ""
         driverMode = nil
-        onUploadPreference?(false)
     }
 }
 

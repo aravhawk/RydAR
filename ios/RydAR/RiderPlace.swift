@@ -37,15 +37,43 @@ final class RiderPlaceLookup {
 
     /// The best name already known for this coordinate. A fresh stop starts as the coordinate itself.
     func immediate(latitude: Double, longitude: Double) -> RiderPlace {
-        if let resolved, Self.isClose(resolved.latitude, resolved.longitude, latitude, longitude) {
+        if Thread.isMainThread, let resolved, Self.isClose(resolved.latitude, resolved.longitude, latitude, longitude) {
             return resolved.place
         }
         return coordinatePlace(latitude: latitude, longitude: longitude)
     }
 
     /// Asks for a street and town. Calls `update` only when a new name arrives.
-    func resolve(latitude: Double, longitude: Double, update: @escaping () -> Void) {
-        let run = { self.resolveOnMain(latitude: latitude, longitude: longitude, update: update) }
+    func resolve(
+        latitude: Double, longitude: Double,
+        isAllowed: @escaping () -> Bool = { true },
+        update: @escaping () -> Void
+    ) {
+        onMain {
+            self.resolveOnMain(latitude: latitude, longitude: longitude, isAllowed: isAllowed, update: update)
+        }
+    }
+
+    /// Cancel an outstanding request when the rider moves, but keep the nearby-name cache for this trip.
+    func cancelPending() {
+        onMain {
+            guard self.pending != nil else { return }
+            self.generation += 1
+            self.pending = nil
+            self.geocoder.cancel()
+        }
+    }
+
+    /// Keep names and request state scoped to an active trip and foreground session.
+    func clear() {
+        onMain {
+            self.cancelPending()
+            self.failed = nil
+            self.resolved = nil
+        }
+    }
+
+    private func onMain(_ run: @escaping () -> Void) {
         if Thread.isMainThread {
             run()
         } else {
@@ -53,7 +81,10 @@ final class RiderPlaceLookup {
         }
     }
 
-    private func resolveOnMain(latitude: Double, longitude: Double, update: @escaping () -> Void) {
+    private func resolveOnMain(
+        latitude: Double, longitude: Double, isAllowed: @escaping () -> Bool, update: @escaping () -> Void
+    ) {
+        guard isAllowed() else { return }
         if let resolved, Self.isClose(resolved.latitude, resolved.longitude, latitude, longitude) {
             return
         }
@@ -68,19 +99,24 @@ final class RiderPlaceLookup {
         pending = (latitude, longitude)
         geocoder.cancel()
         geocoder.reverse(latitude: latitude, longitude: longitude) { [weak self] parts in
-            guard let self, token == self.generation else { return }
-            self.pending = nil
-            guard let parts else {
-                self.failed = (latitude, longitude)
-                return
+            guard let self else { return }
+            self.onMain {
+                guard token == self.generation else { return }
+                self.pending = nil
+                // The callback may have raced pause, a mode change, backgrounding or a new fix.
+                guard isAllowed() else { return }
+                guard let parts else {
+                    self.failed = (latitude, longitude)
+                    return
+                }
+                self.failed = nil
+                self.resolved = (
+                    riderPlace(from: parts, latitude: latitude, longitude: longitude),
+                    latitude,
+                    longitude
+                )
+                update()
             }
-            self.failed = nil
-            self.resolved = (
-                riderPlace(from: parts, latitude: latitude, longitude: longitude),
-                latitude,
-                longitude
-            )
-            update()
         }
     }
 
@@ -180,7 +216,8 @@ func driveReadout(
     placeDetail: String?,
     outsideArkansas: Bool = false
 ) -> DriveReadout {
-    let standingStill = gpsStatus == "Standing still"
+    // A precise position can still name the place when motion is unavailable.
+    let standingStill = gpsStatus == "Standing still" || gpsStatus == "Speed unknown"
     let title = standingStill ? nonempty(placeTitle) : nil
     let detail = standingStill ? nonempty(placeDetail) : nil
     let road = nonempty(roadName)

@@ -69,12 +69,23 @@ protocol PassSending: AnyObject {
     func retryPending()
     /// Deletes every batch still waiting on this iPhone and the signing key, so later trips
     /// cannot be linked to earlier ones.
-    func discardPending()
+    /// Invalidate sharing before a multi-step reset starts; do not erase the files yet.
+    @discardableResult func prepareForDiscard() -> Bool
+    @discardableResult func discardPending(durable: Bool) -> Bool
 }
 
 extension PassSending {
     func retryPending() {}
-    func discardPending() {}
+    @discardableResult func prepareForDiscard() -> Bool { true }
+    @discardableResult func discardPending(durable: Bool) -> Bool { true }
+    @discardableResult func discardPending() -> Bool { discardPending(durable: true) }
+}
+
+enum PassDiscardError: LocalizedError {
+    case cleanupFailed
+    var errorDescription: String? {
+        String(localized: "Sharing is paused. RydAR could not remove earlier waiting passes or their signing key. Use Reset all data to retry.")
+    }
 }
 
 // MARK: - Waiting batches
@@ -85,6 +96,8 @@ struct PendingBatch: Codable, Equatable {
     var createdAt: Date
     var attempts: Int
     var passes: [AnonymousPassBody]
+    // Older files decode with nil; after revocation, that epoch is never accepted again.
+    var consentEpoch: String? = nil
 }
 
 /// Batches wait here, on this iPhone only, until they are delivered, refused, too old, or tried too often.
@@ -94,15 +107,76 @@ final class PendingPassStore {
     static let maxAttempts = 5
     static let maxAge: TimeInterval = 14 * 24 * 60 * 60
 
+    static let consentEpochKey = "rydar.passConsentEpoch"
+    static let cleanupFailureKey = "rydar.passCleanupFailed"
     private let url: URL?
     private let lock = NSLock()
+    private let defaults: UserDefaults?
+    private let removeFile: (URL) throws -> Void
+    private var consentEpoch: String?
+    private var cleanupBlocked: Bool
+    private var revocationPersisted: Bool
 
-    init(url: URL?) {
+    init(url: URL?, defaults: UserDefaults? = nil,
+         removeFile: @escaping (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) {
         self.url = url
+        self.defaults = defaults
+        self.removeFile = removeFile
+        self.consentEpoch = defaults?.string(forKey: Self.consentEpochKey)
+        let blocked = defaults?.bool(forKey: Self.cleanupFailureKey) ?? false
+        self.cleanupBlocked = blocked
+        self.revocationPersisted = blocked
     }
 
     static func bundled() -> PendingPassStore {
-        PendingPassStore(url: try? BundledCurves.pendingUploadsURL())
+        PendingPassStore(url: try? BundledCurves.pendingUploadsURL(), defaults: .standard)
+    }
+
+    var epoch: String? {
+        lock.lock()
+        defer { lock.unlock() }
+        return consentEpoch
+    }
+
+    var isCleanupBlocked: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return cleanupBlocked
+    }
+
+    /// Explicit revocation persists the block before any file or key deletion. The startup
+    /// cleanup for an already-off preference need not synchronously flush defaults on every launch.
+    @discardableResult func prepareRevocation(durable: Bool) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        if !cleanupBlocked {
+            consentEpoch = UUID().uuidString
+            cleanupBlocked = true
+            revocationPersisted = false
+            defaults?.set(consentEpoch, forKey: Self.consentEpochKey)
+            defaults?.set(true, forKey: Self.cleanupFailureKey)
+        }
+        if durable && !revocationPersisted {
+            revocationPersisted = defaults?.synchronize() ?? true
+        }
+        return !durable || revocationPersisted
+    }
+
+    func noteCleanup(succeeded: Bool) {
+        lock.lock()
+        defer { lock.unlock() }
+        if succeeded {
+            cleanupBlocked = false
+            revocationPersisted = false
+            defaults?.set(false, forKey: Self.cleanupFailureKey)
+        } else if !revocationPersisted {
+            // If startup cleanup or an explicit persistence attempt failed, keep the
+            // in-process block and make another best-effort persistence attempt.
+            revocationPersisted = defaults?.synchronize() ?? true
+            if !revocationPersisted {
+                debugLog("Saving the pass cleanup block failed; sharing remains blocked in this process")
+            }
+        }
     }
 
     /// Oldest first, with anything expired or over its attempts already dropped.
@@ -120,7 +194,7 @@ final class PendingPassStore {
         lock.lock()
         defer { lock.unlock() }
         var all = Self.pruned(readLocked(), now: now)
-        all.append(PendingBatch(id: UUID().uuidString, createdAt: now, attempts: 0, passes: passes))
+        all.append(PendingBatch(id: UUID().uuidString, createdAt: now, attempts: 0, passes: passes, consentEpoch: consentEpoch))
         if all.count > Self.maxBatches { all.removeFirst(all.count - Self.maxBatches) }
         writeLocked(all)
     }
@@ -139,11 +213,28 @@ final class PendingPassStore {
         writeLocked(all.filter { $0.attempts < Self.maxAttempts })
     }
 
-    func removeAll() {
+    @discardableResult func removeAll() -> Bool {
+        prepareRevocation(durable: true)
+        let removed = eraseWaitingFile()
+        noteCleanup(succeeded: removed)
+        return removed
+    }
+
+    // The uploader keeps the block until both this deletion and signing-key deletion finish.
+    fileprivate func eraseWaitingFile() -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        guard let url else { return }
-        try? FileManager.default.removeItem(at: url)
+        guard let url else { return defaults == nil }
+        do {
+            try removeFile(url)
+            return true
+        } catch let error as NSError where error.domain == NSCocoaErrorDomain
+                && error.code == NSFileNoSuchFileError {
+            return true
+        } catch {
+            debugLog("Removing waiting passes failed: \(error)")
+            return false
+        }
     }
 
     static func pruned(_ batches: [PendingBatch], now: Date) -> [PendingBatch] {
@@ -159,7 +250,8 @@ final class PendingPassStore {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         // An unreadable file is dropped rather than retried forever.
-        return (try? decoder.decode([PendingBatch].self, from: data)) ?? []
+        return ((try? decoder.decode([PendingBatch].self, from: data)) ?? [])
+            .filter { $0.consentEpoch == consentEpoch }
     }
 
     private func writeLocked(_ batches: [PendingBatch]) {
@@ -224,12 +316,13 @@ struct AppAttestSigner: PassSigning {
 struct SigningKey: Codable, Equatable {
     var keyID: String
     var registered: Bool
+    var consentEpoch: String? = nil
 }
 
 protocol SigningKeyStoring: AnyObject {
     func load() -> SigningKey?
     func save(_ key: SigningKey)
-    func clear()
+    @discardableResult func clear() -> Bool
 }
 
 /// Keychain, this device only: never in a backup, never moved to another phone.
@@ -265,8 +358,11 @@ final class KeychainSigningKeyStore: SigningKeyStoring {
         if status != errSecSuccess { debugLog("Saving the signing key failed: \(status)") }
     }
 
-    func clear() {
-        SecItemDelete(query as CFDictionary)
+    @discardableResult func clear() -> Bool {
+        let status = SecItemDelete(query as CFDictionary)
+        if status == errSecSuccess || status == errSecItemNotFound { return true }
+        debugLog("Removing the signing key failed: \(status)")
+        return false
     }
 }
 
@@ -348,10 +444,11 @@ final class PassUpload: PassSending {
     let keys: SigningKeyStoring
 
     private let stateLock = NSLock()
-    private var flushing = false
-    /// Raised by discardPending so a send already in flight does not deliver a discarded batch
-    /// or keep a key that was meant to be forgotten.
+    private let isConsented: () -> Bool
+    private var flushingGeneration: Int?
+    /// Revocation invalidates pending work. A request already transmitted cannot be retracted.
     private var generation = 0
+    private var activeRequests: [UUID: URLSessionDataTask] = [:]
 
     init(
         endpoint: URL? = PassUpload.bundledEndpoint,
@@ -360,7 +457,8 @@ final class PassUpload: PassSending {
         session: URLSession = PassUpload.privateSession,
         store: PendingPassStore = .bundled(),
         signer: PassSigning = AppAttestSigner(),
-        keys: SigningKeyStoring = KeychainSigningKeyStore()
+        keys: SigningKeyStoring = KeychainSigningKeyStore(),
+        isConsented: @escaping () -> Bool = { UserDefaults.standard.bool(forKey: UploadConsent.optInKey) }
     ) {
         self.endpoint = endpoint
         self.challengeEndpoint = challengeEndpoint
@@ -369,6 +467,7 @@ final class PassUpload: PassSending {
         self.store = store
         self.signer = signer
         self.keys = keys
+        self.isConsented = isConsented
     }
 
     /// No cookies, no cache, no credentials, nothing written to disk. Redirects are refused,
@@ -425,89 +524,149 @@ final class PassUpload: PassSending {
 
     func submit(_ batch: [AnonymousPassBody]) {
         guard isConfigured, !batch.isEmpty else { return }
+        stateLock.lock()
+        guard isConsented(), !store.isCleanupBlocked else {
+            stateLock.unlock()
+            return
+        }
         var start = 0
         while start < batch.count {
             let end = min(batch.count, start + AnonymousPass.maxPassesPerBatch)
             store.append(Array(batch[start..<end]))
             start = end
         }
+        stateLock.unlock()
         retryPending()
     }
 
     func retryPending() {
         guard isConfigured else { return }
         stateLock.lock()
-        guard !flushing else {
+        guard isConsented(), !store.isCleanupBlocked, flushingGeneration == nil else {
             stateLock.unlock()
             return
         }
-        flushing = true
         let started = generation
+        flushingGeneration = started
         stateLock.unlock()
         Task.detached(priority: .utility) { [self] in
             await self.flush(generation: started)
-            self.finishFlushing()
+            self.finishFlushing(generation: started)
         }
     }
 
-    /// Synchronous on purpose: NSLock must not be taken directly inside an async context.
-    private func finishFlushing() {
+    private func finishFlushing(generation started: Int) {
         stateLock.lock()
-        flushing = false
+        if flushingGeneration == started { flushingGeneration = nil }
         stateLock.unlock()
     }
 
-    func discardPending() {
+    @discardableResult func prepareForDiscard() -> Bool {
         stateLock.lock()
-        generation += 1
+        let requests = invalidateLocked()
+        let persisted = store.prepareRevocation(durable: true)
         stateLock.unlock()
-        store.removeAll()
-        keys.clear()
+        requests.forEach { $0.cancel() }
+        return persisted
+    }
+
+    @discardableResult func discardPending(durable: Bool = true) -> Bool {
+        stateLock.lock()
+        let requests = invalidateLocked()
+        store.prepareRevocation(durable: durable)
+        let removedBatches = store.eraseWaitingFile()
+        let removedKey = keys.clear()
+        let succeeded = removedBatches && removedKey
+        store.noteCleanup(succeeded: succeeded)
+        stateLock.unlock()
+        // Cancel only requests owned by this uploader; never invalidate the shared session.
+        // Bytes already sent before revocation cannot be recalled.
+        requests.forEach { $0.cancel() }
+        return succeeded
+    }
+
+    private func invalidateLocked() -> [URLSessionDataTask] {
+        generation += 1
+        flushingGeneration = nil
+        let requests = Array(activeRequests.values)
+        activeRequests.removeAll()
+        return requests
+    }
+
+    /// Every asynchronous continuation and state mutation shares the same consent boundary.
+    private func withCurrent<T>(_ started: Int, _ work: () -> T) -> T? {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        guard generation == started, isConsented(), !store.isCleanupBlocked else { return nil }
+        return work()
     }
 
     private func stillCurrent(_ started: Int) -> Bool {
-        stateLock.lock()
-        defer { stateLock.unlock() }
-        return generation == started
+        withCurrent(started) { true } ?? false
+    }
+
+    private func usableKey(generation started: Int) -> SigningKey? {
+        withCurrent(started) { () -> SigningKey? in
+            guard let key = keys.load(), key.consentEpoch == store.epoch else { return nil }
+            return key
+        } ?? nil
+    }
+
+    @discardableResult private func saveKey(_ keyID: String, registered: Bool, generation started: Int) -> Bool {
+        withCurrent(started) {
+            keys.save(SigningKey(keyID: keyID, registered: registered, consentEpoch: store.epoch))
+            return true
+        } ?? false
+    }
+
+    @discardableResult private func clearKey(generation started: Int) -> Bool {
+        withCurrent(started) { keys.clear() } ?? false
     }
 
     /// Oldest first. Stops at the first batch that has to wait, so a dead network does not
     /// use up every batch's attempts at once.
     func flush(generation started: Int) async {
-        for batch in store.batches() {
+        guard let batches = withCurrent(started, { store.batches() }) else { return }
+        for batch in batches {
             guard stillCurrent(started) else { return }
             var outcome = await send(batch, generation: started)
+            guard stillCurrent(started) else { return }
             if outcome == .unknownKey {
                 // The server dropped the key (unused for months) or never had it. One new key, one more try.
-                keys.clear()
+                guard clearKey(generation: started) else { return }
                 outcome = await send(batch, generation: started)
                 if outcome == .unknownKey { outcome = .retryLater }
             }
-            guard stillCurrent(started) else { return }
-            switch outcome {
-            case .delivered, .refused:
-                store.remove(id: batch.id)
-            case .retryLater, .unknownKey:
-                store.recordFailure(id: batch.id)
-                return
-            }
+            guard let shouldContinue = withCurrent(started, {
+                switch outcome {
+                case .delivered, .refused:
+                    store.remove(id: batch.id)
+                    return true
+                case .retryLater, .unknownKey:
+                    store.recordFailure(id: batch.id)
+                    return false
+                }
+            }), shouldContinue else { return }
         }
     }
 
     func send(_ batch: PendingBatch, generation started: Int) async -> Outcome {
-        guard let endpoint, let challengeEndpoint else { return .retryLater }
-        guard let keyID = await registeredKey(generation: started) else { return .retryLater }
-        guard let challenge = await fetchChallenge(from: challengeEndpoint) else { return .retryLater }
-        guard let payload = try? PassWire.payload(batch.passes) else { return .refused }
+        guard let endpoint, let challengeEndpoint,
+              withCurrent(started, { batch.consentEpoch == store.epoch }) == true else { return .retryLater }
+        guard let keyID = await registeredKey(generation: started), stillCurrent(started) else { return .retryLater }
+        guard let challenge = await fetchChallenge(from: challengeEndpoint, generation: started),
+              stillCurrent(started) else { return .retryLater }
+        guard let payload = try? PassWire.payload(batch.passes), stillCurrent(started) else { return .refused }
         let hash = PassWire.clientDataHash(challenge: challenge, payload: payload)
         let assertion: Data
         do {
             assertion = try await signer.generateAssertion(keyID, clientDataHash: hash)
         } catch {
             debugLog("App Attest assertion failed: \(error)")
-            if AppAttestSigner.isInvalidKey(error) { keys.clear() }
+            if AppAttestSigner.isInvalidKey(error) { clearKey(generation: started) }
             return .retryLater
         }
+        guard stillCurrent(started) else { return .retryLater }
         let body = PassWire.SignedBatch(
             key_id: keyID,
             assertion: assertion.base64EncodedString(),
@@ -515,50 +674,49 @@ final class PassUpload: PassSending {
             payload: payload.base64EncodedString()
         )
         guard let data = try? JSONEncoder().encode(body) else { return .refused }
-        return Self.outcome(status: await post(data, to: endpoint))
+        return Self.outcome(status: await post(data, to: endpoint, generation: started))
     }
 
     /// The key this install signs with, registered with the server. Makes and registers one if
     /// needed: the only time Apple's attestation service is called.
     func registeredKey(generation started: Int) async -> String? {
-        if let key = keys.load(), key.registered { return key.keyID }
+        guard stillCurrent(started) else { return nil }
+        if let key = usableKey(generation: started), key.registered { return key.keyID }
         guard let attestEndpoint, let challengeEndpoint else { return nil }
         let keyID: String
-        if let pending = keys.load() {
+        if let pending = usableKey(generation: started) {
             keyID = pending.keyID
         } else {
-            guard let fresh = try? await signer.generateKey(), stillCurrent(started) else { return nil }
+            guard stillCurrent(started), let fresh = try? await signer.generateKey(),
+                  saveKey(fresh, registered: false, generation: started) else { return nil }
             keyID = fresh
-            keys.save(SigningKey(keyID: keyID, registered: false))
         }
-        guard let challenge = await fetchChallenge(from: challengeEndpoint) else { return nil }
+        guard let challenge = await fetchChallenge(from: challengeEndpoint, generation: started),
+              stillCurrent(started) else { return nil }
         let attestation: Data
         do {
             attestation = try await signer.attestKey(keyID, clientDataHash: PassWire.registrationHash(challenge: challenge))
         } catch {
             debugLog("App Attest attestation failed: \(error)")
             // Apple busy: keep the key and try later. Anything else: this key is spent, make a new one next time.
-            if (error as? DCError)?.code != .serverUnavailable { keys.clear() }
+            if (error as? DCError)?.code != .serverUnavailable { clearKey(generation: started) }
             return nil
         }
+        guard stillCurrent(started) else { return nil }
         let body = PassWire.Registration(
             key_id: keyID,
             attestation: attestation.base64EncodedString(),
             challenge: challenge
         )
         guard let data = try? JSONEncoder().encode(body) else { return nil }
-        let status = await post(data, to: attestEndpoint)
-        guard stillCurrent(started) else {
-            keys.clear()
-            return nil
-        }
+        let status = await post(data, to: attestEndpoint, generation: started)
+        guard stillCurrent(started) else { return nil }
         switch status {
         case .some(200..<300):
-            keys.save(SigningKey(keyID: keyID, registered: true))
-            return keyID
+            return saveKey(keyID, registered: true, generation: started) ? keyID : nil
         case .some(400), .some(401):
             // The server refused this attestation. A key can be attested only once, so start over.
-            keys.clear()
+            clearKey(generation: started)
             return nil
         default:
             return nil
@@ -575,7 +733,35 @@ final class PassUpload: PassSending {
         return .retryLater
     }
 
-    private func post(_ body: Data, to url: URL) async -> Int? {
+    /// The task is created, retained and resumed inside the revocation lock. Checking only
+    /// before an async URLSession call would leave a gap in which a discarded batch could start.
+    private func requestData(_ request: URLRequest, generation started: Int) async -> (Data, URLResponse)? {
+        await withCheckedContinuation { continuation in
+            stateLock.lock()
+            guard generation == started, isConsented(), !store.isCleanupBlocked else {
+                stateLock.unlock()
+                continuation.resume(returning: nil)
+                return
+            }
+            let id = UUID()
+            let task = session.dataTask(with: request) { [self] data, response, error in
+                stateLock.lock()
+                activeRequests.removeValue(forKey: id)
+                let current = generation == started && isConsented() && !store.isCleanupBlocked
+                stateLock.unlock()
+                if current, error == nil, let data, let response {
+                    continuation.resume(returning: (data, response))
+                } else {
+                    continuation.resume(returning: nil)
+                }
+            }
+            activeRequests[id] = task
+            task.resume()
+            stateLock.unlock()
+        }
+    }
+
+    private func post(_ body: Data, to url: URL, generation started: Int) async -> Int? {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -583,18 +769,18 @@ final class PassUpload: PassSending {
         request.httpShouldHandleCookies = false
         request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
         request.httpBody = body
-        guard let reply = try? await session.data(for: request) else { return nil }
+        guard let reply = await requestData(request, generation: started) else { return nil }
         return (reply.1 as? HTTPURLResponse)?.statusCode
     }
 
-    private func fetchChallenge(from url: URL) async -> String? {
+    private func fetchChallenge(from url: URL, generation started: Int) async -> String? {
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.timeoutInterval = 15
         request.httpShouldHandleCookies = false
         request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
         struct Reply: Decodable { var challenge: String }
-        guard let reply = try? await session.data(for: request),
+        guard let reply = await requestData(request, generation: started),
               (reply.1 as? HTTPURLResponse)?.statusCode == 200,
               reply.0.count <= 4_096,
               let decoded = try? JSONDecoder().decode(Reply.self, from: reply.0),

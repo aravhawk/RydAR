@@ -103,13 +103,13 @@ enum DriveLiveActivity {
         }
         return DriveActivityAttributes.ContentState(
             headline: "Listening",
-            detail: "Watching for curves.",
-            compact: "On",
+            detail: "Waiting for location",
+            compact: "Paused",
             alerting: false
         )
     }
 
-    private static func content(_ drive: DriveScreenSnapshot, speaks: Bool) -> DriveActivityAttributes.ContentState {
+    static func content(_ drive: DriveScreenSnapshot, speaks: Bool) -> DriveActivityAttributes.ContentState {
         if !speaks { return waiting(speaks: false) }
         if drive.isPaused {
             return DriveActivityAttributes.ContentState(
@@ -118,6 +118,17 @@ enum DriveLiveActivity {
                 compact: "Paused",
                 alerting: false
             )
+        }
+        if !driveFixIsCurrent(paused: false, availability: drive.warningAvailability) {
+            return DriveActivityAttributes.ContentState(
+                headline: "Warnings paused.",
+                detail: warningStatusLine(paused: false, availability: drive.warningAvailability),
+                compact: "Paused",
+                alerting: false
+            )
+        }
+        if drive.warningAvailability == .waitingForLocation, drive.gpsStatus == "Waiting for location" {
+            return waiting(speaks: speaks)
         }
         if let curve = drive.nextCurve {
             let road = curve.roadName.isEmpty ? "Curve ahead" : curve.roadName
@@ -139,7 +150,7 @@ enum DriveLiveActivity {
                 alerting: false
             )
         }
-        if drive.gpsStatus == "Standing still" {
+        if drive.gpsStatus == "Standing still" || drive.gpsStatus == "Speed unknown" {
             let readout = driveReadout(
                 hasCurve: false,
                 roadName: nil,
@@ -148,11 +159,12 @@ enum DriveLiveActivity {
                 placeTitle: drive.placeTitle,
                 placeDetail: drive.placeDetail
             )
-            let speed = drive.measuredSpeedMPH ?? 0
+            let detail = drive.measuredSpeedMPH.map { speedText(mph: $0) } ?? "Speed unknown"
+            let compact = drive.measuredSpeedMPH.map { speedText(mph: Double(bucketSpeed($0))) } ?? "—"
             return DriveActivityAttributes.ContentState(
                 headline: readout.headline,
-                detail: readout.locationPin ?? speedText(mph: speed),
-                compact: speedText(mph: Double(bucketSpeed(speed))),
+                detail: readout.locationPin ?? detail,
+                compact: compact,
                 alerting: false
             )
         }

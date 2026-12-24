@@ -1,6 +1,105 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Sharing is paused until cleanup succeeds.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El envío de datos está en pausa hasta que se complete la eliminación."
+          }
+        }
+      }
+    },
+    "Sharing is paused. RydAR could not remove earlier waiting passes or their signing key. Use Reset all data to retry.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha pausado el envío de datos. RydAR no pudo eliminar los registros de curvas pendientes de antes ni su clave de firma. Usa Restablecer todos los datos para volver a intentarlo."
+          }
+        }
+      }
+    },
+    "Saved routes are unavailable right now. Try again or use Reset all data.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las rutas guardadas no están disponibles en este momento. Vuelve a intentarlo o usa Restablecer todos los datos."
+          }
+        }
+      }
+    },
+    "RydAR could not save the route. Try importing it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR no pudo guardar la ruta. Vuelve a importarla."
+          }
+        }
+      }
+    },
+    "RydAR could not save or remove a local route copy. Use Reset all data to try to remove it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR no pudo guardar ni eliminar una copia local de la ruta. Usa Restablecer todos los datos para intentar eliminarla."
+          }
+        }
+      }
+    },
+    "RydAR could not remove this saved route. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR no pudo eliminar esta ruta guardada. Vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "The route file was removed, but the saved routes list could not be updated. Try deleting it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminó el archivo de la ruta, pero no se pudo actualizar la lista de rutas guardadas. Intenta eliminarla de nuevo."
+          }
+        }
+      }
+    },
+    "RydAR could not finish removing saved routes. Some files may remain. Try Reset all data again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR no pudo terminar de eliminar las rutas guardadas. Es posible que queden algunos archivos. Vuelve a intentar Restablecer todos los datos."
+          }
+        }
+      }
+    },
+    "This route is too long or complex to preview. Split it into shorter routes and import them separately.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta ruta es demasiado larga o compleja para previsualizarla. Divídela en rutas más cortas e impórtalas por separado."
+          }
+        }
+      }
+    },
     "%@ County": {
       "extractionState": "manual",
       "localizations": {
@@ -856,13 +955,24 @@
         }
       }
     },
-    "Email opens your mail app addressed to %@. If you have no mail app, use Share.": {
+    "Email prepares a draft to %@. Review it before sending: your email address and report details are visible to the recipient. If you have no mail app, use Share.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El correo abre tu app de correo dirigida a %@. Si no tienes una app de correo, usa Compartir."
+            "value": "El correo prepara un borrador para %@. Revísalo antes de enviarlo: el destinatario verá tu dirección de correo y los detalles del reporte. Si no tienes una app de correo, usa Compartir."
+          }
+        }
+      }
+    },
+    "Email support": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar correo a soporte"
           }
         }
       }
@@ -1084,6 +1194,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estoy estacionado · terminar viaje"
+          }
+        }
+      }
+    },
+    "Separate from curve sharing, RydAR may ask Apple for a street or town name using your current position when it detects a stop or near-stop with a measured speed during a foreground Driver or Passenger trip. It does not do this in Teen driver mode, while paused, or in the background. Apple’s privacy policy covers these requests.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Independientemente de compartir datos de curvas, RydAR puede solicitar a Apple el nombre de una calle o localidad usando tu posición actual cuando detecta una parada o una velocidad muy baja con una velocidad medida, durante un viaje en primer plano en modo Conductor o Pasajero. No lo hace en modo Conductor adolescente, durante una pausa ni en segundo plano. La política de privacidad de Apple cubre estas solicitudes."
           }
         }
       }
@@ -1719,13 +1840,13 @@
         }
       }
     },
-    "Passes you already shared carry no name or device ID. They are counters on the server, so RydAR cannot find the ones that came from you and cannot delete them one by one. Turning sharing off stops all further collection.": {
+    "Passes you already shared carry no name or device ID. They are counters on the server, so RydAR cannot find the ones that came from you and cannot delete them one by one. Turning curve sharing off prevents new uploads. A request already started may finish.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los pases que ya compartiste no llevan nombre ni ID de dispositivo. Son contadores en el servidor, así que RydAR no puede encontrar los que vinieron de ti ni eliminarlos uno por uno. Desactivar compartir detiene toda recopilación posterior."
+            "value": "Los pases que ya compartiste no llevan nombre ni ID de dispositivo. Son contadores en el servidor, así que RydAR no puede encontrar los que vinieron de ti ni eliminarlos uno por uno. Desactivar el envío de datos de curvas impide nuevos envíos. Una solicitud ya iniciada puede completarse."
           }
         }
       }
@@ -2027,17 +2148,6 @@
         }
       }
     },
-    "Reset all data deletes your trips and passes, what RydAR learned about your braking, passes waiting to be shared, the key that signs shared passes, your road reports, the teen lock, and your tire, sharing, and camera choices. RydAR then starts over. Road data stays, because it is not about you.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restablecer todos los datos elimina tus viajes y pases, lo que RydAR aprendió sobre tu frenado, los pases en espera de ser compartidos, la clave que firma los pases compartidos, tus reportes de carreteras, el bloqueo para adolescentes y tus opciones de neumáticos, compartir y cámara. Después RydAR vuelve a empezar. Los datos de carreteras se conservan porque no tratan de ti."
-          }
-        }
-      }
-    },
     "Reset all data?": {
       "extractionState": "manual",
       "localizations": {
@@ -2067,17 +2177,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restablecer todos los ajustes conserva tus viajes. Restablecer todos los datos elimina los viajes y el historial y reinicia RydAR. Los datos de carreteras se conservan."
-          }
-        }
-      }
-    },
-    "Reset all settings keeps your trips. Reset all data deletes trips, history, what RydAR learned, road reports, and the signing key, and starts RydAR over. Road data stays. See Privacy and your data for what cannot be deleted.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restablecer todos los ajustes conserva tus viajes. Restablecer todos los datos elimina los viajes, el historial, lo que RydAR aprendió, los reportes de carreteras y la clave de firma, y reinicia RydAR. Los datos de carreteras se conservan. Consulta Privacidad y tus datos para saber qué no se puede eliminar."
           }
         }
       }
@@ -2469,13 +2568,13 @@
         }
       }
     },
-    "Shared anonymously.": {
+    "Curve sharing is on. Eligible passes may be uploaded.": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compartido de forma anónima."
+            "value": "La opción de compartir está activada. Se pueden enviar los datos de las curvas que cumplan los requisitos."
           }
         }
       }
@@ -3858,17 +3957,6 @@
         }
       }
     },
-    "Your trips, the curves you passed and how fast, what RydAR learned about when you tend to brake, road reports you wrote, and the teen lock if you set one. None of it has your name, and none of it leaves this iPhone unless you share it.": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus viajes, las curvas que recorriste y a qué velocidad, lo que RydAR aprendió sobre cuándo sueles frenar, los reportes de carreteras que escribiste y el bloqueo para adolescentes si lo definiste. Nada de esto lleva tu nombre y nada sale de este iPhone a menos que lo compartas."
-          }
-        }
-      }
-    },
     "Zoom in, or search.": {
       "extractionState": "manual",
       "localizations": {
@@ -4903,6 +4991,819 @@
           "stringUnit": {
             "state": "translated",
             "value": "Solo después de que toques Compartir en el paso Ayuda a mapear curvas o actives Compartir datos anónimos de curvas en Ajustes, y nunca desde un viaje de Conductor adolescente: después de un viaje de adulto, el ID de la curva, la dirección, tu velocidad, la hora del día y la versión de la app, firmados con una clave que Apple respalda. Sin nombre, sin ruta, sin puntos GPS, sin hora de inicio ni de fin."
+          }
+        }
+      }
+    },
+    "About %@ to %@": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De unos %@ a %@"
+          }
+        }
+      }
+    },
+    "After %@ of open road you could arrive near %@.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tras %@ de carretera despejada podrías llegar a unos %@."
+          }
+        }
+      }
+    },
+    "All bends in route order": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las curvas en orden"
+          }
+        }
+      }
+    },
+    "Audio problems on this trip: %lld": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problemas de audio en este viaje: %lld"
+          }
+        }
+      }
+    },
+    "Brief ready": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repaso listo"
+          }
+        }
+      }
+    },
+    "Choose a route": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige una ruta"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar"
+          }
+        }
+      }
+    },
+    "Covered by the grouped cue at %@.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluida en el aviso agrupado de la curva a %@ del inicio."
+          }
+        }
+      }
+    },
+    "Cruise speed": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad de crucero"
+          }
+        }
+      }
+    },
+    "Cued, as forecast": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisada, como se previó"
+          }
+        }
+      }
+    },
+    "Cued, not forecast": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisada, sin estar prevista"
+          }
+        }
+      }
+    },
+    "Cues for bends off the briefed route: %lld": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos de curvas fuera de la ruta del repaso: %lld"
+          }
+        }
+      }
+    },
+    "Curve Brief": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repaso de curvas"
+          }
+        }
+      }
+    },
+    "Demo route": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruta de demostración"
+          }
+        }
+      }
+    },
+    "Expect a cue: slow to %@.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espera un aviso: reduce a %@."
+          }
+        }
+      }
+    },
+    "Expect one grouped cue for %lld bends, under %@.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espera un aviso agrupado para %lld curvas, a menos de %@."
+          }
+        }
+      }
+    },
+    "First bend, %@ from the start. You could arrive near %@.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primera curva, a %@ del inicio. Podrías llegar a unos %@."
+          }
+        }
+      }
+    },
+    "Forecast cues: %lld · Issued on route: %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos previstos: %lld · Emitidos en la ruta: %lld"
+          }
+        }
+      }
+    },
+    "Counts show cues issued by RydAR, not confirmation that you heard them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los recuentos muestran los avisos emitidos por RydAR, no confirman que los hayas oído."
+          }
+        }
+      }
+    },
+    "Forecast cues: %lld · Cued on route: %lld": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos previstos: %lld · Avisados en la ruta: %lld"
+          }
+        }
+      }
+    },
+    "Forecast held on %lld of %lld bends reached.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El pronóstico acertó en %lld de %lld curvas alcanzadas."
+          }
+        }
+      }
+    },
+    "Forecasts assume you cruise at the speed above on open road, slow to each bend's advice, and speed up gently after it. They come from road shape only. Live warnings are the same with or without a brief.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El pronóstico supone que vas a la velocidad de arriba en carretera despejada, bajas al consejo de cada curva y aceleras con suavidad después. Sale solo de la forma de la carretera. Las advertencias en vivo son las mismas con o sin repaso."
+          }
+        }
+      }
+    },
+    "%@ · Bends: %lld · Cues expected: %lld": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Curvas: %lld · Avisos previstos: %lld"
+          }
+        }
+      }
+    },
+    "Likely quiet: you should already be under %@.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probablemente sin aviso: ya deberías ir a menos de %@."
+          }
+        }
+      }
+    },
+    "Missed: no cue, though you reached %@ near it (over %@)": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitida: sin aviso, aunque ibas a %@ cerca de ella (más de %@)"
+          }
+        }
+      }
+    },
+    "%@ at %@": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (a %@ del inicio)"
+          }
+        }
+      }
+    },
+    "No bends to review on this route.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay curvas que revisar en esta ruta."
+          }
+        }
+      }
+    },
+    "No cue: you were already under %@": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin aviso: ya ibas a menos de %@"
+          }
+        }
+      }
+    },
+    "Not reached": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No alcanzada"
+          }
+        }
+      }
+    },
+    "Only %@ after a %@ bend, so you will likely still be near %@.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo %@ después de una curva de %@, así que probablemente aún irás a unos %@."
+          }
+        }
+      }
+    },
+    "Passenger trips speak no cues, so there is nothing to compare.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La vista de pasajero no da avisos, así que no hay nada que comparar."
+          }
+        }
+      }
+    },
+    "Priority bends cued: %lld of %lld": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curvas prioritarias avisadas: %lld de %lld"
+          }
+        }
+      }
+    },
+    "Priority bends reached: %lld of %lld": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curvas prioritarias alcanzadas: %lld de %lld"
+          }
+        }
+      }
+    },
+    "Quiet, as forecast": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin aviso, como se previó"
+          }
+        }
+      }
+    },
+    "Radius %@ · advice %@": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radio %@ · consejo %@"
+          }
+        }
+      }
+    },
+    "Reading the route…": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyendo la ruta…"
+          }
+        }
+      }
+    },
+    "Review first": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa primero"
+          }
+        }
+      }
+    },
+    "Saved routes": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rutas guardadas"
+          }
+        }
+      }
+    },
+    "See the tight bends before you leave. Hear them coming even without cell service.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira las curvas cerradas antes de salir. Escúchalas llegar incluso sin cobertura móvil."
+          }
+        }
+      }
+    },
+    "Sharp-turn cautions: %lld": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precauciones por curva cerrada: %lld"
+          }
+        }
+      }
+    },
+    "That file has no route RydAR can read.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese archivo no tiene una ruta que RydAR pueda leer."
+          }
+        }
+      }
+    },
+    "That route is too large to import.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esa ruta es demasiado grande para importarla."
+          }
+        }
+      }
+    },
+    "The bend just before it was cued.": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La curva justo antes sí tuvo aviso."
+          }
+        }
+      }
+    },
+    "Trip Recap": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balance del viaje"
+          }
+        }
+      }
+    },
+    "Use this brief for the next trip": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar este repaso en el próximo viaje"
+          }
+        }
+      }
+    },
+    "Where pace may change": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dónde puede cambiar el ritmo"
+          }
+        }
+      }
+    },
+    "Where the drive differed": {
+      "comment": "Curve Brief / Trip Recap (v3). Spanish machine-drafted; terminology and register checked against the catalog (docs/maintainers/v3-spanish-review.md); pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En qué fue distinto el viaje"
+          }
+        }
+      }
+    },
+    "Turn up the media volume while parked.": {
+      "comment": "Drive Ready low-volume note on Home (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sube el volumen multimedia mientras estás estacionado."
+          }
+        }
+      }
+    },
+    "Reset all settings keeps your trips. Reset all data deletes trips, history, what RydAR learned, road reports, saved routes, and the signing key, and starts RydAR over. Road data stays. See Privacy and your data for what cannot be deleted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer todos los ajustes conserva tus viajes. Restablecer todos los datos elimina los viajes, el historial, lo que RydAR aprendió, los reportes de carreteras, las rutas guardadas y la clave de firma, y reinicia RydAR. Los datos de carreteras se conservan. Consulta Privacidad y tus datos para saber qué no se puede eliminar."
+          }
+        }
+      },
+      "comment": "Saved routes added in the v3 candidate; Spanish edit pending native review."
+    },
+    "Reset all data deletes your trips and passes, what RydAR learned about your braking, passes waiting to be shared, the key that signs shared passes, your road reports, your saved routes, the teen lock, and your tire, sharing, and camera choices. RydAR then starts over. Road data stays, because it is not about you. If cleanup fails, RydAR reports it and pauses curve sharing until cleanup succeeds.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer todos los datos elimina tus viajes y pases, lo que RydAR aprendió sobre tu frenado, los pases en espera de ser compartidos, la clave que firma los pases compartidos, tus reportes de carreteras, tus rutas guardadas, el bloqueo para adolescentes y tus opciones de neumáticos, compartir y cámara. Después RydAR vuelve a empezar. Los datos de carreteras se conservan porque no tratan de ti. Si la eliminación falla, RydAR lo indica y pausa el envío de datos de curvas hasta que se complete."
+          }
+        }
+      },
+      "comment": "Saved routes added in the v3 candidate; Spanish edit pending native review."
+    },
+    "Your trips, the curves you passed and how fast, what RydAR learned about when you tend to brake, road reports you wrote, routes you imported for Curve Brief, and the teen lock if you set one. RydAR does not add your name to these records. They stay on this iPhone unless you share or email them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus viajes, las curvas que recorriste y a qué velocidad, lo que RydAR aprendió sobre cuándo sueles frenar, los reportes de carreteras que escribiste, las rutas que importaste para el Repaso de curvas y el bloqueo para adolescentes si lo definiste. RydAR no añade tu nombre a estos registros. Se quedan en este iPhone a menos que los compartas o los envíes por correo."
+          }
+        }
+      },
+      "comment": "Saved routes added in the v3 candidate; Spanish edit pending native review."
+    },
+    "RydAR found no bends it would warn for on this route. The road may be gentle, or RydAR's curve data may be missing or out of date here. Drive for what you see.": {
+      "comment": "v3 candidate. Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RydAR no encontró curvas en esta ruta para las que daría un aviso. Puede que la carretera sea suave, o que los datos de curvas de RydAR falten o estén desactualizados aquí. Conduce según lo que veas."
+          }
+        }
+      }
+    },
+    "Public domain": {
+      "comment": "v3 candidate. Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dominio público"
+          }
+        }
+      }
+    },
+    "Redistribution allowed with credit to the agency": {
+      "comment": "v3 candidate. Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redistribución permitida dando crédito a la agencia"
+          }
+        }
+      }
+    },
+    "Acknowledgement requested by the agency": {
+      "comment": "v3 candidate. Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La agencia pide que se le reconozca"
+          }
+        }
+      }
+    },
+    "No license stated; credited as the source": {
+      "comment": "v3 candidate. Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin licencia indicada; se reconoce como fuente"
+          }
+        }
+      }
+    },
+    "Road centerlines for %@ from %@. %@. RydAR derived curve records from this data, so it is modified.": {
+      "comment": "v3 candidate. Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejes viales de %@ de %@. %@. RydAR derivó registros de curvas de estos datos, así que están modificados."
+          }
+        }
+      }
+    },
+    "If you send a road report or support email, your email address and message are visible to RydAR. Resetting the app cannot recall an email you sent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si envías un reporte de carretera o un correo a soporte, RydAR verá tu dirección de correo y tu mensaje. Restablecer la app no puede recuperar un correo que ya enviaste."
+          }
+        }
+      }
+    },
+    "Import a route file": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar un archivo de ruta"
+          }
+        }
+      }
+    },
+    "Opens Files to pick a GPX route file saved on this iPhone.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Archivos para elegir un archivo de ruta GPX guardado en este iPhone."
+          }
+        }
+      }
+    },
+    "Optional. Preview the tight bends on a drive you plan before you leave. Import a route file (a GPX file is a saved path from a route-planning app), open a saved route, or try the demo route. You don't need a route file to get warnings while driving. Routes stay on this iPhone, and the preview works offline.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional. Revisa las curvas cerradas de un viaje que planeas antes de salir. Importa un archivo de ruta (un archivo GPX es un recorrido guardado desde una app para planear rutas), abre una ruta guardada o prueba la ruta de demostración. No necesitas un archivo de ruta para recibir avisos mientras conduces. Las rutas se quedan en este iPhone y el repaso funciona sin conexión."
+          }
+        }
+      }
+    },
+    "How do I get a route file?": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo consigo un archivo de ruta?"
+          }
+        }
+      }
+    },
+    "While parked, plan the drive in a route planner that exports GPX, such as Ride with GPS.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras estás estacionado, planea el viaje en una app para planear rutas que exporte GPX, como Ride with GPS."
+          }
+        }
+      }
+    },
+    "Export or share the route as a GPX file, then choose Save to Files.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporta o comparte la ruta como archivo GPX y elige Guardar en Archivos."
+          }
+        }
+      }
+    },
+    "Come back here, tap Import a route file, and pick the file.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve aquí, toca Importar un archivo de ruta y elige el archivo."
+          }
+        }
+      }
+    },
+    "The preview is a forecast of the bends on that route. RydAR does not give turn-by-turn directions.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El repaso es un pronóstico de las curvas de esa ruta. RydAR no da indicaciones paso a paso."
+          }
+        }
+      }
+    },
+    "This route file has separate pieces. Export one continuous route and import it again.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo de ruta tiene partes separadas. Exporta una sola ruta continua y vuelve a importarla."
+          }
+        }
+      }
+    },
+    "This route file has too few points to follow the road. Export it again as a GPX track with more points.": {
+      "comment": "Curve Brief route help (v3). Spanish machine-drafted; pending native review.",
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo de ruta tiene muy pocos puntos para seguir la carretera. Expórtalo de nuevo como recorrido GPX con más puntos."
           }
         }
       }

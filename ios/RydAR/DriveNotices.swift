@@ -31,6 +31,8 @@ enum DriveNotice: Equatable {
 /// What is true about warnings right now, for the drive screen. A teen trip has no map, so this is
 /// the whole story it shows.
 enum WarningAvailability: Equatable {
+    case waitingForLocation
+    case initialFixUnavailable
     case on
     case gpsLost
     case outsideCoverage
@@ -51,7 +53,10 @@ struct DriveNoticeMachine {
     /// The "restored" line stays on screen this long.
     static let restoredShownSeconds: TimeInterval = 8
 
-    private var hadGoodFix = false
+    private var startedAt: Date?
+    private var permissionAvailable = true
+    private var initialFixTimedOut = false
+    private var hadUsableFix = false
     private var lastGoodAt: Date?
     private var lostAnnounced = false
     private var goodSince: Date?
@@ -59,18 +64,30 @@ struct DriveNoticeMachine {
     private var coverageFlipSince: Date?
     private var restoredAt: Date?
 
-    mutating func reset() {
+    mutating func reset(at moment: Date? = nil, permissionAvailable: Bool = true) {
         self = DriveNoticeMachine()
+        self.startedAt = moment
+        self.permissionAvailable = permissionAvailable
+    }
+
+    /// Permission changes always require a new usable fix. Neither denial nor
+    /// the first-fix timeout is a recovery/loss event for an already usable trip.
+    mutating func setLocationPermission(available: Bool, at moment: Date) {
+        guard available != permissionAvailable else { return }
+        reset(at: moment, permissionAvailable: available)
     }
 
     /// One position report. A good fix is one the engine can match on, or a parked phone.
-    mutating func noteFix(good: Bool, at moment: Date) -> [DriveNotice] {
+    mutating func noteFix(good: Bool, usable: Bool? = nil, at moment: Date) -> [DriveNotice] {
+        guard permissionAvailable else { return [] }
+        if startedAt == nil { startedAt = moment }
         guard good else {
             goodSince = nil
             return evaluateSilence(at: moment)
         }
         let continuous = lastGoodAt.map { moment.timeIntervalSince($0) <= Self.goodFixGapSeconds } ?? false
-        hadGoodFix = true
+        hadUsableFix = hadUsableFix || (usable ?? good)
+        initialFixTimedOut = false
         lastGoodAt = moment
         guard lostAnnounced else { return [] }
         let since = continuous ? (goodSince ?? moment) : moment
@@ -84,13 +101,15 @@ struct DriveNoticeMachine {
 
     /// A clock tick with no new fix. Silence counts as a lost signal.
     mutating func tick(at moment: Date) -> [DriveNotice] {
-        evaluateSilence(at: moment)
+        guard permissionAvailable else { return [] }
+        if startedAt == nil { startedAt = moment }
+        return evaluateSilence(at: moment)
     }
 
     /// Whether the last good position is inside road data coverage. Nil means unknown, which
     /// changes nothing.
     mutating func noteCoverage(inside: Bool?, at moment: Date) -> [DriveNotice] {
-        guard let inside else { return [] }
+        guard permissionAvailable, let inside else { return [] }
         guard inside != insideCoverage else {
             coverageFlipSince = nil
             return []
@@ -104,13 +123,18 @@ struct DriveNoticeMachine {
     }
 
     func availability() -> WarningAvailability {
+        guard permissionAvailable else { return .waitingForLocation }
         if lostAnnounced { return .gpsLost }
+        if initialFixTimedOut { return .initialFixUnavailable }
+        guard hadUsableFix else { return .waitingForLocation }
         return insideCoverage ? .on : .outsideCoverage
     }
 
     /// The line the screen shows, or nil when nothing needs saying.
     func screenLine(at moment: Date) -> String? {
         switch availability() {
+        case .waitingForLocation: return nil
+        case .initialFixUnavailable: return "No GPS signal. Warnings paused."
         case .gpsLost: return DriveNotice.gpsLost.screenLine
         case .outsideCoverage: return DriveNotice.leftCoverage.screenLine
         case .on:
@@ -120,7 +144,15 @@ struct DriveNoticeMachine {
     }
 
     private mutating func evaluateSilence(at moment: Date) -> [DriveNotice] {
-        guard hadGoodFix, !lostAnnounced, let lastGoodAt,
+        guard permissionAvailable else { return [] }
+        if !hadUsableFix {
+            if let lastSignal = lastGoodAt ?? startedAt,
+               moment.timeIntervalSince(lastSignal) >= Self.lostAfterSeconds {
+                initialFixTimedOut = true
+            }
+            return []
+        }
+        guard !lostAnnounced, let lastGoodAt,
               moment.timeIntervalSince(lastGoodAt) >= Self.lostAfterSeconds else { return [] }
         lostAnnounced = true
         goodSince = nil
@@ -130,9 +162,24 @@ struct DriveNoticeMachine {
 }
 
 /// The sentence a trip that has no map shows, and the one the adult screen adds under the speed.
+/// Whether the drive screen's distance, curve, advice and speed describe a current fix. Once the signal is
+/// announced lost (or no fix arrived in time), the last values are not current and are not shown as such.
+/// `.waitingForLocation` keeps showing what arrives: a parked phone's place is current, and a permission
+/// change already clears the old fix (LiveTripSession.clearDisplayFix). Display only: warnings and their
+/// scheduling do not read this.
+func driveFixIsCurrent(paused: Bool, availability: WarningAvailability) -> Bool {
+    if paused { return true }
+    switch availability {
+    case .on, .outsideCoverage, .waitingForLocation: return true
+    case .gpsLost, .initialFixUnavailable: return false
+    }
+}
+
 func warningStatusLine(paused: Bool, availability: WarningAvailability) -> String {
     if paused { return "Warnings paused." }
     switch availability {
+    case .waitingForLocation: return "Warnings paused."
+    case .initialFixUnavailable: return "No GPS signal. Warnings paused."
     case .on: return "Warnings are on."
     case .gpsLost: return "GPS signal lost. Warnings paused."
     case .outsideCoverage: return "Outside road data coverage. Warnings paused."

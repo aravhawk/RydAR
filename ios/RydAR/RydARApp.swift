@@ -18,7 +18,7 @@ struct RydARApp: App {
         UploadConsent.migrate()
         do {
             let curves = try BundledCurveStore.open()
-            let engine = try TripEngine.bundled()
+            let engine = try TripEngine.bundled(sharingNationalIndexFrom: curves)
             let bridge = TripScreenBridge()
             session = LiveTripSession(engine: engine, bridge: bridge, curves: curves)
             startupFailure = nil

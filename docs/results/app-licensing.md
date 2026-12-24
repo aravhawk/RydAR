@@ -4,6 +4,8 @@ The tables below record the catalog’s publisher wording and the app-candidate 
 
 The licensed fallback is federal HPMS and Census TIGER/Line (public domain), plus OpenStreetMap (ODbL). The app must carry attribution and satisfy applicable ODbL and other attribution/share-alike terms; this report is a source gate, not legal clearance for a release.
 
+**December 22, 2026 update:** Subsequent primary-source research found an ACF program-specific public-domain declaration and three same-source CDOT OTIS dataset publications explicitly marked Public Domain in the state marketplace. See [current evidence](../DATA_AND_LICENSES.md#road-data-sources). The table below preserves the earlier ArcGIS source review; the original source terms are not the only publisher evidence.
+
 Differences can only be quantified where both evaluation and app-candidate records are available. RI was built from the fallback and its E911 records were not used. NY’s state service did not return usable geometry, even after retrying.
 
 | State | Excluded publisher layer | Publisher wording (catalog extract) | App-candidate disposition |

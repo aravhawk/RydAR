@@ -5,11 +5,15 @@ struct DebriefScreen: View {
     @AppStorage(UnitSystem.key) private var units = UnitSystem.imperial.rawValue
     var onDone: () -> Void
     @AppStorage(UploadConsent.optInKey) private var uploadOptIn = false
+    @AppStorage(PendingPassStore.cleanupFailureKey) private var passCleanupFailed = false
 
     /// The Settings switch can stay on while this trip sent nothing.
     private var uploadSentence: String {
         if trip.driverMode == .under18 {
             return "Teen trips are never shared."
+        }
+        if passCleanupFailed {
+            return String(localized: "Sharing is paused until cleanup succeeds.")
         }
         if !uploadOptIn {
             return String(localized: "Uploads are off.")
@@ -21,7 +25,7 @@ struct DebriefScreen: View {
             return String(localized: "No curves to share.")
         }
         if trip.debrief.passes.contains(where: anonymousPassAccepted) {
-            return String(localized: "Shared anonymously.")
+            return String(localized: "Curve sharing is on. Eligible passes may be uploaded.")
         }
         return String(localized: "Saved on this iPhone.")
     }

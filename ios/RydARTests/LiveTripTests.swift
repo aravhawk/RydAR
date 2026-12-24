@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 @testable import RydAR
 
 @MainActor
@@ -43,6 +44,26 @@ final class LiveTripTests: XCTestCase {
         XCTAssertNil(harness.bridge.drive.advisoryNotice)
     }
 
+    func testTeenScreenWaitsForFreshFixAtStartAndResume() throws {
+        let harness = try makeHarness()
+        harness.bridge.start(mode: .under18, uploadOptIn: false)
+        defer { harness.bridge.finish() }
+        XCTAssertEqual(harness.bridge.drive.warningAvailability, .waitingForLocation)
+        let start = date(hour: 14)
+        var coarse = fix(speed: 12, at: start)
+        coarse.horizontalAccuracyMeters = 100
+        harness.engine.handle(fix: coarse, nearby: [], now: start)
+        XCTAssertEqual(harness.bridge.drive.warningAvailability, .waitingForLocation)
+        let goodTime = start.addingTimeInterval(1)
+        harness.engine.handle(fix: fix(speed: 12, at: goodTime), nearby: [], now: goodTime)
+        XCTAssertEqual(harness.bridge.drive.warningAvailability, .on)
+        harness.bridge.setPaused(true)
+        harness.bridge.setPaused(false)
+        XCTAssertEqual(harness.bridge.drive.warningAvailability, .waitingForLocation)
+        XCTAssertNil(harness.bridge.drive.nextCurve)
+        XCTAssertNil(harness.bridge.drive.measuredSpeedMPH)
+    }
+
     func testLocationUpdatePublishesTheMatchedCurveOnTheBridge() throws {
         let harness = try makeHarness()
         let start = date(hour: 14)
@@ -84,7 +105,7 @@ final class LiveTripTests: XCTestCase {
         harness.bridge.start(mode: .adult, uploadOptIn: false)
         let now = date(hour: 14)
         let still = LocationFix(
-            latitude: baseLat, longitude: baseLon, speedMps: -1, speedAccuracyMps: -1,
+            latitude: baseLat, longitude: baseLon, speedMps: 0, speedAccuracyMps: 0.5,
             courseDegrees: -1, horizontalAccuracyMeters: 5, timestamp: now
         )
         harness.engine.handle(fix: still, nearby: [], now: now)
@@ -116,6 +137,166 @@ final class LiveTripTests: XCTestCase {
         XCTAssertNil(harness.bridge.drive.placeTitle)
         XCTAssertNil(harness.bridge.drive.placeDetail)
         XCTAssertGreaterThan(harness.bridge.drive.measuredSpeedMPH ?? 0, 10)
+    }
+
+    func testUnknownMotionDoesNotInventStoppedSpeedInTheDriveReadout() throws {
+        let geocoder = DeferredPlaceGeocoder()
+        let harness = try makeHarness(places: RiderPlaceLookup(geocoder: geocoder))
+        harness.bridge.start(mode: .adult, uploadOptIn: false)
+        defer { harness.bridge.finish() }
+        let now = date(hour: 14)
+        let unknown = LocationFix(
+            latitude: baseLat, longitude: baseLon, speedMps: -1, speedAccuracyMps: -1,
+            courseDegrees: -1, horizontalAccuracyMeters: 5, timestamp: now
+        )
+        let update = harness.engine.handle(fix: unknown, nearby: [], now: now)
+        XCTAssertEqual(update.gpsStatus, "Standing still", "preserve the existing internal signal policy")
+        XCTAssertEqual(harness.bridge.drive.gpsStatus, "Speed unknown")
+        XCTAssertNil(harness.bridge.drive.measuredSpeedMPH)
+        XCTAssertEqual(harness.bridge.drive.latitude, baseLat)
+        XCTAssertEqual(harness.bridge.drive.placeTitle, coordinateText(latitude: baseLat, longitude: baseLon))
+        XCTAssertEqual(geocoder.requests.count, 0, "unknown motion may show the local coordinate, not send it to Apple")
+        XCTAssertTrue(harness.speech.spoken.isEmpty)
+    }
+
+    func testTeenStationaryDoesNotRequestOrDisplayPlaceAndDropsOldAdultResult() throws {
+        let geocoder = DeferredPlaceGeocoder()
+        let harness = try makeHarness(places: RiderPlaceLookup(geocoder: geocoder))
+        let now = date(hour: 14)
+        harness.bridge.start(mode: .adult, uploadOptIn: false)
+        harness.engine.handle(fix: still(at: now), nearby: [], now: now)
+        XCTAssertEqual(geocoder.requests.count, 1)
+        harness.bridge.finish()
+        harness.bridge.start(mode: .under18, uploadOptIn: true)
+        defer { harness.bridge.finish() }
+        harness.engine.handle(fix: still(at: now), nearby: [], now: now)
+        geocoder.complete(0, street: "Old adult place")
+        XCTAssertEqual(geocoder.requests.count, 1)
+        XCTAssertNil(harness.bridge.drive.placeTitle)
+        XCTAssertNil(harness.bridge.drive.placeDetail)
+    }
+
+    func testPlaceCacheDoesNotSurviveAdultTeenAdultTripTransitions() throws {
+        let geocoder = DeferredPlaceGeocoder()
+        let harness = try makeHarness(places: RiderPlaceLookup(geocoder: geocoder))
+        let now = date(hour: 14)
+        harness.bridge.start(mode: .adult, uploadOptIn: false)
+        harness.engine.handle(fix: still(at: now), nearby: [], now: now)
+        geocoder.complete(0, street: "First trip")
+        XCTAssertEqual(harness.bridge.drive.placeTitle, "First trip")
+        harness.bridge.finish()
+        harness.bridge.start(mode: .under18, uploadOptIn: false)
+        harness.engine.handle(fix: still(at: now), nearby: [], now: now)
+        XCTAssertNil(harness.bridge.drive.placeTitle)
+        XCTAssertEqual(geocoder.requests.count, 1)
+        harness.bridge.finish()
+        harness.bridge.start(mode: .adult, uploadOptIn: false)
+        defer { harness.bridge.finish() }
+        harness.engine.handle(fix: still(at: now), nearby: [], now: now)
+        XCTAssertEqual(geocoder.requests.count, 2)
+        XCTAssertNotEqual(harness.bridge.drive.placeTitle, "First trip")
+    }
+
+    func testInactiveTripDoesNotRequestOrApplyPlaceUntilFreshForegroundFix() throws {
+        let geocoder = DeferredPlaceGeocoder()
+        let notifications = NotificationCenter()
+        var foreground = true
+        let harness = try makeHarness(
+            places: RiderPlaceLookup(geocoder: geocoder),
+            placeForeground: { foreground }, placeNotifications: notifications
+        )
+        let now = date(hour: 14)
+        harness.bridge.start(mode: .adult, uploadOptIn: false)
+        defer { harness.bridge.finish() }
+        harness.engine.handle(fix: still(at: now), nearby: [], now: now)
+        XCTAssertEqual(geocoder.requests.count, 1)
+        notifications.post(name: UIApplication.willResignActiveNotification, object: nil)
+        foreground = false
+        XCTAssertGreaterThanOrEqual(geocoder.cancellations, 2) // replace + lifecycle cancellation
+        geocoder.complete(0, street: "Inactive result")
+        harness.engine.handle(fix: still(at: now), nearby: [], now: now)
+        XCTAssertEqual(geocoder.requests.count, 1)
+        XCTAssertNil(harness.bridge.drive.placeTitle)
+        foreground = true
+        notifications.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        // Becoming active alone cannot authorize an old coordinate.
+        XCTAssertEqual(geocoder.requests.count, 1)
+        harness.engine.handle(fix: still(at: now), nearby: [], now: now)
+        XCTAssertEqual(geocoder.requests.count, 2)
+        geocoder.complete(1, street: "Foreground place")
+        XCTAssertEqual(harness.bridge.drive.placeTitle, "Foreground place")
+    }
+
+    func testPausedTripCancelsPlaceAndOldCallbackCannotOverrideFreshPlace() throws {
+        let geocoder = DeferredPlaceGeocoder()
+        let harness = try makeHarness(places: RiderPlaceLookup(geocoder: geocoder))
+        let now = date(hour: 14)
+        harness.bridge.start(mode: .adult, uploadOptIn: false)
+        defer { harness.bridge.finish() }
+        harness.engine.handle(fix: still(at: now), nearby: [], now: now)
+        XCTAssertEqual(geocoder.requests.count, 1)
+        harness.bridge.setPaused(true)
+        geocoder.complete(0, street: "While paused")
+        XCTAssertEqual(geocoder.requests.count, 1)
+        XCTAssertNil(harness.bridge.drive.placeTitle)
+        harness.bridge.setPaused(false)
+        harness.engine.handle(fix: still(at: now), nearby: [], now: now)
+        XCTAssertEqual(geocoder.requests.count, 2)
+        geocoder.complete(0, street: "Late old place")
+        geocoder.complete(1, street: "After resume")
+        XCTAssertEqual(harness.bridge.drive.placeTitle, "After resume")
+    }
+
+    func testMovingFixDoesNotConsultForegroundPlaceState() throws {
+        let geocoder = DeferredPlaceGeocoder()
+        var foregroundChecks = 0
+        let harness = try makeHarness(
+            places: RiderPlaceLookup(geocoder: geocoder),
+            placeForeground: { foregroundChecks += 1; return true }
+        )
+        let now = date(hour: 14)
+        harness.bridge.start(mode: .adult, uploadOptIn: false)
+        defer { harness.bridge.finish() }
+        foregroundChecks = 0
+        harness.engine.handle(fix: fix(speed: 20, at: now), nearby: [], now: now)
+        XCTAssertEqual(foregroundChecks, 0)
+        XCTAssertTrue(geocoder.requests.isEmpty)
+        let stopped = now.addingTimeInterval(1)
+        harness.engine.handle(fix: still(at: stopped), nearby: [], now: stopped)
+        XCTAssertGreaterThan(foregroundChecks, 0)
+        XCTAssertEqual(geocoder.requests.count, 1)
+    }
+
+    func testMovingFixCancelsPlaceAndLateResultCannotReappear() throws {
+        let geocoder = DeferredPlaceGeocoder()
+        let harness = try makeHarness(places: RiderPlaceLookup(geocoder: geocoder))
+        let now = date(hour: 14)
+        harness.bridge.start(mode: .adult, uploadOptIn: false)
+        defer { harness.bridge.finish() }
+        harness.engine.handle(fix: still(at: now), nearby: [], now: now)
+        XCTAssertEqual(geocoder.requests.count, 1)
+        let moving = now.addingTimeInterval(1)
+        harness.engine.handle(fix: fix(speed: 20, at: moving), nearby: [], now: moving)
+        geocoder.complete(0, street: "Old stop")
+        XCTAssertNil(harness.bridge.drive.placeTitle)
+        XCTAssertNil(harness.bridge.drive.placeDetail)
+        XCTAssertEqual(geocoder.requests.count, 1)
+    }
+
+    func testInitialBackgroundStateAndPassengerForegroundAreDistinct() throws {
+        let geocoder = DeferredPlaceGeocoder()
+        var foreground = false
+        let harness = try makeHarness(places: RiderPlaceLookup(geocoder: geocoder), placeForeground: { foreground })
+        let now = date(hour: 14)
+        harness.bridge.start(mode: .passenger, uploadOptIn: false)
+        defer { harness.bridge.finish() }
+        harness.engine.handle(fix: still(at: now), nearby: [], now: now)
+        XCTAssertTrue(geocoder.requests.isEmpty)
+        foreground = true
+        harness.engine.handle(fix: still(at: now), nearby: [], now: now)
+        XCTAssertEqual(geocoder.requests.count, 1)
+        geocoder.complete(0, street: "Passenger stop")
+        XCTAssertEqual(harness.bridge.drive.placeTitle, "Passenger stop")
     }
 
     func testAShortLocationGapDoesNotCountAsALostSignal() {
@@ -262,9 +443,44 @@ final class LiveTripTests: XCTestCase {
         XCTAssertEqual(harness.curves.curve(id: "kept")?.roadName, "Test Rd")
     }
 
+    func testDeleteReportsCleanupFailureAndRetainsPassHistoryUntilRetry() throws {
+        let store = PendingPassStore(url: nil)
+        let keys = LiveTripTestKeys()
+        let uploader = PassUpload(endpoint: nil, store: store, keys: keys, isConsented: { true })
+        let harness = try makeHarness(uploader: uploader)
+        harness.bridge.start(mode: .adult, uploadOptIn: true)
+        let tripID = try XCTUnwrap(harness.engine.snapshot.tripID)
+        try insertCurve(harness.writer, line(id: "kept", north: 10))
+        try harness.log.record(latePass(key: "paved|150-300|day"), tripID: tripID)
+        XCTAssertEqual(try harness.log.passes(forTrip: tripID).count, 1)
+
+        keys.failClear = true
+        XCTAssertThrowsError(try harness.bridge.deleteAllData()) { error in
+            guard let discardError = error as? PassDiscardError, case .cleanupFailed = discardError else {
+                return XCTFail("Expected the reported sharing cleanup failure, got \(error)")
+            }
+        }
+        XCTAssertTrue(store.isCleanupBlocked, "the real uploader blocks sharing while cleanup has failed")
+        XCTAssertFalse(harness.engine.uploadOptIn, "reset revokes sharing before any local deletion")
+        XCTAssertEqual(harness.engine.snapshot.tripID, tripID)
+        XCTAssertEqual(try harness.log.passes(forTrip: tripID).count, 1)
+        XCTAssertEqual(harness.curves.curve(id: "kept")?.roadName, "Test Rd")
+
+        keys.failClear = false
+        try harness.bridge.deleteAllData()
+        XCTAssertFalse(store.isCleanupBlocked)
+        XCTAssertNil(harness.engine.snapshot.tripID)
+        XCTAssertFalse(harness.engine.uploadOptIn)
+        XCTAssertTrue(try harness.log.passes(forTrip: tripID).isEmpty)
+        XCTAssertEqual(try harness.log.contexts().count, 0)
+        XCTAssertEqual(harness.curves.curve(id: "kept")?.roadName, "Test Rd")
+    }
+
     private func makeHarness(
-        uploader: PassSending = PassUpload(endpoint: nil),
-        places: RiderPlaceLookup = RiderPlaceLookup()
+        uploader: PassSending = PassUpload(endpoint: nil, store: PendingPassStore(url: nil), keys: LiveTripTestKeys()),
+        places: RiderPlaceLookup = RiderPlaceLookup(),
+        placeForeground: @escaping () -> Bool = { true },
+        placeNotifications: NotificationCenter = NotificationCenter()
     ) throws -> Harness {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("live-\(UUID().uuidString).sqlite")
         let writer = try SQLiteConnection(url: url, readonly: false)
@@ -302,7 +518,9 @@ final class LiveTripTests: XCTestCase {
             curves: curves,
             startSensors: false,
             uploader: uploader,
-            places: places
+            places: places,
+            placeForeground: placeForeground,
+            placeNotifications: placeNotifications
         )
         return Harness(url: url, writer: writer, log: log, curves: curves, engine: engine, bridge: bridge, speech: speech, session: session)
     }
@@ -391,6 +609,11 @@ final class LiveTripTests: XCTestCase {
         )
     }
 
+    private func still(at moment: Date) -> LocationFix {
+        LocationFix(latitude: baseLat, longitude: baseLon, speedMps: 0, speedAccuracyMps: 0.5,
+                    courseDegrees: -1, horizontalAccuracyMeters: 5, timestamp: moment)
+    }
+
     private func fix(north: Double = 0, speed: Double, speedAccuracy: Double = 0.5, at moment: Date) -> LocationFix {
         LocationFix(
             latitude: baseLat + north / Geo.metersPerDegreeLatitude,
@@ -422,6 +645,34 @@ private struct Harness {
     var bridge: TripScreenBridge
     var speech: SpySpeech
     var session: LiveTripSession
+}
+
+/// Intentionally delivers cancelled results, to exercise real late completion races.
+private final class DeferredPlaceGeocoder: PlaceGeocoding {
+    var requests: [(PlaceParts?) -> Void] = []
+    var cancellations = 0
+    func cancel() { cancellations += 1 }
+    func reverse(latitude: Double, longitude: Double, completion: @escaping (PlaceParts?) -> Void) {
+        requests.append(completion)
+    }
+    func complete(_ index: Int, street: String) {
+        guard requests.indices.contains(index) else { XCTFail("missing request \(index)"); return }
+        requests[index](PlaceParts(thoroughfare: street, locality: "Bentonville", administrativeArea: "AR"))
+    }
+}
+
+/// The unsigned simulator has no App Attest/Keychain entitlement. Keep LiveTrip's reset
+/// tests deterministic and exercise real uploader cleanup against injected storage.
+private final class LiveTripTestKeys: SigningKeyStoring {
+    private var key: SigningKey?
+    var failClear = false
+    func load() -> SigningKey? { key }
+    func save(_ key: SigningKey) { self.key = key }
+    @discardableResult func clear() -> Bool {
+        guard !failClear else { return false }
+        key = nil
+        return true
+    }
 }
 
 private final class SpyUpload: PassSending {

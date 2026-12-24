@@ -51,6 +51,42 @@ final class DriveSystemBehaviorTests: XCTestCase {
         XCTAssertEqual(speech.taps, 2)
     }
 
+    func testPermissionMustBeAuthorizedAndPrecise() {
+        XCTAssertFalse(tripLocationPermission(authorization: .notDetermined, accuracy: .fullAccuracy))
+        XCTAssertFalse(tripLocationPermission(authorization: .denied, accuracy: .fullAccuracy))
+        XCTAssertFalse(tripLocationPermission(authorization: .restricted, accuracy: .fullAccuracy))
+        XCTAssertFalse(tripLocationPermission(authorization: .authorizedWhenInUse, accuracy: .reducedAccuracy))
+        XCTAssertFalse(tripLocationPermission(authorization: .authorizedAlways, accuracy: .reducedAccuracy))
+        XCTAssertTrue(tripLocationPermission(authorization: .authorizedWhenInUse, accuracy: .fullAccuracy))
+        XCTAssertTrue(tripLocationPermission(authorization: .authorizedAlways, accuracy: .fullAccuracy))
+    }
+
+    func testFirstFixWatchdogAndCoarseFixesNeverStartWarnings() throws {
+        let (engine, speech, _) = try makePlatformEngine()
+        engine.coverageProvider = { nil }
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        try engine.beginTrip(driverMode: .under18, at: start, startSensors: false)
+        defer { engine.endTrip() }
+        XCTAssertEqual(engine.warningAvailability, .waitingForLocation)
+        var coarse = PlatformFixtures.fix(speed: 12, at: start.addingTimeInterval(2))
+        coarse.horizontalAccuracyMeters = 200
+        engine.handle(fix: coarse, nearby: [], now: start.addingTimeInterval(2))
+        XCTAssertEqual(engine.warningAvailability, .waitingForLocation)
+        engine.tickNotices(at: start.addingTimeInterval(6))
+        XCTAssertEqual(engine.warningAvailability, .initialFixUnavailable)
+        XCTAssertTrue(speech.spoken.isEmpty)
+        let good = PlatformFixtures.fix(speed: 12, at: start.addingTimeInterval(7))
+        engine.handle(fix: good, nearby: [], now: start.addingTimeInterval(7))
+        XCTAssertEqual(engine.warningAvailability, .on)
+        XCTAssertTrue(speech.spoken.isEmpty)
+        engine.pause()
+        engine.resume(at: start.addingTimeInterval(8))
+        XCTAssertEqual(engine.warningAvailability, .waitingForLocation)
+        engine.tickNotices(at: start.addingTimeInterval(14))
+        XCTAssertEqual(engine.warningAvailability, .initialFixUnavailable)
+        XCTAssertTrue(speech.spoken.isEmpty)
+    }
+
     func testDisplayHoldDoesNotReportMissingFixesAtFourOrFifteenSeconds() {
         let last = Date(timeIntervalSince1970: 1_000)
         for seconds in [4.1, 6, 15] {
@@ -125,6 +161,22 @@ final class DriveSystemBehaviorTests: XCTestCase {
         XCTAssertTrue(camera.running)
         XCTAssertEqual(monitor.plan.hudMinIntervalSeconds, 1)
         XCTAssertNil(bridge.powerNotice)
+    }
+
+    func testLostFixDoesNotDisplayPreviousActivitySpeedOrDistance() {
+        var snapshot = DriveScreenSnapshot()
+        snapshot.measuredSpeedMPH = 45
+        snapshot.distanceMeters = 300
+        snapshot.advisoryNotice = "Old advisory"
+        snapshot.advisoryWarning = true
+        for availability in [WarningAvailability.gpsLost, .initialFixUnavailable] {
+            snapshot.warningAvailability = availability
+            let card = DriveLiveActivity.content(snapshot, speaks: true)
+            XCTAssertEqual(card.compact, "Paused")
+            XCTAssertEqual(card.headline, "Warnings paused.")
+            XCTAssertEqual(card.detail, warningStatusLine(paused: false, availability: availability))
+            XCTAssertFalse(card.alerting)
+        }
     }
 
     func testActivityKitUpdatesAndEndsTheSameActivity() async throws {

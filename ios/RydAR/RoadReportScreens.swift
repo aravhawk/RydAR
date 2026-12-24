@@ -141,7 +141,7 @@ struct RoadReportsScreen: View {
                     }
                     .accessibilityIdentifier("deleteRoadReports")
                 } footer: {
-                    Text("Email opens your mail app addressed to \(CurveReportMail.recipient). If you have no mail app, use Share.")
+                    Text("Email prepares a draft to \(CurveReportMail.recipient). Review it before sending: your email address and report details are visible to the recipient. If you have no mail app, use Share.")
                 }
             }
         }

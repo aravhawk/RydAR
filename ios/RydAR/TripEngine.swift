@@ -340,14 +340,11 @@ func readableCoordinate(_ fix: LocationFix) -> (latitude: Double, longitude: Dou
     return (fix.latitude, fix.longitude)
 }
 
-/// Speed for the drive screen. A stopped phone reports speed as unknown, which is 0 mph,
-/// not a missing reading. A fix with no position still has no speed.
+/// Display only a measured speed. A missing speed is not proof of a stop.
+/// The engine retains its existing match/notice policy; this only changes the readout.
 func displayedSpeedMPH(for fix: LocationFix, now: Date) -> Double? {
-    if let measured = measuredSpeedMPH(speedMps: fix.speedMps) {
-        return measured
-    }
-    if isStationaryFix(fix, now: now) { return 0 }
-    return nil
+    guard fix.speedAccuracyMps.isFinite, fix.speedAccuracyMps >= 0 else { return nil }
+    return measuredSpeedMPH(speedMps: fix.speedMps)
 }
 
 /// What to show before a usable fix arrives. A denied or reduced-accuracy
@@ -360,6 +357,12 @@ func locationBanner(authorization: CLAuthorizationStatus, accuracy: CLAccuracyAu
         if accuracy == .reducedAccuracy { return "Precise location is off" }
         return "Waiting for location"
     }
+}
+
+/// A driver trip needs permission for precise updates, not just a cached coordinate.
+func tripLocationPermission(authorization: CLAuthorizationStatus, accuracy: CLAccuracyAuthorization) -> Bool {
+    (authorization == .authorizedAlways || authorization == .authorizedWhenInUse)
+        && accuracy == .fullAccuracy
 }
 
 func canWarn(on curve: Curve) -> Bool {
@@ -1117,9 +1120,9 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     }
 
     /// Opens the bundled curve file. Does not query every row, load Core ML, or start sensors.
-    static func bundled() throws -> TripEngine {
+    static func bundled(sharingNationalIndexFrom source: (any CurveStore)? = nil) throws -> TripEngine {
         TripEngine(
-            store: try BundledCurveStore.open(),
+            store: try BundledCurveStore.open(sharingNationalIndexFrom: source),
             passLog: try PassLog(databaseURL: BundledCurves.prepareUserData()),
             speech: StyledPrompt(inner: SpeechPrompt()),
             studyStore: StudyBuild.isAvailable ? StudyStore.shared : nil
@@ -1150,7 +1153,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         }
         setScreenAwake(driverMode != .under18)
         RoadConditionStore.setWet(false)
-        notices.reset()
+        notices.reset(at: date, permissionAvailable: !startSensors || preciseTripPermission)
         heldNotices = []
         noticeCoverage = coverageProvider()
         lastCoverageCheck = nil
@@ -1230,9 +1233,10 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         snapshot.paused = true
     }
 
-    func resume() {
+    func resume(at date: Date = Date()) {
         guard matcher.driverMode != nil else { return }
         paused = false
+        notices.reset(at: date, permissionAvailable: !sensorsWanted || preciseTripPermission)
         idleMonitor.reset()
         idleState = .active
         snapshot.paused = false
@@ -1338,7 +1342,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     private func deliverNotices(for update: TripUpdate, fix: LocationFix, at moment: Date) {
         guard tripID != nil, !paused else { return }
         let signalGood = update.gpsGood || update.gpsStatus == "Standing still"
-        var fired = notices.noteFix(good: signalGood, at: moment)
+        var fired = notices.noteFix(good: signalGood, usable: update.gpsGood, at: moment)
         if update.gpsGood, let region = noticeCoverage,
            lastCoverageCheck.map({ moment.timeIntervalSince($0) >= 2 }) ?? true,
            let latitude = update.latitude, let longitude = update.longitude {
@@ -1447,7 +1451,8 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard tripID != nil, !paused, let location = locations.last else { return }
+        guard tripID != nil, !paused, !sensorsWanted || preciseTripPermission,
+              let location = locations.last else { return }
         if let previous = previousLocation,
            location.horizontalAccuracy >= 0, location.horizontalAccuracy <= 50,
            previous.horizontalAccuracy >= 0, previous.horizontalAccuracy <= 50 {
@@ -1467,7 +1472,19 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         guard tripID != nil, !paused else { return }
         beginPreciseBackgroundUpdates()
+        notices.setLocationPermission(available: !sensorsWanted || preciseTripPermission, at: Date())
+        if sensorsWanted, !preciseTripPermission {
+            heldNotices = []
+        }
         onLocationAuthorization?()
+    }
+
+    /// A cached location must not reactivate warnings after permission is withdrawn.
+    private var preciseTripPermission: Bool {
+        tripLocationPermission(
+            authorization: locationManager.authorizationStatus,
+            accuracy: locationManager.accuracyAuthorization
+        )
     }
 
     deinit {

@@ -1,8 +1,9 @@
 // The Validation Lab numbers the /validation-lab page prints. Written by tools/validation-lab/export_web.py from the
 // committed lab run after it checks that run's hashes; never type a count into a page by hand.
 import lab from './lab-summary.json' with { type: 'json' };
+import batch from './batch-1m.json' with { type: 'json' };
 import { fmt } from './stats.ts';
-export { lab };
+export { lab, batch };
 
 export const labGitHub = 'https://github.com/aravhawk/RydAR/tree/main/tools/validation-lab';
 

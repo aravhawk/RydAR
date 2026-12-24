@@ -40,4 +40,22 @@ final class PerformanceUITests: XCTestCase {
             app.navigationBars.buttons.firstMatch.tap()
         }
     }
+
+    /// v3: the Curve Brief for the bundled demo route, read from the curve data on the phone. Compare this
+    /// run's memory and clock with testMemoryCpuAndClockAcrossScreens on the same device.
+    func testMemoryCpuAndClockThroughCurveBrief() throws {
+        let app = XCUIApplication()
+        app.launchArguments = arguments
+        let options = XCTMeasureOptions()
+        options.iterationCount = 3
+        app.launch()
+        measure(metrics: [XCTMemoryMetric(application: app), XCTCPUMetric(application: app), XCTClockMetric()], options: options) {
+            let open = app.descendants(matching: .any).matching(identifier: "openCurveBrief").firstMatch
+            if open.waitForExistence(timeout: 20) { open.tap() }
+            let demo = app.descendants(matching: .any).matching(identifier: "demoRoute").firstMatch
+            if demo.waitForExistence(timeout: 10) { demo.tap() }
+            _ = app.descendants(matching: .any).matching(identifier: "briefSummary").firstMatch.waitForExistence(timeout: 20)
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+    }
 }

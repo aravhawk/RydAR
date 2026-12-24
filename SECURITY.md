@@ -4,7 +4,7 @@ This document covers the anonymous pass service (`web/`: `server.ts`, `appattest
 
 ## Reporting a vulnerability
 
-Use GitHub private vulnerability reporting: the **Security** tab of github.com/aravhawk/rydar, then **Report a vulnerability**. Please do not open a public issue. The project has no security mailbox, and no `@rydar.org` address is published for this, so GitHub advisories are the only channel. We aim to acknowledge a report within 7 days and to say whether we accept it within 14. Good-faith research against your own device and your own App Attest key is welcome. Please do not load-test the production service, and do not try to read other people's data.
+Use GitHub private vulnerability reporting: the **Security** tab of github.com/aravhawk/rydar, then **Report a vulnerability**. Please do not open a public issue. For vulnerabilities, use private GitHub advisories rather than the general support inbox. We aim to acknowledge a report within 7 days and to say whether we accept it within 14. Good-faith research against your own device and your own App Attest key is welcome. Please do not load-test the production service, and do not try to read other people's data.
 
 ## What we protect
 

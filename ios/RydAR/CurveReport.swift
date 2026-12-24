@@ -132,7 +132,7 @@ final class CurveReportStore {
 
 /// The email the rider can send. The address is one constant. The app never sends anything itself.
 enum CurveReportMail {
-    static let recipient = "road-reports@rydar.org"
+    static let recipient = "support@rydar.org"
     static let subject = "RydAR road report"
     /// A mailto link stays short enough for Mail by keeping to the newest reports.
     static let maxInEmail = 20
@@ -142,7 +142,7 @@ enum CurveReportMail {
             "RydAR road report",
             "App version: \(appVersion)",
             "",
-            "Sent by me from RydAR. It holds no name, no route, and no GPS trail.",
+            "RydAR adds no name, route, or GPS trail to this draft. Curve IDs and notes may reveal locations. If sent by email, the sender address is visible.",
             "",
         ]
         for (index, report) in reports.suffix(maxInEmail).enumerated() {

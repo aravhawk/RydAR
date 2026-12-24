@@ -109,8 +109,11 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
             DispatchQueue.main.async { [weak self] in
                 guard let self, generation == self.playbackGeneration else { return }
                 self.voice = voice
-                let utterance = AVSpeechUtterance(string: spoken)
+                // The line keeps "mph" for the banner, logs and replay; the voice reads full unit words.
+                let utterance = AVSpeechUtterance(string: SpeechRendering.utteranceText(for: spoken, language: .current))
                 utterance.voice = voice
+                // Defaults to false. True lets a VoiceOver user's own voice and rate settings apply to warnings.
+                utterance.prefersAssistiveTechnologySettings = true
                 utterance.rate = Self.speechRate
                 utterance.preUtteranceDelay = delay
                 utterance.postUtteranceDelay = 0
@@ -122,7 +125,7 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
     /// Warning text is English or Spanish. Prefer the user's own locale in those languages,
     /// or US English when the device uses another language.
     static func resolvedVoice(
-        languageCode: String = AVSpeechSynthesisVoice.currentLanguageCode()
+        languageCode: String = SpokenLanguage.current.voiceLanguage(deviceCode: AVSpeechSynthesisVoice.currentLanguageCode())
     ) -> AVSpeechSynthesisVoice? {
         let languageCode = SpeechVoicePicker.warningLanguage(for: languageCode)
         let voices = AVSpeechSynthesisVoice.speechVoices()

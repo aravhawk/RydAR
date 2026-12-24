@@ -9,6 +9,9 @@ struct HomeScreen: View {
     @AppStorage(TreadStore.choiceKey) private var treadRaw = ""
     @StateObject private var readiness = TripReadinessMonitor()
     @StateObject private var statePacks = StatePackController()
+    /// Drive Ready: low media volume on the iPhone speaker or wired headphones. Parked Home only; read-only.
+    /// The audio-session reads run off the main thread, so they are not on the launch path to the first frame.
+    @StateObject private var parkedVolume = ParkedVolumeMonitor(readQueue: DispatchQueue(label: "rydar.parked-volume", qos: .userInitiated))
     @Environment(\.scenePhase) private var scenePhase
 
     private var tread: TreadChoice? { TreadChoice(rawValue: treadRaw) }
@@ -44,6 +47,13 @@ struct HomeScreen: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("tripReadiness")
                     }
+                    if trip.drive.gpsStatus == "Trip did not start" {
+                        // Set by LiveTripSession when beginTrip throws; Start trip stays available to retry.
+                        Text(localizedText(trip.drive.gpsStatus))
+                            .font(.subheadline.weight(.semibold))
+                            .accessibilityIdentifier("tripStartFailed")
+                    }
+                    ReadyLowVolumeNote(monitor: parkedVolume)
                     if MultiStateFlag.isEnabled(), !OfflineUSFlag.isActive(), readiness.readiness == .outsideArkansas {
                         StatePackPrompt(controller: statePacks, coordinate: readiness.coordinate)
                     }
@@ -57,9 +67,23 @@ struct HomeScreen: View {
                     }
                 }
 
+                BriefReadyCard(trip: trip)
+
                 RydarGlassGroup(spacing: 12) {
                     VStack(spacing: 12) {
                         tripAction
+
+                        if CurveBriefFlag.isEnabled() {
+                            NavigationLink {
+                                CurveBriefScreen(store: store, trip: trip)
+                            } label: {
+                                Label(String(localized: "Curve Brief"), systemImage: "list.bullet.clipboard")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .rydarGlassAction()
+                            .navigationLinkIndicatorVisibility(.hidden)
+                            .accessibilityIdentifier("openCurveBrief")
+                        }
 
                         NavigationLink {
                             MapScreen(store: store)
@@ -83,11 +107,18 @@ struct HomeScreen: View {
             guard MultiStateFlag.isEnabled(), !OfflineUSFlag.isActive(), readiness.readiness == .outsideArkansas else { return }
             await statePacks.refresh()
         }
-        .onAppear { readiness.refresh() }
+        .onAppear {
+            readiness.refresh()
+            parkedVolume.start()
+        }
         .onChange(of: statePacks.installed) { _, _ in readiness.refresh() }
-        .onDisappear { readiness.stop() }
+        .onDisappear {
+            readiness.stop()
+            parkedVolume.stop()
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { readiness.refresh() } else { readiness.stop() }
+            if phase == .active { parkedVolume.start() } else { parkedVolume.stop() }
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

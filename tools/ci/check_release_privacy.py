@@ -32,23 +32,25 @@ def check_release_privacy(root: Path) -> list[str]:
     functionality = "NSPrivacyCollectedDataPurposeAppFunctionality"
     analytics = "NSPrivacyCollectedDataPurposeAnalytics"
     expected = {
-        "NSPrivacyCollectedDataTypePreciseLocation": {functionality, analytics},
-        "NSPrivacyCollectedDataTypeDeviceID": {functionality},
-        "NSPrivacyCollectedDataTypeOtherUsageData": {functionality, analytics},
+        "NSPrivacyCollectedDataTypePreciseLocation": (True, {functionality, analytics}),
+        "NSPrivacyCollectedDataTypeDeviceID": (False, {functionality}),
+        "NSPrivacyCollectedDataTypeOtherUsageData": (False, {functionality, analytics}),
+        "NSPrivacyCollectedDataTypeEmailAddress": (True, {functionality}),
+        "NSPrivacyCollectedDataTypeCustomerSupport": (True, {functionality}),
     }
     collected = manifest.get("NSPrivacyCollectedDataTypes", [])
     if (manifest.get("NSPrivacyTracking") is not False
             or manifest.get("NSPrivacyTrackingDomains") != []
             or len(collected) != len(expected)
-            or {entry.get("NSPrivacyCollectedDataType"): set(entry.get("NSPrivacyCollectedDataTypePurposes", []))
+            or {entry.get("NSPrivacyCollectedDataType"): (entry.get("NSPrivacyCollectedDataTypeLinked"), set(entry.get("NSPrivacyCollectedDataTypePurposes", [])))
                 for entry in collected} != expected
-            or any(entry.get("NSPrivacyCollectedDataTypeLinked") is not False
+            or any(type(entry.get("NSPrivacyCollectedDataTypeLinked")) is not bool
                    or entry.get("NSPrivacyCollectedDataTypeTracking") is not False for entry in collected)
             or manifest.get("NSPrivacyAccessedAPITypes") != [{
                 "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
                 "NSPrivacyAccessedAPITypeReasons": ["CA92.1"],
             }]):
-        errors.append("RydAR/PrivacyInfo.xcprivacy: expected the reviewed unlinked, non-tracking data types and UserDefaults reason")
+        errors.append("RydAR/PrivacyInfo.xcprivacy: expected the reviewed linked/unlinked, non-tracking data types and UserDefaults reason")
     return errors
 
 

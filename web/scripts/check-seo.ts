@@ -6,7 +6,7 @@ import { home, pages, site } from '../content/pages.ts';
 import { stats, fmt } from '../content/stats.ts';
 import { totals, datasetCurves } from '../content/totals.ts';
 import { appStoreCopy } from '../content/app-store.ts';
-import { lab } from '../content/lab.ts';
+import { lab, batch } from '../content/lab.ts';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const entries = [home, ...pages];
@@ -122,6 +122,11 @@ for (const page of entries) {
   for (const [, attr, raw] of html.matchAll(/\b(href|src)="([^"]+)"/g)) {
     const value = decode(raw);
     if (/^(https?:|data:)/.test(value)) continue;
+    if (value.startsWith('mailto:')) {
+      assert.equal(attr, 'href', `${page.path}: email link must use href`);
+      assert.equal(value, `mailto:${site.supportEmail}`, `${page.path}: unexpected email address`);
+      continue;
+    }
     const target = new URL(value, `${site.origin}${page.path}`);
     if (knownPaths.has(target.pathname)) {
       if (attr === 'href') destinations.push(target.pathname);
@@ -248,6 +253,7 @@ const collectLab = (value: unknown) => {
   else if (value && typeof value === 'object') Object.values(value).forEach(collectLab);
 };
 collectLab(lab);
+collectLab(batch);
 const quotable = new Set([datasetCurves, ...totalStates.map((state) => state.curves)]);
 const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
 const quoted = new Map([...htmlByPath].map(([path, html]) => [path, html.replace(/<(script|style)\b(?![^>]*ld\+json)[\s\S]*?<\/\1>/g, '')]));
@@ -265,7 +271,7 @@ for (const [where, text] of quoted) {
   }
 }
 const total = fmt(datasetCurves);
-assert(home.description.includes(`${total} curves`), `/: description should quote ${total} curves`);
+assert(home.description.includes(`${total} U.S. curve records`), `/: description should quote ${total} U.S. curve records`);
 assert(htmlByPath.get('/').includes(`Showing ${total} curves in the United States`), '/: the map page should state the dataset count before scripts run');
 const llms = quoted.get('llms.txt');
 assert(llms.includes(`${total} curves in the RydAR dataset, on roads across the United States`), 'llms.txt: dataset count');

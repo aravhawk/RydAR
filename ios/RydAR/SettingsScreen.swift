@@ -4,6 +4,7 @@ struct SettingsScreen: View {
     @ObservedObject var trip: TripScreenBridge
     @AppStorage("rydar.appearance") private var appearance = AppearancePreference.system.rawValue
     @AppStorage(UploadConsent.optInKey) private var uploadOptIn = false
+    @AppStorage(PendingPassStore.cleanupFailureKey) private var passCleanupFailed = false
     @AppStorage(UnitSystem.key) private var units = UnitSystem.imperial.rawValue
     @AppStorage(UnitSystem.distanceKey) private var distanceUnits = ""
     @AppStorage(WarningStyle.key) private var warningStyle = WarningStyle.standard.rawValue
@@ -43,6 +44,7 @@ struct SettingsScreen: View {
         distanceUnits = regionUnits.distance?.rawValue ?? ""
         warningStyle = WarningStyle.standard.rawValue
         driveHighContrast = DriveContrast.defaultEnabled
+        BriefSettingsStore.reset()
         if clearTread {
             TreadStore.clear()
             treadRaw = ""
@@ -62,20 +64,19 @@ struct SettingsScreen: View {
     }
 
     private func deleteEverything() {
+        // A confirmed reset revokes sharing first, even if a later local delete fails.
+        uploadOptIn = false
         do {
             try trip.deleteAllData()
             SignLogStore.shared.deleteAll()
             applyDefaults(clearTread: true)
             // Nothing is shared and the camera stays closed until onboarding asks again.
-            uploadOptIn = false
             dashEnabled = false
-            trip.onUploadPreference?(false)
             CurveReportStore.shared.removeAll()
             TeenLock().clear()
             onboarded = false
         } catch {
             let message = error.localizedDescription
-            trip.onUploadPreference?(uploadOptIn)
             DispatchQueue.main.async { ask(.failed(message)) }
         }
     }
@@ -137,8 +138,19 @@ struct SettingsScreen: View {
             }
 
             Section {
-                Toggle("Share anonymous curve data", isOn: $uploadOptIn)
+                Toggle("Share anonymous curve data", isOn: Binding(
+                    get: { uploadOptIn },
+                    set: { value in
+                        uploadOptIn = value
+                        trip.onUploadPreference?(value)
+                    }
+                ))
                     .accessibilityIdentifier("settingsUpload")
+                if passCleanupFailed {
+                    Text("Sharing is paused. RydAR could not remove earlier waiting passes or their signing key. Use Reset all data to retry.")
+                        .font(.footnote)
+                        .accessibilityIdentifier("passCleanupFailure")
+                }
                 Link("Privacy policy", destination: RydarLinks.privacyPolicy)
                     .accessibilityIdentifier("privacyPolicy")
             } header: {
@@ -214,7 +226,7 @@ struct SettingsScreen: View {
                 Text("On this iPhone")
                     .textCase(nil)
             } footer: {
-                Text("Reset all settings keeps your trips. Reset all data deletes trips, history, what RydAR learned, road reports, and the signing key, and starts RydAR over. Road data stays. See Privacy and your data for what cannot be deleted.")
+                Text("Reset all settings keeps your trips. Reset all data deletes trips, history, what RydAR learned, road reports, saved routes, and the signing key, and starts RydAR over. Road data stays. See Privacy and your data for what cannot be deleted.")
             }
 
             Section {
@@ -240,7 +252,6 @@ struct SettingsScreen: View {
         }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.large)
-        .onChange(of: uploadOptIn) { _, value in trip.onUploadPreference?(value) }
         .sheet(isPresented: $showResetPasscode) {
             PasscodeSheet(title: "Reset all data", message: "A parent passcode is needed to reset this iPhone.", purpose: .verify, onSubmit: { code, _ in
                 if let problem = TeenLockMessages.problem(TeenLock().verify(code)) { return problem }
