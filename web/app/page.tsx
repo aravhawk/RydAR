@@ -1,5 +1,5 @@
 import Script from "next/script";
-import { home } from "../content/pages";
+import { home, site } from "../content/pages";
 import { datasetCurves } from "../content/totals";
 import { fmt } from "../content/stats";
 import { metadataFor, StructuredData } from "./seo";
@@ -59,7 +59,7 @@ export default function Home() {
         <a href="/curve-speed-calculator">Speed calculator</a>
         <a href="/validation-lab">Validation Lab</a>
         <a href="/data-and-privacy">Privacy</a>
-        <a href="https://github.com/aravhawk/RydAR/issues" rel="noopener">Support</a>
+        <a href={`mailto:${site.supportEmail}`}>Support</a>
       </nav>
       <p className="small muted">This site is powered by <a href="https://www.netlify.com">Netlify</a>.</p>
       <noscript><p className="small muted note">The map needs JavaScript.</p></noscript>

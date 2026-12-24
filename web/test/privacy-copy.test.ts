@@ -45,3 +45,18 @@ test('the site says the map loads curve tiles from huggingface.co and what that 
   assert.match(map, /Zoomed-in curve tiles load from huggingface\.co, which sees your IP address and the tiles you request\./);
   assert.match(page, /Trips in Teen driver mode are never sent/);
 });
+
+test('support email is private and voluntarily sent reports are described separately', async () => {
+  const privacy = await readPage('data-and-privacy.html');
+  const app = await readPage('iphone-app.html');
+  for (const html of [privacy, app]) {
+    assert.match(html, /href="mailto:support@rydar\.org"/);
+    assert.doesNotMatch(html, /road-reports@rydar\.org/);
+  }
+  const readable = text(privacy);
+  assert.match(readable, /sender email address and the message content/);
+  assert.match(readable, /up to 20 recent reports/);
+  assert.match(readable, /does not send automatically/);
+  assert.match(readable, /does not recall an email you sent/);
+  assert.match(readable, /Do not post private messages or road reports to public GitHub Issues/);
+});

@@ -9,6 +9,7 @@ export const site = {
   appStore: 'https://apps.apple.com/us/app/rydar-safe-driving/id6827042655',
   appStoreId: '6827042655',
   source: 'https://github.com/aravhawk/RydAR',
+  supportEmail: 'support@rydar.org',
   // Spellings and descriptions people use when they search for the product itself.
   alternateNames: ['Rydar', 'RydAR: Safe Driving', 'RydAR Curve Map', 'RydAR app'],
   slogan: 'Safe Driving',
@@ -68,7 +69,7 @@ export const pages: InfoPage[] = [
         ['Is the suggested speed a speed limit?', 'No. It is a computed range for the bend, separate from any posted sign. <a href="/how-it-works">How it works</a>.'],
         ['Is it good for teen drivers?', 'Teen driver mode speaks the same curve warnings and buzzes twice before each one, with no screen to look at and no camera. Teen trips are never shared, and a parent can set a passcode on the phone that keeps it in Teen driver mode. RydAR does not track or report where a teen drives.'],
         ['What about construction, closures, or a wrong curve?', 'RydAR’s roads are a saved snapshot. It does not know about construction, closures, detours, or new or re-aligned roads, so a curve can differ from what the app says. Drive for what you see. If a warning is wrong or a curve is missing, use Report a wrong or missing curve in Settings. The report stays on your phone until you choose to email or share it.'],
-        ['Where do I get help?', `Open an issue on <a href="${site.source}/issues">GitHub</a>. To flag a wrong or missing curve, use Report a wrong or missing curve in the app’s Settings. The privacy policy is at <a href="/data-and-privacy">Data and privacy</a>.`],
+        ['Where do I get help?', `Email <a href="mailto:${site.supportEmail}">${site.supportEmail}</a> for support or privacy questions. To flag a wrong or missing curve, use Report a wrong or missing curve in Settings. Use <a href="${site.source}/issues">GitHub Issues</a> for non-sensitive open-source bugs only; do not post private reports there. The privacy policy is at <a href="/data-and-privacy">Data and privacy</a>.`],
         ['Is RydAR iPhone only?', 'Yes. RydAR is an iPhone app that speaks warnings in the background, so you do not need to look at the screen. The <a href="/">curve map</a> works in any browser.'],
       ] },
       { type: 'note', text: 'Free on the App Store. Set up while parked.' },
@@ -199,13 +200,18 @@ export const pages: InfoPage[] = [
             '<strong>OpenFreeMap</strong> serves the map tiles on this site.',
             '<strong>Hugging Face</strong> hosts the curve tiles that the map on this site loads from huggingface.co. It sees your IP address and the tiles you request. We set no cookies there and have no accounts.',
           ] },
-          'These providers handle data only to provide their service to RydAR, and they are expected to protect it at least as well as this policy does. Nobody else receives it.',
+          'These providers handle data to provide their service to RydAR and are expected to protect it at least as well as this policy does. Email you choose to send is handled separately, as described below.',
         ]],
         ['What stays on your iPhone', [
           'Your full trip history, imported GPX files and route names, learned braking behavior, tire answer, and settings stay on your phone. With curve sharing on, eligible pass records may be uploaded as described above.',
           'The camera check reads frames in memory and never saves them. Motion data is used during a trip only to notice braking. Location is used for the trip and for the map.',
-          'If you tap Report a wrong or missing curve, the report (a curve ID, a kind of problem, a note you write, and the day) is saved on the phone only. The app never sends it. You can email or share the list yourself from Settings, or delete it.',
+          'If you tap Report a wrong or missing curve, the report (an optional curve ID, a kind of problem, a note you write, and the day) is saved on the phone only. The app never sends it by itself. You can email or share the list yourself from Settings, or delete it.',
           'If a trip’s batch can’t be sent right away, it waits on the phone and is tried again later. It is deleted once sent, after five tries, or after 14 days, whichever comes first. It is never included in backups.',
+        ]],
+        ['Email and road reports you choose to send', [
+          `For private support, privacy questions, or road reports, email <a href="mailto:${site.supportEmail}">${site.supportEmail}</a>. If you send a message, RydAR receives your sender email address and the message content. Your email provider and RydAR’s email service process the message to deliver it.`,
+          'The in-app road report email opens a draft in your mail app containing the app version and up to 20 recent reports (problem category, optional curve ID, date, and optional note). It does not send automatically. Curve IDs and notes may reveal locations. Review the draft and omit unnecessary personal information before sending. RydAR uses messages to respond to requests and investigate reports, separately from optional anonymous curve sharing.',
+          'Deleting a report or resetting the app does not recall an email you sent. Support correspondence may be retained to handle the request. You can contact support about deletion. Do not post private messages or road reports to public GitHub Issues.',
         ]],
         ['How long data is kept', [
           { list: [
@@ -225,7 +231,7 @@ export const pages: InfoPage[] = [
           '<strong>What it can’t remove:</strong> passes that were already sent carry no name or device ID. The server adds them to counters rather than keeping individual pass records. A pass cannot be retrieved or deleted one by one. The server also keeps a one-way fingerprint of your signing key and its public key, with a replay counter, and deletes that record after 180 days without use. Turning curve sharing off prevents new uploads; an already-started request may finish.',
         ]],
         ['Children and teens', [
-          'Teen driver mode is meant for learners and new drivers. RydAR has no accounts and doesn’t knowingly collect personal information from anyone, including children under 13. Trips in Teen driver mode are never uploaded to RydAR: their data stays on the phone, and the sharing switch does not apply to them. The app also does not request Apple place names in Teen driver mode.',
+          'Teen driver mode is meant for learners and new drivers. RydAR has no accounts and does not ask children under 13 to send personal information. A parent or guardian should handle support requests on their behalf. Trips in Teen driver mode are never uploaded to RydAR: their data stays on the phone, and the sharing switch does not apply to them. The app also does not request Apple place names in Teen driver mode.',
           'A parent can optionally set a passcode in Settings that keeps the phone on Teen driver mode. It works only on that phone. RydAR has no parent account and shows a parent no map, trip list, or live location. A teen can choose to share a weekly summary of counts through the share sheet. It has no places, roads, or times.',
         ]],
         ['This website', [
@@ -233,7 +239,7 @@ export const pages: InfoPage[] = [
         ]],
         ['Changes and questions', [
           'If this policy changes, the date below changes too. A change that would share more will ask you in the app first.',
-          `Questions or requests: <a href="${site.source}/issues">open an issue on GitHub</a>.`,
+          `Private support, privacy questions, or deletion requests: <a href="mailto:${site.supportEmail}">${site.supportEmail}</a>. GitHub Issues are public and intended for non-sensitive open-source bugs only.`,
         ]],
       ] },
     ],
