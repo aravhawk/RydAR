@@ -82,7 +82,7 @@ open ios/RydAR.xcodeproj
 xcodebuild test -project ios/RydAR.xcodeproj -scheme RydAR \
   -destination 'platform=iOS Simulator,name=iPhone 17'
 
-# Website and pass API (Node 24, pnpm 11.29.1 first on PATH: `corepack enable pnpm`)
+# Website and pass API (Node 26, pnpm 11.29.1 first on PATH: `corepack enable pnpm`)
 cd web && pnpm install --frozen-lockfile && pnpm run check && pnpm lint && pnpm run build && pnpm test && cd ..
 
 # Python tools and ML (Python 3.12)
