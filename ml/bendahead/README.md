@@ -116,11 +116,11 @@ python -m unittest ml.tests.test_bendahead                 # 24 tests; 2 need nu
 ml/bendahead/smoke.sh                                      # synthetic pipeline check, not a result
 ```
 
-**AV2 run (GitHub Actions, `.github/workflows/bendahead-av2.yml`).** Each stage starts when `ml/bendahead/ci/trigger.json` is pushed:
+**AV2 run (GitHub Actions, `.github/workflows/bendahead-av2.yml`).** The plan job now rejects active stages in `ml/bendahead/ci/trigger.json`. The original run used these stages:
 
 1. `{"stage": "extract"}`: 24 runners download a hash-sharded slice of AV2 train and val, run `python -m bendahead.extract`, merge the shards, and upload `split-lock`. The run used here was 50526010089.
-2. Commit `split_lock.json` from that artifact (done in `8fcc7d0`). Then push `{"stage": "train", "extract_run": 50526010089}`. The run used here was 50527114514.
-3. Push `{"stage": "eval", "extract_run": …, "train_run": …}`. This unseals once, then runs the failure analysis, the export, and the Linux and macOS benches and iOS simulator tests. The run used here was 50529221750.
+2. After `split_lock.json` was committed in `8fcc7d0`, training used `{"stage": "train", "extract_run": 50526010089}`. The run used here was 50527114514.
+3. `{"stage": "eval", "extract_run": …, "train_run": …}` opened the seal and ran the failure analysis, the export, and the Linux and macOS benches and iOS simulator tests. The run used here was 50529221750.
 
 The same steps on one machine are in `run_av2.sh`. Seeds: model 0, 1, 2; bootstrap 20260101 with 1,000 draws; validation salt `bendahead-v1`; shard = sha256(scenario id) mod 24.
 

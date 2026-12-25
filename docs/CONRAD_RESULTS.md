@@ -122,7 +122,7 @@ The old site number 153,328 was not a county-class filter. Path: 168,357 rows mi
 
 ## WS5: road-surface model (PR #10)
 
-Files: `docs/results/surface-model.{md,json}` (20-epoch, headline), `surface-model-8ep.*`, `surface-dataset-licenses.md`, `ml/kaggle/`. Reproduce: `python3 ml/kaggle/build_script.py`, run on a Kaggle T4 (Internet on), then `python3 ml/kaggle/summarize.py`. Seed 17, one run per experiment, CIs are 95% cluster bootstraps. The RSCD split is by capture day (44 train, 9 validation, 9 test days).
+Files: `docs/results/surface-model.{md,json}` (20-epoch, headline), [eight-epoch report](results/surface-model-8ep.md) and [archived JSON](archive/results/surface-model-8ep.json), `surface-dataset-licenses.md`, `ml/kaggle/`. Reproduce: `python3 ml/kaggle/build_script.py`, run on a Kaggle T4 (Internet on), then `python3 ml/kaggle/summarize.py`. Seed 17, one run per experiment, CIs are 95% cluster bootstraps. The RSCD split is by capture day (44 train, 9 validation, 9 test days).
 
 | Held-out RSCD days (material / friction / uneven) | |
 |---|---|

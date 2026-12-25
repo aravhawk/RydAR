@@ -8,7 +8,7 @@ Use a topic branch from `main` and open a focused pull request against `main`. E
 
 Draft PRs marked DO NOT MERGE (currently #84 and #85) are candidates for CI and review. Do not merge them, and do not base new work on them unless the product lane asks you to.
 
-**Do not push `ml/bendahead/ci/trigger.json` with a real stage.** A push that changes it on any branch except `main` starts the BendAhead AV2 workflow, and an `eval` stage re-opens the sealed test cities. Work branches carry `{"stage": "none"}`, which starts no job. Never set it to `extract`, `train` or `eval` without the owner's approval.
+CI enforces the [inert AV2 trigger](ml/bendahead/ci/trigger.json) before any stage can run.
 
 Add `[skip netlify]` to commit messages that do not change the site. Netlify deploys production only from `main` when `web/`, `README.md` or `netlify.toml` change, and each build uses credits ([Netlify credits](docs/maintainers/netlify-credits.md)).
 
