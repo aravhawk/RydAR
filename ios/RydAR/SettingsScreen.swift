@@ -73,6 +73,7 @@ struct SettingsScreen: View {
             // Nothing is shared and the camera stays closed until onboarding asks again.
             dashEnabled = false
             CurveReportStore.shared.removeAll()
+            DeclaredAgeCheck.shared.reset()
             TeenLock().clear()
             onboarded = false
         } catch {
