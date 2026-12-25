@@ -16,8 +16,13 @@ const GIS_ID = /^(\d{3})-(\d{1,7})-(\d{1,7})$/;
 /** State code, UTM zone 1-60, chain number, index within the chain. ASCII digits only. */
 const STATE_ID = /^([A-Z]{2})-(?:[1-9]|[1-5]\d|60)-\d{1,9}-\d{1,6}$/;
 
+function curveIdKind(id: string): "gis" | "state" | null {
+  if (GIS_ID.test(id)) return isArkansasGisCounty(id) ? "gis" : null;
+  return STATE_ID.test(id) && Object.hasOwn(MANIFEST.states, id.slice(0, 2)) ? "state" : null;
+}
+
 export function isCurveIdShape(id: string): boolean {
-  return (GIS_ID.test(id) && isArkansasGisCounty(id)) || (STATE_ID.test(id) && Object.hasOwn(MANIFEST.states, id.slice(0, 2)));
+  return curveIdKind(id) !== null;
 }
 
 function isArkansasGisCounty(id: string): boolean {
@@ -64,8 +69,9 @@ export function statesWithFilter(): string[] {
  * as `n`, `m`, `k`). For a state without one it only means the id has the right shape.
  */
 export async function curveKnown(id: string): Promise<boolean> {
-  if (!isCurveIdShape(id)) return false;
-  if (GIS_ID.test(id)) return gisExists(id);
+  const kind = curveIdKind(id);
+  if (!kind) return false;
+  if (kind === "gis") return gisExists(id);
   const filter = await filterFor(id.slice(0, 2));
   return filter ? filter.has(id) : true;
 }
