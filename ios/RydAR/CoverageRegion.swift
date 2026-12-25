@@ -78,7 +78,8 @@ struct CoverageRegion {
     func covers(latitude: Double, longitude: Double, marginMeters: Double = 0) -> Bool {
         guard latitude.isFinite, longitude.isFinite else { return false }
         let padLatitude = marginMeters / Geo.metersPerDegreeLatitude
-        let padLongitude = marginMeters / max(1, Geo.metersPerDegreeLongitude(latitude))
+        let scale = Geo.metersPerDegreeLongitude(latitude)
+        let padLongitude = marginMeters / max(1, scale)
         guard latitude >= minLatitude - padLatitude, latitude <= maxLatitude + padLatitude,
               longitude >= minLongitude - padLongitude, longitude <= maxLongitude + padLongitude else {
             return false
@@ -87,7 +88,18 @@ struct CoverageRegion {
             if Self.ring(ring, contains: latitude, longitude) { return true }
         }
         guard marginMeters > 0 else { return false }
-        return nearestEdgeMeters(latitude: latitude, longitude: longitude) <= marginMeters
+        // Only rings that intersect the margin box can have an edge in reach.
+        for (ring, bounds) in zip(rings, ringBounds) {
+            guard latitude >= bounds.minLatitude - padLatitude,
+                  latitude <= bounds.maxLatitude + padLatitude else { continue }
+            // Near a pole the clamped longitude padding can be smaller than the projected margin.
+            if scale >= 1 {
+                guard longitude >= bounds.minLongitude - padLongitude,
+                      longitude <= bounds.maxLongitude + padLongitude else { continue }
+            }
+            if Self.hasEdge(in: ring, within: marginMeters, latitude: latitude, longitude: longitude, scale: scale) { return true }
+        }
+        return false
     }
 
     /// Even-odd ray cast. Points exactly on a shared line count for one side or the other.
@@ -107,24 +119,22 @@ struct CoverageRegion {
         return inside
     }
 
-    private func nearestEdgeMeters(latitude: Double, longitude: Double) -> Double {
-        let scale = Geo.metersPerDegreeLongitude(latitude)
-        var best = Double.greatestFiniteMagnitude
-        for ring in rings {
-            var previous = ring[ring.count - 1]
-            for point in ring {
-                let ax = (previous.longitude - longitude) * scale
-                let ay = (previous.latitude - latitude) * Geo.metersPerDegreeLatitude
-                let bx = (point.longitude - longitude) * scale
-                let by = (point.latitude - latitude) * Geo.metersPerDegreeLatitude
-                let dx = bx - ax
-                let dy = by - ay
-                let length = dx * dx + dy * dy
-                let t = length > 0 ? min(1, max(0, -(ax * dx + ay * dy) / length)) : 0
-                best = min(best, hypot(ax + t * dx, ay + t * dy))
-                previous = point
-            }
+    private static func hasEdge(
+        in ring: [MapPoint], within margin: Double, latitude: Double, longitude: Double, scale: Double
+    ) -> Bool {
+        var previous = ring[ring.count - 1]
+        for point in ring {
+            let ax = (previous.longitude - longitude) * scale
+            let ay = (previous.latitude - latitude) * Geo.metersPerDegreeLatitude
+            let bx = (point.longitude - longitude) * scale
+            let by = (point.latitude - latitude) * Geo.metersPerDegreeLatitude
+            let dx = bx - ax
+            let dy = by - ay
+            let length = dx * dx + dy * dy
+            let t = length > 0 ? min(1, max(0, -(ax * dx + ay * dy) / length)) : 0
+            if hypot(ax + t * dx, ay + t * dy) <= margin { return true }
+            previous = point
         }
-        return best
+        return false
     }
 }

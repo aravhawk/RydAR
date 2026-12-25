@@ -399,6 +399,30 @@ final class RydUStore: CurveStore {
 
     func warmSearchIndex() { _ = searchWords() }
 
+    // Compile the query once for the whole dictionary. Plain ASCII needs only a byte
+    // comparison. Keep Foundation's canonical matching for all other text.
+    struct SearchToken {
+        private let text: String
+        private let ascii: [UInt8]?
+
+        init(_ text: String) {
+            self.text = text
+            ascii = !text.isEmpty && text.utf8.allSatisfy { $0 < 128 } ? Array(text.utf8) : nil
+        }
+
+        func matches(_ word: String) -> Bool {
+            guard let ascii else { return word.contains(text) }
+            return word.utf8.withContiguousStorageIfAvailable { bytes in
+                guard bytes.allSatisfy({ $0 < 128 }) else { return word.contains(text) }
+                guard bytes.count >= ascii.count else { return false }
+                for start in 0...(bytes.count - ascii.count) where bytes[start] == ascii[0] {
+                    if bytes[start...].starts(with: ascii) { return true }
+                }
+                return false
+            } ?? word.contains(text)
+        }
+    }
+
     func searchRoads(_ query: String, limit: Int) -> [Curve] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
@@ -407,17 +431,21 @@ final class RydUStore: CurveStore {
         guard needle.count >= 2, limit > 0 else { return [] }
         let longest = needle.components(separatedBy: " ").max { $0.count < $1.count } ?? needle
         let words = searchWords()
-        var candidates = Set<Int>()
-        for (rank, word) in words.enumerated() where word.contains(longest) { candidates.insert(rank) }
-        guard !candidates.isEmpty else { return [] }
+        let token = SearchToken(longest)
+        // Name records already use dense dictionary ranks. Test them directly without hashing each word.
+        var candidates = [Bool](repeating: false, count: words.count)
+        for (rank, word) in words.enumerated() where token.matches(word) {
+            candidates[rank] = true
+        }
+        guard candidates.contains(true) else { return [] }
         var found: [Curve] = []
-        var seenNames = Set<Int>()
         let streams = (layout.names + layout.namesPerStream - 1) / layout.namesPerStream
         for stream in 0..<streams {
             let names = nameStream(stream)
-            for (offset, name) in names.enumerated() where name.words.contains(where: { candidates.contains($0) }) {
+            for (offset, name) in names.enumerated() {
+                guard name.words.contains(where: { candidates.indices.contains($0) && candidates[$0] }) else { continue }
                 let id = stream * layout.namesPerStream + offset
-                guard seenNames.insert(id).inserted, nameString(id).lowercased().contains(needle) else { continue }
+                guard nameString(id).lowercased().contains(needle) else { continue }
                 for c in decoded(name.firstBlock).curves where c.name == id {
                     found.append(makeCurve(c, includeCoordinates: false))
                     if found.count == limit { return found }
