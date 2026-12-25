@@ -25,11 +25,20 @@ function isArkansasGisCounty(id: string): boolean {
   return county >= 1 && county <= 149 && county % 2 === 1;
 }
 
-let gisIndex: Map<string, Set<string>> | null = null;
+// Split only counties the current function instance has seen. A local trip usually
+// touches a small fraction of the statewide list.
+const gisIndex = new Map<string, Set<string>>();
 
 function gisExists(id: string): boolean {
-  gisIndex ??= new Map(Object.entries(CURVE_IDS_BY_COUNTY).map(([county, ids]) => [county, new Set(ids.split(","))]));
-  return gisIndex.get(id.slice(0, 3))?.has(id.slice(4)) ?? false;
+  const county = id.slice(0, 3);
+  let ids = gisIndex.get(county);
+  if (!ids) {
+    const encoded = CURVE_IDS_BY_COUNTY[county];
+    if (!encoded) return false;
+    ids = new Set(encoded.split(","));
+    gisIndex.set(county, ids);
+  }
+  return ids.has(id.slice(4));
 }
 
 const loaded = new Map<string, Promise<Bloom | null>>();
