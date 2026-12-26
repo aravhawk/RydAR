@@ -41,6 +41,23 @@ final class PassLogTests: XCTestCase {
         XCTAssertNil(rows[1].pass.brakingDistanceMeters)
     }
 
+    func testTeenWeekCountsBothEndpointsButExcludesFutureTripsAndTheirPasses() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let log = try PassLog(databaseURL: directory.appendingPathComponent("passes.sqlite"))
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let start = now.addingTimeInterval(-7 * 86_400)
+        for date in [start.addingTimeInterval(-1), start, now, now.addingTimeInterval(1)] {
+            let trip = try log.startTrip(mode: .under18, at: date)
+            let pass = sample(curveID: "a", speed: date > now ? 40 : 20, low: 30, late: false,
+                              key: "k", band: "150-300", hour: 14, surface: .paved)
+            try log.record(pass, tripID: trip, learn: false)
+        }
+        XCTAssertEqual(try log.teenWeek(now: now), TeenWeekSummary(from: start, to: now, trips: 2,
+                                                                 curvesPassed: 2, overSuggestedSpeed: 0))
+    }
+
     func testOneLatePassDoesNotMarkTheContext() {
         XCTAssertFalse(contextSaysLate(ApproachMemory(latePasses: 1, earlyPasses: 0)))
         XCTAssertTrue(contextSaysLate(ApproachMemory(latePasses: 3, earlyPasses: 0)))

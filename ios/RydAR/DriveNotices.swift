@@ -109,7 +109,7 @@ struct DriveNoticeMachine {
     /// Whether the last good position is inside road data coverage. Nil means unknown, which
     /// changes nothing.
     mutating func noteCoverage(inside: Bool?, at moment: Date) -> [DriveNotice] {
-        guard permissionAvailable, let inside else { return [] }
+        guard permissionAvailable, !lostAnnounced, let inside else { return [] }
         guard inside != insideCoverage else {
             coverageFlipSince = nil
             return []
@@ -156,6 +156,9 @@ struct DriveNoticeMachine {
               moment.timeIntervalSince(lastGoodAt) >= Self.lostAfterSeconds else { return [] }
         lostAnnounced = true
         goodSince = nil
+        // Time without GPS cannot confirm a border crossing. Wait for a
+        // restored signal before timing a fresh change in either direction.
+        coverageFlipSince = nil
         restoredAt = nil
         return [.gpsLost]
     }

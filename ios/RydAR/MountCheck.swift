@@ -17,6 +17,11 @@ struct GravityVector: Equatable {
     var z: Double
 
     var magnitude: Double { (x * x + y * y + z * z).squareRoot() }
+
+    var usableMagnitude: Double? {
+        let g = magnitude
+        return g > 0.5 && g < 1.5 ? g : nil
+    }
 }
 
 enum MountOrientation: Equatable {
@@ -60,8 +65,7 @@ enum MountCheck {
     static let rollToleranceDegrees = 20.0
 
     static func assess(_ gravity: GravityVector) -> MountAssessment {
-        let g = gravity.magnitude
-        guard g.isFinite, g > 0.5, g < 1.5 else {
+        guard let g = gravity.usableMagnitude else {
             return make(.unknown, pitch: nil)
         }
         let nx = gravity.x / g, ny = gravity.y / g, nz = gravity.z / g
@@ -143,6 +147,10 @@ struct GravitySmoother {
     private var value: GravityVector?
 
     mutating func add(_ sample: GravityVector) -> GravityVector {
+        guard sample.usableMagnitude != nil else {
+            value = nil
+            return sample
+        }
         guard let current = value else {
             value = sample
             return sample

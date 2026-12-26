@@ -16,6 +16,7 @@ private final class FakeSession: AudioSessionControlling {
     var outputVolume: Float = 0.6
     var outputPorts: [AVAudioSession.Port] = [.builtInSpeaker]
     var onActivate: (() -> Void)?
+    var onLastFailure: (() -> Void)?
 
     func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode, options: AVAudioSession.CategoryOptions) throws {
         categoryCalls.append(Call(category: category, mode: mode, options: options))
@@ -28,6 +29,7 @@ private final class FakeSession: AudioSessionControlling {
         guard active else { return }
         if failures != 0 {
             if failures > 0 { failures -= 1 }
+            if failures == 0 { onLastFailure?() }
             throw NSError(domain: NSOSStatusErrorDomain, code: 561015905)
         }
         onActivate?()
@@ -196,7 +198,86 @@ final class AlertAudioTests: XCTestCase {
         XCTAssertNil(makeAudio(session).volumeNotice())
     }
 
+    func testVolumeNoticeRequiresAReadableLevelAndConfirmedPhoneRoute() {
+        let session = FakeSession()
+        let audio = makeAudio(session)
+        session.outputVolume = 0.05
+        for ports: [AVAudioSession.Port] in [[], [.HDMI], [.builtInSpeaker, .headphones],
+                                             [AVAudioSession.Port(rawValue: "Unknown")]] {
+            session.outputPorts = ports
+            XCTAssertNil(audio.volumeNotice(), "\(ports)")
+        }
+        session.outputPorts = [.builtInSpeaker]
+        session.outputVolume = -1
+        XCTAssertNil(audio.volumeNotice())
+        session.outputVolume = 0
+        XCTAssertNotNil(audio.volumeNotice())
+    }
+
     // MARK: Fallback
+
+    @MainActor
+    func testFailedTripActivationStillReportsTheCurrentFailure() {
+        let session = FakeSession()
+        session.failures = AlertAudioSession.attempts
+        let center = NotificationCenter()
+        let prompt = SpeechPrompt(audio: makeAudio(session), center: center)
+        let posted = expectation(description: "current trip activation failure")
+        let observer = center.addObserver(forName: .rydarAudioUnavailable, object: nil, queue: .main) { note in
+            XCTAssertNotNil(note.userInfo?[AudioNotice.reasonKey] as? String)
+            XCTAssertNil(note.userInfo?[AudioNotice.lineKey])
+            posted.fulfill()
+        }
+        defer { center.removeObserver(observer); prompt.releaseAfterTrip() }
+        prompt.holdForTrip()
+        wait(for: [posted], timeout: 5)
+    }
+
+    @MainActor
+    func testFailedTripActivationCannotPostIntoTheNextTrip() {
+        checkFailureAcrossRestart(recovering: false)
+    }
+
+    @MainActor
+    func testFailedRecoveryCannotPostIntoTheNextTrip() {
+        checkFailureAcrossRestart(recovering: true)
+    }
+
+    @MainActor
+    private func checkFailureAcrossRestart(recovering: Bool) {
+        let session = FakeSession()
+        let center = NotificationCenter()
+        let prompt = SpeechPrompt(audio: makeAudio(session), center: center)
+        defer { prompt.releaseAfterTrip() }
+        if recovering {
+            let started = expectation(description: "first trip activated")
+            session.onActivate = { started.fulfill() }
+            prompt.holdForTrip()
+            wait(for: [started], timeout: 5)
+        }
+
+        let restarted = expectation(description: "next trip activated")
+        let observer = center.addObserver(forName: .rydarAudioUnavailable, object: nil, queue: .main) { _ in
+            XCTFail("An old activation failure reached the new trip")
+        }
+        defer { center.removeObserver(observer) }
+        // Queue the restart just ahead of the failure callback. The next activation
+        // runs on the same serial session queue, so its main-queue marker comes last.
+        session.failures = AlertAudioSession.attempts
+        session.onLastFailure = { [weak prompt] in
+            DispatchQueue.main.async {
+                prompt?.releaseAfterTrip()
+                prompt?.holdForTrip()
+            }
+        }
+        session.onActivate = { DispatchQueue.main.async { restarted.fulfill() } }
+        if recovering {
+            prompt.handle(.interruptionEnded(shouldResume: true))
+        } else {
+            prompt.holdForTrip()
+        }
+        wait(for: [restarted], timeout: 5)
+    }
 
     func testTheBannerCarriesTheWarningWords() {
         XCTAssertEqual(AudioNotice.banner(line: "Curve ahead. 25 miles per hour.", reason: "Audio unavailable."), "Audio unavailable. Curve ahead. 25 miles per hour.")

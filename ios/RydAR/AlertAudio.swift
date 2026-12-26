@@ -176,17 +176,12 @@ final class AlertAudioSession {
         try? session.setActive(false, options: [.notifyOthersOnDeactivation])
     }
 
-    var route: AudioRouteKind { AudioRouteKind.kind(of: session.outputPorts) }
-
     /// A short notice when the alert would be hard to hear. Nil on an external route (car, Bluetooth, AirPlay).
     func volumeNotice() -> String? {
-        guard session.outputVolume < Self.quietVolume else { return nil }
-        switch route {
-        case .builtIn, .headphones:
-            return String(localized: "Phone volume is low. Spoken warnings may be hard to hear.")
-        case .bluetooth, .carAudio, .airPlay:
-            return nil
-        }
+        let volume = session.outputVolume
+        guard volume >= 0, volume < Self.quietVolume,
+              ParkedAudioRoute.confirmed(session.outputPorts) != nil else { return nil }
+        return String(localized: "Phone volume is low. Spoken warnings may be hard to hear.")
     }
 }
 
