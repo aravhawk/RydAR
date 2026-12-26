@@ -117,6 +117,8 @@ final class StyledPrompt: PromptPlaying {
     private let style: () -> WarningStyle
     private let environment: () -> WarningEnvironment
     private let relay: WarningAlertRelay
+    // The engine sends the tap and line separately. Only the main queue reads or writes this.
+    private var tappedForWarning = false
 
     init(
         inner: any PromptPlaying,
@@ -152,13 +154,17 @@ final class StyledPrompt: PromptPlaying {
 
     func playCurveTap() {
         onMain { [self] in
-            if plan().haptic { inner.playCurveTap() }
+            tappedForWarning = plan().haptic
+            if tappedForWarning { inner.playCurveTap() }
         }
     }
 
     func speakWarning(_ line: String) throws {
         onMain { [self] in
             let delivery = plan()
+            // A screen-only warning can lose its banner after the tap was skipped.
+            if delivery.haptic && !tappedForWarning { inner.playCurveTap() }
+            tappedForWarning = false
             relay.post(WarningAlert(line: line, delivery: delivery))
             if delivery.speech { try? inner.speakWarning(line) }
         }

@@ -169,6 +169,23 @@ final class WarningStyleTests: XCTestCase {
         XCTAssertTrue(result.spy.spoken.isEmpty)
     }
 
+    @MainActor
+    func testVisualOnlyVibratesIfScreenDisappearsBetweenTapAndBanner() throws {
+        let spy = SpyPrompt()
+        var environment = WarningEnvironment(screenVisible: true, hapticAvailable: true)
+        let prompt = StyledPrompt(
+            inner: spy,
+            style: { .visualOnly },
+            environment: { environment },
+            relay: WarningAlertRelay()
+        )
+        prompt.playCurveTap()
+        environment.screenVisible = false
+        try prompt.speakWarning("Sharp turn ahead.")
+        XCTAssertEqual(spy.taps, 1)
+        XCTAssertTrue(spy.spoken.isEmpty)
+    }
+
     func testStandardStyleSpeaksAndVibratesExactlyOncePerWarning() {
         let result = run(style: .speechAndHaptic, environment: WarningEnvironment(screenVisible: true, hapticAvailable: true))
         XCTAssertEqual(result.spy.taps, 1)
