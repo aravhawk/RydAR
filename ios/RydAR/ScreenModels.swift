@@ -157,7 +157,15 @@ struct TripScreenDebrief {
 /// `LiveTripSession` connects every action before the first screen appears.
 @MainActor
 final class TripScreenBridge: ObservableObject {
-    @Published var drive = DriveScreenSnapshot()
+    @Published var drive = DriveScreenSnapshot() {
+        didSet {
+            // Recovery is haptic only, so it won't replace the loss banner. A newer curve cue must survive.
+            if oldValue.warningAvailability == .gpsLost, drive.warningAvailability != .gpsLost,
+               let alert, alert.line == DriveNotice.gpsLost.spokenLine {
+                self.alert = nil
+            }
+        }
+    }
     @Published var debrief = TripScreenDebrief()
     @Published var uploadConfigured = false
     @Published var timingNote = ""

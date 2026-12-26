@@ -80,7 +80,10 @@ struct DriveScreen: View {
         }
         .animation(reduceMotion ? nil : .default, value: shownAlert?.id)
         .onChange(of: trip.alert?.id) { _, _ in
-            guard let alert = trip.alert, alert.delivery.banner else { return }
+            guard let alert = trip.alert, alert.delivery.banner else {
+                shownAlert = nil
+                return
+            }
             shownAlert = alert
             if let text = voiceOverAnnouncement(for: alert, voiceOverRunning: UIAccessibility.isVoiceOverRunning) {
                 AccessibilityNotification.Announcement(text).post()
