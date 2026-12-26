@@ -59,6 +59,7 @@ struct ContentView: View {
         }
         .tint(RydarTheme.accent)
         .uiTestOverlay()
+        .checkDeclaredAge(canPresent: phase == .home && !showDriverGate)
         .preferredColorScheme(AppearancePreference(rawValue: appearance)?.scheme)
         .sheet(isPresented: $showDriverGate) {
             DriverGateScreen { mode in

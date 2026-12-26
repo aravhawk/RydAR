@@ -25,8 +25,10 @@ def check_release_privacy(root: Path) -> list[str]:
             or extension.get("NSExtension", {}).get("NSExtensionPointIdentifier") != "com.apple.widgetkit-extension"):
         errors.append("RydARLiveActivity/Info.plist: expected the standard WidgetKit Live Activity extension")
 
-    if load("RydAR/RydAR.entitlements") != {"com.apple.developer.devicecheck.appattest-environment": "production"}:
-        errors.append("RydAR/RydAR.entitlements: expected production App Attest only")
+    entitlements = load("RydAR/RydAR.entitlements")
+    if (entitlements.pop("com.apple.developer.declared-age-range", None) is not True
+            or entitlements != {"com.apple.developer.devicecheck.appattest-environment": "production"}):
+        errors.append("RydAR/RydAR.entitlements: expected Declared Age Range and production App Attest only")
 
     manifest = load("RydAR/PrivacyInfo.xcprivacy")
     functionality = "NSPrivacyCollectedDataPurposeAppFunctionality"
