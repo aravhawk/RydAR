@@ -31,6 +31,32 @@ final class PlatformPerformanceTests: XCTestCase {
         XCTAssertLessThan(perFix, 5_000)
     }
 
+    func testLongRouteForecastKeepsSeparatePairsOfBends() {
+        let pairs = 1_000
+        let bends = (0..<(2 * pairs)).map { i -> RouteBend in
+            let entry = Double(i / 2 + 1) * 600 + Double(i % 2) * 100
+            let curve = PlatformFixtures.curve(id: "b\(i)", north: entry, radius: i.isMultiple(of: 2) ? 200 : 150)
+            return RouteBend(curve: curve, entryMeters: entry, exitMeters: entry + 40, forward: true)
+        }
+        let route = RouteTrack(
+            name: "Pairs",
+            points: (0...(pairs + 1)).map {
+                RouteTrack.Point(
+                    latitude: PlatformFixtures.baseLat + Double($0) * 600 / Geo.metersPerDegreeLatitude,
+                    longitude: PlatformFixtures.baseLon)
+            })
+        var brief: CurveBrief?
+        let micros = cpuMicroseconds {
+            brief = BendAhead.forecast(
+                bends, routeName: route.name, routeMeters: route.lengthMeters,
+                settings: .init(), route: route)
+        }
+        print("RYDAR-PERF forecast_cpu_us=\(micros) bends=\(bends.count)")
+        XCTAssertEqual(brief?.expectedCues, pairs)
+        XCTAssertEqual(brief?.bends.last?.cue, .coveredBy(id: bends[bends.count - 2].id))
+        XCTAssertLessThan(micros, 500_000)
+    }
+
     func testCPUTimeOfThePowerPolicyPerFix() {
         var monitor = IdleTripMonitor()
         var throttle = HUDThrottle()
