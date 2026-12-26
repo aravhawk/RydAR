@@ -1,0 +1,5 @@
+The Live Activity now shows when curve warnings pause because GPS is unreliable. The GPS alert clears when warnings resume.
+
+Curve Brief loads faster on long routes, and the map keeps the right curves in view as you pan and zoom.
+
+Trip Recap counts grouped warnings once. We also fixed issues that could cause road reports to go missing or make offline maps hard to recover after a storage error.
