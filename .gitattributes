@@ -2,4 +2,3 @@
 *.sqlite binary
 *.geojson text eol=lf
 *.mlpackage linguist-generated
-docs/maintainers/*.patch -whitespace
