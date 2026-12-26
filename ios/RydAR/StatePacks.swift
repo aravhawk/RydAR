@@ -94,7 +94,11 @@ final class StatePackStore {
     func installed() -> [StatePackEntry] {
         lock.lock()
         defer { lock.unlock() }
-        return readIndex().filter { FileManager.default.fileExists(atPath: packURL($0).path) }
+        return (try? installedLocked()) ?? []
+    }
+
+    private func installedLocked() throws -> [StatePackEntry] {
+        try readIndex().filter { FileManager.default.fileExists(atPath: packURL($0).path) }
     }
 
     func packFile(for code: String) -> URL? {
@@ -104,37 +108,29 @@ final class StatePackStore {
     /// Verifies `file` against `entry`, then moves it into place. The file is deleted when it fails.
     func install(_ entry: StatePackEntry, from file: URL) throws {
         let manager = FileManager.default
-        do {
-            let actual = (try manager.attributesOfItem(atPath: file.path)[.size] as? NSNumber)?.intValue ?? -1
-            guard actual == entry.bytes else { throw StatePackError.sizeMismatch(expected: entry.bytes, actual: actual) }
-            guard try PackHash.sha256Hex(of: file) == entry.sha256.lowercased() else { throw StatePackError.checksumMismatch }
-        } catch {
-            try? manager.removeItem(at: file)
-            throw error
-        }
+        var moved = false
+        defer { if !moved { try? manager.removeItem(at: file) } }
+        let actual = (try manager.attributesOfItem(atPath: file.path)[.size] as? NSNumber)?.intValue ?? -1
+        guard actual == entry.bytes else { throw StatePackError.sizeMismatch(expected: entry.bytes, actual: actual) }
+        guard try PackHash.sha256Hex(of: file) == entry.sha256.lowercased() else { throw StatePackError.checksumMismatch }
         lock.lock()
         defer { lock.unlock() }
         try manager.createDirectory(at: directory, withIntermediateDirectories: true)
-        var index = readIndex()
-        let previous = index.first { $0.code == entry.code }
+        let index = try readIndex()
         let destination = packURL(entry)
         if manager.fileExists(atPath: destination.path) { try manager.removeItem(at: destination) }
         try manager.moveItem(at: file, to: destination)
-        index.removeAll { $0.code == entry.code }
-        index.append(entry)
-        try writeIndex(index)
-        if let previous, packURL(previous) != destination { try? manager.removeItem(at: packURL(previous)) }
-        cachedCoverage = nil
-        cachedStores = nil
+        moved = true
+        try update(index, code: entry.code, replacement: entry)
     }
 
     /// Every installed RYDC pack, opened. A pack that cannot be opened is skipped, never fatal.
     /// Cached until the next install or removal.
     func openStores() -> [CompactCurveStore] {
-        let entries = installed()
         lock.lock()
         defer { lock.unlock() }
         if let cachedStores { return cachedStores }
+        guard let entries = try? installedLocked() else { return [] }
         let opened = entries.filter { $0.format == "rydc" }.compactMap { entry in
             try? CompactCurveStore(fileURL: packURL(entry))
         }
@@ -152,30 +148,59 @@ final class StatePackStore {
     func remove(_ code: String) throws {
         lock.lock()
         defer { lock.unlock() }
-        var index = readIndex()
-        for entry in index where entry.code == code { try? FileManager.default.removeItem(at: packURL(entry)) }
-        index.removeAll { $0.code == code }
-        try writeIndex(index)
+        let index = try readIndex()
+        guard index.contains(where: { $0.code == code }) else { return }
+        try update(index, code: code, replacement: nil)
+    }
+
+    // Caller holds the lock. Keep the previous file until the new index is written.
+    private func update(_ index: [StatePackEntry], code: String, replacement: StatePackEntry?) throws {
+        let previous = index.first { $0.code == code }.map(packURL)
+        let destination = replacement.map(packURL)
+        var next = index.filter { $0.code != code }
+        if let replacement { next.append(replacement) }
+
+        var committed = false
+        defer {
+            if !committed, let destination, destination != previous {
+                try? FileManager.default.removeItem(at: destination)
+            }
+        }
+        try writeIndex(next)
+        committed = true
         cachedCoverage = nil
         cachedStores = nil
+
+        guard let previous, previous != destination else { return }
+        do { try FileManager.default.removeItem(at: previous) }
+        catch CocoaError.fileNoSuchFile { return }
+        catch {
+            // Restore the row for retry. If rollback itself fails, keep the newly indexed file.
+            try writeIndex(index)
+            committed = false
+            throw error
+        }
     }
 
     /// The installed states' outlines as one region. Nil when no installed pack carries an outline.
     func coverage() -> CoverageRegion? {
-        let entries = installed()
         lock.lock()
         defer { lock.unlock() }
         if let cachedCoverage { return cachedCoverage }
+        guard let entries = try? installedLocked() else { return nil }
         let region = CoverageRegion.from(flatRings: entries.flatMap { $0.outline ?? [] })
         cachedCoverage = .some(region)
         return region
     }
 
-    private func readIndex() -> [StatePackEntry] {
-        guard let data = try? Data(contentsOf: indexURL) else { return [] }
+    // Only a missing index means an empty store. Never overwrite or cache a failed read.
+    private func readIndex() throws -> [StatePackEntry] {
+        let data: Data
+        do { data = try Data(contentsOf: indexURL) }
+        catch CocoaError.fileReadNoSuchFile { return [] }
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        return (try? decoder.decode([StatePackEntry].self, from: data)) ?? []
+        return try decoder.decode([StatePackEntry].self, from: data)
     }
 
     private func writeIndex(_ index: [StatePackEntry]) throws {

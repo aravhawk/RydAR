@@ -58,6 +58,22 @@ final class MultiStateStoreTests: XCTestCase {
         try await manager.install("OK", from: try await manager.fetchManifest())
     }
 
+    func testCoverageAndCurvesRecoverAfterTemporaryIndexReadFailure() async throws {
+        try await installOklahoma()
+        let index = packs.directory.appendingPathComponent("index.json")
+        let saved = try Data(contentsOf: index)
+        try Data("[{".utf8).write(to: index)
+        XCTAssertNil(packs.coverage())
+        XCTAssertTrue(packs.openStores().isEmpty)
+
+        try saved.write(to: index, options: .atomic)
+        XCTAssertEqual(packs.installed().map(\.code), ["OK"])
+        XCTAssertEqual(packs.coverage()?.covers(
+            latitude: StatePackFixture.curveLatitude, longitude: StatePackFixture.curveLongitude
+        ), true)
+        XCTAssertEqual(packs.openStores().first?.curve(id: StatePackFixture.curveID)?.roadName, StatePackFixture.curveRoad)
+    }
+
     func testAnInstalledPackAnswersCurveLookupsInANonArkansasState() async throws {
         try await installOklahoma()
         defaults.set(true, forKey: MultiStateFlag.defaultsKey)

@@ -183,6 +183,101 @@ final class StatePackTests: XCTestCase {
         XCTAssertNotNil(reopened.coverage())
     }
 
+    func testInstallPreservesUnreadableIndexAndCleansUpDownload() throws {
+        let (first, file) = try makePack()
+        try store.install(first, from: file)
+        let index = store.directory.appendingPathComponent("index.json")
+        let damaged = Data("[{".utf8)
+        try damaged.write(to: index)
+        let (second, download) = try makePack(code: "TX")
+
+        XCTAssertThrowsError(try store.install(second, from: download))
+        XCTAssertEqual(try Data(contentsOf: index), damaged)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: download.path))
+        let files = try FileManager.default.contentsOfDirectory(atPath: store.directory.path)
+        XCTAssertEqual(files.filter { $0.hasSuffix(".pack") }.count, 1)
+    }
+
+    func testRemovalPreservesUnreadableIndexAndInstalledFile() throws {
+        let (entry, file) = try makePack()
+        try store.install(entry, from: file)
+        let installed = try XCTUnwrap(store.packFile(for: entry.code))
+        let index = store.directory.appendingPathComponent("index.json")
+        let damaged = Data("[{".utf8)
+        try damaged.write(to: index)
+
+        XCTAssertThrowsError(try store.remove(entry.code))
+        XCTAssertEqual(try Data(contentsOf: index), damaged)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: installed.path))
+    }
+
+    func testIndexReadErrorDoesNotLeaveAnUnindexedPack() throws {
+        let index = store.directory.appendingPathComponent("index.json")
+        try FileManager.default.createDirectory(at: index, withIntermediateDirectories: true)
+        let (entry, download) = try makePack()
+
+        XCTAssertThrowsError(try store.install(entry, from: download))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: download.path))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: store.directory.path), ["index.json"])
+    }
+
+    private func makeImmutable(_ file: URL) throws {
+        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: file.path)
+        addTeardownBlock {
+            try FileManager.default.setAttributes([.immutable: false], ofItemAtPath: file.path)
+        }
+    }
+
+    func testFailedIndexWriteKeepsPreviousVersionWithoutOrphaningReplacement() throws {
+        let (first, file) = try makePack()
+        try store.install(first, from: file)
+        let index = store.directory.appendingPathComponent("index.json")
+        let (replacement, download) = try makePack(payload: "replacement")
+        try makeImmutable(index)
+
+        XCTAssertThrowsError(try store.install(replacement, from: download))
+        XCTAssertEqual(store.installed(), [first])
+        XCTAssertTrue(store.verify(first.code))
+        let files = try FileManager.default.contentsOfDirectory(atPath: store.directory.path)
+        XCTAssertEqual(files.filter { $0.hasSuffix(".pack") }.count, 1)
+    }
+
+    func testFailedPackDeletionKeepsEntryForRetry() throws {
+        let (entry, file) = try makePack()
+        try store.install(entry, from: file)
+        let installed = try XCTUnwrap(store.packFile(for: entry.code))
+        try makeImmutable(installed)
+
+        XCTAssertThrowsError(try store.remove(entry.code))
+        XCTAssertEqual(store.installed(), [entry])
+        XCTAssertTrue(store.verify(entry.code))
+    }
+
+    func testFailedIndexWriteOnRemovalKeepsThePack() throws {
+        let (entry, file) = try makePack()
+        try store.install(entry, from: file)
+        let index = store.directory.appendingPathComponent("index.json")
+        try makeImmutable(index)
+
+        XCTAssertThrowsError(try store.remove(entry.code))
+        XCTAssertEqual(store.installed(), [entry])
+        XCTAssertTrue(store.verify(entry.code))
+    }
+
+    func testReplacementDoesNotHideAnUndeletablePreviousPack() throws {
+        let (entry, file) = try makePack()
+        try store.install(entry, from: file)
+        let installed = try XCTUnwrap(store.packFile(for: entry.code))
+        let (replacement, download) = try makePack(payload: "replacement")
+        try makeImmutable(installed)
+
+        XCTAssertThrowsError(try store.install(replacement, from: download))
+        XCTAssertEqual(store.installed(), [entry])
+        XCTAssertTrue(store.verify(entry.code))
+        let files = try FileManager.default.contentsOfDirectory(atPath: store.directory.path)
+        XCTAssertEqual(files.filter { $0.hasSuffix(".pack") }.count, 1)
+    }
+
     func testFlagOffIgnoresInstalledPacksAndKeepsLegacyCopy() throws {
         let (entry, file) = try makePack()
         try store.install(entry, from: file)
