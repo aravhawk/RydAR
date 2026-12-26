@@ -273,7 +273,9 @@ final class LiveTripSession {
             guard self.uploader.discardPending() else { throw PassDiscardError.cleanupFailed }
             self.places.clear()
             try self.engine.deletePassHistory()
+            self.stopGPSWatchdog()
             self.stopPlaceLifecycle()
+            self.hop { self.bridge.cameraPreview = nil }
             self.publishTiming()
         }
         #if DEBUG
@@ -426,6 +428,8 @@ final class LiveTripSession {
     private func stopGPSWatchdog() {
         gpsWatchdog?.invalidate()
         gpsWatchdog = nil
+        lastUpdate = nil
+        lastCurve = nil
         lastHandledAt = nil
         lastGoodDisplayAt = nil
         showingFix = false
@@ -458,6 +462,8 @@ final class LiveTripSession {
     }
 
     private func apply(_ reading: DashReading) {
+        // A frame queued before the camera stopped can arrive after the trip was reset.
+        guard engine.snapshot.tripID != nil else { return }
         let previous = self.reading
         self.reading = reading
         // The engine needs every frame to keep the evidence fresh. The screen only needs a change.
@@ -593,6 +599,8 @@ final class LiveTripSession {
         }
         places.resolve(latitude: latitude, longitude: longitude, isAllowed: isAllowed) { [weak self] in
             guard let self, isAllowed(), let last = self.lastUpdate else { return }
+            // A stopped phone may send no further fix to redraw the resolved street.
+            self.hudThrottle.reset()
             self.publishDrive(last, curve: self.lastCurve)
         }
     }
