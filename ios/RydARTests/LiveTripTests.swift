@@ -139,6 +139,45 @@ final class LiveTripTests: XCTestCase {
         XCTAssertGreaterThan(harness.bridge.drive.measuredSpeedMPH ?? 0, 10)
     }
 
+    func testResolvedPlaceReplacesCoordinateDuringLowPowerRedrawInterval() throws {
+        let geocoder = DeferredPlaceGeocoder()
+        let harness = try makeHarness(places: RiderPlaceLookup(geocoder: geocoder))
+        harness.bridge.start(mode: .adult, uploadOptIn: false)
+        defer { harness.bridge.finish() }
+        harness.session.applyPower(.plan(for: PowerConditions(lowPowerMode: true)))
+        let now = date(hour: 14)
+        harness.engine.handle(fix: still(at: now), nearby: [], now: now)
+        XCTAssertEqual(harness.bridge.drive.placeTitle, coordinateText(latitude: baseLat, longitude: baseLon))
+
+        geocoder.complete(0, street: "SE 14th St")
+
+        XCTAssertEqual(harness.bridge.drive.placeTitle, "SE 14th St")
+        XCTAssertEqual(harness.bridge.drive.placeDetail, "Bentonville, AR")
+        XCTAssertEqual(geocoder.requests.count, 1)
+    }
+
+    func testPendingCameraFrameAfterResetCannotRestoreDeletedTripLocation() throws {
+        let harness = try makeHarness()
+        harness.bridge.start(mode: .adult, uploadOptIn: false)
+        let now = date(hour: 14)
+        harness.engine.handle(fix: fix(speed: 20, at: now), nearby: [], now: now)
+        let deliver = try XCTUnwrap(harness.session.camera.onChange)
+        let frame = DashReading(camera: nil, vision: .quiet, state: .running, acceptedAt: now)
+        deliver(frame)
+        XCTAssertTrue(harness.bridge.drive.cameraRunning)
+        XCTAssertEqual(harness.bridge.drive.latitude, baseLat)
+        try harness.bridge.deleteAllData()
+        XCTAssertNil(harness.bridge.drive.latitude)
+        XCTAssertNil(harness.bridge.cameraPreview)
+
+        deliver(frame)
+
+        XCTAssertFalse(harness.bridge.drive.cameraRunning)
+        XCTAssertNil(harness.bridge.drive.latitude)
+        XCTAssertNil(harness.bridge.drive.longitude)
+        XCTAssertNil(harness.bridge.drive.measuredSpeedMPH)
+    }
+
     func testUnknownMotionDoesNotInventStoppedSpeedInTheDriveReadout() throws {
         let geocoder = DeferredPlaceGeocoder()
         let harness = try makeHarness(places: RiderPlaceLookup(geocoder: geocoder))
