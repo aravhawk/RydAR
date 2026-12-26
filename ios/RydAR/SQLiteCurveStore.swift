@@ -158,12 +158,13 @@ final class SQLiteConnection {
     func query(
         _ sql: String,
         _ row: (OpaquePointer) throws -> Void,
+        while shouldContinue: () -> Bool = { true },
         bind: (OpaquePointer) -> Void = { _ in }
     ) throws {
         let statement = try prepare(sql)
         defer { sqlite3_finalize(statement) }
         bind(statement)
-        while true {
+        while shouldContinue() {
             let code = sqlite3_step(statement)
             if code == SQLITE_ROW {
                 try row(statement)
@@ -299,8 +300,7 @@ final class SQLiteCurveStore: CurveStore {
     lat, lon, min_lat, max_lat, min_lon, max_lon, '[]' \
     FROM curves \
     WHERE road_name LIKE ? COLLATE NOCASE \
-    AND quality_flags = '' AND closed_loop = 0 AND radius_ft >= 50 \
-    LIMIT ?
+    AND quality_flags = '' AND closed_loop = 0 AND radius_ft >= 50
     """
 
     /// Names only. Geometry stays out of the search path.
@@ -432,10 +432,10 @@ final class SQLiteCurveStore: CurveStore {
             return curves(at: index.matchingRowids(needle, limit: limit))
         }
         let pattern = "%\(needle)%"
-        return rows(Self.searchSQL) { statement in
+        // Match the warm index: only eligible roads count toward the limit.
+        return rows(Self.searchSQL, limit: limit, include: canWarn(on:)) { statement in
             self.connection.bind(statement, 1, pattern)
-            self.connection.bind(statement, 2, limit)
-        }.filter { canWarn(on: $0) }
+        }
     }
 
     private static func searchNeedle(_ query: String) -> String {
@@ -540,14 +540,18 @@ final class SQLiteCurveStore: CurveStore {
         return found
     }
 
-    private func rows(_ sql: String, bind: (OpaquePointer) -> Void) -> [Curve] {
+    private func rows(
+        _ sql: String, limit: Int = .max, include: (Curve) -> Bool = { _ in true },
+        bind: (OpaquePointer) -> Void
+    ) -> [Curve] {
         lock.lock()
         defer { lock.unlock() }
         do {
             var found: [Curve] = []
             try connection.query(sql, { statement in
-                found.append(self.curve(from: statement))
-            }, bind: bind)
+                let curve = self.curve(from: statement)
+                if include(curve) { found.append(curve) }
+            }, while: { found.count < limit }, bind: bind)
             return found
         } catch {
             debugLog("Curve lookup failed: \(error)")
