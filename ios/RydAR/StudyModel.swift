@@ -219,6 +219,8 @@ struct StudyRecorder {
     mutating func reset() { approaches = [:] }
 
     mutating func observe(fix: LocationFix, update: TripUpdate) -> [StudyApproachResult] {
+        // The first fix after a gap can mention the same curve and refresh lastSeen.
+        approaches = approaches.filter { fix.timestamp.timeIntervalSince($0.value.lastSeen) <= StudyRules.staleApproachSeconds }
         let speed = measuredSpeedMPH(speedMps: fix.speedMps)
         for sample in update.studySamples {
             var approach = approaches[sample.curveID] ?? Approach(lastSeen: fix.timestamp)
@@ -258,7 +260,6 @@ struct StudyRecorder {
                 warningTriggered: approach?.warning != nil
             )
         }
-        approaches = approaches.filter { fix.timestamp.timeIntervalSince($0.value.lastSeen) <= StudyRules.staleApproachSeconds }
         return results
     }
 

@@ -10,6 +10,31 @@ final class StudyEndToEndTests: XCTestCase {
 
     // MARK: Old Wire Rd, one curve, warnings on versus muted
 
+    func testReturningAfterAGapDoesNotInheritAnEarlierWarning() throws {
+        let rig = try makeRig(mode: .alwaysOn)
+        let route = try Route.load("old-wire-approach.gpx")
+        try rig.engine.beginTrip(driverMode: .adult, startSensors: false)
+        defer { rig.engine.endTrip() }
+        var time = Date(timeIntervalSince1970: t0)
+        var distance = 0.0
+        func advance(speed: Double) {
+            let place = route.place(at: distance)
+            let fix = LocationFix(
+                latitude: place.latitude, longitude: place.longitude, speedMps: speed, speedAccuracyMps: 0.3,
+                courseDegrees: place.course, horizontalAccuracyMeters: 5, timestamp: time
+            )
+            rig.engine.handle(fix: fix, now: time)
+            time.addTimeInterval(1)
+            distance += speed
+        }
+        while rig.spy.spoken.isEmpty && distance < route.length { advance(speed: 10) }
+        XCTAssertEqual(rig.spy.spoken.count, 1)
+        time.addTimeInterval(StudyRules.staleApproachSeconds)
+        while distance < route.length { advance(speed: 4) }
+        let pass = try XCTUnwrap(rig.store.passes().first { $0.curveID == "007-2-3" })
+        XCTAssertFalse(pass.warningTriggered)
+    }
+
     func testFixtureDriveWithWarningsAndMutedLogsTheSameWarningPointAndExportsTheCSV() throws {
         let route = try Route.load("old-wire-approach.gpx")
         let expected = try XCTUnwrap(JSONSerialization.jsonObject(

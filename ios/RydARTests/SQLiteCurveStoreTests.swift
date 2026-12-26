@@ -146,6 +146,22 @@ final class SQLiteCurveStoreTests: XCTestCase {
         XCTAssertTrue(store.searchRoads("village", limit: 4).map(\.id) == ["other"])
     }
 
+    func testPrivateMatchesDoNotConsumeTheRoadSearchLimit() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let writer = try SQLiteConnection(url: url, readonly: false)
+        try writer.execute(Self.curveTable)
+        for roadClass in ["Private", "County", "Municipal"] {
+            try insert(writer, id: roadClass, latitude: 36, longitude: -94,
+                       minLatitude: 36, maxLatitude: 36.01, minLongitude: -94, maxLongitude: -94,
+                       coordinates: [], roadDesign: "Single Carriageway", roadClass: roadClass)
+        }
+        let store = try SQLiteCurveStore(databaseURL: url)
+        XCTAssertEqual(store.searchRoads("Test Rd", limit: 1).map(\.id), ["County"])
+        store.warmSearchIndex()
+        XCTAssertEqual(store.searchRoads("Test Rd", limit: 1).map(\.id), ["County"])
+    }
+
     func testMapFramingRejectsAContinentSpanAndANullIslandCurve() {
         let road = MapFraming.cameraDistance(
             latitudeDelta: 0.02, longitudeDelta: 0.02, latitude: 35,
