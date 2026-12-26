@@ -1,6 +1,6 @@
 name: BendAhead AV2
 
-# The real Argoverse 2 run, in stages, driven by ml/bendahead/ci/trigger.json:
+# Historical Argoverse 2 stages. Pushes now accept only the inert trigger.
 #   {"stage": "extract"}                                     download AV2 (public bucket), extract bend passes, compute the split lock
 #   {"stage": "train", "extract_run": <id>}                  verify the committed split_lock.json, train on the four train cities
 #   {"stage": "eval",  "extract_run": <id>, "train_run": <id>}  unseal Pittsburgh and D.C. once, failures, export, Linux + macOS bench
@@ -34,6 +34,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
+      - name: Require an inert AV2 trigger before publishing outputs
+        run: python3 -m unittest ml.tests.test_av2_trigger
       - id: t
         run: |
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"

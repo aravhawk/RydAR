@@ -30,7 +30,7 @@ Start with the [consolidated results](../CONRAD_RESULTS.md) for the headline num
 ### Camera models
 
 - [Surface model](surface-model.md)
-- [Surface model, eight-epoch run](surface-model-8ep.md)
+- [Surface model, eight-epoch run](surface-model-8ep.md) ([archived JSON](../archive/results/surface-model-8ep.json))
 - [Surface dataset licenses](surface-dataset-licenses.md)
 - [Dash model](dash-model.md)
 - [Datasets](datasets.md)
