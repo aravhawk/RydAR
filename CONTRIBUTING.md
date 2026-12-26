@@ -82,4 +82,4 @@ Docs, release notes and store copy must match [release status](docs/RELEASE_STAT
 
 ## Licensing
 
-Project code is licensed under [MIT](LICENSE). The bundled RSCD-trained weights have [separate terms](ios/RydAR/MODEL_NOTICE.md), and the road data has ODbL and agency terms ([data and licenses](docs/DATA_AND_LICENSES.md)).
+Project code is licensed under [Apache 2.0](LICENSE). The bundled RSCD-trained weights have [separate terms](ios/RydAR/MODEL_NOTICE.md), and the road data has ODbL and agency terms ([data and licenses](docs/DATA_AND_LICENSES.md)).

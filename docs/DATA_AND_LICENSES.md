@@ -53,12 +53,12 @@ Use these terms consistently. The candidate's Curve Brief does not yet tell them
 
 | Part | License |
 |---|---|
-| Source code, scripts, docs | [MIT](../LICENSE) |
-| National road data (`us.rydu`, `web/public/data/curves/`, hosted Hugging Face tiles) | ODbL 1.0 obligations apply to the OpenStreetMap-derived database, plus the TIGER/Line, HPMS and agency terms above. MIT does not cover them. Each record's source agency is not stored in these files. |
-| Arkansas legacy data (`ios/RydAR/curves.sqlite`, `curves.rydc`, `ArkansasCounties.json`, `data/arkansas-public-map/`, `web/public/data/curves/AR.json.gz`, the Arkansas part of the hosted tiles, `ios/RydAR/DemoRoutes/shaffer-rd-two-bends.gpx`) | Arkansas GIS Office centerlines. The publisher’s ACF program identifies program-created centerline data as public domain, and the current portal links CC BY 4.0; individual item metadata is blank. RydAR credits the source and notes the historical scope limitation above. MIT does not cover them. |
+| Source code, scripts, docs | [Apache 2.0](../LICENSE) |
+| National road data (`us.rydu`, `web/public/data/curves/`, hosted Hugging Face tiles) | ODbL 1.0 obligations apply to the OpenStreetMap-derived database, plus the TIGER/Line, HPMS and agency terms above. Apache 2.0 does not cover them. Each record's source agency is not stored in these files. |
+| Arkansas legacy data (`ios/RydAR/curves.sqlite`, `curves.rydc`, `ArkansasCounties.json`, `data/arkansas-public-map/`, `web/public/data/curves/AR.json.gz`, the Arkansas part of the hosted tiles, `ios/RydAR/DemoRoutes/shaffer-rd-two-bends.gpx`) | Arkansas GIS Office centerlines. The publisher’s ACF program identifies program-created centerline data as public domain, and the current portal links CC BY 4.0; individual item metadata is blank. RydAR credits the source and notes the historical scope limitation above. Apache 2.0 does not cover them. |
 | Cleared-only camera model (`ios/DashModels/RoadSurfaceCleared.mlpackage`), not in any app target | Trained only on RTK, RTK-Q, Seasons (CC BY 4.0), Loudoun gravel (MIT) and weather-adverse road data (Apache 2.0), with a MobileNetV4 backbone (Apache 2.0). [Credits](camera-model-credits.md). |
 | Camera model weights (`RoadSurfaceV2.mlpackage`, `RoadSurface.mlpackage`) trained with RSCD | CC BY-NC, non-commercial. Written permission from Dr. Tong Zhao (2026-12-01) covers the free RydAR app only. [Model notice](../ios/RydAR/MODEL_NOTICE.md), [credits](camera-model-credits.md). |
 | BendAhead research weights (`ml/bendahead`) | Not committed. Argoverse 2 data terms (CC BY-NC-SA 4.0 as recorded); research only, not in the app. |
 | Argoverse 2, RSCD and other training data | Not redistributed here. See [dataset terms](results/datasets.md). |
 
-If you fork RydAR for a commercial product, the MIT license lets you reuse the code, but not the RSCD-trained weights, and you must meet the ODbL and agency terms for any road data you redistribute.
+If you fork RydAR for a commercial product, the Apache 2.0 license lets you reuse the code, but not the RSCD-trained weights, and you must meet the ODbL and agency terms for any road data you redistribute.
