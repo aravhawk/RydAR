@@ -51,6 +51,16 @@ final class WhyThisSpeedTests: XCTestCase {
         XCTAssertTrue(explanation.lines.contains { $0.contains("camera saw gravel") })
     }
 
+    func testDebriefAttributesAnUnpavedPassOnAPavedRoadToTheCamera() {
+        let curve = PlatformFixtures.curve(id: "paved", north: 100)
+        let range = screeningRange(radiusFeet: curve.radiusFeet, surface: .unpaved)
+        var pass = TripCurvePass(id: "pass", curve: curve, effectiveMPH: 35, range: range, surfaceUsed: .unpaved)
+        XCTAssertTrue(pass.speedExplanation.lines.contains { $0.contains("camera saw gravel") })
+
+        pass.curve.surface = .unpaved
+        XCTAssertTrue(pass.speedExplanation.lines.contains { $0.contains("recorded as unpaved") })
+    }
+
     func testMetricRiderGetsMetricNumbers() {
         UserDefaults.standard.set("metric", forKey: UnitSystem.key)
         let range = screeningRange(radiusFeet: 328.084, surface: .paved)
