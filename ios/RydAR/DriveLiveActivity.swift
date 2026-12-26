@@ -168,6 +168,15 @@ enum DriveLiveActivity {
                 alerting: false
             )
         }
+        // A speed can still be available when accuracy or direction prevents curve matching.
+        guard drive.gpsStatus == "GPS ready" else {
+            return DriveActivityAttributes.ContentState(
+                headline: drive.gpsStatus,
+                detail: "Warnings paused.",
+                compact: "Paused",
+                alerting: false
+            )
+        }
         if let speed = drive.measuredSpeedMPH {
             return DriveActivityAttributes.ContentState(
                 headline: "No curve ahead",
