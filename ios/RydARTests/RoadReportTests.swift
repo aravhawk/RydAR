@@ -12,6 +12,38 @@ final class RoadReportTests: XCTestCase {
         try? FileManager.default.removeItem(at: url)
     }
 
+    func testSaveRequiresWritableStorage() {
+        for target in [nil, url.appendingPathComponent("missing-parent.json")] {
+            let store = CurveReportStore(url: target)
+            XCTAssertThrowsError(try store.add(kind: .roadChanged, curveID: nil, note: "Construction", appVersion: "1"))
+        }
+    }
+
+    func testDeleteAllDistinguishesUnavailableStorageFromAnAlreadyMissingFile() throws {
+        XCTAssertThrowsError(try CurveReportStore(url: nil).removeAll().get())
+        let store = CurveReportStore(url: url)
+        try store.removeAll().get()
+        XCTAssertTrue(try store.all().isEmpty)
+    }
+
+    func testAddingCannotReplaceAnUnreadableReportList() throws {
+        let original = Data("[{\"kind\":\"unknown\"}]".utf8)
+        try original.write(to: url)
+        let store = CurveReportStore(url: url)
+        XCTAssertThrowsError(try store.all())
+        XCTAssertThrowsError(try store.add(kind: .roadChanged, curveID: nil, note: "Construction", appVersion: "1"))
+        XCTAssertEqual(try Data(contentsOf: url), original)
+    }
+
+    func testRemovingCannotReplaceAnUnreadableReportList() throws {
+        let store = CurveReportStore(url: url)
+        let report = try store.add(kind: .wrongCurve, curveID: "007-2-3", note: "", appVersion: "1")
+        let original = try Data(contentsOf: url).dropLast()
+        try original.write(to: url)
+        XCTAssertThrowsError(try store.remove(id: report.id))
+        XCTAssertEqual(try Data(contentsOf: url), original)
+    }
+
     func testAReportKeepsTheCurveIDKindNoteAndOnlyTheDay() throws {
         let store = CurveReportStore(url: url)
         let when = Date(timeIntervalSince1970: 1_795_900_000)
@@ -19,8 +51,8 @@ final class RoadReportTests: XCTestCase {
         XCTAssertEqual(report.curveID, "007-2-3")
         XCTAssertEqual(report.note, "gravel, not a curve")
         XCTAssertEqual(report.createdOn.count, 10, "a day, never a time")
-        XCTAssertEqual(store.all(), [report])
-        XCTAssertEqual(CurveReportStore(url: url).all(), [report], "it survives a relaunch")
+        XCTAssertEqual(try store.all(), [report])
+        XCTAssertEqual(try CurveReportStore(url: url).all(), [report], "it survives a relaunch")
     }
 
     func testAReportCanDescribeAMissingCurveWithoutAnID() throws {
@@ -47,20 +79,20 @@ final class RoadReportTests: XCTestCase {
         for index in 0..<(CurveReportStore.maxReports + 5) {
             try store.add(kind: .speedTooLow, curveID: nil, note: "n\(index)", appVersion: "1")
         }
-        XCTAssertEqual(store.all().count, CurveReportStore.maxReports)
-        XCTAssertEqual(store.all().first?.note, "n5", "the oldest go first")
-        let first = try XCTUnwrap(store.all().first)
-        store.remove(id: first.id)
-        XCTAssertEqual(store.all().count, CurveReportStore.maxReports - 1)
-        store.removeAll()
-        XCTAssertTrue(store.all().isEmpty)
+        XCTAssertEqual(try store.all().count, CurveReportStore.maxReports)
+        XCTAssertEqual(try store.all().first?.note, "n5", "the oldest go first")
+        let first = try XCTUnwrap(try store.all().first)
+        try store.remove(id: first.id)
+        XCTAssertEqual(try store.all().count, CurveReportStore.maxReports - 1)
+        try store.removeAll().get()
+        XCTAssertTrue(try store.all().isEmpty)
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
     }
 
     func testTheEmailTemplateNamesTheSupportAddressAndDisclosesLocationRisk() throws {
         let store = CurveReportStore(url: url)
         try store.add(kind: .wrongCurve, curveID: "007-2-3", note: "No curve here", appVersion: "1.0.0")
-        let reports = store.all()
+        let reports = try store.all()
         let body = CurveReportMail.body(reports, appVersion: "1.0.0")
         XCTAssertTrue(body.contains("Curve ID: 007-2-3"))
         XCTAssertTrue(body.contains("No curve here"))
@@ -79,7 +111,7 @@ final class RoadReportTests: XCTestCase {
         for index in 0..<30 {
             try store.add(kind: .speedTooHigh, curveID: nil, note: "r\(index)", appVersion: "1")
         }
-        let body = CurveReportMail.body(store.all(), appVersion: "1")
+        let body = CurveReportMail.body(try store.all(), appVersion: "1")
         XCTAssertTrue(body.contains("Note: r29"))
         XCTAssertFalse(body.contains("Note: r9\n"))
     }

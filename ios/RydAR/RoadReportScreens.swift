@@ -36,7 +36,7 @@ struct ReportCurveSheet: View {
                     Text("Saved on this iPhone only. Do not put your name or home address in the note. Nothing is sent unless you email or share your reports from Settings.")
                 }
                 if let errorText {
-                    Text(localizedText(errorText))
+                    Text(verbatim: errorText)
                         .foregroundStyle(.red)
                         .accessibilityIdentifier("reportError")
                 }
@@ -61,8 +61,10 @@ struct ReportCurveSheet: View {
             onDone()
         } catch CurveReportError.badCurveID {
             errorText = String(localized: "That is not a RydAR curve ID. Leave it empty if you do not have one.")
-        } catch {
+        } catch CurveReportError.empty {
             errorText = String(localized: "Add a curve ID or a short note.")
+        } catch {
+            errorText = error.localizedDescription
         }
     }
 }
@@ -83,7 +85,8 @@ struct ReportCurveButton: View {
 }
 
 struct RoadReportsScreen: View {
-    @State private var reports = CurveReportStore.shared.all()
+    @State private var reports: [CurveReport] = []
+    @State private var errorText: String?
     @State private var showNew = false
 
     private var version: String { PassUpload.appVersion }
@@ -98,7 +101,10 @@ struct RoadReportsScreen: View {
             }
 
             Section {
-                if reports.isEmpty {
+                if let errorText {
+                    Text(verbatim: errorText).foregroundStyle(.red)
+                    if reports.isEmpty { deleteAllButton }
+                } else if reports.isEmpty {
                     Text("Nothing saved.")
                         .foregroundStyle(.secondary)
                 }
@@ -115,8 +121,13 @@ struct RoadReportsScreen: View {
                     .accessibilityElement(children: .combine)
                 }
                 .onDelete { offsets in
-                    for index in offsets { CurveReportStore.shared.remove(id: reports[index].id) }
-                    reports = CurveReportStore.shared.all()
+                    do {
+                        for index in offsets { try CurveReportStore.shared.remove(id: reports[index].id) }
+                        reload()
+                    } catch {
+                        reload()
+                        errorText = error.localizedDescription
+                    }
                 }
             } header: {
                 Text("Saved on this iPhone").textCase(nil)
@@ -135,11 +146,7 @@ struct RoadReportsScreen: View {
                         Text("Share my reports…")
                     }
                     .accessibilityIdentifier("shareRoadReports")
-                    Button("Delete all reports", role: .destructive) {
-                        CurveReportStore.shared.removeAll()
-                        reports = []
-                    }
-                    .accessibilityIdentifier("deleteRoadReports")
+                    deleteAllButton
                 } footer: {
                     Text("Email prepares a draft to \(CurveReportMail.recipient). Review it before sending: your email address and report details are visible to the recipient. If you have no mail app, use Share.")
                 }
@@ -147,8 +154,31 @@ struct RoadReportsScreen: View {
         }
         .navigationTitle("Road reports")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showNew, onDismiss: { reports = CurveReportStore.shared.all() }) {
+        .onAppear(perform: reload)
+        .sheet(isPresented: $showNew, onDismiss: reload) {
             ReportCurveSheet(curveID: nil) { showNew = false }
+        }
+    }
+
+    private var deleteAllButton: some View {
+        Button("Delete all reports", role: .destructive) {
+            do {
+                try CurveReportStore.shared.removeAll().get()
+                reload()
+            } catch {
+                errorText = error.localizedDescription
+            }
+        }
+        .accessibilityIdentifier("deleteRoadReports")
+    }
+
+    private func reload() {
+        do {
+            reports = try CurveReportStore.shared.all()
+            errorText = nil
+        } catch {
+            reports = []
+            errorText = error.localizedDescription
         }
     }
 }

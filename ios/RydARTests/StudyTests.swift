@@ -111,6 +111,46 @@ final class StudyTests: XCTestCase {
         XCTAssertEqual(try store.randomizedConditions(), [])
     }
 
+    func testDeleteStudyDataRemovesExportEvenAfterReopeningStore() throws {
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try files.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: root) }
+        let database = root.appendingPathComponent("study.sqlite")
+        let export: URL
+        do {
+            let store = try StudyStore(databaseURL: database, exportDirectory: root)
+            let assignment = StudyTripAssignment(condition: .warningsMuted, method: .randomized, seed: UInt64.max)
+            try store.startTrip(id: "t1", assignment: assignment, driverMode: .adult)
+            try store.record(sampleRecord())
+            export = try store.exportCSV()
+        }
+        XCTAssertEqual(try String(contentsOf: export, encoding: .utf8), StudyCSV.make([sampleRecord()]))
+        let legacy = root.appendingPathComponent("RydAR-study-499000.csv")
+        let unrelated = root.appendingPathComponent("RydAR-study-notes.csv")
+        try files.copyItem(at: export, to: legacy)
+        try Data("notes".utf8).write(to: unrelated)
+        let reopened = try StudyStore(databaseURL: database, exportDirectory: root)
+        let second = try reopened.exportCSV()
+        XCTAssertNotEqual(export, second, "Completing one share must not remove another share's file")
+        try reopened.deleteAll()
+        for url in [export, second, legacy] {
+            XCTAssertFalse(files.fileExists(atPath: url.path))
+        }
+        XCTAssertEqual(try Data(contentsOf: unrelated), Data("notes".utf8))
+        XCTAssertEqual(try reopened.passCount(), 0)
+    }
+
+    func testLatePassCannotRepopulateDeletedStudyData() throws {
+        let store = try makeStore()
+        let assignment = StudyTripAssignment(condition: .warningsMuted, method: .randomized, seed: UInt64.max)
+        try store.startTrip(id: "t1", assignment: assignment, driverMode: .adult)
+        try store.deleteAll()
+        XCTAssertThrowsError(try store.record(sampleRecord()))
+        XCTAssertEqual(try store.passCount(), 0)
+        XCTAssertEqual(try store.passes(), [])
+    }
+
     // MARK: Recorder
 
     func testEntrySpeedIsInterpolatedToTheEntryLine() {

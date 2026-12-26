@@ -61,10 +61,10 @@ final class CurveReportStore {
         return directory.appendingPathComponent("road-reports.json")
     }
 
-    func all() -> [CurveReport] {
+    func all() throws -> [CurveReport] {
         lock.lock()
         defer { lock.unlock() }
-        return readLocked()
+        return try readLocked()
     }
 
     /// A curve id must be one RydAR could have produced. A report with neither an id nor a note says nothing.
@@ -91,41 +91,54 @@ final class CurveReportStore {
         )
         lock.lock()
         defer { lock.unlock() }
-        var reports = readLocked()
+        var reports = try readLocked()
         reports.append(report)
         if reports.count > Self.maxReports { reports.removeFirst(reports.count - Self.maxReports) }
-        writeLocked(reports)
+        try writeLocked(reports)
         return report
     }
 
-    func remove(id: UUID) {
+    func remove(id: UUID) throws {
         lock.lock()
         defer { lock.unlock() }
-        writeLocked(readLocked().filter { $0.id != id })
+        var reports = try readLocked()
+        guard let index = reports.firstIndex(where: { $0.id == id }) else { return }
+        reports.remove(at: index)
+        try writeLocked(reports)
     }
 
-    func removeAll() {
+    @discardableResult
+    func removeAll() -> Result<Void, Error> {
         lock.lock()
         defer { lock.unlock() }
-        guard let url else { return }
-        try? FileManager.default.removeItem(at: url)
+        return Result {
+            guard let url else { throw CocoaError(.fileWriteUnknown) }
+            do { try FileManager.default.removeItem(at: url) }
+            catch CocoaError.fileNoSuchFile { return }
+        }
     }
 
-    private func readLocked() -> [CurveReport] {
-        guard let url, let data = try? Data(contentsOf: url) else { return [] }
-        return (try? JSONDecoder().decode([CurveReport].self, from: data)) ?? []
+    private func readLocked() throws -> [CurveReport] {
+        // Only a missing file means an empty list. A failed read must never authorize a rewrite.
+        guard let url else { throw CocoaError(.fileReadUnknown) }
+        let data: Data
+        do { data = try Data(contentsOf: url) }
+        catch CocoaError.fileReadNoSuchFile { return [] }
+        do { return try JSONDecoder().decode([CurveReport].self, from: data) }
+        catch { throw CocoaError(.fileReadCorruptFile) }
     }
 
-    private func writeLocked(_ reports: [CurveReport]) {
-        guard let url, let data = try? JSONEncoder().encode(reports) else { return }
+    private func writeLocked(_ reports: [CurveReport]) throws {
+        guard let url else { throw CocoaError(.fileWriteUnknown) }
+        let data = try JSONEncoder().encode(reports)
+        try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         do {
-            try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             var values = URLResourceValues()
             values.isExcludedFromBackup = true
             var target = url
             try target.setResourceValues(values)
         } catch {
-            debugLog("Saving road reports failed: \(error)")
+            debugLog("Excluding saved road reports from backup failed: \(error)")
         }
     }
 }
