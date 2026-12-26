@@ -519,6 +519,18 @@ final class EngineContextTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(result[1].second, 40 + DriveNoticeMachine.coverageConfirmSeconds)
     }
 
+    func testCoverageReentryNeedsFreshConfirmationAfterGPSLoss() {
+        let result = runMachine([
+            (0, true, false), (2, true, false), (4, true, false), (6, true, false),
+            (8, true, true), (14, nil, nil),
+            // A single fix after the outage cannot announce that warnings are on.
+            (20, true, true), (22, true, true), (24, true, true),
+            (26, true, true), (28, true, true), (30, true, true),
+        ])
+        XCTAssertEqual(result.map(\.notice), [.leftCoverage, .gpsLost, .gpsRestored, .enteredCoverage])
+        XCTAssertEqual(result.last?.second, 30)
+    }
+
     func testUnknownCoverageNeverAnnouncesAnything() {
         let events: [(second: Double, good: Bool?, inside: Bool?)] = (0..<120).map { (Double($0), true, nil) }
         XCTAssertTrue(runMachine(events).isEmpty)

@@ -436,13 +436,14 @@ final class PassLog {
     func teenWeek(now: Date = Date()) throws -> TeenWeekSummary {
         let from = now.addingTimeInterval(-7 * 24 * 3600)
         let since = dates.string(from: from)
+        let until = dates.string(from: now)
         var trips = 0
         var passes = 0
         var over = 0
         lock.lock()
         defer { lock.unlock() }
         try connection.query(
-            "SELECT COUNT(DISTINCT t.id), COUNT(p.id), COALESCE(SUM(CASE WHEN p.v_eff_mph > p.v_lo_mph THEN 1 ELSE 0 END), 0) FROM trips t LEFT JOIN trip_passes p ON p.trip_id = t.id WHERE t.driver_mode = 'under18' AND t.started_at >= ?",
+            "SELECT COUNT(DISTINCT t.id), COUNT(p.id), COALESCE(SUM(CASE WHEN p.v_eff_mph > p.v_lo_mph THEN 1 ELSE 0 END), 0) FROM trips t LEFT JOIN trip_passes p ON p.trip_id = t.id WHERE t.driver_mode = 'under18' AND t.started_at BETWEEN ? AND ?",
             { statement in
                 trips = self.connection.int(statement, 0)
                 passes = self.connection.int(statement, 1)
@@ -450,6 +451,7 @@ final class PassLog {
             },
             bind: { statement in
                 self.connection.bind(statement, 1, since)
+                self.connection.bind(statement, 2, until)
             }
         )
         return TeenWeekSummary(from: from, to: now, trips: trips, curvesPassed: passes, overSuggestedSpeed: over)

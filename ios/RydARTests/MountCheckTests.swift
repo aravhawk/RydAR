@@ -79,6 +79,17 @@ final class MountCheckTests: XCTestCase {
         XCTAssertGreaterThan(ready, 0)
     }
 
+    func testInvalidGravityClearsReadinessAndDoesNotPoisonTheNextReading() {
+        for invalid in [GravityVector(x: 0, y: 0, z: 0), GravityVector(x: .nan, y: -1, z: 0),
+                        GravityVector(x: 0, y: -3, z: 0), GravityVector(x: 0, y: 0, z: .infinity)] {
+            var smoother = GravitySmoother()
+            let upright = upright(tiltBackDegrees: 0)
+            XCTAssertTrue(MountCheck.assess(smoother.add(upright)).cameraCheckReady)
+            XCTAssertEqual(MountCheck.assess(smoother.add(invalid)).orientation, .unknown)
+            XCTAssertEqual(MountCheck.assess(smoother.add(GravityVector(x: 0, y: 0, z: -1))).orientation, .flat)
+        }
+    }
+
     func testOneBumpDoesNotFlipTheVerdict() {
         var smoother = GravitySmoother()
         var last = MountCheck.assess(GravityVector(x: 0, y: 0, z: 0))

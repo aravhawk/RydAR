@@ -43,8 +43,10 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
     private var observers: [NSObjectProtocol] = []
     /// The last line handed to the synthesizer, for the fallback if a call or Siri cuts it off.
     private var lastLine: String?
-    /// Incremented on release so an in-flight activation cannot speak after the trip ends.
-    private var playbackGeneration = 0
+    /// The session queue checks this while the main queue can be ending a trip.
+    private let generationLock = NSLock()
+    private var generationCounter = 0
+    private var playbackGeneration: Int { generationLock.withLock { generationCounter } }
 
     init(audio: AlertAudioSession = AlertAudioSession(), center: NotificationCenter = .default) {
         self.audio = audio
@@ -65,7 +67,7 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
             }
         }
         observeAudioSession()
-        activateSession(alert: false, then: {})
+        activateTripSession()
         if let notice = audio.volumeNotice() {
             AudioNotice.post(line: nil, reason: notice, center: center)
         }
@@ -80,7 +82,7 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
     }
 
     func releaseAfterTrip() {
-        playbackGeneration += 1
+        generationLock.withLock { generationCounter += 1 }
         holding = false
         stopObservingAudioSession()
         haptic.stop()
@@ -159,17 +161,16 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
         }
     }
 
-    /// Configures the shared session off the main thread, then continues on the main thread.
-    private func activateSession(alert: Bool, then completion: @escaping () -> Void) {
+    /// Initial activation and recovery can both finish after a pause or a new trip.
+    private func activateTripSession() {
+        let generation = playbackGeneration
         sessionQueue.async { [weak self] in
-            guard let self else { return }
-            guard self.audio.activate(alert: alert) else {
-                DispatchQueue.main.async { [weak self] in
-                    self?.fallBackFromAudio(line: nil, reason: String(localized: "Audio unavailable. Warnings will vibrate and show on screen."))
-                }
-                return
+            guard let self, generation == self.playbackGeneration else { return }
+            guard !self.audio.activate(alert: false) else { return }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, generation == self.playbackGeneration else { return }
+                self.fallBackFromAudio(line: nil, reason: String(localized: "Audio unavailable. Warnings will vibrate and show on screen."))
             }
-            DispatchQueue.main.async(execute: completion)
         }
     }
 
@@ -205,16 +206,7 @@ final class SpeechPrompt: NSObject, PromptPlaying, AVSpeechSynthesizerDelegate {
         if recovery.alertLost {
             fallBackFromAudio(line: lastLine, reason: String(localized: "Audio interrupted."))
         }
-        guard recovery.reactivate else { return }
-        let generation = playbackGeneration
-        sessionQueue.async { [weak self] in
-            guard let self, generation == self.playbackGeneration else { return }
-            if !self.audio.activate(alert: false) {
-                DispatchQueue.main.async { [weak self] in
-                    self?.fallBackFromAudio(line: nil, reason: String(localized: "Audio unavailable. Warnings will vibrate and show on screen."))
-                }
-            }
-        }
+        if recovery.reactivate { activateTripSession() }
     }
 }
 
