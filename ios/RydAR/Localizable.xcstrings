@@ -4654,6 +4654,17 @@
         }
       }
     },
+    "Could not read the sign log. Reopen this screen to try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer el registro de señales. Vuelve a abrir esta pantalla para intentarlo de nuevo."
+          }
+        }
+      }
+    },
     "Could not save this entry.": {
       "extractionState": "manual",
       "localizations": {

@@ -63,6 +63,28 @@ final class DashAbstainTests: XCTestCase {
         XCTAssertEqual(DashModelChoice.bundled.trainedOnRSCD, DashCredits.entries().contains { $0.id == "rscd" })
     }
 
+    func testMalformedModelOutputsAbstainAndAgeOutPreviousVotes() {
+        var windows = DashWindows(abstain: .v2)
+        let dry: [Float] = [0.95, 0.02, 0.01, 0.01, 0.01]
+        for _ in 0..<6 { _ = windows.friction.observe(dry) }
+        XCTAssertEqual(windows.friction.accepted()?.label, DashHead.frictionDry)
+        for _ in 0..<6 {
+            _ = windows.observe(material: [.nan, 0.1, 0], friction: [], uneven: [0, 0, .infinity])
+        }
+        XCTAssertNil(windows.material.accepted())
+        XCTAssertNil(windows.friction.accepted())
+        XCTAssertNil(windows.uneven.accepted())
+        for head in [windows.material, windows.friction, windows.uneven] {
+            XCTAssertEqual(head.votes.map(\.label), Array(repeating: DashHead.unsure, count: 6))
+        }
+        for _ in 0..<6 { _ = windows.material.observe([0.98, -0.1, 0.12]) }
+        XCTAssertNil(windows.material.accepted())
+        for _ in 0..<6 { _ = windows.material.observe([0, 1.1, 0]) }
+        XCTAssertNil(windows.material.accepted())
+        for _ in 0..<6 { _ = windows.friction.observe(dry) }
+        XCTAssertEqual(windows.friction.accepted()?.label, DashHead.frictionDry)
+    }
+
     func testFramesBelowTheThresholdCastNoVote() {
         var friction = DashConsensus(abstainBelow: 0.55)
         let unsure: [Float] = [0.3, 0.3, 0.2, 0.1, 0.1]

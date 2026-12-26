@@ -290,6 +290,34 @@ final class DashTests: XCTestCase {
         XCTAssertNil(copilotHarness.bridge.drive.cameraEvidence)
     }
 
+    func testPermissionRepliesCannotRestartAStoppedOrPausedCamera() throws {
+        let model = try DashCamera.loadBundled()
+        let queue = DispatchQueue(label: "DashTests.permission")
+        var replies: [(Bool) -> Void] = []
+        let camera = DashCamera(loader: { model }, thermal: { false }, queue: queue,
+                                authorizationStatus: { .notDetermined }, requestAccess: { replies.append($0) })
+        defer { camera.stop() }
+        var states: [DashCameraState] = []
+        camera.onChange = { states.append($0.state) }
+        camera.start()
+        camera.stop()
+        try XCTUnwrap(queue.sync { replies.first })(true)
+        camera.start()
+        camera.pause()
+        try XCTUnwrap(queue.sync { replies.last })(true)
+        camera.start()
+        camera.start()
+        let pending = queue.sync { replies }
+        guard pending.count == 4 else { return XCTFail("Expected four permission requests") }
+        pending[2](true)
+        pending[3](false)
+        let drained = expectation(description: "Permission replies delivered")
+        queue.async { DispatchQueue.main.async { drained.fulfill() } }
+        wait(for: [drained], timeout: 5)
+        XCTAssertEqual(states, [.unconfirmed], "Only the current denial should publish")
+        XCTAssertNil(camera.previewSession)
+    }
+
     func testAMissingPackageOrSeriousHeatDoesNotLoadTheModel() {
         let missing = DashCamera(loader: { throw DashModelError.missingPackage }, thermal: { false })
         XCTAssertFalse(missing.didLoadModel)

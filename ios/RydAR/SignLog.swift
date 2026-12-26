@@ -96,11 +96,13 @@ final class SignLogStore {
         return base.appendingPathComponent("rydar-sign-log.json")
     }
 
-    func load() -> [PostedSignEntry] {
-        guard let data = try? Data(contentsOf: url) else { return [] }
+    func load() throws -> [PostedSignEntry] {
+        let data: Data
+        do { data = try Data(contentsOf: url) }
+        catch CocoaError.fileReadNoSuchFile { return [] }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode([PostedSignEntry].self, from: data)) ?? []
+        return try decoder.decode([PostedSignEntry].self, from: data)
     }
 
     func save(_ entries: [PostedSignEntry]) throws {
@@ -162,15 +164,23 @@ final class SignLocator: NSObject, ObservableObject, CLLocationManagerDelegate {
 struct SignLogScreen: View {
     @StateObject private var locator = SignLocator()
     @State private var entries: [PostedSignEntry] = []
+    @State private var loadFailed = false
     @State private var advisory = 25
     @State private var notes = ""
     @State private var message: String?
     @State private var exportURL: URL?
     private let store = SignLogStore.shared
 
+    static func roundedReading(_ value: Double) -> Int? {
+        guard value >= 0 else { return nil }
+        return Int(exactly: value.rounded())
+    }
+
     private var accuracyText: String {
-        guard let location = locator.location, location.horizontalAccuracy >= 0 else { return String(localized: "Finding your location") }
-        return String(localized: "Location good to \(Int(location.horizontalAccuracy.rounded())) m")
+        guard let location = locator.location, let meters = Self.roundedReading(location.horizontalAccuracy) else {
+            return String(localized: "Finding your location")
+        }
+        return String(localized: "Location good to \(meters) m")
     }
 
     var body: some View {
@@ -188,8 +198,9 @@ struct SignLogScreen: View {
                 TextField("Notes (optional)", text: $notes, axis: .vertical)
                     .accessibilityIdentifier("signNotes")
                 LabeledContent("Location", value: accuracyText)
-                LabeledContent("Heading", value: locator.heading.map { "\(Int($0.rounded()))°" } ?? String(localized: "Not available"))
+                LabeledContent("Heading", value: locator.heading.flatMap(Self.roundedReading).map { "\($0)°" } ?? String(localized: "Not available"))
                 Button("Log this sign", action: logSign)
+                    .disabled(loadFailed)
                     .accessibilityIdentifier("logSign")
                 if let message {
                     Text(message).font(.footnote).foregroundStyle(.secondary)
@@ -198,7 +209,9 @@ struct SignLogScreen: View {
                 Text("New sign").textCase(nil)
             }
             Section {
-                if entries.isEmpty {
+                if loadFailed {
+                    Text("Could not read the sign log. Reopen this screen to try again.")
+                } else if entries.isEmpty {
                     Text("No signs logged yet.").foregroundStyle(.secondary)
                 }
                 ForEach(entries.sorted { $0.loggedAt > $1.loggedAt }) { entry in
@@ -214,8 +227,7 @@ struct SignLogScreen: View {
                 .onDelete { offsets in
                     let sorted = entries.sorted { $0.loggedAt > $1.loggedAt }
                     let gone = Set(offsets.map { sorted[$0].id })
-                    entries.removeAll { gone.contains($0.id) }
-                    persist()
+                    persist(entries.filter { !gone.contains($0.id) })
                 }
                 if let exportURL, !entries.isEmpty {
                     ShareLink(item: exportURL) {
@@ -232,7 +244,13 @@ struct SignLogScreen: View {
         .navigationTitle("Log a posted sign")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            entries = store.load()
+            do {
+                entries = try store.load()
+                loadFailed = false
+            } catch {
+                entries = []
+                loadFailed = true
+            }
             refreshExport()
             locator.start()
         }
@@ -253,10 +271,9 @@ struct SignLogScreen: View {
             notes: notes
         ) {
         case .success(let entry):
-            entries.append(entry)
+            guard persist(entries + [entry]) else { return }
             notes = ""
             message = String(localized: "Logged \(entry.advisoryMPH) mph.")
-            persist()
         case .failure(.locationNotPrecise):
             message = String(localized: "Location is not precise enough yet. Wait a few seconds in the open.")
         case .failure(.advisoryOutOfRange):
@@ -264,13 +281,18 @@ struct SignLogScreen: View {
         }
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist(_ next: [PostedSignEntry]) -> Bool {
+        guard !loadFailed else { return false }
         do {
-            try store.save(entries)
+            try store.save(next)
         } catch {
             message = String(localized: "Could not save this entry.")
+            return false
         }
+        entries = next
         refreshExport()
+        return true
     }
 
     private func refreshExport() {

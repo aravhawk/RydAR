@@ -64,8 +64,8 @@ func effectiveSpeedMPH(speedMps: Double, accuracyMps: Double) -> Double {
 
 /// The phone's reported speed. A prompt still uses effectiveSpeedMPH, which drops the uncertain part.
 func measuredSpeedMPH(speedMps: Double) -> Double? {
-    guard speedMps >= 0 else { return nil }
-    return speedMps * 2.23694
+    let mph = speedMps * 2.23694
+    return mph.isFinite && mph >= 0 ? mph : nil
 }
 
 func radiusBand(feet: Double) -> String {

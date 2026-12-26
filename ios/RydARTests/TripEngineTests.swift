@@ -62,6 +62,43 @@ final class TripEngineTests: XCTestCase {
         XCTAssertEqual(locationBanner(authorization: .authorizedAlways, accuracy: .fullAccuracy), "Waiting for location")
     }
 
+    func testInvalidCoordinatesCannotSignalReadyOrStandingStill() throws {
+        let now = date(hour: 14)
+        let store = EmptyCurveStore()
+        let engine = try makeHarness(store: store).engine
+        try engine.beginTrip(driverMode: .adult, at: now, startSensors: false)
+        defer { engine.endTrip() }
+        for (latitude, longitude) in [(Double.nan, baseLon), (91, baseLon), (baseLat, -181), (baseLat, .infinity)] {
+            var sample = fix(at: now)
+            sample.latitude = latitude
+            sample.longitude = longitude
+            let update = engine.handle(fix: sample, now: now)
+            XCTAssertFalse(update.gpsGood)
+            XCTAssertEqual(update.gpsStatus, "Waiting for location")
+            sample.speedMps = -1
+            sample.courseDegrees = -1
+            XCTAssertEqual(gpsStatusText(for: sample, now: now), "Waiting for location")
+        }
+        XCTAssertEqual(store.lookups, 0)
+        XCTAssertTrue(engine.handle(fix: fix(at: now), now: now).gpsGood)
+        XCTAssertEqual(store.lookups, 1)
+    }
+
+    func testInvalidMotionCannotSupplySpeedOrTriggerBrakingOnRecovery() throws {
+        var now = date(hour: 14)
+        let engine = try makeHarness().engine
+        for (speed, accuracy) in [(Double.infinity, 0.5), (20, .infinity), (20, .nan), (20, -1)] {
+            let sample = fix(speed: speed, speedAccuracy: accuracy, at: now)
+            XCTAssertFalse(gpsIsGood(sample, now: now))
+            XCTAssertNil(displayedSpeedMPH(for: sample, now: now))
+            XCTAssertFalse(engine.detectBraking(sample))
+            XCTAssertFalse(engine.detectBraking(fix(speed: 10, at: now.addingTimeInterval(1))))
+            XCTAssertEqual(engine.lastDeceleration, 0)
+            now.addTimeInterval(2)
+        }
+        XCTAssertTrue(engine.detectBraking(fix(speed: 5, at: now)))
+    }
+
     func testAStopShowsThePlaceOnceAndZeroMph() {
         let now = Date()
         var matcher = TripMatcher()
@@ -670,12 +707,13 @@ final class TripEngineTests: XCTestCase {
         spokenCurveWarning(advisoryMPH: advisorySpeedMPH(screeningRange(radiusFeet: radius, surface: surface)))
     }
 
-    private func makeHarness() throws -> (engine: TripEngine, speech: SpyPrompt, log: PassLog) {
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("engine-\(UUID().uuidString).sqlite")
-        let log = try PassLog(databaseURL: url)
+    private func makeHarness(store: EmptyCurveStore = EmptyCurveStore()) throws -> (engine: TripEngine, speech: SpyPrompt, log: PassLog) {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        addTeardownBlock { try FileManager.default.removeItem(at: directory) }
+        let log = try PassLog(databaseURL: directory.appendingPathComponent("engine.sqlite"))
         let speech = SpyPrompt()
-        let engine = TripEngine(store: EmptyCurveStore(), passLog: log, speech: speech)
+        let engine = TripEngine(store: store, passLog: log, speech: speech)
         return (engine, speech, log)
     }
 
@@ -988,7 +1026,11 @@ final class TripEngineTests: XCTestCase {
 }
 
 private final class EmptyCurveStore: CurveStore {
-    func curves(nearLatitude latitude: Double, longitude: Double, radiusMeters: Double) -> [Curve] { [] }
+    private(set) var lookups = 0
+    func curves(nearLatitude latitude: Double, longitude: Double, radiusMeters: Double) -> [Curve] {
+        lookups += 1
+        return []
+    }
 }
 
 final class ScriptedPlaceGeocoder: PlaceGeocoding {

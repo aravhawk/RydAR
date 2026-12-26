@@ -175,6 +175,11 @@ struct LocationFix: Equatable {
     var horizontalAccuracyMeters: Double
     var timestamp: Date
 
+    var validatedSpeedMPH: Double? {
+        guard speedAccuracyMps.isFinite, speedAccuracyMps >= 0 else { return nil }
+        return measuredSpeedMPH(speedMps: speedMps)
+    }
+
     init(
         latitude: Double,
         longitude: Double,
@@ -286,12 +291,9 @@ func driveGate(mode: DriverMode?, speedMps: Double, dashEnabled: Bool, uploadOpt
 }
 
 func gpsIsGood(_ fix: LocationFix, now: Date) -> Bool {
-    guard fix.horizontalAccuracyMeters >= 0,
-          fix.horizontalAccuracyMeters <= DriveRules.gpsAccuracyLimitMeters else { return false }
-    guard fix.speedMps >= 0, fix.speedAccuracyMps >= 0 else { return false }
-    guard fix.courseDegrees >= 0, fix.courseDegrees <= 360 else { return false }
-    let age = now.timeIntervalSince(fix.timestamp)
-    return age >= -1 && age <= DriveRules.gpsMaxAgeSeconds
+    hasPrecisePosition(fix) && isFresh(fix, now: now)
+        && fix.validatedSpeedMPH != nil
+        && fix.courseDegrees >= 0 && fix.courseDegrees <= 360
 }
 
 /// A parked phone often has a coordinate and still reports speed and course as unknown.
@@ -313,8 +315,7 @@ func gpsStatusText(for fix: LocationFix, now: Date) -> String {
 }
 
 func hasPrecisePosition(_ fix: LocationFix) -> Bool {
-    fix.horizontalAccuracyMeters >= 0
-        && fix.horizontalAccuracyMeters <= DriveRules.gpsAccuracyLimitMeters
+    readableCoordinate(fix) != nil && fix.horizontalAccuracyMeters <= DriveRules.gpsAccuracyLimitMeters
 }
 
 func isFresh(_ fix: LocationFix, now: Date) -> Bool {
@@ -341,10 +342,8 @@ func readableCoordinate(_ fix: LocationFix) -> (latitude: Double, longitude: Dou
 }
 
 /// Display only a measured speed. A missing speed is not proof of a stop.
-/// The engine retains its existing match/notice policy; this only changes the readout.
 func displayedSpeedMPH(for fix: LocationFix, now: Date) -> Double? {
-    guard fix.speedAccuracyMps.isFinite, fix.speedAccuracyMps >= 0 else { return nil }
-    return measuredSpeedMPH(speedMps: fix.speedMps)
+    fix.validatedSpeedMPH
 }
 
 /// What to show before a usable fix arrives. A denied or reduced-accuracy
@@ -1386,6 +1385,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     /// Looks up a wider circle once, then reuses it while the phone stays within the margin.
     /// Every fix still keeps only the curves inside the search radius, as before.
     private func nearbyCurves(for fix: LocationFix) -> [Curve] {
+        guard readableCoordinate(fix) != nil else { return [] }
         let margin = Self.nearbyCacheMarginMeters
         if let cache = nearbyCache,
            Geo.distanceMeters(
@@ -1599,9 +1599,13 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
     }
 
     func detectBraking(_ fix: LocationFix) -> Bool {
-        defer { lastSpeedSample = (fix.speedMps, max(0, fix.speedAccuracyMps), fix.timestamp) }
         lastDeceleration = 0
-        guard fix.speedMps >= 0, let previous = lastSpeedSample, previous.speed >= 0 else { return false }
+        guard fix.validatedSpeedMPH != nil else {
+            lastSpeedSample = nil
+            return false
+        }
+        defer { lastSpeedSample = (fix.speedMps, fix.speedAccuracyMps, fix.timestamp) }
+        guard let previous = lastSpeedSample else { return false }
         let dt = fix.timestamp.timeIntervalSince(previous.time)
         guard dt > 0.2, dt < 5 else { return false }
         let drop = previous.speed - fix.speedMps
@@ -1611,7 +1615,7 @@ final class TripEngine: NSObject, CLLocationManagerDelegate {
         if meanG >= DriveRules.brakingGs && deceleration >= DriveRules.brakingDeceleration {
             return true
         }
-        let noise = previous.accuracy + max(0, fix.speedAccuracyMps)
+        let noise = previous.accuracy + fix.speedAccuracyMps
         if !motionManager.isDeviceMotionActive && drop > noise && deceleration >= DriveRules.gpsOnlyDeceleration {
             return true
         }

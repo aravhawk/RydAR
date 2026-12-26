@@ -71,15 +71,38 @@ final class SignLogTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testSignReadoutRejectsUnrepresentableSensorValues() {
+        XCTAssertEqual(SignLogScreen.roundedReading(6.8), 7)
+        XCTAssertEqual(SignLogScreen.roundedReading(0), 0)
+        for value in [-1, Double.nan, .infinity, .greatestFiniteMagnitude] {
+            XCTAssertNil(SignLogScreen.roundedReading(value))
+        }
+    }
+
+    func testUnreadableLogCannotBeReplacedByTheNextSign() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("log.json")
+        let store = SignLogStore(url: url)
+        try store.save(goldenEntries)
+        let truncated = Data(try Data(contentsOf: url).dropLast())
+        try truncated.write(to: url)
+
+        XCTAssertThrowsError(try store.save(store.load() + [sign(36, -94, 25, heading: nil, notes: "", minute: 3)]))
+        XCTAssertEqual(try Data(contentsOf: url), truncated)
+    }
+
     func testTheLogStaysOnThePhoneAndRoundTrips() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("signlog-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
         let store = SignLogStore(url: directory.appendingPathComponent("log.json"))
-        XCTAssertTrue(store.load().isEmpty)
+        XCTAssertTrue(try store.load().isEmpty)
         try store.save(goldenEntries)
-        XCTAssertEqual(store.load(), goldenEntries)
+        XCTAssertEqual(try store.load(), goldenEntries)
         let file = try store.exportCSV(goldenEntries, to: directory)
         XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), goldenCSV)
         store.deleteAll()
-        XCTAssertTrue(store.load().isEmpty)
+        XCTAssertTrue(try store.load().isEmpty)
     }
 }

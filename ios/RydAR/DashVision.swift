@@ -121,11 +121,23 @@ struct DashConsensus {
 
     mutating func observe(_ probabilities: [Float], now: Date = Date()) -> DashVote? {
         releaseExpiredHold(now)
-        guard let best = probabilities.enumerated().max(by: { $0.element < $1.element }) else { return nil }
-        let unsure = abstainBelow.map { Double(best.element) < $0 } ?? false
-        votes.append(DashVote(label: unsure ? DashHead.unsure : best.offset, confidence: Double(best.element)))
+        // A malformed head still occupies a frame so stale votes age out of the window.
+        var vote = DashVote(label: DashHead.unsure, confidence: 0)
+        for index in probabilities.indices {
+            let probability = probabilities[index]
+            guard probability >= 0, probability <= 1 else {
+                vote = DashVote(label: DashHead.unsure, confidence: 0)
+                break
+            }
+            if Double(probability) > vote.confidence {
+                vote = DashVote(label: index, confidence: Double(probability))
+            }
+        }
+        let valid = vote.label != DashHead.unsure
+        if let abstainBelow, vote.confidence < abstainBelow { vote.label = DashHead.unsure }
+        votes.append(vote)
         if role == .material {
-            let unpaved = probabilities.count > DashHead.materialUnpaved
+            let unpaved = valid && probabilities.count > DashHead.materialUnpaved
                 ? Double(probabilities[DashHead.materialUnpaved])
                 : 0
             unpavedProbabilities.append(unpaved)

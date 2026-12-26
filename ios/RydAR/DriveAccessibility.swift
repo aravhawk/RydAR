@@ -53,6 +53,7 @@ enum DrivePalette {
     static let darkWarning = RGB(red: 1.0, green: 0.80, blue: 0.35)
     /// The banner is white text on this red in both appearances.
     static let bannerBackground = RGB(red: 0.62, green: 0.08, blue: 0.04)
+    static let bannerPulseOpacity = 0.94
     static let bannerText = RGB(red: 1, green: 1, blue: 1)
     /// Standard warning text, as RydarTheme draws it on the light background.
     static let standardLightWarning = RGB(red: 0.72, green: 0.28, blue: 0.0)
@@ -117,7 +118,7 @@ struct WarningBanner: View {
         .background {
             ZStack {
                 Color(.systemBackground)
-                DrivePalette.bannerBackground.color.opacity(pulse ? 0.78 : 1)
+                DrivePalette.bannerBackground.color.opacity(pulse ? DrivePalette.bannerPulseOpacity : 1)
             }
         }
         .onAppear {
