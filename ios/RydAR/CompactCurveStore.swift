@@ -257,31 +257,38 @@ final class CompactCurveStore: CurveStore {
         limit: Int,
         includeCoordinates: Bool
     ) -> [Curve] {
-        let latLow = max(0, Int(((minLatitude - extentLatitude + 90) / tileDegrees).rounded(.down)))
-        let latHigh = Int(((maxLatitude + extentLatitude + 90) / tileDegrees).rounded(.down))
-        let lonLow = max(0, min(65_535, Int(((minLongitude - extentLongitude + 180) / tileDegrees).rounded(.down))))
-        let lonHigh = max(0, min(65_535, Int(((maxLongitude + extentLongitude + 180) / tileDegrees).rounded(.down))))
-        guard latLow <= latHigh, latHigh - latLow < 2_000 else { return [] }
-        var tiles: [Int] = []
-        for latIndex in latLow...latHigh {
-            let lowKey = UInt32(truncatingIfNeeded: (latIndex << 16) | lonLow)
-            let highKey = UInt32(truncatingIfNeeded: (latIndex << 16) | lonHigh)
-            var tile = lowerBound(lowKey)
-            while tile < tileKeys.count, tileKeys[tile] <= highKey {
-                tiles.append(tile)
-                tile += 1
-            }
+        func tileIndex(_ degrees: Double) -> Int? {
+            Int(exactly: (degrees / tileDegrees).rounded(.down))
         }
+        guard let south = tileIndex(minLatitude - extentLatitude + 90),
+              let north = tileIndex(maxLatitude + extentLatitude + 90),
+              let west = tileIndex(minLongitude - extentLongitude + 180),
+              let east = tileIndex(maxLongitude + extentLongitude + 180) else { return [] }
+        let latLow = max(0, south), latHigh = min(65_535, north)
+        let lonLow = max(0, west), lonHigh = min(65_535, east)
+        guard latLow <= latHigh, latHigh - latLow < 2_000, lonLow <= lonHigh else { return [] }
         return data.withUnsafeBytes { raw -> [Curve] in
             guard let base = raw.baseAddress?.assumingMemoryBound(to: UInt8.self) else { return [] }
             var found: [Curve] = []
-            for tile in tiles {
-                decodeTile(tile, base: base, geometry: true) { record in
-                    guard let lowLat = record.lats.min(), let highLat = record.lats.max(),
-                          let lowLon = record.lons.min(), let highLon = record.lons.max(),
-                          lowLat <= maxLatitude, highLat >= minLatitude,
-                          lowLon <= maxLongitude, highLon >= minLongitude else { return }
-                    found.append(self.makeCurve(record, base: base, includeCoordinates: includeCoordinates))
+            var lastRow: Int?
+            for row in latLow...latHigh {
+                if let lastRow, row > lastRow { break }
+                let highKey = UInt32((row << 16) | lonHigh)
+                var tile = lowerBound(UInt32((row << 16) | lonLow))
+                while tile < tileKeys.count, tileKeys[tile] <= highKey {
+                    decodeTile(tile, base: base, geometry: true) { record in
+                        guard let lowLat = record.lats.min(), let highLat = record.lats.max(),
+                              let lowLon = record.lons.min(), let highLon = record.lons.max(),
+                              lowLat <= maxLatitude, highLat >= minLatitude,
+                              lowLon <= maxLongitude, highLon >= minLongitude else { return }
+                        found.append(self.makeCurve(record, base: base, includeCoordinates: includeCoordinates))
+                    }
+                    tile += 1
+                }
+                // Tiles use the start point, but results sort by minimum latitude. Once we have
+                // enough, finish the rows whose curves can still reach back into this row.
+                if lastRow == nil, found.count >= limit {
+                    lastRow = row + Int(ceil(extentLatitude / tileDegrees))
                 }
             }
             found.sort { ($0.minLatitude, $0.id) < ($1.minLatitude, $1.id) }
