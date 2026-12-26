@@ -28,6 +28,24 @@ final class DriveScreenWiringTests: XCTestCase {
         XCTAssertTrue(spy.spoken.isEmpty)
     }
 
+    func testGPSRecoveryDismissesOnlyTheLostSignalBanner() throws {
+        let bridge = TripScreenBridge()
+        let prompt = StyledPrompt(
+            inner: BannerSpy(), style: { .visualOnly },
+            environment: { WarningEnvironment(screenVisible: true, hapticAvailable: true) }
+        )
+        bridge.drive.warningAvailability = .gpsLost
+        try prompt.speakWarning(XCTUnwrap(DriveNotice.gpsLost.spokenLine))
+        XCTAssertTrue(bridge.alert?.delivery.banner == true)
+        bridge.drive.warningAvailability = .on
+        XCTAssertNil(bridge.alert)
+
+        bridge.drive.warningAvailability = .gpsLost
+        try prompt.speakWarning("Slow to 25 mph for the curve ahead.")
+        bridge.drive.warningAvailability = .on
+        XCTAssertEqual(bridge.alert?.line, "Slow to 25 mph for the curve ahead.")
+    }
+
     func testStartingATeenTripMarksThereIsNoScreenForTheBanner() {
         let bridge = TripScreenBridge()
         bridge.start(mode: .under18, uploadOptIn: false)
