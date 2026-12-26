@@ -137,24 +137,68 @@ enum MapFraming {
     }
 }
 
+struct MapCurveLoad {
+    struct Request {
+        let token: Int
+        let region: MKCoordinateRegion
+        var detailed: Bool { region.span.latitudeDelta <= 0.12 }
+    }
+
+    var curves: [Curve] = []
+    private(set) var wide = true
+    private var loadToken = 0
+    private var lastLoaded: Request?
+
+    mutating func invalidate() {
+        loadToken &+= 1
+    }
+
+    mutating func begin(_ region: MKCoordinateRegion, showPaved: Bool, showUnpaved: Bool, force: Bool) -> Request? {
+        let span = region.span.latitudeDelta
+        guard span.isFinite, span > 0,
+              region.center.latitude.isFinite,
+              region.center.longitude.isFinite else { return nil }
+        // Clearing or reusing the map also supersedes any query still in flight.
+        invalidate()
+        let enabled = showPaved || showUnpaved
+        wide = enabled && span > 0.9
+        guard enabled, !wide else {
+            curves = []
+            lastLoaded = nil
+            return nil
+        }
+        // A filter change invalidates the old rows even if the replacement query is interrupted.
+        if force { lastLoaded = nil }
+        let request = Request(token: loadToken, region: region)
+        if let lastLoaded, lastLoaded.detailed == request.detailed,
+           MapFraming.similar(lastLoaded.region, region) {
+            return nil
+        }
+        return request
+    }
+
+    mutating func finish(_ request: Request, curves: [Curve]) {
+        guard request.token == loadToken else { return }
+        self.curves = curves
+        lastLoaded = request
+    }
+}
+
 struct MapScreen: View {
     let store: any CurveStore
     @StateObject private var locator = NearbyLocator()
-    @State private var curves: [Curve] = []
+    @State private var load = MapCurveLoad()
     @State private var counties: [CurveCounty] = []
     @State private var selected: Curve?
     @State private var countyName = CoverageCopy.allRegions()
     @State private var stateName: String?
     @State private var showPaved = true
     @State private var showUnpaved = true
-    @State private var wide = true
     @State private var framed = false
     @State private var region = MapFraming.unitedStates
     @State private var position: MapCameraPosition = .region(MapFraming.unitedStates)
     @State private var searchGeneration = 0
-    @State private var loadToken = 0
     @State private var cameraToken = 0
-    @State private var lastLoaded: MKCoordinateRegion?
     @State private var roadCamera: MapCamera?
     @State private var roadHoldUntil: Date?
     @State private var roadFixes = 0
@@ -172,10 +216,10 @@ struct MapScreen: View {
                 maximumDistance: MapFraming.maximumDistance)
         ) {
             UserAnnotation()
-            ForEach(curves) { curve in
+            ForEach(load.curves) { curve in
                 curveLayers(curve)
             }
-            if let selected, !curves.contains(where: { $0.id == selected.id }) {
+            if let selected, !load.curves.contains(where: { $0.id == selected.id }) {
                 curveLayers(selected)
             }
         }
@@ -254,9 +298,9 @@ struct MapScreen: View {
 
     private var statusLine: String {
         if !showPaved && !showUnpaved { return String(localized: "Turn on paved or unpaved.") }
-        if wide { return String(localized: "Zoom in, or search.") }
-        if curves.isEmpty { return String(localized: "No curves here.") }
-        return String(localized: "\(curves.count) curves")
+        if load.wide { return String(localized: "Zoom in, or search.") }
+        if load.curves.isEmpty { return String(localized: "No curves here.") }
+        return String(localized: "\(load.curves.count) curves")
     }
 
     @MapContentBuilder
@@ -348,33 +392,11 @@ struct MapScreen: View {
     }
 
     private func scheduleLoad(_ region: MKCoordinateRegion, force: Bool) {
-        let span = region.span.latitudeDelta
-        guard span.isFinite, span > 0,
-              region.center.latitude.isFinite,
-              region.center.longitude.isFinite else { return }
-        guard showPaved || showUnpaved else {
-            curves = []
-            wide = false
-            lastLoaded = nil
-            return
-        }
-        guard span <= 0.9 else {
-            if !curves.isEmpty { curves = [] }
-            wide = true
-            lastLoaded = nil
-            return
-        }
-        if !force, let lastLoaded, MapFraming.similar(lastLoaded, region) {
-            wide = false
-            return
-        }
-        wide = false
-        loadToken &+= 1
-        let token = loadToken
-        let detailed = span <= 0.12
-        let box = MapFraming.box(region)
         let paved = showPaved
         let unpaved = showUnpaved
+        guard let request = load.begin(region, showPaved: paved, showUnpaved: unpaved, force: force) else { return }
+        let detailed = request.detailed
+        let box = MapFraming.box(region)
         let store = store
         let limit = detailed ? 400 : 800
         Task.detached(priority: .userInitiated) {
@@ -390,10 +412,7 @@ struct MapScreen: View {
                 return curve.surface == .paved ? paved : unpaved
             }
             await MainActor.run {
-                guard token == loadToken else { return }
-                curves = found
-                lastLoaded = region
-                wide = false
+                load.finish(request, curves: found)
             }
         }
     }
@@ -447,10 +466,10 @@ struct MapScreen: View {
         guard let center = MapFraming.focusCoordinate(full) else { return }
         framed = true
         countyName = full.county
-        if let index = curves.firstIndex(where: { $0.id == full.id }) {
-            if full.coordinates.count >= 2 { curves[index] = full }
+        if let index = load.curves.firstIndex(where: { $0.id == full.id }) {
+            if full.coordinates.count >= 2 { load.curves[index] = full }
         } else {
-            curves.insert(full, at: 0)
+            load.curves.insert(full, at: 0)
         }
         selected = full
         let camera = MapCamera(
@@ -462,7 +481,7 @@ struct MapScreen: View {
     }
 
     private func move(to next: MapCameraPosition, holding camera: MapCamera? = nil) {
-        loadToken &+= 1
+        load.invalidate()
         if let camera {
             roadCamera = camera
             roadFixes = 0
