@@ -92,8 +92,7 @@ enum GPXReader {
         guard raw.count >= 2 else { throw RouteImportError.noPoints }
         let kept = thin(raw)
         guard kept.count >= 2 else { throw RouteImportError.tooShort }
-        let name = delegate.name?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let route = RouteTrack(name: (name?.isEmpty == false ? name! : fallbackName), points: kept)
+        let route = RouteTrack(name: delegate.name ?? fallbackName, points: kept)
         guard route.lengthMeters >= minimumLengthMeters else { throw RouteImportError.tooShort }
         if let error = RouteIndex.validationError(route) { throw error }
         return route
@@ -191,10 +190,11 @@ private final class GPXCollector: NSObject, XMLParserDelegate {
 
     func parser(_ parser: XMLParser, didEndElement elementName: String, namespaceURI: String?, qualifiedName qName: String?) {
         let local = depth.popLast() ?? ""
-        // The first <name> of the file, its track, or its route. Waypoint names label single points.
-        if local == "name", name == nil, let parent = depth.last, parent == "metadata" || parent == "trk" || parent == "rte" {
-            name = String(text.prefix(80))
-        }
+        // GPX 1.0 names the file directly under gpx, 1.1 under metadata.
+        guard local == "name", name == nil,
+              depth == ["gpx"] || depth == ["gpx", "metadata"] || depth == ["gpx", "trk"] || depth == ["gpx", "rte"] else { return }
+        let candidate = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !candidate.isEmpty { name = String(candidate.prefix(80)) }
     }
 }
 
