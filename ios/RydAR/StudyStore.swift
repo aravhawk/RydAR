@@ -32,9 +32,14 @@ final class StudyStore {
 
     private let connection: SQLiteConnection
     private let lock = NSLock()
+    private let exportDirectory: URL
 
-    init(databaseURL: URL, excludeFromBackup: Bool = false) throws {
+    init(databaseURL: URL, excludeFromBackup: Bool = false,
+         exportDirectory: URL = FileManager.default.temporaryDirectory) throws {
+        self.exportDirectory = exportDirectory
         connection = try SQLiteConnection(url: databaseURL, readonly: false)
+        // Reject late passes for a deleted trip. Otherwise they count but disappear from the export join.
+        try connection.execute("PRAGMA foreign_keys = ON;")
         try connection.execute(
             """
             CREATE TABLE IF NOT EXISTS study_trips (
@@ -155,6 +160,10 @@ final class StudyStore {
     func passes() throws -> [StudyPassRecord] {
         lock.lock()
         defer { lock.unlock() }
+        return try passesLocked()
+    }
+
+    private func passesLocked() throws -> [StudyPassRecord] {
         var rows: [StudyPassRecord] = []
         try connection.query(
             """
@@ -197,16 +206,36 @@ final class StudyStore {
 
     /// Writes the CSV to a temporary file for the share sheet and returns where it is.
     func exportCSV() throws -> URL {
-        let text = StudyCSV.make(try passes())
-        let stamp = Int(Date().timeIntervalSince1970 / 3600)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("RydAR-study-\(stamp).csv")
+        // Keep the snapshot and write together so deletion cannot finish between them.
+        lock.lock()
+        defer { lock.unlock() }
+        let text = StudyCSV.make(try passesLocked())
+        let url = exportDirectory.appendingPathComponent("RydAR-study-\(UUID().uuidString).csv")
         try text.write(to: url, atomically: true, encoding: .utf8)
         return url
+    }
+
+    /// A terminated share sheet can leave a file behind. Older versions named it by Unix hour.
+    private func removeExportsLocked() throws {
+        let files = try FileManager.default.contentsOfDirectory(at: exportDirectory, includingPropertiesForKeys: [.isRegularFileKey])
+        let prefix = "RydAR-study-"
+        for file in files where file.pathExtension == "csv" && file.lastPathComponent.hasPrefix(prefix) {
+            let suffix = String(file.deletingPathExtension().lastPathComponent.dropFirst(prefix.count))
+            guard UUID(uuidString: suffix) != nil || Int(suffix).map(String.init) == suffix else { continue }
+            do {
+                if try file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true {
+                    try FileManager.default.removeItem(at: file)
+                }
+            } catch CocoaError.fileNoSuchFile, CocoaError.fileReadNoSuchFile {
+                // The share completion may already have removed this file.
+            }
+        }
     }
 
     func deleteAll() throws {
         lock.lock()
         defer { lock.unlock() }
+        try removeExportsLocked()
         try connection.execute("BEGIN IMMEDIATE")
         do {
             try connection.execute("DELETE FROM study_passes;")
