@@ -156,6 +156,7 @@ enum BendAhead {
                 sight.distanceMeters, reach)
     }
 
+    /// Bends arrive in entry order from bends(on:store:), so each search ends at its first out-of-range bend.
     static func forecast(_ bends: [RouteBend], routeName: String, routeMeters: Double, settings: Settings,
                          route: RouteTrack? = nil) -> CurveBrief {
         let cruise = min(Settings.cruiseRange.upperBound, max(Settings.cruiseRange.lowerBound, settings.cruiseMPH))
@@ -248,8 +249,9 @@ enum BendAhead {
                     if focusSight == nil {
                         focusSight = CurveApproach(id: row.id, distanceMeters: own.distance, advisoryMPH: row.adviceMPH, reachMeters: own.reach)
                     }
-                    for other in rows[index...] where other.id != row.id && members[other.id] == nil {
-                        guard sameRoad(other.curve, row.curve), other.bend.entryMeters - along <= 2 * searchRadiusMeters else { continue }
+                    for other in rows[(index + 1)...] {
+                        if other.bend.entryMeters - along > 2 * searchRadiusMeters { break }
+                        guard members[other.id] == nil, sameRoad(other.curve, row.curve) else { continue }
                         let sight = engineSeesAhead(other.curve, fromLatitude: here.latitude, longitude: here.longitude, course: course)
                         guard sight.seen else { continue }
                         // Distances stay measured from the first fix of the window, so gaps compare like the engine's.
@@ -262,9 +264,8 @@ enum BendAhead {
             } else {
                 // No route line (unit tests): along-route distances, every bend on the road in view.
                 let warnPoint = row.bend.entryMeters - row.lookAheadMeters
-                ahead = rows[index...].filter {
-                    sameRoad($0.bend.curve, row.bend.curve) && $0.bend.entryMeters - warnPoint <= searchRadiusMeters
-                }.map {
+                let nearby = rows[index...].prefix { $0.bend.entryMeters - warnPoint <= searchRadiusMeters }
+                ahead = nearby.filter { sameRoad($0.curve, row.curve) }.map {
                     CurveApproach(id: $0.id, distanceMeters: $0.bend.entryMeters - warnPoint,
                                   advisoryMPH: $0.adviceMPH, reachMeters: $0.bend.exitMeters - warnPoint)
                 }
@@ -273,7 +274,7 @@ enum BendAhead {
             }
             let stretch = CurveAlerts.stretch(focus: focus, ahead: ahead, grouping: settings.context.alertLevel.grouping)
             let tightestID = stretch.min { $0.advisoryMPH < $1.advisoryMPH }?.id ?? row.id
-            let tightest = rows.first { $0.id == tightestID } ?? row
+            let tightest = rows[index...].first { $0.id == tightestID } ?? row
             guard row.cueCheckMPH > tightest.warnAboveMPH else { continue }
             if stretch.count >= 2 {
                 rows[index].cue = .leadsGroup(count: stretch.count)
