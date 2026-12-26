@@ -150,6 +150,24 @@ final class CompactCurveStoreTests: XCTestCase {
         XCTAssertNil(compact.curve(id: "007-999999-999999"))
     }
 
+    func testUnrepresentableTileBoundsReturnNoCurves() throws {
+        let store = try compactStore()
+        XCTAssertTrue(store.curves(nearLatitude: 36.3, longitude: -94.2, radiusMeters: .infinity).isEmpty)
+        XCTAssertTrue(store.curves(
+            minLatitude: 36.3, maxLatitude: 36.4, minLongitude: -94.2, maxLongitude: 1e300,
+            limit: 8, includeCoordinates: false
+        ).isEmpty)
+    }
+
+    func testViewportLimitIncludesCurvesReachingBackFromTheNextTileRow() throws {
+        // This curve starts north of 35.62 but dips south of every match in the preceding row.
+        let first = try compactStore().curves(
+            minLatitude: 35.6194, maxLatitude: 35.69, minLongitude: -94.46, maxLongitude: -94.36,
+            limit: 1, includeCoordinates: false
+        )
+        XCTAssertEqual(first.map(\.id), ["033-48230-63621"])
+    }
+
     func testRejectsMissingAndDamagedFiles() throws {
         let missing = FileManager.default.temporaryDirectory.appendingPathComponent("nope-\(UUID().uuidString).rydc")
         XCTAssertThrowsError(try CompactCurveStore(fileURL: missing))
