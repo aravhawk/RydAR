@@ -65,10 +65,23 @@ final class ScreenshotTourUITests: RydARUITestCase {
         snap("\(variant.name)/04-map")
         app.navigationBars.buttons.firstMatch.tap()
 
-        tap("checkMount")
-        pause(1)
+        let mount = reveal("checkMount")
+        scrollIntoView(mount)
+        // The link wraps at AX5 and counts as hittable while its first line is still under the
+        // navigation bar, so bring all of it below the bar first.
+        let barBottom = app.navigationBars.firstMatch.frame.maxY
+        for _ in 0..<6 where mount.frame.minY < barBottom {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
+                forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        XCTAssertGreaterThanOrEqual(mount.frame.minY, barBottom, "The mount link stayed under the navigation bar")
+        // Aim at the first line, not the gap between lines.
+        mount.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
+        let back = app.navigationBars.buttons["BackButton"]
+        XCTAssertTrue(back.waitForExistence(timeout: 10), "The mount guide did not open")
         snap("\(variant.name)/05-mount-check")
-        app.navigationBars.buttons.firstMatch.tap()
+        back.tap()
 
         tap("settings")
         require("appearance")
