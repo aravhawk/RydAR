@@ -1,5 +1,17 @@
 import SwiftUI
 
+extension TripCurvePass {
+    var speedExplanation: SpeedExplanation {
+        SpeedExplanation.make(
+            radiusFeet: curve.radiusFeet,
+            surface: surfaceUsed,
+            tread: TreadStore.choice ?? .unsure,
+            range: range,
+            cameraLowered: curve.surface == .paved && surfaceUsed == .unpaved
+        )
+    }
+}
+
 struct DebriefScreen: View {
     @ObservedObject var trip: TripScreenBridge
     @AppStorage(UnitSystem.key) private var units = UnitSystem.imperial.rawValue
@@ -84,11 +96,7 @@ struct DebriefScreen: View {
                     Text(LocalizedStringKey(pass.surfaceUsed.rawValue.capitalized))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                    WhyThisSpeedButton(explanation: SpeedExplanation.make(
-                        radiusFeet: pass.curve.radiusFeet,
-                        surface: pass.surfaceUsed,
-                        tread: TreadStore.choice ?? .unsure,
-                        range: pass.range))
+                    WhyThisSpeedButton(explanation: pass.speedExplanation)
                     ReportCurveButton(curveID: pass.curve.id)
                 }
             }
