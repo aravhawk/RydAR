@@ -192,6 +192,42 @@ final class PassUploadTests: XCTestCase {
         XCTAssertTrue(upload.store.batches().isEmpty)
     }
 
+    func testTripSubmittedDuringUploadIsSentBeforeTheWorkerStops() async {
+        let remaining = await submitOverlappingTrips(status: 200)
+        XCTAssertEqual(StubProtocol.posts.filter { $0.path == "/api/pass" }.count, 2)
+        XCTAssertTrue(remaining.isEmpty)
+    }
+
+    func testTripSubmittedDuringUploadDoesNotForceAnImmediateRetryOnServerFailure() async {
+        let remaining = await submitOverlappingTrips(status: 503)
+        XCTAssertEqual(StubProtocol.posts.filter { $0.path == "/api/pass" }.count, 1)
+        XCTAssertEqual(remaining.map(\.attempts), [1, 0])
+    }
+
+    private func submitOverlappingTrips(status: Int) async -> [PendingBatch] {
+        let gate = SuspensionGate()
+        let signer = FakeSigner()
+        signer.assertionGate = gate
+        let store = PendingPassStore(url: storeURL)
+        let finished = expectation(description: "upload worker released its key store")
+        StubProtocol.respond = { request in
+            request.url?.path == "/api/pass" ? (status, Data()) : Self.server()(request)
+        }
+        // Leave the worker as the uploader's only owner before resuming the first request.
+        do {
+            let keys = MemoryKeys()
+            keys.onRelease = { finished.fulfill() }
+            let upload = makeUpload(signer: signer, keys: keys, store: store)
+            upload.submit([pass("007-2-3")])
+            await fulfillment(of: [gate.entered], timeout: 5)
+            upload.submit([pass("143-9-1")])
+            XCTAssertEqual(store.batches().count, 2)
+        }
+        gate.release()
+        await fulfillment(of: [finished], timeout: 5)
+        return store.batches()
+    }
+
     func testNoChallengeMeansNothingIsSigned() async {
         let signer = FakeSigner()
         let upload = makeUpload(signer: signer, keys: MemoryKeys())
@@ -440,6 +476,9 @@ private final class FakeSigner: PassSigning {
 }
 
 private final class MemoryKeys: SigningKeyStoring {
+    var onRelease: (() -> Void)?
+    deinit { onRelease?() }
+
     private var key: SigningKey?
     var failClear = false
     func load() -> SigningKey? { key }

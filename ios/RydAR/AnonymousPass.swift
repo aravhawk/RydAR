@@ -446,6 +446,7 @@ final class PassUpload: PassSending {
     private let stateLock = NSLock()
     private let isConsented: () -> Bool
     private var flushingGeneration: Int?
+    private var submittedDuringFlush = false
     /// Revocation invalidates pending work. A request already transmitted cannot be retracted.
     private var generation = 0
     private var activeRequests: [UUID: URLSessionDataTask] = [:]
@@ -535,6 +536,11 @@ final class PassUpload: PassSending {
             store.append(Array(batch[start..<end]))
             start = end
         }
+        if flushingGeneration != nil {
+            submittedDuringFlush = true
+            stateLock.unlock()
+            return
+        }
         stateLock.unlock()
         retryPending()
     }
@@ -551,14 +557,17 @@ final class PassUpload: PassSending {
         stateLock.unlock()
         Task.detached(priority: .utility) { [self] in
             await self.flush(generation: started)
-            self.finishFlushing(generation: started)
         }
     }
 
-    private func finishFlushing(generation started: Int) {
+    /// Decide under the same lock as submit so a new trip either wakes this worker or starts its own.
+    private func shouldFlushAgain(generation started: Int, drained: Bool) -> Bool {
         stateLock.lock()
-        if flushingGeneration == started { flushingGeneration = nil }
-        stateLock.unlock()
+        defer { stateLock.unlock() }
+        guard flushingGeneration == started else { return false }
+        if drained && submittedDuringFlush { return true }
+        flushingGeneration = nil
+        return false
     }
 
     @discardableResult func prepareForDiscard() -> Bool {
@@ -626,14 +635,24 @@ final class PassUpload: PassSending {
     /// Oldest first. Stops at the first batch that has to wait, so a dead network does not
     /// use up every batch's attempts at once.
     func flush(generation started: Int) async {
-        guard let batches = withCurrent(started, { store.batches() }) else { return }
+        repeat {
+            let drained = await flushSnapshot(generation: started)
+            if !shouldFlushAgain(generation: started, drained: drained) { return }
+        } while true
+    }
+
+    private func flushSnapshot(generation started: Int) async -> Bool {
+        guard let batches = withCurrent(started, {
+            submittedDuringFlush = false
+            return store.batches()
+        }) else { return false }
         for batch in batches {
-            guard stillCurrent(started) else { return }
+            guard stillCurrent(started) else { return false }
             var outcome = await send(batch, generation: started)
-            guard stillCurrent(started) else { return }
+            guard stillCurrent(started) else { return false }
             if outcome == .unknownKey {
                 // The server dropped the key (unused for months) or never had it. One new key, one more try.
-                guard clearKey(generation: started) else { return }
+                guard clearKey(generation: started) else { return false }
                 outcome = await send(batch, generation: started)
                 if outcome == .unknownKey { outcome = .retryLater }
             }
@@ -646,8 +665,9 @@ final class PassUpload: PassSending {
                     store.recordFailure(id: batch.id)
                     return false
                 }
-            }), shouldContinue else { return }
+            }), shouldContinue else { return false }
         }
+        return true
     }
 
     func send(_ batch: PendingBatch, generation started: Int) async -> Outcome {

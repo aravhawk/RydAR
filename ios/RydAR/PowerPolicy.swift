@@ -76,7 +76,10 @@ struct HUDThrottle {
     private var lastKey: String?
 
     mutating func shouldPublish(now: Date, minInterval: TimeInterval, key: String, urgent: Bool) -> Bool {
-        let due = lastPublish.map { now.timeIntervalSince($0) >= minInterval } ?? true
+        let due = lastPublish.map {
+            let elapsed = now.timeIntervalSince($0)
+            return elapsed < 0 || elapsed >= minInterval
+        } ?? true
         guard urgent || due || key != lastKey || minInterval <= 0 else { return false }
         lastPublish = now
         lastKey = key

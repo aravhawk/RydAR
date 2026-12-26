@@ -76,6 +76,18 @@ final class PowerPolicyTests: XCTestCase {
         }
     }
 
+    func testRoutineRedrawsResumeImmediatelyAfterClockMovesBackward() {
+        var throttle = HUDThrottle()
+        let start = Date(timeIntervalSince1970: 10_000)
+        func publish(_ offset: TimeInterval) -> Bool {
+            throttle.shouldPublish(now: start.addingTimeInterval(offset), minInterval: 2, key: "same", urgent: false)
+        }
+        XCTAssertTrue(publish(0))
+        XCTAssertTrue(publish(-3600))
+        XCTAssertFalse(publish(-3599))
+        XCTAssertTrue(publish(-3598))
+    }
+
     // MARK: Idle trip
 
     private func parked(_ seconds: Int, monitor: inout IdleTripMonitor, from start: Date) -> IdleTripMonitor.State {
