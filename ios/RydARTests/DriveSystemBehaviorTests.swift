@@ -163,6 +163,32 @@ final class DriveSystemBehaviorTests: XCTestCase {
         XCTAssertNil(bridge.powerNotice)
     }
 
+    func testActivityDoesNotClaimAClearRoadWithoutAMatchableFix() {
+        let now = Date()
+        var coarse = PlatformFixtures.fix(speed: 12, at: now)
+        coarse.horizontalAccuracyMeters = 200
+        var noCourse = PlatformFixtures.fix(speed: 12, at: now)
+        noCourse.courseDegrees = -1
+        let denied = locationBanner(authorization: .denied, accuracy: .fullAccuracy)
+        let reduced = locationBanner(authorization: .authorizedWhenInUse, accuracy: .reducedAccuracy)
+        let fixes = [coarse, noCourse].map {
+            DriveScreenSnapshot(
+                gpsStatus: gpsStatusText(for: $0, now: now),
+                measuredSpeedMPH: displayedSpeedMPH(for: $0, now: now)
+            )
+        }
+        let permissions = [denied, reduced].map { DriveScreenSnapshot(gpsStatus: $0) }
+        for snapshot in permissions + fixes {
+            let card = DriveLiveActivity.content(snapshot, speaks: true)
+            XCTAssertEqual(
+                card,
+                .init(headline: snapshot.gpsStatus, detail: "Warnings paused.", compact: "Paused", alerting: false)
+            )
+        }
+        let ready = DriveScreenSnapshot(gpsStatus: "GPS ready", measuredSpeedMPH: 25, warningAvailability: .on)
+        XCTAssertEqual(DriveLiveActivity.content(ready, speaks: true).headline, "No curve ahead")
+    }
+
     func testLostFixDoesNotDisplayPreviousActivitySpeedOrDistance() {
         var snapshot = DriveScreenSnapshot()
         snapshot.measuredSpeedMPH = 45
