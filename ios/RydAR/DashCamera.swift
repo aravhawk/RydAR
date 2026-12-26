@@ -17,7 +17,9 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
     var thermal: () -> Bool
     private(set) var didLoadModel = false
 
-    private let queue = DispatchQueue(label: "com.rydar.dash")
+    private let queue: DispatchQueue
+    private let authorizationStatus: () -> AVAuthorizationStatus
+    private let requestAccess: (@escaping (Bool) -> Void) -> Void
     private lazy var context = CIContext(options: [.cacheIntermediates: false])
     private var session: AVCaptureSession?
     private var request: VNCoreMLRequest?
@@ -45,10 +47,16 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
 
     init(
         loader: @escaping () throws -> VNCoreMLModel = { try DashCamera.loadBundled() },
-        thermal: @escaping () -> Bool = DashThermal.isSerious
+        thermal: @escaping () -> Bool = DashThermal.isSerious,
+        queue: DispatchQueue = DispatchQueue(label: "com.rydar.dash"),
+        authorizationStatus: @escaping () -> AVAuthorizationStatus = { AVCaptureDevice.authorizationStatus(for: .video) },
+        requestAccess: @escaping (@escaping (Bool) -> Void) -> Void = { AVCaptureDevice.requestAccess(for: .video, completionHandler: $0) }
     ) {
         self.loader = loader
         self.thermal = thermal
+        self.queue = queue
+        self.authorizationStatus = authorizationStatus
+        self.requestAccess = requestAccess
     }
 
     /// The shipped model, or `RoadSurfaceV2` when `rydar.dashModelV2` is on and that package is in the bundle.
@@ -123,6 +131,7 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
             guard let self else { return }
             self.running = false
             self.session?.stopRunning()
+            if self.session == nil { self.request = nil }
             // A reading from before the stop says nothing about the road after it.
             self.windows = DashWindows(abstain: self.abstain)
         }
@@ -174,6 +183,7 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
             publishCurrent(.running)
             return
         }
+        request = nil
         let model: VNCoreMLModel
         do {
             model = try loader()
@@ -185,17 +195,20 @@ final class DashCamera: NSObject, DashRunning, AVCaptureVideoDataOutputSampleBuf
             publish(.unconfirmed, material: nil, friction: nil, uneven: nil)
             return
         }
-        request = Self.makeRequest(for: model)
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        let pending = Self.makeRequest(for: model)
+        request = pending
+        switch authorizationStatus() {
         case .authorized:
             configureSession()
         case .notDetermined:
-            AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
-                self?.queue.async {
+            requestAccess { [weak self, weak pending] granted in
+                self?.queue.async { [weak self, weak pending] in
+                    // A pause, stop or newer start invalidates this model request while the prompt is open.
+                    guard let self, let pending, self.request === pending else { return }
                     if granted {
-                        self?.configureSession()
+                        self.configureSession()
                     } else {
-                        self?.publish(.unconfirmed, material: nil, friction: nil, uneven: nil)
+                        self.publish(.unconfirmed, material: nil, friction: nil, uneven: nil)
                     }
                 }
             }

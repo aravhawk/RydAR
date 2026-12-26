@@ -41,6 +41,16 @@ final class DriveAccessibilityTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(DrivePalette.standardLightWarning.contrast(with: DrivePalette.lightBackground), 4.5)
     }
 
+    func testWarningBannerKeepsSevenToOneAtTheLightestPointOfItsPulse() {
+        let red = DrivePalette.bannerBackground
+        let opacity = DrivePalette.bannerPulseOpacity
+        // The light system background is the worst case for white text.
+        let faded = RGB(red: red.red * opacity + (1 - opacity),
+                        green: red.green * opacity + (1 - opacity),
+                        blue: red.blue * opacity + (1 - opacity))
+        XCTAssertGreaterThanOrEqual(DrivePalette.bannerText.contrast(with: faded), 7)
+    }
+
     func testContrastRatioMatchesTheWCAGDefinition() {
         let black = RGB(red: 0, green: 0, blue: 0)
         let white = RGB(red: 1, green: 1, blue: 1)
