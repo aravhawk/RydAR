@@ -13,8 +13,8 @@ struct RecapPass: Equatable {
 /// What the engine issued, collected after it requested playback. This is not a receipt of
 /// audible delivery. Reading it cannot delay, change or silence a warning.
 struct CueLog: Equatable {
-    /// Every bend a played cue covered, including the later members of a grouped cue.
-    var cuedCurveIDs: Set<String> = []
+    /// Keep each cue's bends together and count repeats without retaining a trip timeline.
+    private(set) var cueCounts: [[String]: Int] = [:]
     var cueCount = 0
     var sharpTurnCautions = 0
     /// The phone reported it could not play audio at least this many times.
@@ -30,7 +30,7 @@ struct CueLog: Equatable {
         if warned.isEmpty {
             sharpTurnCautions += 1
         } else {
-            cuedCurveIDs.formUnion(warned)
+            cueCounts[warned, default: 0] += 1
         }
     }
 }
@@ -75,7 +75,7 @@ struct RecapBend: Equatable, Identifiable {
 struct TripRecap: Equatable {
     var routeName: String
     var bends: [RecapBend]
-    /// Cued bends that were not on the briefed route, for example after leaving it.
+    /// Cues that covered no bend on the briefed route, for example after leaving it.
     var offRouteCues: Int
     var cueCount: Int
     var sharpTurnCautions: Int
@@ -86,8 +86,8 @@ struct TripRecap: Equatable {
     var priorityReached: Int { priority.filter(\.reached).count }
     var priorityCued: Int { priority.filter(\.cued).count }
     var reached: [RecapBend] { bends.filter(\.reached) }
-    var forecastCues: Int { bends.filter { $0.forecast.cue.covered }.count }
-    var actualCuedOnRoute: Int { bends.filter(\.cued).count }
+    var forecastCues: Int { bends.filter { $0.forecast.cue.expectsSpeech }.count }
+    var actualCuedOnRoute: Int { cueCount - sharpTurnCautions - offRouteCues }
     var misses: [RecapBend] { bends.filter(\.outcome.isMiss) }
     /// Reached bends whose outcome differed from the forecast, misses first.
     var differences: [RecapBend] {
@@ -108,9 +108,17 @@ struct TripRecap: Equatable {
             }
             byCurve[pass.curveID] = pass
         }
+        let briefed = Set(brief.bends.map(\.id))
+        var cuedCurveIDs = Set<String>()
+        var offRouteCues = 0
+        for (warned, count) in cues.cueCounts {
+            // A mixed group counts once on route, but every member still gets credit.
+            if briefed.isDisjoint(with: warned) { offRouteCues += count }
+            cuedCurveIDs.formUnion(warned)
+        }
         let rows = brief.bends.enumerated().map { position, forecast -> RecapBend in
             let pass = byCurve[forecast.id]
-            let cued = cues.cuedCurveIDs.contains(forecast.id) || pass?.spoke == true
+            let cued = cuedCurveIDs.contains(forecast.id) || pass?.spoke == true
             guard let pass else {
                 return RecapBend(forecast: forecast, reached: false, cued: cued, outcome: .notReached)
             }
@@ -122,7 +130,7 @@ struct TripRecap: Equatable {
             case (true, false):
                 let before = position > 0 ? brief.bends[position - 1].id : nil
                 let previousCued = before.flatMap { id in
-                    cues.cuedCurveIDs.contains(id) || byCurve[id]?.spoke == true ? id : nil
+                    cuedCurveIDs.contains(id) || byCurve[id]?.spoke == true ? id : nil
                 }
                 outcome = pass.effectiveMPH > pass.rangeLowMPH
                     ? .missed(passMPH: pass.effectiveMPH, thresholdMPH: pass.rangeLowMPH, previousCuedID: previousCued)
@@ -130,11 +138,10 @@ struct TripRecap: Equatable {
             }
             return RecapBend(forecast: forecast, reached: true, cued: cued, outcome: outcome)
         }
-        let briefed = Set(brief.bends.map(\.id))
         return TripRecap(
             routeName: brief.routeName,
             bends: rows,
-            offRouteCues: cues.cuedCurveIDs.subtracting(briefed).count,
+            offRouteCues: offRouteCues,
             cueCount: cues.cueCount,
             sharpTurnCautions: cues.sharpTurnCautions,
             audioProblems: cues.audioProblems,

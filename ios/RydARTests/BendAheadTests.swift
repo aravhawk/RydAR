@@ -45,6 +45,22 @@ final class BendAheadTests: XCTestCase {
         XCTAssertEqual(route.points.first?.latitude ?? 0, 36.0, accuracy: 1e-9)
     }
 
+    func testGPX10FileNameSurvivesImport() throws {
+        let data = Data("""
+        <gpx xmlns="http://www.topografix.com/GPX/1/0" version="1.0" creator="Test">
+            <name>Ridge loop</name>
+            <trk><trkseg>\(line(from: (36, -94), meters: 300))</trkseg></trk>
+        </gpx>
+        """.utf8)
+        XCTAssertEqual(try GPXReader.read(data, fallbackName: "export").name, "Ridge loop")
+    }
+
+    func testBlankMetadataDoesNotHideTheTrackName() throws {
+        let data = gpx("<metadata><name>  </name></metadata><trk><name>Ridge loop</name><trkseg>"
+                       + line(from: (36, -94), meters: 300) + "</trkseg></trk>")
+        XCTAssertEqual(try GPXReader.read(data, fallbackName: "export").name, "Ridge loop")
+    }
+
     func testRoutePointsAndWaypointsAreFallbacks() throws {
         let route = try GPXReader.read(gpx("<rte>" + line(from: (36, -94), meters: 300, tag: "rtept") + "</rte>"), fallbackName: "file")
         XCTAssertEqual(route.name, "file")
@@ -272,6 +288,35 @@ final class BendAheadTests: XCTestCase {
     }
 
     // MARK: Recap
+
+    func testRecapCountsOneGroupedCueAndCreditsBothBends() {
+        let bends = [bend("a", radius: 150, at: 1000), bend("b", radius: 160, at: 1150)]
+        let brief = BendAhead.forecast(bends, routeName: "t", routeMeters: 2000, settings: BendAhead.Settings())
+        XCTAssertEqual(brief.expectedCues, 1)
+        var cues = CueLog()
+        cues.note(prompt: .speak, spokenLine: "Curves ahead.", warned: ["a", "b"], played: true)
+        let passes = bends.map { RecapPass(curveID: $0.id, spoke: $0.id == "a", effectiveMPH: 45, rangeLowMPH: 21) }
+        let recap = TripRecap.make(brief: brief, passes: passes, cues: cues, passengerTrip: false)
+        XCTAssertEqual(recap.forecastCues, brief.expectedCues)
+        XCTAssertEqual(recap.actualCuedOnRoute, 1)
+        XCTAssertEqual(recap.bends.map(\.outcome), [.cuedAsForecast, .cuedAsForecast])
+    }
+
+    func testRecapCountsRepeatCuesAndClassifiesEachGroupOnce() {
+        let brief = BendAhead.forecast([bend("a", radius: 150, at: 1000)], routeName: "t", routeMeters: 2000,
+                                      settings: BendAhead.Settings())
+        var cues = CueLog()
+        for _ in 0..<2 {
+            cues.note(prompt: .speak, spokenLine: "Curve ahead.", warned: ["a"], played: true)
+        }
+        cues.note(prompt: .speak, spokenLine: "Curves ahead.", warned: ["other", "a"], played: true)
+        cues.note(prompt: .speak, spokenLine: "Curves ahead.", warned: ["x", "y"], played: true)
+        cues.note(prompt: .speak, spokenLine: "Sharp turn ahead.", warned: [], played: true)
+        let recap = TripRecap.make(brief: brief, passes: [], cues: cues, passengerTrip: false)
+        XCTAssertEqual(recap.actualCuedOnRoute, 3)
+        XCTAssertEqual(recap.offRouteCues, 1)
+        XCTAssertEqual(recap.cueCount, recap.actualCuedOnRoute + recap.offRouteCues + recap.sharpTurnCautions)
+    }
 
     func testRecapCountsHonestMissesAndOffRouteCues() {
         let bends = [bend("a", radius: 150, at: 1000), bend("b", radius: 150, at: 3000),
