@@ -232,7 +232,7 @@ Focus, notices, and ordered passes also matched. All nine geographic comparison 
 
 Everything is measured by committed scripts on Kaggle T4 runs and local scoring; full tables with 95% intervals are in `docs/results/dash-model.{md,json}`. No labeled Arkansas data exists, so none of this is an Arkansas accuracy. Unevenness on RTK-Q is a quality-class proxy; rows labeled SYNTHETIC are camera effects, not recorded weather.
 
-**Model and license:** `conrad/integration` bundles the RSCD-trained `b_repvit_m09` as the default. On 2026-12-01, Dr. Tong Zhao gave written permission for use in the free RydAR app only; the weights remain CC BY-NC for non-commercial use. The [model notice](../ios/RydAR/MODEL_NOTICE.md) gives attribution and explains the MIT carve-out. The `backup/cleared-model` tag preserves the cleared-only build, which can be regenerated with `tools/make_cleared_branch.sh`.
+**Model and license:** `conrad/integration` bundles the RSCD-trained `b_repvit_m09` as the default. On 2026-12-01, Dr. Tong Zhao gave written permission for use in the free RydAR app only; the weights remain CC BY-NC for non-commercial use. The [model notice](../ios/RydAR/MODEL_NOTICE.md) gives attribution and explains the Apache 2.0 carve-out. The `backup/cleared-model` tag preserves the cleared-only build, which can be regenerated with `tools/make_cleared_branch.sh`.
 
 | Variant | Data | License status | RSCD test sequences (material / friction / unevenness) | Cleared test sets (mean of 6) | Size / latency proxy |
 |---|---|---|---|---|---|

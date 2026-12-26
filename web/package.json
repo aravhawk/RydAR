@@ -1,7 +1,7 @@
 {
   "name": "rydar-web",
   "private": true,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "contributors": [
     "Arav Jain",
     "Heram Nagabhairu",

@@ -2,7 +2,7 @@
 
 Spoken curve-speed warnings for iPhone drivers. Free, no account, no ads.
 
-[App Store](https://apps.apple.com/us/app/id6827042655) · [rydar.org](https://rydar.org) · [MIT license](LICENSE)
+[App Store](https://apps.apple.com/us/app/id6827042655) · [rydar.org](https://rydar.org) · [Apache 2.0 license](LICENSE)
 
 During a trip you start, RydAR speaks a suggested speed before a tight curve, for example "Slow to 25 mph for the curve ahead." The speed comes from the shape of the road. It is a guide, not a posted limit.
 
@@ -133,7 +133,7 @@ RydAR is a driving aid, not a substitute for attention. Suggested speeds come fr
 
 ## License
 
-The [MIT license](LICENSE), Copyright (c) 2026 Arav Jain, Heram Nagabhairu, and Aarush Divakarla, covers the RydAR source code, scripts and docs. It does not cover these, which keep their own terms:
+The [Apache License 2.0](LICENSE), Copyright (c) 2026 Arav Jain, Heram Nagabhairu, and Aarush Divakarla, covers the RydAR source code, scripts and docs. It does not cover these, which keep their own terms:
 
 - **Camera model weights trained with RSCD** (`ios/RydAR/RoadSurfaceV2.mlpackage`, `ios/RydAR/RoadSurface.mlpackage`): CC BY-NC, non-commercial, with written permission for the free RydAR app only. See the [camera model notice](ios/RydAR/MODEL_NOTICE.md).
 - **Cleared-only camera model** (`ios/DashModels/RoadSurfaceCleared.mlpackage`, not in any app target): the CC BY 4.0, MIT and Apache 2.0 terms of its training data and backbone. See the [camera model credits](docs/camera-model-credits.md).
