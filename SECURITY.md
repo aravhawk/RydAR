@@ -4,7 +4,12 @@ This document covers the anonymous pass service (`web/`: `server.ts`, `appattest
 
 ## Reporting a vulnerability
 
-Use GitHub private vulnerability reporting: the **Security** tab of github.com/aravhawk/rydar, then **Report a vulnerability**. Please do not open a public issue. For vulnerabilities, use private GitHub advisories rather than the general support inbox. We aim to acknowledge a report within 7 days and to say whether we accept it within 14. Good-faith research against your own device and your own App Attest key is welcome. Please do not load-test the production service, and do not try to read other people's data.
+**Never report a security vulnerability in a public GitHub issue or a public pull request.** Report it privately, either way:
+
+- GitHub Private Vulnerability Reporting: <https://github.com/aravhawk/RydAR/security/advisories/new>
+- Email: <security@aravjain.dev>
+
+Use these, not the general support inbox. We aim to acknowledge a report within 7 days and to say whether we accept it within 14. Good-faith research against your own device and your own App Attest key is welcome. Please do not load-test the production service, and do not try to read other people's data.
 
 ## What we protect
 
@@ -31,13 +36,13 @@ Use GitHub private vulnerability reporting: the **Security** tab of github.com/a
 ```
 iPhone app + Secure Enclave key ──(1)── Apple attestation service      (once per key)
         │
-        └──(2) TLS ── Vercel function (web/api/*, server.ts) ──(3) TLS── Neon Postgres
+        └──(2) TLS ── Netlify function (/api/*, server.ts) ──(3) TLS── Neon Postgres
                                                   │
 public reader ──(4) TLS, CDN-cacheable ───────────┘ (export only)
 ```
 
 1. Apple vouches for the key. We trust only a certificate chain that ends at the pinned Apple App Attestation root.
-2. Everything from the phone is untrusted until the assertion verifies. The platform sets the client IP header.
+2. Everything from the phone is untrusted until the assertion verifies. The function adapter (`web/netlify/functions/api.ts`) drops client-sent address headers and sets `x-real-ip` from the address Netlify reports.
 3. The function holds the only database credential. Queries are parameterised.
 4. The export returns counts per curve only.
 
@@ -99,9 +104,9 @@ A per-key per-curve cap over several days cannot be enforced without storing whi
 
 There is no table with one row per pass. Before this change there was (`passes`, with an identity id and a one-day timestamp). On first use after deploy the server folds that table into `pass_cells` in one atomic statement and drops it. Dead row versions from the old table remain on disk until Postgres vacuums them, and Neon backups or branches taken before the migration still contain the old table.
 
-Deletion and compaction run on traffic, not on a schedule: about one successful write in ten prunes expired rows, and about one in a hundred also compacts. If nobody uploads, expired rows wait for the next upload. A scheduled job would make the 180 days exact. That needs a Vercel cron entry, which is an infrastructure change, so it is a recommendation (below).
+Deletion and compaction run on traffic, not on a schedule: about one successful write in ten prunes expired rows, and about one in a hundred also compacts. If nobody uploads, expired rows wait for the next upload. A scheduled job would make the 180 days exact. That needs a scheduled function, which is an infrastructure change, so it is a recommendation (below).
 
-**Never stored by our code:** IP address, user agent, any request header, a trip identifier, a batch identifier, any timestamp finer than a day, or the key id in a form that sits beside passes. The platform's own request logs are outside this code; the privacy page says Vercel handles IP addresses to deliver requests.
+**Never stored by our code:** IP address, user agent, any request header, a trip identifier, a batch identifier, any timestamp finer than a day, or the key id in a form that sits beside passes. The platform's own request logs are outside this code; the privacy page says Netlify handles network connections, including IP addresses, to deliver requests.
 
 **What cannot be linked, and why:**
 - *A counter to a key:* the statement that adds to `pass_cells` has no key column and no key value in scope. `app_keys` has no pass column. A test lists the columns of `pass_cells`.
@@ -158,17 +163,17 @@ A determined attacker can copy real ids from the published packs, so this check 
 
 ## Dependencies
 
-`cd web && pnpm audit` reports 0 vulnerabilities across 20 packages (4 runtime). The only package added is `@electric-sql/pglite`, a **dev** dependency used by tests to run the real SQL against Postgres in-process. It is not imported by any deployed code.
+`cd web && pnpm audit` reported no known vulnerabilities on 2026-12-26. `@electric-sql/pglite` is a **dev** dependency used by tests to run the real SQL against Postgres in-process. It is not imported by any deployed code.
 
 ## Recommendations that need infrastructure or content changes
 
-These were not done because they touch Vercel configuration, secrets, or other workstreams' files.
+These are not done. They need hosting configuration, secrets, or pipeline data that is not in this repository.
 
-1. **Scheduled pruning.** Add a Vercel cron that calls an endpoint guarded by `CRON_SECRET` and runs `pruneStale`, so the 180-day and 2-day deletions are exact.
+1. **Scheduled pruning.** Add a Netlify scheduled function or cron that calls an endpoint guarded by `CRON_SECRET` and runs `pruneStale`, so the 180-day and 2-day deletions are exact.
 2. **Secret hygiene.** Generate `PASS_CHALLENGE_SECRET` with `openssl rand -base64 48`. The code only checks length ≥ 32; it cannot check randomness.
-3. **Static-site headers.** `web/vercel.json` sets no security headers for HTML pages (CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`). The API now sets its own.
-4. **Privacy wording.** Done in this branch for the privacy page source (web/content/pages.ts) and README: last-seen week, day counters, 2-day keyed address counters, 15-day batch fingerprints, export suppression. Re-read both against the code before each release. The App Store privacy label has not been checked or changed.
+3. **Static-site headers.** `netlify.toml` and `web/public/_headers` set no `Content-Security-Policy`, `Referrer-Policy` or `Permissions-Policy` for HTML pages. The API sets its own headers.
+4. **Privacy wording.** The privacy page source (`web/content/pages.ts`) and README describe last-seen week, day counters, 2-day keyed address counters, 15-day batch fingerprints and export suppression. Re-read both against the code before each release. The App Store privacy label has not been checked or changed.
 5. **Close the compaction window.** Run `CLUSTER pass_cells USING pass_cells_pkey` from a cron, and consider compacting on every upload once volume is known.
 6. **Raise the export minimum** (now 3) once volume allows, to reduce quasi-identifier exposure.
-8. **Generate the state Bloom filters** from the pipeline's record databases and commit `web/curve-index/` (see "Curve id validation across the country"). Until then, state-pack ids are checked on shape only.
 7. **Neon:** use a role limited to `SELECT/INSERT/UPDATE/DELETE` on these four tables, and a separate read-only role for any analysis.
+8. **Generate the state Bloom filters** from the pipeline's record databases and commit `web/curve-index/` (see "Curve id validation across the country"). Until then, state-pack ids are checked on shape only.

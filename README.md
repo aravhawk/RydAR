@@ -2,90 +2,58 @@
 
 Spoken curve-speed warnings for iPhone drivers. Free, no account, no ads.
 
-[RydAR on the App Store](https://apps.apple.com/us/app/id6827042655) · [rydar.org](https://rydar.org)
+[App Store](https://apps.apple.com/us/app/id6827042655) · [rydar.org](https://rydar.org) · [MIT license](LICENSE)
 
-RydAR listens to your location during a trip you start and speaks a suggested speed before a tight curve, for example "Slow to 25 mph for the curve ahead." The suggested speed is worked out from the curve's radius and the road surface. It is a guide, not a posted limit.
+During a trip you start, RydAR speaks a suggested speed before a tight curve, for example "Slow to 25 mph for the curve ahead." The speed comes from the shape of the road. It is a guide, not a posted limit.
 
-**Launch coverage: nationwide.** The public version, **2.0.1**, warns across the United States, 50 states and DC, offline: the curve data is built into the app, with no download and no account. Warnings play where RydAR has curve data for the road. The website at [rydar.org](https://rydar.org) has a page for each state with its curve count and how it was built.
+**Launch coverage: nationwide.** All 50 states and DC, offline: the curve data is built into the app. Warnings play only where RydAR has curve data for the road.
 
-**Version 3.0 (10) is the next App Store release candidate.** Its archive was built from `7c2f73b` (unchanged source tree now `63b66a4`), integrated in [#88](https://github.com/aravhawk/RydAR/pull/88); the signed build was uploaded to Apple and is processing, not yet submitted for App Review. See [release status](docs/RELEASE_STATUS.md) for verified results and limitations.
+| Version | Status |
+|---|---|
+| 2.0.1 | Public on the App Store |
+| 3.0.1 (11) | On `main`, not yet on the App Store. Adds Curve Brief, Trip Recap and readiness checks |
+
+[Release status](docs/RELEASE_STATUS.md) records what was verified for each release and what was not.
+
+## Use it
+
+1. Install [RydAR from the App Store](https://apps.apple.com/us/app/id6827042655) (iOS 17 or later).
+2. Set it up while parked. Allow location "While Using the App" with Precise Location on.
+3. Tap **Start trip** and choose a mode:
+   - **Driver** speaks warnings, shows the curve on screen, and can run an optional on-phone camera check of the road surface.
+   - **Teen driver** speaks the same warnings, buzzes twice before each one, and has no camera or curve display.
+
+Version 3 adds **Curve Brief** (import a GPX route and see its tight bends before you leave) and **Trip Recap** (compare that forecast with what was actually cued). There is no turn-by-turn navigation, and the brief does not change live warnings.
 
 ## How it works
 
-- **Curves.** Each bend in the road data has a radius and a turn angle. The app screens the road ahead of the phone against a curve database stored on the device, so a trip never waits on a network. The dataset has 10,492,379 curve records. That is a count of records from several conflated sources, not of distinct bends on the ground; see [data, counts and licenses](docs/DATA_AND_LICENSES.md).
-- **Speed.** The suggested speed comes from the standard design relation V = √(15R(e + f)), with the radius R, banking e and side friction f. Unpaved roads use a lower friction value. The formula lives in `ios/RydAR/Screening.swift`. RydAR does not read posted limits or advisory signs.
-- **Timing.** The engine looks ahead based on speed, position and heading. Actual warning lead time varies, and a warning can be skipped when there is too little road left.
-- **Driver mode** shows the curve on screen and can run an optional camera check of the road surface (paved or unpaved, plus water, snow or rough road) with a model that runs on the phone. Camera frames are shown, never saved or uploaded.
-- **Teen driver mode** speaks the same warnings, buzzes twice before each one, and has no camera and no curve display, so the screen can sleep.
+- **Curves.** RydAR extracts bends from public road centerlines and computes a radius and turn angle for each. The dataset has 10,492,379 curve records from several conflated sources, which is a count of records and not of distinct bends ([data and licenses](docs/DATA_AND_LICENSES.md)).
+- **Speed.** V = √(15R(e + f)), from radius R, banking e and side friction f, with lower friction on unpaved roads ([`Screening.swift`](ios/RydAR/Screening.swift)). RydAR does not read posted limits or advisory signs.
+- **Timing.** The engine looks ahead based on speed, position and heading. Lead time varies, and a warning can be skipped when there is too little road left.
+- **Offline.** Warnings use the phone's GPS and the bundled file. No route API, map-matching service or traffic feed.
 
-What RydAR computes itself and what it takes from outside: it extracts curves from public road centerlines (OpenStreetMap, US Census TIGER/Line, FHWA HPMS, ten state agencies, the Arkansas GIS Office), computes each radius and suggested speed, and packs them into one offline file. On the phone it uses GPS from iOS Core Location, Apple's speech voices and, if you turn it on, the camera. It uses no route API, map-matching service or traffic feed. Details: [docs/RELEASE_STATUS.md](docs/RELEASE_STATUS.md#what-rydar-computes-and-what-it-takes-from-others).
+More: [what RydAR computes itself](docs/RELEASE_STATUS.md#what-rydar-computes-and-what-it-takes-from-others), [edge cases such as lost GPS and low volume](docs/DRIVING_CONDITIONS.md), and the [v3 design](docs/V3_PRODUCT_LOOP.md).
 
-## v3 candidate: Ready, Prepare, Drive, Learn
+## Build from source
 
-> See the tight bends before you leave. Hear them coming even without cell service.
-
-- **Ready.** Home blocks **Start trip** until location permission, Precise Location, a fix and coverage are in place, and notes when the phone's media volume is low on its own speaker or wired headphones. "Parked" on Home means no trip is running; the app does not detect that the car is stopped.
-- **Prepare (Curve Brief).** Import a GPX route, or open a saved one or the demo route. RydAR uses a fixed rule to rank matched bends using the route and its on-device curve data. The brief estimates where the selected planning pace may change; it does not predict how a particular driver will drive.
-- **Drive (Offline Drive).** Home shows the brief before **Start trip**. The v2.0.1 warning engine, decisions and advisory values are unchanged in replay. In English speech, the app now reads speed units as words; the banner and warning data are unchanged.
-- **Learn (Trip Recap).** After the trip, on the phone: the forecast against what was actually cued, priority bends reached and cued, and every miss.
-
-There is no turn-by-turn navigation, and the brief neither learns driver speeds nor changes live warnings. The candidate BendAhead forecast is a fixed rule, not the research model in `ml/bendahead`, which did not beat a fixed rule in its sealed test. Warnings, the brief and the recap need no network; the Driver-mode map background (Apple MapKit) may. Design and the parity check against 2.0.1: [docs/V3_PRODUCT_LOOP.md](docs/V3_PRODUCT_LOOP.md). Behavior with lost GPS, background, low volume, junctions and other edge cases: [docs/DRIVING_CONDITIONS.md](docs/DRIVING_CONDITIONS.md).
-
-### Build and run v3
+The website needs Node 26 and pnpm 11.29.1. The Python tools need Python 3.12. The iOS app needs a Mac with Xcode.
 
 ```bash
-bash tools/ci/fetch_us_rydu.sh                     # the nationwide curve file the app bundles (198 MB, pinned SHA-256)
-open ios/RydAR.xcodeproj                           # scheme RydAR, an iPhone or a simulator, Run
-xcodebuild test -project ios/RydAR.xcodeproj -scheme RydAR \
-  -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:RydARTests/BendAheadTests
-```
+git clone https://github.com/aravhawk/RydAR.git && cd RydAR
 
-`fetch_us_rydu.sh` needs `shasum` (macOS has it; on Linux install your distribution's Perl `Digest::SHA` package, or download the file with the command in [CONTRIBUTING.md](CONTRIBUTING.md#the-curve-file)). Use any simulator name that `xcrun simctl list devices` shows; hosted CI uses an iPhone 17 Pro on iOS 26.5.
-
-In the app: Home → **Curve Brief** → **Demo route** (or **Import a route file**) → **Use this brief for the next trip** → **Start trip**. End the trip (Pause, then **I'm parked · end trip**) to see the Trip Recap. The demo route is a simulated drive built from the curve file, not a recorded trip. To record the demo in a simulator with no taps, run `bash fixtures/brief-demo/record-sim.sh` ([recording guide](docs/maintainers/v3-demo-recording.md), [expected cues](fixtures/brief-demo/README.md)).
-
-Without a Mac, the model, the recap and the v2 parity gate run on Linux:
-
-```bash
-cd tools/replay && swift build -c release --scratch-path build/replay && cd ../..
-R=tools/replay/build/replay/release/replay
-SHIP="--rydu ios/RydAR/us.rydu --arkansas-legacy ios/RydAR/curves.sqlite --arkansas-outline ios/RydAR/ArkansasCounties.json"
-$R brief $SHIP ios/RydAR/DemoRoutes/shaffer-rd-two-bends.gpx            # the ranked brief
-$R recap $SHIP --profile legs ios/RydAR/DemoRoutes/shaffer-rd-two-bends.gpx  # drive it through the real engine
-bash tools/brief/parity.sh --full                                        # v2.0.1 alerts, byte for byte (about 14 minutes)
-(cd tools/replay && RYDAR_CURVES_SQLITE=$PWD/../../ios/RydAR/curves.sqlite swift test --filter BendAheadTests)
-```
-
-Earlier clean-checkout results are recorded in [the historical verification receipt](docs/maintainers/docs-verification-1b83d0c.md). For the current candidate and gate status, see [release status](docs/RELEASE_STATUS.md).
-
-## Privacy
-
-- No account and no ads. Location is used only When In Use: on Home to check that a trip can start, and during a trip you start.
-- Curve sharing is off by default. Opt in on the Help map curves step or in Settings. After an eligible Driver trip, RydAR may send curve ID, direction, approach speed, hour, and app version in a shuffled batch. Turning sharing off discards pending uploads. Teen driver trips are never shared.
-- Camera frames never leave the phone.
-- Imported GPX files and route names (v3 candidate) stay on the phone and are left out of backups. The app does not send raw GPS traces to RydAR. Swipe a saved route to delete it; Reset all data removes them all.
-- The Trip Recap is computed and kept on the phone.
-- What the server keeps, and the controls around it, are written down in [SECURITY.md](SECURITY.md) and [docs/privacy/teen-and-release.md](docs/privacy/teen-and-release.md).
-
-## Safety
-
-RydAR is a driving aid, not a substitute for attention. Suggested speeds come from the shape of the road, not from posted limits or advisory signs, and gravel, weather, tires or GPS error can call for slower. The road data is a saved snapshot: it does not know about construction, closures, detours or new roads. Set up the app while parked, and drive for what you see. A silent stretch is not a safe one: it can mean no curve data, a private road or ramp, lost GPS, or a missed cue. RydAR does not prevent crashes and makes no claim that it improves safety.
-
-## Build and test from source
-
-```bash
-# The curve file the app bundles (needs shasum; see CONTRIBUTING.md on Linux)
+# The nationwide curve file the app bundles (198 MB, pinned SHA-256)
 bash tools/ci/fetch_us_rydu.sh
 
-# iOS (needs a Mac with Xcode; the deployment target is iOS 17)
+# iOS (Mac only): open the project, pick the RydAR scheme and a simulator, Run
 open ios/RydAR.xcodeproj
 xcodebuild test -project ios/RydAR.xcodeproj -scheme RydAR \
-  -destination 'platform=iOS Simulator,name=iPhone 17'
+  -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:RydARTests
 
-# Website and pass API (Node 26, pnpm 11.29.1 first on PATH: `corepack enable pnpm`)
-cd web && pnpm install --frozen-lockfile && pnpm run check && pnpm lint && pnpm run build && pnpm test && cd ..
+# Website and pass API
+(cd web && pnpm install --frozen-lockfile && pnpm run check && pnpm lint && pnpm run build && pnpm test)
+(cd web && pnpm dev)   # http://localhost:3000
 
-# Python tools and ML (Python 3.12)
+# Python tools and ML, inside a virtual environment
 python -m pip install scipy matplotlib -r tools/requirements.txt
 python -m pytest tools/tests tools/study tools/compact tools/rydu tools/sources -q
 python -m unittest discover -s tools/stats
@@ -93,29 +61,75 @@ python -m unittest discover -s ml/tests -t .
 python tools/ci/check_doc_links.py
 ```
 
-Run `tools/stats` with `unittest`, not in the same pytest process as the other folders: both `tools/osm` and `tools/stats` have a module named `states`, and four tests fail when pytest imports the wrong one.
+Replace `iPhone 17` with any name from `xcrun simctl list devices`. Linux notes, the warning replay (which runs the app's engine without Xcode) and the safety rules for changes are in [CONTRIBUTING.md](CONTRIBUTING.md). To try Curve Brief, open **Curve Brief** → **Demo route** in the app, or see the [demo recording guide](docs/maintainers/v3-demo-recording.md).
 
-The warning engine can also be replayed without Xcode on Linux (see [tools/replay/README.md](tools/replay/README.md)). A change that touches storage, packing or warning behavior must replay with identical warnings; see [CONTRIBUTING.md](CONTRIBUTING.md).
+### Environment variables
+
+Building and testing need none. The pass-upload API reads these when you run it yourself:
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` (or `POSTGRES_URL`) | Postgres connection for uploaded passes |
+| `PASS_CHALLENGE_SECRET` | Signs upload challenges; at least 32 characters |
+| `APP_ATTEST_APP_ID` | Optional. App ID to accept, if not RydAR's |
+| `APP_ATTEST_ALLOW_DEVELOPMENT` | Optional. `1` also accepts development App Attest keys |
+
+`pnpm dev` serves the pages only. Use `netlify dev` (Netlify CLI) to run the API function too.
+
+## Agent Setup / Install Prompt
+
+Paste this into Claude Code, Codex or Grok Bot:
+
+```text
+Set up RydAR from source and verify it.
+
+1. Run: git clone https://github.com/aravhawk/RydAR.git && cd RydAR
+   Read README.md and CONTRIBUTING.md before changing anything.
+2. Run: bash tools/ci/fetch_us_rydu.sh   (downloads 198 MB and checks its SHA-256)
+3. Website: with Node 26 and pnpm 11.29.1, in web/ run
+   pnpm install --frozen-lockfile && pnpm run check && pnpm lint && pnpm run build && pnpm test
+4. Python: in a new Python 3.12 virtual environment, install with
+   python -m pip install scipy matplotlib -r tools/requirements.txt
+   then run the Python test and doc-check commands from "Build from source" in README.md.
+5. iOS, only on a Mac with Xcode: run the xcodebuild test command from README.md
+   on a simulator listed by `xcrun simctl list devices`.
+6. Start `pnpm dev` in web/, confirm http://localhost:3000 loads, then stop it.
+
+No environment variables or secrets are needed for any step above. Ask me before
+setting any (see "Environment variables" in README.md), and never invent or commit
+them. These steps rewrite web/public/sitemap.xml and may add web/AGENTS.md; do not
+commit either. Report what passed, failed and was skipped.
+```
+
+## Privacy
+
+- No account and no ads. Location is used only When In Use: on Home to check that a trip can start, and during a trip you start.
+- Curve sharing is off by default. If you opt in, RydAR may send curve ID, direction, approach speed, hour and app version in a shuffled batch after an eligible Driver trip. Turning sharing off discards pending uploads. Teen driver trips are never shared.
+- Camera frames are never saved or uploaded.
+- Imported GPX files (version 3) and the Trip Recap stay on the phone. The app does not send raw GPS traces to RydAR.
+- What the server keeps is written down in [SECURITY.md](SECURITY.md) and [the privacy notes](docs/privacy/teen-and-release.md).
+
+## Safety
+
+RydAR is a driving aid, not a substitute for attention. Suggested speeds come from the shape of the road, not from posted limits or advisory signs, and gravel, weather, tires or GPS error can call for slower. The road data is a saved snapshot: it does not know about construction, closures, detours or new roads. Set up the app while parked, and drive for what you see. A silent stretch is not a safe one: it can mean no curve data, a private road or ramp, lost GPS, or a missed cue. RydAR does not prevent crashes and makes no claim that it improves safety.
 
 ## Repository map
 
 | Path | What it is |
 |---|---|
-| `ios/` | SwiftUI app, Live Activity, shared code, tests, and the bundled curve database and camera model |
-| `web/` | The curve map home page, information pages, and the anonymous-pass API (Netlify project base) |
-| `ml/` | Camera model training, evaluation, labeling and Core ML conversion |
-| `tools/` | Road-data builders, the compact on-device formats, the Swift warning replay, and CI helpers |
-| `data/` | Published state and county counts and the state build configuration (not the raw sources) |
+| `ios/` | SwiftUI app, Live Activity, tests, bundled curve database and camera model |
+| `web/` | [rydar.org](https://rydar.org): curve map, information pages and the anonymous-pass API (hosted on Netlify) |
+| `ml/` | Camera model training, evaluation and Core ML conversion |
+| `tools/` | Road-data builders, on-device data formats, the Swift warning replay and CI helpers |
+| `data/` | Published state and county counts and build configuration (not the raw sources) |
 | `fixtures/` | GPX routes and expected results for replay and simulator tests |
 | `Contracts/` | Curve table and anonymous-pass schemas |
-| `docs/` | Documentation index: [docs/README.md](docs/README.md) |
-
-Release status and evidence: [docs/RELEASE_STATUS.md](docs/RELEASE_STATUS.md). Engineering results, each with the command that reproduces it, are in [docs/CONRAD_RESULTS.md](docs/CONRAD_RESULTS.md). State-by-state data sources and their licenses are in [docs/data-sources/STATES.md](docs/data-sources/STATES.md).
+| `docs/` | [Documentation index](docs/README.md) |
 
 ## Data and credits
 
-- **Road data:** [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL, via Geofabrik extracts), US Census Bureau TIGER/Line, and the FHWA Highway Performance Monitoring System outside Arkansas. In ten jurisdictions the build also uses the state or district agency's own centerlines, where its terms allow it (AK, CO, DC, IA, KY, MA, MS, NJ, SD, UT). Arkansas comes from the [Arkansas GIS Office](https://gis.arkansas.gov/). Sources, terms and the layers left out for license reasons: [docs/DATA_AND_LICENSES.md](docs/DATA_AND_LICENSES.md) and [docs/results/app-licensing.md](docs/results/app-licensing.md).
-- **Camera model:** the road-surface model was trained with the Road Surface Classification Dataset (RSCD). Dr. Tong Zhao gave written permission on 2026-12-01 to use the RSCD-trained model in the free RydAR app only; it does not cover commercial use. See the [RSCD credits and paper citation](docs/CREDITS_TEXT.md) and the [full camera model credits](docs/camera-model-credits.md) for the other training datasets and the RepViT backbone. In the app, see Settings → About → Camera model credits.
+- **Road data:** [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL, via Geofabrik extracts), US Census Bureau TIGER/Line, and the FHWA Highway Performance Monitoring System outside Arkansas. Ten jurisdictions also use the state or district agency's own centerlines, where its terms allow it (AK, CO, DC, IA, KY, MA, MS, NJ, SD, UT). Arkansas comes from the [Arkansas GIS Office](https://gis.arkansas.gov/). Sources, terms and excluded layers: [data and licenses](docs/DATA_AND_LICENSES.md), [app licensing](docs/results/app-licensing.md) and [state sources](docs/data-sources/STATES.md).
+- **Camera model:** trained with the Road Surface Classification Dataset (RSCD). Dr. Tong Zhao gave written permission on 2026-12-01 to use the RSCD-trained model in the free RydAR app only; it does not cover commercial use. See [RSCD credits and citation](docs/CREDITS_TEXT.md) and [camera model credits](docs/camera-model-credits.md).
 
 ## License
 
@@ -126,8 +140,8 @@ The [MIT license](LICENSE), Copyright (c) 2026 Arav Jain, Heram Nagabhairu, and 
 - **National road and curve data** (`us.rydu`, release `data-us-exact-v1`; the site's `web/public/data/curves/`; the hosted Hugging Face tiles): ODbL 1.0 for the OpenStreetMap-derived database, plus the terms of US Census TIGER/Line and FHWA HPMS (public domain) and of the 10 state or district agency sources.
 - **Arkansas legacy data** (`ios/RydAR/curves.sqlite`, `ios/RydAR/curves.rydc`, `ios/RydAR/ArkansasCounties.json`, `data/arkansas-public-map/`, the site's `AR.json.gz`, the Arkansas part of the hosted tiles, and the demo route built from it): Arkansas GIS Office centerlines; ACF program public-domain statement and current CC BY 4.0 portal notice, with historical source-scope qualifications documented in [data and licenses](docs/DATA_AND_LICENSES.md).
 
-Details and per-source terms: [docs/DATA_AND_LICENSES.md](docs/DATA_AND_LICENSES.md#licenses-in-this-repository). This list records terms; it is not legal clearance.
+Per-source terms: [data and licenses](docs/DATA_AND_LICENSES.md#licenses-in-this-repository). This list records terms; it is not legal clearance.
 
-## Team
+## Team and contributing
 
-RydAR is built by Arav Jain ([@aravhawk](https://github.com/aravhawk)), Heram Nagabhairu ([@heramn](https://github.com/heramn)), and Aarush Divakarla ([@GamerXVerse](https://github.com/GamerXVerse)). To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as described in [SECURITY.md](SECURITY.md).
+RydAR is built by Arav Jain ([@aravhawk](https://github.com/aravhawk)), Heram Nagabhairu ([@heramn](https://github.com/heramn)), and Aarush Divakarla ([@GamerXVerse](https://github.com/GamerXVerse)). Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Report security issues privately as described in [SECURITY.md](SECURITY.md).
