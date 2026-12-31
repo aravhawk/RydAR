@@ -5,7 +5,7 @@ import { FRICTION } from "../content/counties";
 
 // The bend drawn at the radius you type, one pixel per foot: up to a half turn, so a tighter radius turns further.
 function Bend({feet}: {feet: number}) {
-  const px = Math.max(20, feet);           // 1 px per foot in a 600 x 500 drawing
+  const px = feet;                         // 1 px per foot in a 600 x 500 drawing
   const length = 380;
   const turn = Math.min(Math.PI, length / px);
   // Center what is drawn: a hairpin sits mid-frame, a gentle bend rises off the top.
@@ -77,6 +77,6 @@ export function Calculator({radius}: {radius: number}) {
       </div>
     </div>
     <figure className="calc-art">{valid ? <Bend feet={feet} /> : null}
-      <figcaption>Every radius is drawn at the same scale{valid && feet > 430 ? ", so this bend barely turns." : ". The dot is the bend’s center."}</figcaption></figure>
+      <figcaption>Every radius is drawn at the same scale{!valid ? "." : feet > 430 ? ", so this bend barely turns." : feet < 40 ? ", so this bend doubles back on itself." : ". The dot is the bend’s center."}</figcaption></figure>
   </section>;
 }
