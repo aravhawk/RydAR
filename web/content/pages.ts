@@ -20,9 +20,17 @@ export const site = {
 export type Card = { title: string | string[]; sub?: string | string[] };
 export type Paragraph = string | {list: string[]};
 export type Block =
-  | {type: 'steps' | 'tiles'; items: string[][]}
+  | {type: 'steps'; items: string[][]; art?: ('points' | 'formula' | 'timing')[]}
+  | {type: 'tiles'; items: string[][]}
+  | {type: 'sentence'; title: string; line: string; speak: string; text: string}
+  | {type: 'modes'; title: string; text: string; items: [string, string][]}
+  | {type: 'measure'; value: string; unit: string; text: string[]; link: [string, string]}
+  | {type: 'brief'; since: string; title: string; text: string[]}
+  | {type: 'limits'; title: string; items: [string, string][]; close: string}
+  | {type: 'ledger'; title: string; text: string; items: [string, string, string[]][]; link?: [string, string]}
+  | {type: 'cta'; title: string; text: string; action: [string, string]}
   | {type: 'faq'; items: [string, string, string?][]; title?: string}
-  | {type: 'table'; title: string; text: string; head: string[]; rows: string[][]; numeric?: number[]}
+  | {type: 'table'; title: string; text: string; head: string[]; rows: string[][]; numeric?: number[]; bars?: boolean}
   | {type: 'calculator'; radius: number}
   | {type: 'lab'}
   | {type: 'formula'; formula: string; terms: string[]; text: string}
@@ -33,7 +41,9 @@ export type Page = {
   card?: Card; blocks?: Block[]; script?: boolean;
 };
 export type InfoPage = Page & {
-  heading: string; intro: string; action?: string[]; blocks: Block[]; card: Card;
+  heading: string; intro: string; action?: string[]; secondary?: string[]; blocks: Block[]; card: Card;
+  // The drawing under the opening: the drive demo on /iphone-app, the measured bend on /how-it-works.
+  hero?: 'drive' | 'curve';
 };
 
 export const home: Page = {
@@ -54,13 +64,34 @@ export const pages: InfoPage[] = [
     card: { title: 'A heads-up for the next bend.', sub: 'Spoken curve warnings for iPhone' },
     intro: 'RydAR speaks a suggested speed before tight curves, on roads across the United States.',
     action: ['Download on the App Store', site.appStore],
+    hero: 'drive',
+    secondary: ['Open the curve map', '/'],
     blocks: [
-      { type: 'tiles', items: [
-        ['speaker', 'Spoken warnings', '“Slow to 25 miles per hour for the curve ahead.”'],
-        ['database', 'Curves on the phone', 'The curve data for the whole US lives inside the app. Nothing to download.'],
-        ['wheel', 'Driver mode', 'Curve info on screen, plus an optional camera road check.'],
-        ['person', 'Teen driver mode', 'Spoken warnings and two buzzes. No screen, no camera.'],
+      { type: 'sentence', title: 'What you hear',
+        line: '“Slow to <b>25</b> mph for the curve ahead.”',
+        speak: 'Slow to 25 miles per hour for the curve ahead.',
+        text: 'One short line before a tight curve, spoken over music or navigation. The number is the low end of the suggested range, rounded down.' },
+      { type: 'modes', title: 'Two ways to drive with it', text: 'Pick a mode when you start a trip.', items: [
+        ['Driver mode', 'Curve info on screen, plus an optional camera road check.'],
+        ['Teen driver mode', 'Spoken warnings and two buzzes. No screen, no camera.'],
       ] },
+      { type: 'measure', value: fmt(datasetCurves), unit: 'curve records, built into the app',
+        text: ['The curve data for the whole US lives inside the app. Nothing to download.', 'All 50 states and DC, offline, with no account. Warnings play only where RydAR has curve data for the road.'],
+        link: ['See them on the curve map', '/'] },
+      { type: 'brief', since: 'Curve Brief and Trip Recap, from version 3.0.', title: 'Look over the route before you leave.', text: [
+        'Curve Brief ranks the tight bends on a GPX route you import while parked, using the curve data on your phone. It works in Airplane Mode and gives no directions.',
+        'After the drive, Trip Recap puts that forecast next to the cues the engine reports issuing, misses first. Both stay on your phone.',
+      ] },
+      { type: 'limits', title: 'What RydAR can’t know', items: [
+        ['Roads that changed', 'Construction, closures, detours and new roads. The road data is a saved snapshot.'],
+        ['Signs', 'Posted limits and advisory signs. The suggested speed comes from the shape of the road.'],
+        ['Conditions', 'Gravel, rain, worn tires or GPS error can call for slower.'],
+        ['Silence', 'A quiet stretch is not a safe one. It can mean no curve data, lost GPS or a missed cue.'],
+      ], close: 'Set up while parked. <b>Drive for what you see.</b>' },
+      { type: 'ledger', title: 'What leaves your phone', text: 'No account and no ads. Curve sharing is off until you turn it on.', items: [
+        ['phone', 'Stays on your iPhone', ['<strong>Camera frames.</strong> Checked on the phone, never saved or uploaded.', '<strong>Trips and Trip Recap.</strong> Your trip history stays on the phone.', '<strong>Imported GPX routes.</strong> The app does not send them to RydAR.', '<strong>Road reports.</strong> Saved on the phone until you choose to email or share them.']],
+        ['share', 'Sent only if you turn on sharing', ['<strong>After an eligible Driver trip:</strong> curve ID, direction, approach speed, hour of day and app version, in one shuffled batch.', '<strong>Never from Teen driver mode.</strong>', '<strong>Turn it off anytime</strong> in Settings. Pending uploads are discarded.']],
+      ], link: ['Read the privacy policy', '/data-and-privacy'] },
       { type: 'faq', items: [
         ['Is RydAR free?', 'Yes. RydAR is a free download on the App Store, with no account and no ads.'],
         ['Does it need a cell signal?', 'No. The curve data lives on the phone, so warnings don’t wait on the network.'],
@@ -72,7 +103,7 @@ export const pages: InfoPage[] = [
         ['Where do I get help?', `Email <a href="mailto:${site.supportEmail}">${site.supportEmail}</a> for support or privacy questions. To flag a wrong or missing curve, use Report a wrong or missing curve in Settings. Use <a href="${site.source}/issues">GitHub Issues</a> for non-sensitive open-source bugs only; do not post private reports there. The privacy policy is at <a href="/data-and-privacy">Data and privacy</a>.`],
         ['Is RydAR iPhone only?', 'Yes. RydAR is an iPhone app that speaks warnings in the background, so you do not need to look at the screen. The <a href="/">curve map</a> works in any browser.'],
       ] },
-      { type: 'note', text: 'Free on the App Store. Set up while parked.' },
+      { type: 'cta', title: 'Free on the App Store. Set up while parked.', text: 'No account, no ads. iOS 17 or later.', action: ['Download on the App Store', site.appStore] },
     ],
   },
   {
@@ -84,8 +115,10 @@ export const pages: InfoPage[] = [
     card: { title: 'What goes into a curve warning.', sub: ['Road shape, a simple formula,', 'and your position'] },
     intro: 'Road shape, a simple formula, and your position.',
     action: ['Open the map', '/'],
+    secondary: ['Try the calculator', '/curve-speed-calculator'],
+    hero: 'curve',
     blocks: [
-      { type: 'steps', items: [
+      { type: 'steps', art: ['points', 'formula', 'timing'], items: [
         ['Road data', `Bends are measured from public road lines: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> for most states and the Arkansas GIS Office <a href="https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Transportation/MapServer/18">road lines</a> for Arkansas. The iPhone app bundles curve data for the whole US from public sources, including OpenStreetMap, US Census TIGER/Line, and FHWA HPMS.`],
         ['Suggested speed', 'Radius, banking, and friction give a range.'],
         ['Timing', 'Warning timing varies with speed, position and direction. The app may stay quiet if a bend is behind you or too close.'],
@@ -115,7 +148,7 @@ export const pages: InfoPage[] = [
     blocks: [
       { type: 'calculator', radius: 300 },
       { type: 'table', title: 'Suggested speed by radius', text: 'Banking from −2% to +2%. Friction 0.15 paved, 0.10 unpaved.',
-        head: ['Radius', 'Paved', 'Unpaved'], numeric: [0, 1, 2],
+        head: ['Radius', 'Paved', 'Unpaved'], numeric: [0, 1, 2], bars: true,
         rows: [50, 75, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000].map((r) => [`${fmt(r)} ft`, speedText(r, 'paved'), speedText(r, 'unpaved')]) },
       { type: 'faq', items: [
         ['How is the advisory speed estimate calculated?', 'V = √(15 · R · (e + f)), with V in mph, R the radius in feet, e the banking, and f the side friction. Engineers use the same relation to design curves.'],
@@ -160,10 +193,9 @@ export const pages: InfoPage[] = [
     card: { title: 'What your drive shares.', sub: ['Very little.', 'Here is exactly what.'] },
     intro: 'Very little. Here is exactly what, in the app and on this site.',
     blocks: [
-      { type: 'tiles', items: [
-        ['camera', 'Camera stays on the phone', 'Frames are checked on the phone. Never saved or uploaded.'],
-        ['share', 'Anonymous curve data, your choice', 'Off until you tap Share on the Help map curves step in the app. After a trip: curve, direction, speed, and hour. Never from Teen driver mode. Change it anytime in Settings.'],
-        ['pin', 'Map location is optional', 'Your browser may offer to center the map on you. It stays in your browser.'],
+      { type: 'ledger', title: 'The short version', text: 'What stays on your devices and what may be sent. The full policy follows.', items: [
+        ['phone', 'Stays with you', ['<strong>Camera stays on the phone.</strong> Frames are checked on the phone. Never saved or uploaded.', '<strong>Map location is optional.</strong> Your browser may offer to center the map on you. It stays in your browser.', '<strong>Trips, routes and road reports stay on your iPhone.</strong> A report goes out only if you email or share it.']],
+        ['share', 'Anonymous curve data, your choice', ['Off until you tap Share on the Help map curves step in the app.', '<strong>After a trip:</strong> curve, direction, speed, and hour.', '<strong>Never from Teen driver mode.</strong> Change it anytime in Settings.']],
       ] },
       { type: 'policy', updated: 'December 23, 2026', sections: [
         ['What the app sends', [

@@ -397,7 +397,7 @@ function curvePopup(p: Record<string, string | number>) {
   add("h3", String(p.road || "") || "Curve");
   if (county) add("p", `${county.name} County, ${stateName(county.state)}${p.surface ? `, ${p.surface} road` : ""}`);
   add("p", `${Math.round(Number(p.radius_ft))} ft radius${p.deflection_deg ? ` \u00b7 ${p.deflection_deg}\u00b0 turn` : ""}`);
-  add("p", screeningRange(Number(p.radius_ft), String(p.surface)));
+  add("p", screeningRange(Number(p.radius_ft), String(p.surface)), "speed");
   return root;
 }
 
