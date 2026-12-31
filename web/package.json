@@ -43,5 +43,5 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
-  "packageManager": "pnpm@11.29.1"
+  "packageManager": "pnpm@11.29.2"
 }

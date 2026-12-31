@@ -9,7 +9,7 @@
 
 [build.environment]
   NODE_VERSION = "26"
-  PNPM_VERSION = "11.29.1"
+  PNPM_VERSION = "11.29.2"
 
 [build.processing.html]
   pretty_urls = false

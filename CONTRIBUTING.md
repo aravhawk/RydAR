@@ -43,7 +43,7 @@ echo "d928ca8ed16a751e18a4a6f7cdfe90dc16f2cc056193f9dc2e87ed0dab2af617  ios/RydA
   ```
 
   Use any simulator name from `xcrun simctl list devices`. CI uses an iPhone 17 Pro. For device checks, use the [Mac checklist](docs/maintainers/mac-checklist.md).
-- **Web** (Node 26, pnpm 11.29.1, for example `npm install -g pnpm@11.29.1`):
+- **Web** (Node 26, pnpm 11.29.2, for example `npm install -g pnpm@11.29.2`):
 
   ```bash
   cd web && pnpm install --frozen-lockfile && pnpm run check && pnpm lint && pnpm run build && pnpm test

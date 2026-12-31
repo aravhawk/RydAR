@@ -20,5 +20,5 @@
     "lighthouse": "13.8.0",
     "puppeteer-core": "26.1.0"
   },
-  "packageManager": "pnpm@11.29.1"
+  "packageManager": "pnpm@11.29.2"
 }
