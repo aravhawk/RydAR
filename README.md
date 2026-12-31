@@ -36,7 +36,7 @@ More: [what RydAR computes itself](docs/RELEASE_STATUS.md#what-rydar-computes-an
 
 ## Build from source
 
-The website needs Node 26 and pnpm 11.29.1. The Python tools need Python 3.12. The iOS app needs a Mac with Xcode.
+The website needs Node 26 and pnpm 11.29.2. The Python tools need Python 3.12. The iOS app needs a Mac with Xcode.
 
 ```bash
 git clone https://github.com/aravhawk/RydAR.git && cd RydAR
@@ -86,7 +86,7 @@ Set up RydAR from source and verify it.
 1. Run: git clone https://github.com/aravhawk/RydAR.git && cd RydAR
    Read README.md and CONTRIBUTING.md before changing anything.
 2. Run: bash tools/ci/fetch_us_rydu.sh   (downloads 198 MB and checks its SHA-256)
-3. Website: with Node 26 and pnpm 11.29.1, in web/ run
+3. Website: with Node 26 and pnpm 11.29.2, in web/ run
    pnpm install --frozen-lockfile && pnpm run check && pnpm lint && pnpm run build && pnpm test
 4. Python: in a new Python 3.12 virtual environment, install with
    python -m pip install scipy matplotlib -r tools/requirements.txt
