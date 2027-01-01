@@ -1,7 +1,8 @@
 import Script from "next/script";
-import { home, site } from "../content/pages";
+import { home } from "../content/pages";
 import { datasetCurves } from "../content/totals";
 import { fmt } from "../content/stats";
+import { FooterLinks } from "./footer-links";
 import { metadataFor, StructuredData } from "./seo";
 
 export const metadata = metadataFor(home);
@@ -56,15 +57,17 @@ export default function Home() {
         <svg className="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
       </a>
 
-      <nav className="more" aria-label="More about RydAR">
-        <a href="/iphone-app">iPhone app</a>
-        <a href="/how-it-works">How it works</a>
-        <a href="/curve-speed-calculator">Speed calculator</a>
-        <a href="/validation-lab">Validation Lab</a>
-        <a href="/data-and-privacy">Privacy</a>
-        <a href={`mailto:${site.supportEmail}`}>Support</a>
-      </nav>
-      <p className="small muted foot">This site is powered by <a href="https://www.netlify.com">Netlify</a>.</p>
+      <footer>
+        <nav className="more" aria-label="More about RydAR">
+          <a href="/iphone-app">iPhone app</a>
+          <a href="/how-it-works">How it works</a>
+          <a href="/curve-speed-calculator">Speed calculator</a>
+          <a href="/validation-lab">Validation Lab</a>
+          <a href="/data-and-privacy">Privacy</a>
+          <FooterLinks />
+        </nav>
+        <p className="small muted foot">This site is powered by <a href="https://www.netlify.com">Netlify</a>.</p>
+      </footer>
       <noscript><p className="small muted note">The map needs JavaScript.</p></noscript>
     </aside>
 

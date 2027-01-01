@@ -2,6 +2,7 @@ import { pages, site, type Block, type InfoPage } from "../content/pages";
 import { speedRange, speedText } from "../content/counties";
 import { Calculator } from "./calculator";
 import { DriveDemo } from "./drive-demo";
+import { FooterLinks } from "./footer-links";
 import { Lab } from "./lab";
 import { Speak } from "./speak";
 
@@ -279,8 +280,7 @@ export function Information({page, hoist = true}: {page: ContentPage; hoist?: bo
         <nav aria-label="Footer">{links.filter(([path]) => path !== page.path).map(([path, label]) =>
           <a key={path} href={path}>{label}</a>)}
           <a href={site.appStore} rel="noopener">RydAR on the App Store</a>
-          <a href={`mailto:${site.supportEmail}`}>Support</a>
-          <a href={site.source}>GitHub</a>
+          <FooterLinks />
         </nav>
       </div>
       <p className="brandline"><strong>RydAR</strong> · Source code under Apache 2.0 · This site is powered by <a href="https://www.netlify.com">Netlify</a>.</p>
