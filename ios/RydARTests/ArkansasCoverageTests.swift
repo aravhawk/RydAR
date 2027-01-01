@@ -68,6 +68,29 @@ final class ArkansasCoverageTests: XCTestCase {
         XCTAssertTrue(region.covers(latitude: 34.2, longitude: -92.005, marginMeters: 1_000))
     }
 
+    func testMarginChecksExactEdgesAcrossRingsAndRejectsBoxCorners() throws {
+        let region = try XCTUnwrap(CoverageRegion.from(flatRings: [
+            [-3, -3, -2, -3, -2, -2],
+            [0, 0, 1, 0, 1, 1, 0, 1],
+            [2, 2, 3, 2, 3, 3],
+        ]))
+        let margin = 1_000.0
+        let step = margin / Geo.metersPerDegreeLatitude
+        // The closing segment of the middle ring is within reach, including at the exact threshold.
+        XCTAssertTrue(region.covers(latitude: 0, longitude: -step, marginMeters: margin))
+        XCTAssertTrue(region.covers(latitude: 0.5, longitude: -step, marginMeters: margin))
+        XCTAssertFalse(region.covers(latitude: -step, longitude: -step, marginMeters: margin))
+        XCTAssertFalse(region.covers(latitude: 0.5, longitude: -step * 1.01, marginMeters: margin))
+    }
+
+    func testMarginUsesProjectedLongitudeNearThePole() throws {
+        let region = try XCTUnwrap(CoverageRegion.from(flatRings: [
+            [-50, 70, -49, 70, -49, 71],
+            [50, 89.999, 51, 89.999, 50, 90],
+        ]))
+        XCTAssertTrue(region.covers(latitude: 90, longitude: 0, marginMeters: 1))
+    }
+
     func testReadinessNeedsLocationThenPreciseThenArkansas() {
         func check(_ status: CLAuthorizationStatus, _ accuracy: CLAccuracyAuthorization,
                    _ fix: (Double, Double)?) -> TripReadiness {

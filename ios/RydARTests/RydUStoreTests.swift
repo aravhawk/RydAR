@@ -322,6 +322,25 @@ final class RydUStoreTests: XCTestCase {
         XCTAssertTrue(reader.searchRoads("a", limit: 5).isEmpty)
     }
 
+    func testSearchTokenMatchesFoundationForSubstringsAndUnicode() {
+        let words = ["", "aaab", "morrow", "southeast", "école", "cafe\u{301}", "straße", "東京", "a\0b"]
+        for text in ["", "aab", "row", "south", "east", "southeast", "southeastern", "é", "e\u{301}", "ole", "東", "\0b"] {
+            let token = RydUStore.SearchToken(text)
+            for word in words {
+                XCTAssertEqual(token.matches(word), word.contains(text), "\(text) in \(word)")
+            }
+        }
+    }
+
+    func testSearchKeepsFullPhraseAndLimitAfterMatchingWordRanks() throws {
+        let reader = try store(RydUFixtures.mini)
+        let hits = reader.searchRoads("  SYLVA%NIA ave_  ", limit: 10)
+        XCTAssertEqual(Set(hits.map(\.id)), ["11001-18-1607", "11001-18-1717"])
+        XCTAssertEqual(reader.searchRoads("sylvania ave", limit: 1), Array(hits.prefix(1)))
+        XCTAssertTrue(reader.searchRoads("sylvania drive", limit: 10).isEmpty)
+        XCTAssertTrue(reader.searchRoads("sylvania ave", limit: 0).isEmpty)
+    }
+
     func testRejectsFilesThatAreNotRydUOrAreCut() throws {
         let good = RydUFixtures.mini
         XCTAssertThrowsError(try store(Data()))
