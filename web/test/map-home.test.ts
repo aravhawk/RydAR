@@ -50,6 +50,16 @@ test('v1 and v2 addresses redirect to the map', async () => {
   assert.ok(redirects.includes('/iphone-app.html /iphone-app 301!'));
 });
 
+test('every page footer links to the repository and its Code of Conduct', async () => {
+  const repo = 'https://github.com/aravhawk/RydAR';
+  for (const name of ['index.html', ...pages.map(page => page.path.slice(1) + '.html')]) {
+    const footer = (await read(name)).match(/<footer>(.*?)<\/footer>/s)?.[1];
+    assert.ok(footer, name);
+    assert.ok(footer.includes(`<a href="${repo}">GitHub</a>`), name);
+    assert.ok(footer.includes(`<a href="${repo}/blob/main/CODE_OF_CONDUCT.md">Code of Conduct</a>`), name);
+  }
+});
+
 test('information pages are v1 style: logo only in the header, links in the footer, no state pages', async () => {
   for (const name of ['iphone-app.html', 'how-it-works.html', 'curve-speed-calculator.html', 'data-and-privacy.html']) {
     const html = await read(name);
@@ -59,7 +69,6 @@ test('information pages are v1 style: logo only in the header, links in the foot
     const footer = html.split('<footer>')[1];
     assert(footer.includes('This site is powered by <a href="https://www.netlify.com">Netlify</a>.'));
     assert(footer.includes(`href="${site.appStore}" rel="noopener">RydAR on the App Store</a>`));
-    assert(footer.includes(`href="${site.source}">GitHub</a>`));
     assert.doesNotMatch(html, /href="\/states/);
   }
 });
